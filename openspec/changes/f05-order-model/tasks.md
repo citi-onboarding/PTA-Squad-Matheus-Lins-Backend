@@ -25,9 +25,9 @@
 
 ## 5. Consolidation
 
-- [ ] 5.1 Regenerate `openapi.json` with `pnpm openapi:generate`
-- [ ] 5.2 Run `pnpm format:check`, `pnpm verify`, `pnpm test:coverage`, `pnpm test:integration`, `pnpm test:container`, and `pnpm build`
-- [ ] 5.3 Call `GET /products` on the running API with a seeded user and synced products
-- [ ] 5.4 Write ADR 0007 (order data model) from `docs/templates/adr.md` and add it to the index
-- [ ] 5.5 Write `docs/changes/f05-order-model.md` from `docs/templates/change.md` and add it to the index
+- [x] 5.1 Regenerate `openapi.json` with `pnpm openapi:generate`
+- [x] 5.2 Run `pnpm format:check`, `pnpm verify`, `pnpm test:coverage`, `pnpm test:integration`, `pnpm test:container`, and `pnpm build`
+- [x] 5.3 Call `GET /products` on the running API with a seeded user and synced products
+- [x] 5.4 Write ADR 0007 (order data model) from `docs/templates/adr.md` and add it to the index
+- [x] 5.5 Write `docs/changes/f05-order-model.md` from `docs/templates/change.md` and add it to the index
 - [ ] 5.6 Prepare the pull request with `citi-prepare-pr`
