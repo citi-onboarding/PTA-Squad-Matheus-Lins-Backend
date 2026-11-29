@@ -29,6 +29,24 @@ function createDatabaseDouble() {
   } as unknown as Database;
 }
 
+type StoredUser = NonNullable<
+  Awaited<ReturnType<AuthRepository["findUserByEmail"]>>
+>;
+
+/** Knows only `user`; every token maps to an active session of that user. */
+function authRepositoryWith(user: StoredUser): AuthRepository {
+  return {
+    findUserByEmail: (email) =>
+      Promise.resolve(email === user.email ? user : null),
+    findUserById: () => Promise.resolve(null),
+    createSession: () => Promise.resolve(),
+    findSessionByTokenHash: () =>
+      Promise.resolve({ id: 1, lastSeenAt: new Date(), revokedAt: null, user }),
+    touchSession: () => Promise.resolve(),
+    revokeSession: () => Promise.resolve(),
+  };
+}
+
 describe("createApp", () => {
   it("serves liveness, readiness, and OpenAPI", async () => {
     const app = createApp({ database: createDatabaseDouble(), environment });
@@ -55,44 +73,18 @@ describe("createApp", () => {
   });
 
   it("serves GET /sync/status to signed-in users only, without the ERP key or URL", async () => {
-    const passwordHash = await hashPassword("status-password");
-    const authRepository: AuthRepository = {
-      findUserByEmail: (email) =>
-        Promise.resolve(
-          email === "finance@x.com"
-            ? {
-                id: 7,
-                name: "Finance",
-                email,
-                role: "FINANCE",
-                sellerCode: null,
-                passwordHash,
-              }
-            : null,
-        ),
-      findUserById: () => Promise.resolve(null),
-      createSession: () => Promise.resolve(),
-      findSessionByTokenHash: () =>
-        Promise.resolve({
-          id: 1,
-          lastSeenAt: new Date(),
-          revokedAt: null,
-          user: {
-            id: 7,
-            name: "Finance",
-            email: "finance@x.com",
-            role: "FINANCE",
-            sellerCode: null,
-            passwordHash,
-          },
-        }),
-      touchSession: () => Promise.resolve(),
-      revokeSession: () => Promise.resolve(),
+    const finance = {
+      id: 7,
+      name: "Finance",
+      email: "finance@x.com",
+      role: "FINANCE" as const,
+      sellerCode: null,
+      passwordHash: await hashPassword("status-password"),
     };
     const app = createApp({
       database: createDatabaseDouble(),
       environment,
-      authRepository,
+      authRepository: authRepositoryWith(finance),
       syncStatusRepository: {
         findLastSuccessfulRun: () => Promise.resolve(null),
         findLastAttemptByEntity: () => Promise.resolve(null),
@@ -116,6 +108,54 @@ describe("createApp", () => {
     ]);
     expect(status.text).not.toContain(environment.ERP_API_KEY);
     expect(status.text).not.toContain(environment.ERP_BASE_URL);
+  });
+
+  it("serves GET /products to signed-in users only (F05 / US-005)", async () => {
+    const seller = {
+      id: 3,
+      name: "Seller",
+      email: "seller@x.com",
+      role: "SELLER" as const,
+      sellerCode: "V01",
+      passwordHash: await hashPassword("catalog-password"),
+    };
+    const app = createApp({
+      database: createDatabaseDouble(),
+      environment,
+      authRepository: authRepositoryWith(seller),
+      productRepository: {
+        searchActive: () =>
+          Promise.resolve([
+            {
+              code: "P-CAB-01",
+              description: "Cabo flexível 2,5mm",
+              unit: "RL",
+              listPriceCents: 18_990,
+            },
+          ]),
+      },
+    });
+
+    await request(app).get("/products?q=cabo").expect(401);
+    const login = await request(app)
+      .post("/auth/login")
+      .send({ email: seller.email, password: "catalog-password" })
+      .expect(200);
+    const products = await request(app)
+      .get("/products?q=cabo")
+      .set("Authorization", `Bearer ${String(login.body.token)}`)
+      .expect(200);
+
+    expect(products.body).toEqual({
+      items: [
+        {
+          code: "P-CAB-01",
+          description: "Cabo flexível 2,5mm",
+          unit: "RL",
+          listPriceCents: 18_990,
+        },
+      ],
+    });
   });
 
   it("applies security and CORS headers", async () => {

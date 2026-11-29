@@ -6,22 +6,22 @@
 
 ## 2. Red (the developer writes the tests)
 
-- [ ] 2.1 Write `src/shared/database/order-model.integration.test.ts`: tables, columns, nullability, and enums; indexes on `Order(customerCode)`, `Order(sellerUserId)`, and `OrderStatusHistory(orderId)`; order defaults and `updatedAt`; unknown customer, seller, and product rejected; repeated `submissionKey`, `erpOrderNumber`, and (`orderId`, `productCode`) rejected while many orders without identifiers are accepted; history by a user, by the system with a note, and without a previous status; deleting an order with items or history, and a referenced customer, product, or user, rejected; item price kept after the product price changes
-- [ ] 2.2 Write `src/modules/products/products.repository.integration.test.ts`: active only, case-insensitive match on code and description, accents as written, literal `%` and `_`, order by description then code, and only the four fields
-- [ ] 2.3 Write `src/modules/products/products.routes.test.ts` with an in-memory repository: 401 without or with an invalid token; 400 for missing, empty, blank, and 101-character `q`; trimmed term; response shape; empty list; 200 for every role
-- [ ] 2.4 Add a `src/shared/http/validate.test.ts` case that validates a query inside a real Express app, and a `src/app/create-app.test.ts` case for the mounted `/products` route
-- [ ] 2.5 Add stubs with the final signatures, run the new tests, and confirm each one fails on its assertion for the expected reason
+- [x] 2.1 Write `src/shared/database/order-model.integration.test.ts`: tables, columns, nullability, and enums; indexes on `Order(customerCode)`, `Order(sellerUserId)`, and `OrderStatusHistory(orderId)`; order defaults and `updatedAt`; unknown customer, seller, and product rejected; repeated `submissionKey`, `erpOrderNumber`, and (`orderId`, `productCode`) rejected while many orders without identifiers are accepted; history by a user, by the system with a note, and without a previous status; deleting an order with items or history, and a referenced customer, product, or user, rejected; item price kept after the product price changes
+- [x] 2.2 Write `src/modules/products/products.repository.integration.test.ts`: active only, case-insensitive match on code and description, accents as written, literal `%` and `_`, order by description then code, and only the four fields
+- [x] 2.3 Write `src/modules/products/products.routes.test.ts` with an in-memory repository: 401 without or with an invalid token; 400 for missing, empty, blank, and 101-character `q`; trimmed term; response shape; empty list; 200 for every role
+- [x] 2.4 Add a `src/shared/http/validate.test.ts` case that validates a query inside a real Express app, and a `src/app/create-app.test.ts` case for the mounted `/products` route
+- [x] 2.5 Add stubs with the final signatures, run the new tests, and confirm each one fails on its assertion for the expected reason
 
 ## 3. Green
 
-- [ ] 3.1 Add the enums and models to `prisma/schema.prisma` with explicit `onDelete: Restrict`, generate the migration with `--create-only` on a disposable Postgres, review its SQL, and regenerate the Prisma client
-- [ ] 3.2 Make `validate` redefine `request.query` instead of assigning it
-- [ ] 3.3 Implement `products.schemas.ts` (with OpenAPI registration), `products.repository.ts`, and `products.routes.ts`; mount the router in `createApp` with a `productRepository` override
-- [ ] 3.4 Run `pnpm test` and `pnpm test:integration` until every test passes
+- [x] 3.1 Add the enums and models to `prisma/schema.prisma` with explicit `onDelete: Restrict`, generate the migration with `--create-only` on a disposable Postgres, review its SQL, and regenerate the Prisma client
+- [x] 3.2 Make `validate` redefine `request.query` instead of assigning it
+- [x] 3.3 Implement `products.schemas.ts` (with OpenAPI registration), `products.repository.ts`, and `products.routes.ts`; mount the router in `createApp` with a `productRepository` override
+- [x] 3.4 Run `pnpm test` and `pnpm test:integration` until every test passes
 
 ## 4. Refactor
 
-- [ ] 4.1 Review naming, duplication between the integration test helpers, and module boundaries; keep every suite green
+- [x] 4.1 Extract the Postgres test container into `tests/support/postgres.ts` (used by the four integration suites), share the fake auth repository in `create-app.test.ts`, remove the Red-only model guard, and type the parsed query from its schema; every suite stays green
 
 ## 5. Consolidation
 

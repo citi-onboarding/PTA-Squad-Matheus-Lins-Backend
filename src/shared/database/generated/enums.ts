@@ -60,3 +60,25 @@ export const SyncRunResult = {
 } as const
 
 export type SyncRunResult = (typeof SyncRunResult)[keyof typeof SyncRunResult]
+
+
+export const OrderStatus = {
+  DRAFT: 'DRAFT',
+  CREDIT_BLOCKED: 'CREDIT_BLOCKED',
+  SUBMITTING: 'SUBMITTING',
+  SENT_TO_ERP: 'SENT_TO_ERP',
+  SUBMIT_ERROR: 'SUBMIT_ERROR',
+  AWAITING_FINANCE: 'AWAITING_FINANCE',
+  APPROVED: 'APPROVED',
+  REJECTED: 'REJECTED'
+} as const
+
+export type OrderStatus = (typeof OrderStatus)[keyof typeof OrderStatus]
+
+
+export const OrderSource = {
+  PORTAL: 'PORTAL',
+  PDF: 'PDF'
+} as const
+
+export type OrderSource = (typeof OrderSource)[keyof typeof OrderSource]

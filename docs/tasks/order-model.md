@@ -82,7 +82,7 @@ and send orders to the ERP.
 - [ ] Given active and inactive products matching `q`, when `GET /products?q=` is called, then only active products are returned, each with exactly `code`, `description`, `unit`, and `listPriceCents`.
 - [ ] Given products, when `q` is part of a description in different letter case, then the matching products are returned.
 - [ ] Given products, when `q` is part of a product code, then that product is returned.
-- [ ] Given products, when `q` contains `%` or `_`, then only products whose code or description contains that character are returned.
+- [ ] Given products, when `q` contains `%`, `_`, or `\`, then only products whose code or description contains that character are returned.
 - [ ] Given several matching products, when `GET /products` is called, then they are ordered by description, then by code.
 - [ ] Given no matching active product, when `GET /products` is called, then the response is 200 with `{ "items": [] }`.
 - [ ] Given any session role (seller, manager, finance, admin), when `GET /products?q=` is called, then the response is 200.

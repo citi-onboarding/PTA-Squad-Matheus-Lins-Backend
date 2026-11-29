@@ -1,4 +1,6 @@
+import express from "express";
 import type { NextFunction, Request, Response } from "express";
+import supertest from "supertest";
 import { describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
@@ -23,6 +25,19 @@ describe("validate", () => {
     expect(request.params).toEqual({ id: 5 });
     expect(request.query).toEqual({ active: true });
     expect(next).toHaveBeenCalledOnce();
+  });
+
+  it("exposes the parsed query to the next handler of a real Express request", async () => {
+    const app = express();
+    app.get(
+      "/items",
+      validate({ query: z.object({ page: z.coerce.number() }) }),
+      (request, response) => {
+        response.json(request.query);
+      },
+    );
+
+    await supertest(app).get("/items?page=2").expect(200, { page: 2 });
   });
 
   it("throws when the contract is invalid", () => {

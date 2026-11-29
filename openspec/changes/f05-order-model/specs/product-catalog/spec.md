@@ -35,7 +35,7 @@ The API SHALL expose `GET /products?q=` returning `200` with `{ "items": [...] }
 
 #### Scenario: Treat wildcard characters literally
 
-- **WHEN** a signed-in user searches with `%` or `_`
+- **WHEN** a signed-in user searches with `%`, `_`, or `\`
 - **THEN** only products whose code or description contains that character are returned
 
 #### Scenario: Order by description, then code

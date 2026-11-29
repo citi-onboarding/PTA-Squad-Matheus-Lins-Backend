@@ -96,9 +96,9 @@ requireAuth })`). `createApp` mounts it at `/products` and accepts an optional
 
 The Prisma repository runs `findMany` with `active: true`, `OR` of
 `code` and `description` `contains: term, mode: "insensitive"` (`ILIKE`), ordered
-by `description` then `code`, selecting only the four fields. Prisma escapes
-`%` and `_` in `contains`; an integration test confirms the wildcard scenario,
-and the repository escapes them itself if it does not.
+by `description` then `code`, selecting only the four fields. Prisma passes
+`contains` to `ILIKE` without escaping (confirmed by the integration test during
+Green), so the repository escapes `%`, `_`, and the escape character `\` itself.
 
 - Rejected: `unaccent` or a full-text index — needs a Postgres extension and a
   migration for about 60 products; decided against in the task.

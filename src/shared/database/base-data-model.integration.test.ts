@@ -1,12 +1,11 @@
-import { execSync } from "node:child_process";
-
 import { Pool } from "pg";
-import { GenericContainer, Wait } from "testcontainers";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
+import { migrate, startPostgres } from "../../../tests/support/postgres.js";
+import type { TestPostgres } from "../../../tests/support/postgres.js";
 import { createDatabase } from "./create-database.js";
 
-let container: Awaited<ReturnType<GenericContainer["start"]>> | undefined;
+let postgres: TestPostgres | undefined;
 let pool: Pool | undefined;
 let database: ReturnType<typeof createDatabase> | undefined;
 
@@ -148,26 +147,11 @@ function catalog() {
 }
 
 beforeAll(async () => {
-  let url = process.env.BASE_DATA_MODEL_TEST_DATABASE_URL;
-  if (!url) {
-    container = await new GenericContainer("postgres:17-alpine")
-      .withEnvironment({
-        POSTGRES_DB: "f02_test",
-        POSTGRES_USER: "f02_test",
-        POSTGRES_PASSWORD: "f02_test",
-      })
-      .withExposedPorts(5432)
-      .withWaitStrategy(Wait.forHealthCheck())
-      .withHealthCheck({
-        test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U f02_test -d f02_test"],
-        interval: 1000,
-        timeout: 3000,
-        retries: 20,
-        startPeriod: 1000,
-      })
-      .start();
-    url = `postgresql://f02_test:f02_test@${container.getHost()}:${container.getMappedPort(5432)}/f02_test`;
-  }
+  postgres = await startPostgres(
+    "f02_test",
+    process.env.BASE_DATA_MODEL_TEST_DATABASE_URL,
+  );
+  const { url } = postgres;
 
   pool = new Pool({ connectionString: url });
   const existingTables = await pool.query(
@@ -178,18 +162,14 @@ beforeAll(async () => {
     "Use an empty, disposable PostgreSQL database",
   ).toEqual([]);
 
-  // Run through a shell so Windows resolves pnpm.cmd.
-  execSync("pnpm db:migrate:deploy", {
-    env: { ...process.env, DATABASE_URL: url },
-    stdio: "inherit",
-  });
+  migrate(url);
   database = createDatabase(url);
 });
 
 afterAll(async () => {
   await database?.$disconnect();
   await pool?.end();
-  await container?.stop();
+  await postgres?.stop();
 });
 
 describe("F02 / US-002 base data model", () => {

@@ -1,8 +1,7 @@
-import { execSync } from "node:child_process";
-
-import { GenericContainer, Wait } from "testcontainers";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
+import { migrate, startPostgres } from "../../../tests/support/postgres.js";
+import type { TestPostgres } from "../../../tests/support/postgres.js";
 import { createDatabase } from "../../shared/database/create-database.js";
 import type { Database } from "../../shared/database/create-database.js";
 import type {
@@ -12,7 +11,7 @@ import type {
 } from "./erp-sync.mappers.js";
 import { PrismaErpSyncRepository } from "./erp-sync.repository.js";
 
-let container: Awaited<ReturnType<GenericContainer["start"]>> | undefined;
+let postgres: TestPostgres | undefined;
 let database: Database | undefined;
 
 function testDatabase(): Database {
@@ -83,41 +82,17 @@ function receivable(
 }
 
 beforeAll(async () => {
-  let url = process.env.ERP_SYNC_TEST_DATABASE_URL;
-  if (!url) {
-    container = await new GenericContainer("postgres:17-alpine")
-      .withEnvironment({
-        POSTGRES_DB: "erp_sync_test",
-        POSTGRES_USER: "erp_sync_test",
-        POSTGRES_PASSWORD: "erp_sync_test",
-      })
-      .withExposedPorts(5432)
-      .withWaitStrategy(Wait.forHealthCheck())
-      .withHealthCheck({
-        test: [
-          "CMD-SHELL",
-          "pg_isready -h 127.0.0.1 -U erp_sync_test -d erp_sync_test",
-        ],
-        interval: 1000,
-        timeout: 3000,
-        retries: 20,
-        startPeriod: 1000,
-      })
-      .start();
-    url = `postgresql://erp_sync_test:erp_sync_test@${container.getHost()}:${container.getMappedPort(5432)}/erp_sync_test`;
-  }
-
-  // Run through a shell so Windows resolves pnpm.cmd.
-  execSync("pnpm db:migrate:deploy", {
-    env: { ...process.env, DATABASE_URL: url },
-    stdio: "inherit",
-  });
-  database = createDatabase(url);
+  postgres = await startPostgres(
+    "erp_sync_test",
+    process.env.ERP_SYNC_TEST_DATABASE_URL,
+  );
+  migrate(postgres.url);
+  database = createDatabase(postgres.url);
 });
 
 afterAll(async () => {
   await database?.$disconnect();
-  await container?.stop();
+  await postgres?.stop();
 });
 
 describe("F02 / US-002 ERP sync repository against PostgreSQL (RN-09)", () => {
