@@ -21,15 +21,16 @@ Skip it for routine implementation details, formatting choices, or a local and r
 
 ## Index
 
-| Number                                         | Title                                                                                  | Status   | Superseded by |
-| ---------------------------------------------- | -------------------------------------------------------------------------------------- | -------- | ------------- |
-| [0007](0007-order-data-model.md)               | Orders keep frozen prices, optional unique ERP identifiers, and an undeletable history | Accepted | —             |
-| [0006](0006-erp-sync-scheduling.md)            | The ERP synchronization runs inside the API, locked by the SyncRun table               | Accepted | —             |
-| [0005](0005-session-authentication.md)         | Opaque Bearer session tokens stored as SHA-256 hashes                                  | Accepted | —             |
-| [0004](0004-english-names-with-erp-mapping.md) | English names in the portal, with all ERP conversion in one mapper                     | Accepted | —             |
-| [0003](0003-required-erp-credentials.md)       | ERP credentials are required at startup, with placeholders in keyless local runtimes   | Accepted | —             |
-| [0002](0002-base-data-model.md)                | Use the ERP receivable number as the unique key                                        | Accepted | —             |
-| [0001](0001-repository-structure.md)           | Three repositories from the CITi boilerplates, with the churn model inside the backend | Accepted | —             |
+| Number                                            | Title                                                                                  | Status   | Superseded by |
+| ------------------------------------------------- | -------------------------------------------------------------------------------------- | -------- | ------------- |
+| [0008](0008-shared-credit-and-portfolio-rules.md) | Share customer credit and portfolio rules                                              | Proposed | ?             |
+| [0007](0007-order-data-model.md)                  | Orders keep frozen prices, optional unique ERP identifiers, and an undeletable history | Accepted | —             |
+| [0006](0006-erp-sync-scheduling.md)               | The ERP synchronization runs inside the API, locked by the SyncRun table               | Accepted | —             |
+| [0005](0005-session-authentication.md)            | Opaque Bearer session tokens stored as SHA-256 hashes                                  | Accepted | —             |
+| [0004](0004-english-names-with-erp-mapping.md)    | English names in the portal, with all ERP conversion in one mapper                     | Accepted | —             |
+| [0003](0003-required-erp-credentials.md)          | ERP credentials are required at startup, with placeholders in keyless local runtimes   | Accepted | —             |
+| [0002](0002-base-data-model.md)                   | Use the ERP receivable number as the unique key                                        | Accepted | —             |
+| [0001](0001-repository-structure.md)              | Three repositories from the CITi boilerplates, with the churn model inside the backend | Accepted | —             |
 
 <!--
 Add one row per ADR, newest first.

@@ -56,16 +56,16 @@
 
 ## 4. Refactor
 
-- [ ] 4.1 Review duplication between list and detail, confirm module boundaries,
+- [x] 4.1 Review duplication between list and detail, confirm module boundaries,
       and simplify only where the tests preserve behavior.
-- [ ] 4.2 Rerun the targeted suite and record the p95 and query-count results.
+- [x] 4.2 Rerun the targeted suite and record the p95 and query-count results.
 
 ## 5. Consolidation
 
-- [ ] 5.1 Run the applicable repository gates, including format check, verify
+- [x] 5.1 Run the applicable repository gates, including format check, verify
       (with typecheck and OpenAPI checks), coverage, build, PostgreSQL integration,
       and strict validation of this change. Apply the container gate if delivery
       behavior changes.
-- [ ] 5.2 Record validation evidence in the change summary and capture the
+- [x] 5.2 Record validation evidence in the change summary and capture the
       cross-feature credit and portfolio invariants in an ADR using the repository
       templates and indexes.
