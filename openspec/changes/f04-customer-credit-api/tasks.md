@@ -44,7 +44,7 @@
 
 ## 3. Green
 
-- [ ] 3.1 Implement the pure credit calculation and portfolio policy with the
+- [x] 3.1 Implement the pure credit calculation and portfolio policy with the
       minimum behavior covered by Red.
 - [ ] 3.2 Implement read-only customer projections, portfolio filtering, search,
       and batched credit reads using the existing Prisma client.
