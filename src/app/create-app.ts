@@ -9,12 +9,14 @@ import helmet from "helmet";
 import type { DestinationStream } from "pino";
 import { pinoHttp } from "pino-http";
 import swaggerUi from "swagger-ui-express";
+import { z } from "zod";
 
 import { createPrismaAuthRepository } from "../modules/auth/auth.repository.js";
 import type { AuthRepository } from "../modules/auth/auth.repository.js";
 import { createAuthRouter } from "../modules/auth/auth.routes.js";
 import { AuthService } from "../modules/auth/auth.service.js";
 import { PrismaCustomerRepository } from "../modules/customers/customers.repository.js";
+import type { CustomerRepository } from "../modules/customers/customers.repository.js";
 import { createCustomersRouter } from "../modules/customers/customers.routes.js";
 import { CustomerService } from "../modules/customers/customers.service.js";
 import { PrismaErpSyncRepository } from "../modules/erp-sync/erp-sync.repository.js";
@@ -33,6 +35,8 @@ import {
 import { requireAuth } from "../shared/http/require-auth.js";
 import { createLogger } from "../shared/logging/logger.js";
 
+const customerRequestIdSchema = z.uuid();
+
 interface CreateAppOptions {
   database: Database;
   environment: Environment;
@@ -42,6 +46,8 @@ interface CreateAppOptions {
   syncStatusRepository?: SyncStatusRepository;
   /** Overrides the Prisma repository behind `GET /products`, for tests. */
   productRepository?: ProductRepository;
+  /** Overrides the Prisma repository behind the customer routes, for tests. */
+  customerRepository?: CustomerRepository;
   /** Overrides the clock used for session expiry and credit evaluation, for tests. */
   now?: () => Date;
   /** Overrides the log destination, for tests that inspect log output. */
@@ -54,6 +60,7 @@ export function createApp({
   authRepository = createPrismaAuthRepository(database),
   syncStatusRepository = new PrismaErpSyncRepository(database),
   productRepository = new PrismaProductRepository(database),
+  customerRepository = new PrismaCustomerRepository(database),
   now,
   logDestination,
 }: CreateAppOptions): Express {
@@ -76,15 +83,15 @@ export function createApp({
   app.set("trust proxy", environment.TRUST_PROXY);
   app.use(helmet());
   app.use((request, _response, next) => {
-    if (/^\/customers\/?$/i.test(request.path)) {
+    if (/^\/customers(?:\/|$)/i.test(request.path)) {
+      const requestId = customerRequestIdSchema.safeParse(
+        request.headers["x-request-id"],
+      );
       customerLogs.set(request, {
-        path: "/customers",
-        requestId: randomUUID(),
-      });
-    } else if (/^\/customers\//i.test(request.path)) {
-      customerLogs.set(request, {
-        path: "/customers/:code",
-        requestId: randomUUID(),
+        path: /^\/customers\/?$/i.test(request.path)
+          ? "/customers"
+          : "/customers/:code",
+        requestId: requestId.success ? requestId.data : randomUUID(),
       });
     }
     next();
@@ -183,7 +190,7 @@ export function createApp({
   app.use(
     "/customers",
     createCustomersRouter({
-      service: new CustomerService(new PrismaCustomerRepository(database)),
+      service: new CustomerService(customerRepository),
       requireAuth: authenticated,
       now: now ?? (() => new Date()),
     }),
