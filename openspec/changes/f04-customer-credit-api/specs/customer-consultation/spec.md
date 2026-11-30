@@ -136,3 +136,27 @@ and stack traces.
 
 - **WHEN** customer data cannot be read or an outgoing payload fails validation
 - **THEN** the response is generic 500 Problem Details without internal error content and logs omit sensitive inputs and error context
+
+### Requirement: Correlate customer requests using a UUID
+
+For customer lookups, the API SHALL preserve a valid UUID supplied in
+`x-request-id` and generate a fresh UUID when the header is invalid or absent.
+The effective UUID SHALL identify the request in its logs, appear in the
+response `x-request-id` header, and appear as `urn:uuid:<id>` in Problem
+Details `instance` when an error occurs. Invalid header values MUST be omitted
+from logs and responses.
+
+#### Scenario: Preserve a valid portal request ID
+
+- **WHEN** a customer lookup supplies a valid UUID in `x-request-id`
+- **THEN** its response header and log entry use that UUID, and any Problem Details instance uses its UUID URN
+
+#### Scenario: Replace an invalid request ID
+
+- **WHEN** a customer lookup supplies an invalid `x-request-id`
+- **THEN** the API generates a UUID and uses it consistently in logs and the response, including any Problem Details instance, without exposing the invalid value
+
+#### Scenario: Generate a request ID when absent
+
+- **WHEN** a customer lookup omits `x-request-id`
+- **THEN** the API generates a UUID and uses it consistently in logs and the response, including any Problem Details instance

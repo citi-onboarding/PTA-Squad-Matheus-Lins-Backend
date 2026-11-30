@@ -16,6 +16,13 @@ the same view across all portfolios.
 - Out of scope are pagination, churn, live ERP reads or refresh, writes to
   customer or receivable data, and order eligibility or approval.
 
+### PR #11 review corrections
+
+- Restore portal request correlation for customer lookups while retaining
+  sanitized logs and safe Problem Details.
+- Make the customer data dependency replaceable at app composition for HTTP
+  tests. Preserve the default PostgreSQL implementation and its integration tests.
+
 ## Capabilities
 
 ### New Capabilities

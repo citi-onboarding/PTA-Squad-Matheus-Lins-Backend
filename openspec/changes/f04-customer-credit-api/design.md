@@ -66,7 +66,14 @@ receivables. A lookup filtered by seller alone would collapse those outcomes.
 
 ### Search and PostgreSQL reads
 
-Inject the customer repository at app composition. For list, project customer
+Accept an optional `CustomerRepository` in `createApp` and default it to
+`PrismaCustomerRepository`, following the auth, products, and ERP sync
+composition patterns. Pass the selected dependency to `CustomerService`.
+HTTP tests can provide an implementation of the snapshot interface and
+integration tests exercise the default with PostgreSQL. Substituting Prisma
+delegates alone would couple HTTP tests to persistence details.
+
+For list, project customer
 fields and apply the seller constraint in PostgreSQL before processing
 candidates. At the current scale of about 120 customers, normalize those
 authorized candidates in TypeScript using Unicode decomposition, removal of
@@ -105,7 +112,12 @@ method, route template, and status for correlation, and omit raw database
 error details. Keep customer values out of Problem Details instances with a
 safe per-request identifier. Scope the change to these routes and preserve
 existing session behavior, including its `lastSeenAt` update (ADR-0005).
-Customer and receivable records are read-only.
+For customer requests, validate the incoming `x-request-id` as a UUID before
+logging and retain the supplied value verbatim when valid. Otherwise generate
+one UUID. Use that effective UUID for the request and response header,
+structured logs, and the Problem Details UUID URN. Retain route templates and
+omit raw URLs and error context. Other routes keep their current request ID
+handling. Customer and receivable records are read-only.
 
 ## Risks / Trade-offs
 
