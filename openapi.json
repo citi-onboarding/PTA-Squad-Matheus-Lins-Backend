@@ -109,6 +109,190 @@
           "password"
         ]
       },
+      "CustomerSearchResult": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CustomerSearchItem"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "CustomerSearchItem": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "legalName": {
+            "type": "string"
+          },
+          "cnpj": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          },
+          "sellerCode": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ACTIVE",
+              "BLOCKED",
+              "INACTIVE"
+            ]
+          },
+          "availableLimitCents": {
+            "type": "integer",
+            "description": "Integer cents (BRL)."
+          }
+        },
+        "required": [
+          "code",
+          "legalName",
+          "cnpj",
+          "city",
+          "state",
+          "sellerCode",
+          "status",
+          "availableLimitCents"
+        ]
+      },
+      "CustomerProblem": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "instance": {
+            "type": "string"
+          },
+          "requestId": {
+            "type": "string"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "path",
+                "message"
+              ]
+            }
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "status",
+          "detail",
+          "instance",
+          "requestId"
+        ]
+      },
+      "CustomerDetail": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/CustomerSearchItem"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "segment": {
+                "type": "string"
+              },
+              "registeredAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "creditLimitCents": {
+                "type": "integer",
+                "description": "Integer cents (BRL)."
+              },
+              "openAmountCents": {
+                "type": "integer",
+                "description": "Integer cents (BRL)."
+              },
+              "overdueAmountCents": {
+                "type": "integer",
+                "description": "Integer cents (BRL)."
+              },
+              "overdueReceivables": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/CustomerOverdueReceivable"
+                }
+              }
+            },
+            "required": [
+              "segment",
+              "registeredAt",
+              "creditLimitCents",
+              "openAmountCents",
+              "overdueAmountCents",
+              "overdueReceivables"
+            ]
+          }
+        ]
+      },
+      "CustomerOverdueReceivable": {
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "integer"
+          },
+          "installment": {
+            "type": "string"
+          },
+          "amountCents": {
+            "type": "integer",
+            "description": "Integer cents (BRL)."
+          },
+          "dueAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "daysOverdue": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Elapsed civil days in America/Recife, floored at zero."
+          }
+        },
+        "required": [
+          "number",
+          "installment",
+          "amountCents",
+          "dueAt",
+          "daysOverdue"
+        ]
+      },
       "SyncStatus": {
         "type": "object",
         "properties": {
@@ -325,6 +509,172 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/customers": {
+      "get": {
+        "tags": [
+          "customers"
+        ],
+        "summary": "Search customers and their available credit",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Part of the legal name or code, ignoring case and accents, or part of the CNPJ with optional punctuation. Omit to list the authorized portfolio."
+            },
+            "required": false,
+            "description": "Part of the legal name or code, ignoring case and accents, or part of the CNPJ with optional punctuation. Omit to list the authorized portfolio.",
+            "name": "q",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Matching customers within the authorized portfolio",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerSearchResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The search term is blank or supplied more than once",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, malformed, unknown, revoked, or expired session",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The session cannot access the requested portfolio",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerProblem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected error occurred",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/customers/{code}": {
+      "get": {
+        "tags": [
+          "customers"
+        ],
+        "summary": "Consult a customer and their credit breakdown",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "\\S",
+              "description": "Exact ERP customer code."
+            },
+            "required": true,
+            "description": "Exact ERP customer code.",
+            "name": "code",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Customer details and overdue receivables",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The customer code is blank",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, malformed, unknown, revoked, or expired session",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The session cannot access the requested portfolio",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The customer code does not exist",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerProblem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected error occurred",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerProblem"
                 }
               }
             }

@@ -228,6 +228,7 @@ describe("F04 / US-004 / RN-01 / RN-08 / RN-13 against PostgreSQL", () => {
       for (const scenario of mix) measurements.push(await timeSearch(scenario));
     }
     measurements.sort((a, b) => a - b);
+    const p50 = measurements[Math.ceil(measurements.length * 0.5) - 1];
     const p95 = measurements[Math.ceil(measurements.length * 0.95) - 1];
     console.info("F04 search timing", {
       platform: process.platform,
@@ -243,6 +244,7 @@ describe("F04 / US-004 / RN-01 / RN-08 / RN-13 against PostgreSQL", () => {
       warmup: mix.length,
       samples: measurements.length,
       concurrency: 1,
+      p50Milliseconds: p50,
       p95Milliseconds: p95,
     });
     expect(p95).toBeLessThan(2_000);

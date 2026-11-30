@@ -14,6 +14,9 @@ import { createPrismaAuthRepository } from "../modules/auth/auth.repository.js";
 import type { AuthRepository } from "../modules/auth/auth.repository.js";
 import { createAuthRouter } from "../modules/auth/auth.routes.js";
 import { AuthService } from "../modules/auth/auth.service.js";
+import { PrismaCustomerRepository } from "../modules/customers/customers.repository.js";
+import { createCustomersRouter } from "../modules/customers/customers.routes.js";
+import { CustomerService } from "../modules/customers/customers.service.js";
 import { PrismaErpSyncRepository } from "../modules/erp-sync/erp-sync.repository.js";
 import { createErpSyncRouter } from "../modules/erp-sync/erp-sync.routes.js";
 import type { SyncStatusRepository } from "../modules/erp-sync/erp-sync.status.js";
@@ -23,7 +26,10 @@ import { createProductsRouter } from "../modules/products/products.routes.js";
 import type { Environment } from "../shared/config/env.js";
 import type { Database } from "../shared/database/create-database.js";
 import { createOpenApiDocument } from "../shared/http/openapi.js";
-import { notFoundHandler, problemHandler } from "../shared/http/problem.js";
+import {
+  createProblemHandler,
+  notFoundHandler,
+} from "../shared/http/problem.js";
 import { requireAuth } from "../shared/http/require-auth.js";
 import { createLogger } from "../shared/logging/logger.js";
 
@@ -36,7 +42,7 @@ interface CreateAppOptions {
   syncStatusRepository?: SyncStatusRepository;
   /** Overrides the Prisma repository behind `GET /products`, for tests. */
   productRepository?: ProductRepository;
-  /** Overrides the clock used for session expiry, for tests. */
+  /** Overrides the clock used for session expiry and credit evaluation, for tests. */
   now?: () => Date;
   /** Overrides the log destination, for tests that inspect log output. */
   logDestination?: DestinationStream;
@@ -59,31 +65,65 @@ export function createApp({
     ...(now && { now }),
   });
   const authenticated = requireAuth((token) => authService.authenticate(token));
+  const customerLogs = new WeakMap<
+    IncomingMessage,
+    { path: string; requestId: string }
+  >();
 
   app.disable("x-powered-by");
   // A hop count, never `true`: only the configured proxies are trusted, so a
   // client cannot pick its own IP through X-Forwarded-For.
   app.set("trust proxy", environment.TRUST_PROXY);
   app.use(helmet());
+  app.use((request, _response, next) => {
+    if (/^\/customers\/?$/i.test(request.path)) {
+      customerLogs.set(request, {
+        path: "/customers",
+        requestId: randomUUID(),
+      });
+    } else if (/^\/customers\//i.test(request.path)) {
+      customerLogs.set(request, {
+        path: "/customers/:code",
+        requestId: randomUUID(),
+      });
+    }
+    next();
+  });
   app.use(
     pinoHttp({
       logger,
       genReqId: (request, response) => {
         const requestId =
-          request.headers["x-request-id"]?.toString() ?? randomUUID();
+          customerLogs.get(request)?.requestId ??
+          request.headers["x-request-id"]?.toString() ??
+          randomUUID();
         response.setHeader("x-request-id", requestId);
         return requestId;
       },
       serializers: {
-        req: (request: IncomingMessage & { id?: unknown }) => ({
+        req: (request: {
+          id?: unknown;
+          method?: string;
+          url?: string;
+          raw: IncomingMessage;
+        }) => ({
           id: request.id,
           method: request.method,
-          url: request.url,
+          url: customerLogs.get(request.raw)?.path ?? request.url,
         }),
         res: (response: ServerResponse) => ({
           statusCode: response.statusCode,
         }),
       },
+      customErrorObject: (
+        request,
+        response,
+        _error,
+        value: { res: ServerResponse; err: Error; responseTime: number },
+      ) =>
+        customerLogs.has(request)
+          ? { res: response, responseTime: value.responseTime }
+          : value,
     }),
   );
   app.use(
@@ -140,9 +180,22 @@ export function createApp({
       requireAuth: authenticated,
     }),
   );
+  app.use(
+    "/customers",
+    createCustomersRouter({
+      service: new CustomerService(new PrismaCustomerRepository(database)),
+      requireAuth: authenticated,
+      now: now ?? (() => new Date()),
+    }),
+  );
 
   app.use(notFoundHandler);
-  app.use(problemHandler);
+  app.use(
+    createProblemHandler((request) => {
+      const customerLog = customerLogs.get(request);
+      return customerLog && `urn:uuid:${customerLog.requestId}`;
+    }),
+  );
 
   return app;
 }

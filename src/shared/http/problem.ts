@@ -1,4 +1,4 @@
-import type { ErrorRequestHandler, RequestHandler } from "express";
+import type { ErrorRequestHandler, Request, RequestHandler } from "express";
 import { ZodError } from "zod";
 
 export class HttpProblem extends Error {
@@ -24,54 +24,58 @@ export const notFoundHandler: RequestHandler = (request, _response, next) => {
   );
 };
 
-export const problemHandler: ErrorRequestHandler = (
-  error: unknown,
-  request,
-  response,
-  _next,
-) => {
-  if (error instanceof ZodError) {
+export function createProblemHandler(
+  privateInstance?: (request: Request) => string | undefined,
+): ErrorRequestHandler {
+  return (error: unknown, request, response, _next) => {
+    const safeInstance = privateInstance?.(request);
+    const instance = safeInstance ?? request.originalUrl;
+    if (error instanceof ZodError) {
+      response
+        .status(400)
+        .type("application/problem+json")
+        .json({
+          type: "https://node-boilerplate.dev/problems/validation-error",
+          title: "Validation Error",
+          status: 400,
+          detail: "The request did not satisfy the expected contract.",
+          instance,
+          requestId: request.id,
+          errors: error.issues.map((issue) => ({
+            path: issue.path.join("."),
+            message: issue.message,
+          })),
+        });
+      return;
+    }
+
+    const problem =
+      error instanceof HttpProblem
+        ? error
+        : new HttpProblem(
+            500,
+            "Internal Server Error",
+            "An unexpected error occurred.",
+          );
+
+    if (!(error instanceof HttpProblem)) {
+      if (safeInstance) request.log.error("Unhandled request error");
+      else request.log.error({ err: error }, "Unhandled request error");
+    }
+
     response
-      .status(400)
+      .status(problem.status)
       .type("application/problem+json")
       .json({
-        type: "https://node-boilerplate.dev/problems/validation-error",
-        title: "Validation Error",
-        status: 400,
-        detail: "The request did not satisfy the expected contract.",
-        instance: request.originalUrl,
+        type: problem.type,
+        title: problem.title,
+        status: problem.status,
+        detail: problem.message,
+        instance,
         requestId: request.id,
-        errors: error.issues.map((issue) => ({
-          path: issue.path.join("."),
-          message: issue.message,
-        })),
+        ...problem.extensions,
       });
-    return;
-  }
+  };
+}
 
-  const problem =
-    error instanceof HttpProblem
-      ? error
-      : new HttpProblem(
-          500,
-          "Internal Server Error",
-          "An unexpected error occurred.",
-        );
-
-  if (!(error instanceof HttpProblem)) {
-    request.log.error({ err: error }, "Unhandled request error");
-  }
-
-  response
-    .status(problem.status)
-    .type("application/problem+json")
-    .json({
-      type: problem.type,
-      title: problem.title,
-      status: problem.status,
-      detail: problem.message,
-      instance: request.originalUrl,
-      requestId: request.id,
-      ...problem.extensions,
-    });
-};
+export const problemHandler: ErrorRequestHandler = createProblemHandler();

@@ -46,11 +46,11 @@
 
 - [x] 3.1 Implement the pure credit calculation and portfolio policy with the
       minimum behavior covered by Red.
-- [ ] 3.2 Implement read-only customer projections, portfolio filtering, search,
+- [x] 3.2 Implement read-only customer projections, portfolio filtering, search,
       and batched credit reads using the existing Prisma client.
-- [ ] 3.3 Wire the routes through app composition with bearer and role guards,
+- [x] 3.3 Wire the routes through app composition with bearer and role guards,
       Zod inputs and outputs, safe Problem Details, and sanitized logging.
-- [ ] 3.4 Register the schemas and regenerate OpenAPI. Run the targeted tests
+- [x] 3.4 Register the schemas and regenerate OpenAPI. Run the targeted tests
       and record the passing output. Explain the Refactor scope in Brazilian
       Portuguese and wait for explicit approval.
 
