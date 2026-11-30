@@ -14,6 +14,7 @@ import type {
   AuthRepository,
   StoredSession,
 } from "../modules/auth/auth.repository.js";
+import type { CustomerRepository } from "../modules/customers/customers.repository.js";
 import type { Database } from "../shared/database/create-database.js";
 import type { Role } from "../shared/database/generated/enums.js";
 import { createApp } from "./create-app.js";
@@ -45,10 +46,12 @@ const customerPath = (code: string) => `/customers/${encodeURIComponent(code)}`;
 const token = (actor: string) => `customer-session-${actor}`;
 
 function setup({
+  customerRepository,
   readError,
   invalidOutput,
   log = false,
 }: {
+  customerRepository?: CustomerRepository;
   readError?: Error;
   invalidOutput?: boolean;
   log?: boolean;
@@ -145,6 +148,7 @@ function setup({
   const app = createApp({
     database,
     authRepository,
+    ...(customerRepository && { customerRepository }),
     now: evaluationTime,
     environment: {
       ...customerTestEnvironment(),
@@ -351,6 +355,111 @@ describe("F04 / US-004 / RN-01 / RN-08 / RN-13 customer detail", () => {
       .get(customerPath("  "))
       .expect(400)
       .expect("Content-Type", /application\/problem\+json/);
+  });
+});
+
+describe("F04 / US-004 customer review regressions", () => {
+  const portalId = "A55D25A1-9D19-4352-AB3D-7E2935464AD2";
+  const uuidV4 =
+    /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+  const searchTerm = "private-search-term";
+  const code = customers.other.code;
+
+  it.each([
+    { kind: "valid", supplied: portalId },
+    { kind: "invalid", supplied: "invalid-private-request-id" },
+    { kind: "absent", supplied: undefined },
+  ])(
+    "correlates customer requests with a $kind portal ID",
+    async ({ kind, supplied }) => {
+      const { get, logs } = setup({ log: true });
+      const search = get(`/customers?q=${customers.own.cnpj}`);
+      const detail = get(`${customerPath(code)}?q=${searchTerm}`);
+      if (supplied !== undefined) {
+        search.set("x-request-id", supplied);
+        detail.set("x-request-id", supplied);
+      }
+
+      const success = await search.expect(200);
+      const denied = await detail.expect(403);
+      const searchId = success.headers["x-request-id"];
+      const detailId = denied.headers["x-request-id"];
+      expect(searchId).toMatch(uuidV4);
+      expect(detailId).toMatch(uuidV4);
+      if (kind === "valid") {
+        expect([searchId, detailId]).toEqual([supplied, supplied]);
+      } else {
+        expect(searchId).not.toBe(detailId);
+      }
+      expect(denied.body.instance).toBe(`urn:uuid:${detailId}`);
+
+      const entries = logs()
+        .trim()
+        .split("\n")
+        .map((line) => JSON.parse(line));
+      expect(entries).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            req: { id: searchId, method: "GET", url: "/customers" },
+            res: { statusCode: 200 },
+          }),
+          expect.objectContaining({
+            req: { id: detailId, method: "GET", url: "/customers/:code" },
+            res: { statusCode: 403 },
+          }),
+        ]),
+      );
+      for (const sensitive of [
+        customers.own.cnpj,
+        code,
+        encodeURIComponent(code),
+        searchTerm,
+        token("seller"),
+      ]) {
+        expect(logs()).not.toContain(sensitive);
+      }
+      if (kind === "invalid" && supplied !== undefined) {
+        expect(logs()).not.toContain(supplied);
+        expect(denied.text).not.toContain(supplied);
+      }
+    },
+  );
+
+  it("uses the injected customer repository for RN-08 search and detail", async () => {
+    const customer = { ...customers.own, code: "INJECTED-ONLY" };
+    const list = vi.fn().mockResolvedValue([customer]);
+    const findByCode = vi.fn().mockResolvedValue(customer);
+    const listUnpaid = vi.fn().mockResolvedValue([]);
+    const customerRepository: CustomerRepository = {
+      readSnapshot: (read) => read({ list, findByCode, listUnpaid }),
+    };
+    const { get, listed, found, titles } = setup({ customerRepository });
+
+    const search = await get("/customers?q=INJECTED-ONLY").expect(200);
+    const detail = await get(customerPath(customer.code));
+    expect(list).toHaveBeenCalledExactlyOnceWith("V01");
+    expect(findByCode).toHaveBeenCalledExactlyOnceWith(customer.code);
+    expect(search.body).toEqual({
+      items: [
+        {
+          ...ownItem,
+          code: customer.code,
+          availableLimitCents: customer.creditLimitCents,
+        },
+      ],
+    });
+    expect(detail.status).toBe(200);
+    expect(detail.body).toMatchObject({
+      code: customer.code,
+      availableLimitCents: customer.creditLimitCents,
+    });
+    expect(listUnpaid.mock.calls).toEqual([
+      [[customer.code]],
+      [[customer.code]],
+    ]);
+    for (const delegate of [listed, found, titles]) {
+      expect(delegate).not.toHaveBeenCalled();
+    }
   });
 });
 
