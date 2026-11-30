@@ -80,6 +80,22 @@ Docker Linux test mode. Each of the three roles exercised no query, name, code,
 and CNPJ. The run used 12 warmups and 120 measured calls, concurrency one, and
 nearest-rank percentiles.
 
+### Manual validation
+
+Eduardo Feliciano reported the following checks on Fedora Linux using Docker,
+PostgreSQL, Prisma Studio, and Thunder Client.
+
+| Check                      | Reported result                                                                   |
+| -------------------------- | --------------------------------------------------------------------------------- |
+| Authentication             | Authenticated requests accessed the customer endpoints.                           |
+| Customer list and detail   | Both endpoints returned customer data within the caller's access scope.           |
+| Search                     | Searches found customers by name, code, and CNPJ.                                 |
+| Normalization              | Name and code searches handled case and accents. CNPJ search handled punctuation. |
+| Available credit           | The available limit matched the credit limit minus unpaid receivables.            |
+| Seller portfolio           | Sellers saw only customers from their own portfolio.                              |
+| Cross-portfolio detail     | A seller requesting another portfolio's customer received HTTP 403.               |
+| Manager and finance access | Both roles could consult customers across portfolios.                             |
+
 ## Related artifacts
 
 - [Proposal](../../openspec/changes/f04-customer-credit-api/proposal.md)
