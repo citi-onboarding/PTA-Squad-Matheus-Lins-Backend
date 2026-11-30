@@ -22,6 +22,11 @@ repository applies the portfolio constraint before scanning candidates and
 reads matching unpaid titles in one batch. A repeatable read snapshot keeps
 customer and receivable data consistent within a request.
 
+PR #11 review found that customer logging discarded the portal request ID and
+that app composition always constructed the Prisma customer repository. The
+customer middleware now validates the incoming ID with Zod before logging.
+`createApp` accepts a `CustomerRepository` override and defaults to Prisma.
+
 ## Resulting behavior
 
 | Endpoint                | Contract                                                                                                                                                                                                                                                                                                                                                                                                              |
@@ -32,6 +37,7 @@ customer and receivable data consistent within a request.
 - Seller access requires an exact match to a nonblank seller code from the authenticated session. Managers and finance have global access.
 - Money fields are integer BRL cents. Paid titles do not affect credit. Available credit can be negative.
 - Problem Details uses 400 for blank or repeated search terms and blank detail codes, 401 for invalid sessions, 403 for denied access, 404 for an unknown detail code, and 500 for unexpected failures. Customer errors use a request identifier in place of the raw URL.
+- Customer routes retain a valid `x-request-id` and generate a UUID when it is absent or invalid. The request log, response header, and Problem Details use that same ID. Logs use the route template and omit raw query values, customer data, and credentials.
 
 ## Impact
 
@@ -96,8 +102,42 @@ PostgreSQL, Prisma Studio, and Thunder Client.
 | Cross-portfolio detail     | A seller requesting another portfolio's customer received HTTP 403.               |
 | Manager and finance access | Both roles could consult customers across portfolios.                             |
 
+### PR #11 review validation
+
+The review correction cycle ran on Fedora Linux 44 with Node.js 22.23.1,
+Docker 29.10.1, and disposable PostgreSQL 17 databases. The live ERP suite
+was disabled.
+
+- Red and Green used `pnpm exec vitest run src/app/customers.test.ts -t 'customer review regressions'`.
+  Red reported 2 failed and 2 passed. The valid UUID was replaced and the
+  injected repository received zero calls. Green reported 4 passed.
+- Refactor review kept the implementation as written. The UUID selection is
+  scoped to customer routes, existing log sanitizers still apply, and the
+  dependency override follows the other app repositories. The command
+  `pnpm exec vitest run src/app/customers.test.ts src/app/create-app.test.ts`
+  reported 46 passing HTTP tests.
+
+| Command                                                                                                                                                                             | Result                                                                                                                                                                                |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm format:check`                                                                                                                                                                 | All matched files use Prettier code style.                                                                                                                                            |
+| `pnpm verify`                                                                                                                                                                       | Typecheck, lint, 268 main tests in 23 files, 3 architecture tests, 9 strict OpenSpec items, OpenAPI, and skill checks passed. The main suite gained 4 tests from the baseline of 264. |
+| `pnpm build`                                                                                                                                                                        | Typecheck and production TypeScript compilation passed.                                                                                                                               |
+| `pnpm test:coverage`                                                                                                                                                                | 268 tests passed and shared line coverage was 98.01%.                                                                                                                                 |
+| `pnpm test:coverage --coverage.include=src/modules/customers/**/*.ts --coverage.reporter=text`                                                                                      | Customer module line coverage was 98.71% (77/78), equal to baseline.                                                                                                                  |
+| `pnpm test:integration`                                                                                                                                                             | 81 passed, equal to baseline. The 11 live ERP tests were skipped.                                                                                                                     |
+| `pnpm test:container`                                                                                                                                                               | Production container smoke test passed after applying the four existing migrations to an isolated PostgreSQL instance.                                                                |
+| `pnpm openapi:check`                                                                                                                                                                | The checked-in contract matched the executable schemas.                                                                                                                               |
+| `pnpm exec openspec validate f04-customer-credit-api --strict --no-interactive`                                                                                                     | The change passed strict validation.                                                                                                                                                  |
+| `pnpm exec vitest run --config vitest.integration.config.ts src/app/customers.integration.test.ts -t 'meets the authenticated search p95 target' --reporter=verbose --silent=false` | 1 benchmark passed. Search p50 was 16.15 ms and p95 was 30.32 ms, 0.64 ms above the 29.68 ms baseline and below the 2,000 ms target.                                                  |
+
+The benchmark reused 120 customers, 468 receivables, 12 warmups, and 120
+measured requests at concurrency one. The prior baseline ran under Node.js
+22.23.2 in Docker Linux. The new measurement ran on the Fedora host against
+PostgreSQL in Docker.
+
 ## Related artifacts
 
+- [PR #11](https://github.com/citi-onboarding/PTA-Squad-Matheus-Lins-Backend/pull/11)
 - [Proposal](../../openspec/changes/f04-customer-credit-api/proposal.md)
 - [Design](../../openspec/changes/f04-customer-credit-api/design.md)
 - [Credit specification](../../openspec/changes/f04-customer-credit-api/specs/customer-credit/spec.md)
@@ -146,6 +186,10 @@ curl -i -H "Authorization: Bearer $TOKEN" "$BASE_URL/customers/CLI-%C3%8102"
    CNPJ, customer code, search term, and token are absent from the log.
 
 ## Implementation notes
+
+Additional ADR for the review corrections: Not applicable. The changes
+restore existing request correlation and extend the existing dependency
+injection pattern locally, with the same database adapter and business rules.
 
 ADR 0008 records the durable credit and authorization invariants because
 they affect future order consumers. The local candidate scan is bounded by
