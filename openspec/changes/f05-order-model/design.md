@@ -82,7 +82,7 @@ errors anyway.
 
 `src/modules/products/` holds `products.schemas.ts` (query and response schemas,
 registered in `openApiRegistry`), `products.repository.ts` (a
-`ProductRepository` interface with `searchActive(term)` and a Prisma
+`ProductRepository` interface with `searchActive(term?)` and a Prisma
 implementation), and `products.routes.ts` (`createProductsRouter({ repository,
 requireAuth })`). `createApp` mounts it at `/products` and accepts an optional
 `productRepository` override, like `syncStatusRepository`.
@@ -90,11 +90,14 @@ requireAuth })`). `createApp` mounts it at `/products` and accepts an optional
 - The route calls the repository directly: the search has no business rule
   beyond the query, so a service would only forward the call. A use case is added
   when the order tasks need one.
-- Rejected: a `GET /products/:code` or listing without `q` — not required.
+- Without `q`, the route lists every active product (the task makes `q`
+  optional); about 60 products, so no pagination yet.
+- Rejected: a `GET /products/:code` — not required.
 
 ### Search with Prisma `contains` in insensitive mode
 
-The Prisma repository runs `findMany` with `active: true`, `OR` of
+The Prisma repository runs `findMany` with `active: true` and, only when a term
+is given, an `OR` of
 `code` and `description` `contains: term, mode: "insensitive"` (`ILIKE`), ordered
 by `description` then `code`, selecting only the four fields. Prisma passes
 `contains` to `ILIKE` without escaping (confirmed by the integration test during
@@ -120,7 +123,8 @@ is a plain property and stays as is.
 
 ### Errors and OpenAPI
 
-The query schema trims `q` and requires 1 to 100 characters; a `ZodError` becomes
+The query schema makes `q` optional; when present, it trims `q` and requires 1
+to 100 characters; a `ZodError` becomes
 400 Problem Details through `problemHandler`, and a missing session becomes 401
 through `requireAuth`. The response is parsed with its schema before it is sent.
 The path is registered with `bearerAuth` security and 200, 400, and 401

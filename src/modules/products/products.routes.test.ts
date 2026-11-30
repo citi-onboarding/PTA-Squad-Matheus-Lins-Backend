@@ -20,11 +20,11 @@ const TOKENS: Record<string, Role> = {
 
 /** Returns its products for any term and records the terms it received. */
 class InMemoryProductRepository implements ProductRepository {
-  readonly terms: string[] = [];
+  readonly terms: (string | undefined)[] = [];
 
   constructor(private readonly products: CatalogProduct[] = []) {}
 
-  searchActive(term: string): Promise<CatalogProduct[]> {
+  searchActive(term?: string): Promise<CatalogProduct[]> {
     this.terms.push(term);
     return Promise.resolve(this.products);
   }
@@ -91,8 +91,16 @@ describe("F05 / US-005 GET /products", () => {
     },
   );
 
+  it("lists every active product without q", async () => {
+    const { app, repository } = setup();
+
+    const response = await search(app, "").expect(200);
+
+    expect(repository.terms).toEqual([undefined]);
+    expect(response.body).toEqual({ items: [cable] });
+  });
+
   it.each([
-    ["without q", ""],
     ["with an empty q", "?q="],
     ["with a q of only spaces", "?q=%20%20%20"],
     ["with a q of 101 characters", `?q=${"a".repeat(101)}`],

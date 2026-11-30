@@ -20,6 +20,12 @@ async function codesFor(term: string): Promise<string[]> {
   return products.map(({ code }) => code);
 }
 
+/** Byte order, like the `postgres:17-alpine` default collation used here. */
+function compare(a: string, b: string): number {
+  if (a === b) return 0;
+  return a < b ? -1 : 1;
+}
+
 const catalog = [
   { code: "P-CAB-01", description: "Cabo flexível 2,5mm", active: true },
   { code: "P-CAB-02", description: "CABO PP 3x1,5", active: true },
@@ -58,6 +64,20 @@ afterAll(async () => {
 });
 
 describe("F05 / US-005 product search against PostgreSQL", () => {
+  it("lists every active product, by description then code, without a term", async () => {
+    const products = await repository().searchActive();
+
+    expect(products.map(({ code }) => code)).toEqual(
+      catalog
+        .filter(({ active }) => active)
+        .sort(
+          (a, b) =>
+            compare(a.description, b.description) || compare(a.code, b.code),
+        )
+        .map(({ code }) => code),
+    );
+  });
+
   it("returns only active products (RN-04)", async () => {
     expect((await codesFor("cabo")).sort()).toEqual(["P-CAB-01", "P-CAB-02"]);
   });

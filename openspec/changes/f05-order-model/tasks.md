@@ -31,3 +31,11 @@
 - [x] 5.4 Write ADR 0007 (order data model) from `docs/templates/adr.md` and add it to the index
 - [x] 5.5 Write `docs/changes/f05-order-model.md` from `docs/templates/change.md` and add it to the index
 - [ ] 5.6 Prepare the pull request with `citi-prepare-pr`
+
+## 6. Review fix: optional search term
+
+- [x] 6.1 Make `q` optional in the task, proposal, design, and `product-catalog` spec, as the task card states: without `q`, every active product is listed; `q=` or a blank `q` still returns 400
+- [x] 6.2 Red: a route test for `GET /products` without `q` (200, repository called without a term) and a repository integration test for `searchActive()` without a term (only active, by description then code); both fail for the expected reason
+- [x] 6.3 Green: `q` optional in `products.schemas.ts`, `searchActive(term?)` in `products.repository.ts`, and `openapi.json` regenerated
+- [x] 6.4 Refactor: none needed beyond extracting the term filter into `matching(term)` during Green
+- [x] 6.5 Run `pnpm format:check`, `pnpm verify`, `pnpm test:coverage`, `pnpm test:integration`, and `pnpm build`

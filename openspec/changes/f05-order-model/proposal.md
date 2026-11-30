@@ -25,10 +25,10 @@ tables and this search first.
 - Orders, items, and history are never deleted in cascade, and records an order
   points to cannot be deleted while it exists.
 - Add `GET /products?q=` for any signed-in user: active products only (RN-04),
-  matched by a case-insensitive part of the code or the description, ordered by
+  all of them without `q`, or matched by a case-insensitive part of the code or the description, ordered by
   description and then code, returning code, description, unit, and list price
   in cents inside `items`. Responds 401 without a session and 400 when `q` is
-  missing, blank, or longer than 100 characters.
+  present but blank, or longer than 100 characters.
 - Validate the query and the response with Zod and regenerate `openapi.json`.
 
 ### Non-goals

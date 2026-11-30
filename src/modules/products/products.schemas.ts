@@ -2,9 +2,9 @@ import { openApiRegistry } from "../../shared/http/openapi.js";
 import { z } from "../../shared/http/openapi-zod.js";
 
 export const productSearchQuerySchema = z.object({
-  q: z.string().trim().min(1).max(100).openapi({
+  q: z.string().trim().min(1).max(100).optional().openapi({
     description:
-      "Part of the product code or description, any letter case; accents are compared as written.",
+      "Part of the product code or description, any letter case; accents are compared as written. Without it, every active product is returned.",
     example: "cabo",
   }),
 });
@@ -32,7 +32,7 @@ openApiRegistry.registerPath({
   tags: ["products"],
   summary: "Search active products",
   description:
-    "Active products whose code or description contains `q`, ordered by description and then code (US-005, RN-04). Any signed-in role.",
+    "Active products, all of them without `q` or those whose code or description contains `q`, ordered by description and then code (US-005, RN-04). Any signed-in role.",
   security: [{ bearerAuth: [] }],
   request: { query: productSearchQuerySchema },
   responses: {
@@ -41,7 +41,7 @@ openApiRegistry.registerPath({
       content: { "application/json": { schema: productSearchResultSchema } },
     },
     400: {
-      description: "`q` is missing, blank, or longer than 100 characters",
+      description: "`q` is present but blank, or longer than 100 characters",
     },
     401: { description: "Missing, unknown, revoked, or expired token" },
   },

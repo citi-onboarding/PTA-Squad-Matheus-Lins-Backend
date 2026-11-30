@@ -9,23 +9,19 @@ export interface CatalogProduct {
 }
 
 export interface ProductRepository {
-  /** Active products whose code or description contains `term`, any letter case. */
-  searchActive(term: string): Promise<CatalogProduct[]>;
+  /**
+   * Every active product, or, with `term`, the active products whose code or
+   * description contains it in any letter case.
+   */
+  searchActive(term?: string): Promise<CatalogProduct[]>;
 }
 
 export class PrismaProductRepository implements ProductRepository {
   constructor(private readonly database: Database) {}
 
-  searchActive(term: string): Promise<CatalogProduct[]> {
-    // Prisma sends `contains` to ILIKE as is, so `%`, `_`, and the escape
-    // character itself must be escaped to match literally.
-    const literal = term.replace(/[\\%_]/g, "\\$&");
-    const contains = { contains: literal, mode: "insensitive" as const };
+  searchActive(term?: string): Promise<CatalogProduct[]> {
     return this.database.product.findMany({
-      where: {
-        active: true,
-        OR: [{ code: contains }, { description: contains }],
-      },
+      where: { active: true, ...(term === undefined ? {} : matching(term)) },
       orderBy: [{ description: "asc" }, { code: "asc" }],
       select: {
         code: true,
@@ -35,4 +31,13 @@ export class PrismaProductRepository implements ProductRepository {
       },
     });
   }
+}
+
+/** Code or description contains `term`, any letter case. */
+function matching(term: string) {
+  // Prisma sends `contains` to ILIKE as is, so `%`, `_`, and the escape
+  // character itself must be escaped to match literally.
+  const literal = term.replace(/[\\%_]/g, "\\$&");
+  const contains = { contains: literal, mode: "insensitive" as const };
+  return { OR: [{ code: contains }, { description: contains }] };
 }

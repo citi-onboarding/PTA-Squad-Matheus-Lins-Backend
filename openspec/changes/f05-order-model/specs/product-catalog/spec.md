@@ -6,7 +6,12 @@ Let a signed-in user search the active products synchronized from the ERP, with 
 
 ### Requirement: Search active products
 
-The API SHALL expose `GET /products?q=` returning `200` with `{ "items": [...] }`, where each item has exactly `code`, `description`, `unit`, and `listPriceCents` (integer cents). It SHALL return only products marked active (RN-04), whose code or description contains `q` regardless of letter case; accented letters SHALL be compared as written. Items SHALL be ordered by description ascending and then by code ascending. The response SHALL come from the portal database, never from a call to the ERP (RN-14, RN-15). There SHALL be no pagination.
+The API SHALL expose `GET /products` with an optional `q` query parameter, returning `200` with `{ "items": [...] }`, where each item has exactly `code`, `description`, `unit`, and `listPriceCents` (integer cents). It SHALL return only products marked active (RN-04). Without `q`, it SHALL return every active product; with `q`, only the active products whose code or description contains `q` regardless of letter case; accented letters SHALL be compared as written. Items SHALL be ordered by description ascending and then by code ascending. The response SHALL come from the portal database, never from a call to the ERP (RN-14, RN-15). There SHALL be no pagination.
+
+#### Scenario: List every active product without a term
+
+- **WHEN** a signed-in user calls `GET /products` without `q`, and there are active and inactive products
+- **THEN** the response is `200` with every active product, ordered by description and then code, and no inactive product
 
 #### Scenario: Return only active products
 
@@ -64,11 +69,11 @@ The API SHALL answer `GET /products` with `401` Problem Details when the request
 
 ### Requirement: Validate the search term
 
-The API SHALL trim `q` and answer `400` Problem Details when `q` is missing, empty, made only of spaces, or longer than 100 characters after trimming. A term with surrounding spaces SHALL search with the trimmed value.
+`q` is optional. When `q` is present, the API SHALL trim it and answer `400` Problem Details when it is empty, made only of spaces, or longer than 100 characters after trimming. A term with surrounding spaces SHALL search with the trimmed value.
 
-#### Scenario: Reject a missing or blank term
+#### Scenario: Reject an empty or blank term
 
-- **WHEN** a signed-in user calls `GET /products` without `q`, with `q=`, or with `q` made only of spaces
+- **WHEN** a signed-in user calls `GET /products` with `q=` or with `q` made only of spaces
 - **THEN** the response is `400` Problem Details
 
 #### Scenario: Reject a term that is too long

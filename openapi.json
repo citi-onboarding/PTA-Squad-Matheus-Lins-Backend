@@ -367,7 +367,7 @@
           "products"
         ],
         "summary": "Search active products",
-        "description": "Active products whose code or description contains `q`, ordered by description and then code (US-005, RN-04). Any signed-in role.",
+        "description": "Active products, all of them without `q` or those whose code or description contains `q`, ordered by description and then code (US-005, RN-04). Any signed-in role.",
         "security": [
           {
             "bearerAuth": []
@@ -379,11 +379,11 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 100,
-              "description": "Part of the product code or description, any letter case; accents are compared as written.",
+              "description": "Part of the product code or description, any letter case; accents are compared as written. Without it, every active product is returned.",
               "example": "cabo"
             },
-            "required": true,
-            "description": "Part of the product code or description, any letter case; accents are compared as written.",
+            "required": false,
+            "description": "Part of the product code or description, any letter case; accents are compared as written. Without it, every active product is returned.",
             "name": "q",
             "in": "query"
           }
@@ -400,7 +400,7 @@
             }
           },
           "400": {
-            "description": "`q` is missing, blank, or longer than 100 characters"
+            "description": "`q` is present but blank, or longer than 100 characters"
           },
           "401": {
             "description": "Missing, unknown, revoked, or expired token"

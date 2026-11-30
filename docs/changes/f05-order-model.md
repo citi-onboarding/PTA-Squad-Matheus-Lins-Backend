@@ -46,11 +46,12 @@ US-005). Every later order task builds on these tables and this search.
 
 - `GET /products?q=<term>` with a valid session (any role) returns `200` with
   `{ items: [{ code, description, unit, listPriceCents }] }`: active products
-  only (RN-04), whose code or description contains the trimmed term in any letter
-  case, ordered by description and then code. Accents are compared as written,
+  only (RN-04), ordered by description and then code. `q` is optional: without
+  it, every active product is returned; with it, only those whose code or
+  description contains the trimmed term in any letter case. Accents are compared as written,
   and `%`, `_`, and `\` match literally. No pagination.
 - `401` Problem Details without a valid session; `400` Problem Details when `q`
-  is missing, blank, or longer than 100 characters.
+  is present but blank, or longer than 100 characters.
 - The search reads only the portal database, never the ERP (RN-14, RN-15); the
   price is the last synchronized list price.
 - A new order defaults to `DRAFT`, `PORTAL`, and total 0. The database rejects a
@@ -77,16 +78,20 @@ US-005). Every later order task builds on these tables and this search.
 
 ## Validations executed
 
-| Command                                                                                                      | Result                                                                                                        |
-| ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------- |
-| `pnpm format:check`                                                                                          | Passed                                                                                                        |
-| `pnpm verify` (typecheck, lint, unit tests, architecture, `openspec validate --all --strict`, OpenAPI check) | Passed; 8 of 8 OpenSpec items valid, including f05-order-model                                                |
-| `pnpm test:coverage`                                                                                         | 209 tests passed; 97.75% statements                                                                           |
-| `pnpm test:integration`                                                                                      | 6 files, 81 tests passed                                                                                      |
-| `pnpm build`                                                                                                 | Passed                                                                                                        |
-| `pnpm test:container`                                                                                        | Passed; the image applies the four migrations, including `20261129203149_order_model`                         |
-| Manual call on the running API (disposable Postgres, `pnpm sync:erp`, `pnpm db:seed`)                        | No token 401; `q=cabo` 200 with active cables; blank and missing `q` 400; no match 200 with `{ "items": [] }` |
-| `openspec validate f05-order-model --strict`                                                                 | Valid                                                                                                         |
+| Command                                                                                                      | Result                                                                                            |
+| ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------- |
+| `pnpm format:check`                                                                                          | Passed                                                                                            |
+| `pnpm verify` (typecheck, lint, unit tests, architecture, `openspec validate --all --strict`, OpenAPI check) | Passed; 8 of 8 OpenSpec items valid, including f05-order-model                                    |
+| `pnpm test:coverage`                                                                                         | 209 tests passed; 97.75% statements                                                               |
+| `pnpm test:integration`                                                                                      | 6 files, 82 tests passed                                                                          |
+| `pnpm build`                                                                                                 | Passed                                                                                            |
+| `pnpm test:container`                                                                                        | Passed; the image applies the four migrations, including `20261129203149_order_model`             |
+| Manual call on the running API (disposable Postgres, `pnpm sync:erp`, `pnpm db:seed`)                        | No token 401; `q=cabo` 200 with active cables; blank `q` 400; no match 200 with `{ "items": [] }` |
+| `openspec validate f05-order-model --strict`                                                                 | Valid                                                                                             |
+
+After review, `q` became optional, as the task card states: `GET /products`
+without `q` returns every active product. The route test and the repository
+integration test cover it; the manual call above predates the fix.
 
 ## Related artifacts
 
