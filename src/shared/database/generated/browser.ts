@@ -47,3 +47,18 @@ export type Receivable = Prisma.ReceivableModel
  * 
  */
 export type SyncRun = Prisma.SyncRunModel
+/**
+ * Model Order
+ * 
+ */
+export type Order = Prisma.OrderModel
+/**
+ * Model OrderItem
+ * 
+ */
+export type OrderItem = Prisma.OrderItemModel
+/**
+ * Model OrderStatusHistory
+ * 
+ */
+export type OrderStatusHistory = Prisma.OrderStatusHistoryModel

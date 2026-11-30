@@ -14,10 +14,15 @@ export function validate(schemas: RequestSchemas): RequestHandler {
       request.params = schemas.params.parse(
         request.params,
       ) as typeof request.params;
+    // Express 5 exposes `query` through a getter without a setter, so the
+    // parsed value is defined on the request instead of assigned.
     if (schemas.query)
-      request.query = schemas.query.parse(
-        request.query,
-      ) as typeof request.query;
+      Object.defineProperty(request, "query", {
+        value: schemas.query.parse(request.query),
+        writable: true,
+        enumerable: true,
+        configurable: true,
+      });
     next();
   };
 }

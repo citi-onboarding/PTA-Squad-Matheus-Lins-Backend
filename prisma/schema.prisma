@@ -42,15 +42,33 @@ enum SyncRunResult {
   FAILURE
 }
 
+enum OrderStatus {
+  DRAFT
+  CREDIT_BLOCKED
+  SUBMITTING
+  SENT_TO_ERP
+  SUBMIT_ERROR
+  AWAITING_FINANCE
+  APPROVED
+  REJECTED
+}
+
+enum OrderSource {
+  PORTAL
+  PDF
+}
+
 model User {
-  id           Int       @id @default(autoincrement())
+  id           Int                  @id @default(autoincrement())
   name         String
-  email        String    @unique
+  email        String               @unique
   passwordHash String
   role         Role
   sellerCode   String?
-  createdAt    DateTime  @default(now())
+  createdAt    DateTime             @default(now())
   sessions     Session[]
+  orders       Order[]
+  orderChanges OrderStatusHistory[]
 }
 
 model Session {
@@ -80,20 +98,22 @@ model Customer {
   erpUpdatedAt     DateTime
   syncedAt         DateTime       @updatedAt
   receivables      Receivable[]
+  orders           Order[]
 
   @@index([sellerCode])
 }
 
 model Product {
-  id             Int      @id @default(autoincrement())
-  code           String   @unique
+  id             Int         @id @default(autoincrement())
+  code           String      @unique
   description    String
   category       String
   unit           String
   listPriceCents Int
   active         Boolean
   erpUpdatedAt   DateTime
-  syncedAt       DateTime @updatedAt
+  syncedAt       DateTime    @updatedAt
+  orderItems     OrderItem[]
 }
 
 model Receivable {
@@ -126,4 +146,51 @@ model SyncRun {
   itemsRejected Int           @default(0)
   cursorAt      DateTime?
   error         String?
+}
+
+model Order {
+  id             Int                  @id @default(autoincrement())
+  customerCode   String
+  customer       Customer             @relation(fields: [customerCode], references: [code], onDelete: Restrict)
+  sellerUserId   Int
+  seller         User                 @relation(fields: [sellerUserId], references: [id], onDelete: Restrict)
+  status         OrderStatus          @default(DRAFT)
+  source         OrderSource          @default(PORTAL)
+  totalCents     Int                  @default(0)
+  erpOrderNumber Int?                 @unique
+  submissionKey  String?              @unique
+  createdAt      DateTime             @default(now())
+  updatedAt      DateTime             @updatedAt
+  items          OrderItem[]
+  history        OrderStatusHistory[]
+
+  @@index([customerCode])
+  @@index([sellerUserId])
+}
+
+model OrderItem {
+  id             Int     @id @default(autoincrement())
+  orderId        Int
+  order          Order   @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  productCode    String
+  product        Product @relation(fields: [productCode], references: [code], onDelete: Restrict)
+  quantity       Int
+  unitPriceCents Int
+  subtotalCents  Int
+
+  @@unique([orderId, productCode])
+}
+
+model OrderStatusHistory {
+  id      Int          @id @default(autoincrement())
+  orderId Int
+  order   Order        @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  from    OrderStatus?
+  to      OrderStatus
+  userId  Int?
+  user    User?        @relation(fields: [userId], references: [id], onDelete: Restrict)
+  note    String?
+  at      DateTime     @default(now())
+
+  @@index([orderId])
 }

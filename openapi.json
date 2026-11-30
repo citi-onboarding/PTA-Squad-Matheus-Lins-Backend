@@ -167,6 +167,44 @@
           "lastResult"
         ],
         "additionalProperties": false
+      },
+      "ProductSearchResult": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CatalogProduct"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "CatalogProduct": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "listPriceCents": {
+            "type": "integer",
+            "description": "ERP list price in integer cents, as last synchronized."
+          }
+        },
+        "required": [
+          "code",
+          "description",
+          "unit",
+          "listPriceCents"
+        ]
       }
     },
     "parameters": {}
@@ -316,6 +354,53 @@
                 }
               }
             }
+          },
+          "401": {
+            "description": "Missing, unknown, revoked, or expired token"
+          }
+        }
+      }
+    },
+    "/products": {
+      "get": {
+        "tags": [
+          "products"
+        ],
+        "summary": "Search active products",
+        "description": "Active products, all of them without `q` or those whose code or description contains `q`, ordered by description and then code (US-005, RN-04). Any signed-in role.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100,
+              "description": "Part of the product code or description, any letter case; accents are compared as written. Without it, every active product is returned.",
+              "example": "cabo"
+            },
+            "required": false,
+            "description": "Part of the product code or description, any letter case; accents are compared as written. Without it, every active product is returned.",
+            "name": "q",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Matching active products",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductSearchResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`q` is present but blank, or longer than 100 characters"
           },
           "401": {
             "description": "Missing, unknown, revoked, or expired token"

@@ -17,6 +17,9 @@ import { AuthService } from "../modules/auth/auth.service.js";
 import { PrismaErpSyncRepository } from "../modules/erp-sync/erp-sync.repository.js";
 import { createErpSyncRouter } from "../modules/erp-sync/erp-sync.routes.js";
 import type { SyncStatusRepository } from "../modules/erp-sync/erp-sync.status.js";
+import { PrismaProductRepository } from "../modules/products/products.repository.js";
+import type { ProductRepository } from "../modules/products/products.repository.js";
+import { createProductsRouter } from "../modules/products/products.routes.js";
 import type { Environment } from "../shared/config/env.js";
 import type { Database } from "../shared/database/create-database.js";
 import { createOpenApiDocument } from "../shared/http/openapi.js";
@@ -31,6 +34,8 @@ interface CreateAppOptions {
   authRepository?: AuthRepository;
   /** Overrides the Prisma repository behind `GET /sync/status`, for tests. */
   syncStatusRepository?: SyncStatusRepository;
+  /** Overrides the Prisma repository behind `GET /products`, for tests. */
+  productRepository?: ProductRepository;
   /** Overrides the clock used for session expiry, for tests. */
   now?: () => Date;
   /** Overrides the log destination, for tests that inspect log output. */
@@ -42,6 +47,7 @@ export function createApp({
   environment,
   authRepository = createPrismaAuthRepository(database),
   syncStatusRepository = new PrismaErpSyncRepository(database),
+  productRepository = new PrismaProductRepository(database),
   now,
   logDestination,
 }: CreateAppOptions): Express {
@@ -123,6 +129,14 @@ export function createApp({
     "/sync",
     createErpSyncRouter({
       repository: syncStatusRepository,
+      requireAuth: authenticated,
+    }),
+  );
+
+  app.use(
+    "/products",
+    createProductsRouter({
+      repository: productRepository,
       requireAuth: authenticated,
     }),
   );
