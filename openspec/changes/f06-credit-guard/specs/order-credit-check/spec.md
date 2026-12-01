@@ -32,10 +32,30 @@ Before deciding, the system MUST read the customer and that customer's receivabl
 - **WHEN** the ERP has an open receivable for the customer that is not stored yet and an order is checked
 - **THEN** the receivable is stored and its amount is subtracted from the available limit
 
+#### Scenario: Receivable paid since the last sync
+
+- **WHEN** a receivable of the customer is stored as OPEN, the ERP now returns it as PAID, and an order is checked
+- **THEN** the stored receivable becomes PAID and its amount is not subtracted from the available limit
+
 #### Scenario: Legacy receivables still count
 
 - **WHEN** the customer has an unpaid receivable from the legacy history and an order is checked
 - **THEN** its amount is subtracted from the available limit
+
+### Requirement: Newer stored ERP data wins over an older ERP answer
+
+When the customer or one of its receivables is already stored with an ERP update time later than the one in the ERP answer read by the check (for example, written by a scheduled sync that ran at the same time), the system MUST keep the stored data and MUST decide with it.
+
+#### Scenario: Customer stored with a newer status
+
+- **WHEN** the customer is stored as BLOCKED with an ERP update time later than an ERP answer that says ACTIVE, and an order within the limit is checked
+- **THEN** the result is `allowed=false` with `CUSTOMER_NOT_ACTIVE` and `customerStatus=BLOCKED`
+- **AND** the stored customer status stays BLOCKED
+
+#### Scenario: Receivable stored as paid with a newer update
+
+- **WHEN** a receivable is stored as PAID with an ERP update time later than an ERP answer that says it is open, and an order is checked
+- **THEN** the stored receivable stays PAID and its amount is not subtracted from the available limit
 
 ### Requirement: An order within the limit of an active customer is allowed
 
@@ -49,7 +69,7 @@ The system SHALL allow an order when the customer is ACTIVE in the ERP and the o
 
 ### Requirement: An order above the limit is credit-blocked
 
-When the order total is above the recalculated available limit of an ACTIVE customer, the system MUST return `allowed=false` with reason `CREDIT_LIMIT_EXCEEDED`, the available limit, the total, and the excess. When the order is DRAFT, the system MUST set it to CREDIT_BLOCKED and MUST record the change in the status history with date, time, and the user who submitted (RN-03, RN-12).
+When the order total is above the recalculated available limit of an ACTIVE customer, the system MUST return `allowed=false` with reason `CREDIT_LIMIT_EXCEEDED`, the available limit, the total, and the excess, MUST set the order to CREDIT_BLOCKED, and MUST record the change in the status history with date, time, and the user who submitted (RN-03, RN-12).
 
 #### Scenario: Total above the limit
 
@@ -62,28 +82,6 @@ When the order total is above the recalculated available limit of an ACTIVE cust
 
 - **WHEN** the customer's unpaid receivables exceed the credit limit and any order is checked
 - **THEN** the result is `allowed=false` with `CREDIT_LIMIT_EXCEEDED` and the excess counts from the negative limit
-
-#### Scenario: Order already credit-blocked is checked again
-
-- **WHEN** an order already CREDIT_BLOCKED is checked and is still above the limit
-- **THEN** the result is `allowed=false` with `CREDIT_LIMIT_EXCEEDED`
-- **AND** no new status history entry is recorded
-
-### Requirement: The check only changes draft orders
-
-The system SHALL return the credit decision for an order in any status, but MUST change only a DRAFT order (DRAFT to CREDIT_BLOCKED) and MUST NOT unblock a CREDIT_BLOCKED order; releasing a blocked order belongs to finance approval (US-008) and moving an order forward belongs to the submission flow.
-
-#### Scenario: Credit-blocked order that fits again
-
-- **WHEN** an order is CREDIT_BLOCKED, the customer's limit now covers its total, and it is checked
-- **THEN** the result is `allowed=true`
-- **AND** the order stays CREDIT_BLOCKED with no new status history entry
-
-#### Scenario: Non-draft order above the limit
-
-- **WHEN** an order in AWAITING_FINANCE is above the limit and is checked
-- **THEN** the result is `allowed=false` with `CREDIT_LIMIT_EXCEEDED`
-- **AND** the order stays AWAITING_FINANCE with no new status history entry
 
 ### Requirement: An order of a customer who is not active is not allowed
 
@@ -103,11 +101,12 @@ When the customer is BLOCKED or INACTIVE in the ERP, or no longer exists there, 
 #### Scenario: Customer no longer in the ERP
 
 - **WHEN** the ERP answers 404 for the customer and an order is checked
-- **THEN** the result is `allowed=false` with `CUSTOMER_NOT_ACTIVE`
+- **THEN** the result is `allowed=false`, `reason=CUSTOMER_NOT_ACTIVE`, `availableLimitCents=null`, `excessCents=0`, and `customerStatus=null`
+- **AND** the order stays DRAFT with no new status history entry
 
 ### Requirement: Nothing is allowed without confirmed ERP data
 
-When the ERP still fails after the client's retries, asks to wait longer than the client waits (for example, the daily limit), or returns customer or receivable data that does not match its contract, the system MUST return `allowed=false` with reason `ERP_UNAVAILABLE`, MUST NOT change the order, and MUST NOT decide from stored data.
+When the ERP still fails after the client's retries, asks to wait longer than the client waits (for example, the daily limit), returns customer or receivable data that does not match its contract, or answers the customer filter with a receivable of another customer, the system MUST return `allowed=false` with reason `ERP_UNAVAILABLE`, MUST NOT change the order, and MUST NOT decide from stored data.
 
 #### Scenario: ERP unavailable on every attempt
 
@@ -131,6 +130,12 @@ When the ERP still fails after the client's retries, asks to wait longer than th
 - **WHEN** one of the customer's receivables from the ERP does not match the ERP contract and an order is checked
 - **THEN** the result is `allowed=false` with `reason=ERP_UNAVAILABLE`
 
+#### Scenario: Receivable of another customer
+
+- **WHEN** the ERP answers the customer filter with a receivable of another customer and an order is checked
+- **THEN** the result is `allowed=false` with `reason=ERP_UNAVAILABLE`
+- **AND** neither the customer nor any receivable is stored or changed, and the order is unchanged
+
 ### Requirement: Blocks are returned, not thrown
 
 The system SHALL return every block as a result with `allowed=false` and its reason, never as a thrown error, so the caller decides the HTTP answer.
@@ -140,12 +145,24 @@ The system SHALL return every block as a result with `allowed=false` and its rea
 - **WHEN** an order is checked and is blocked for any reason
 - **THEN** the check resolves with `allowed=false` and a reason instead of rejecting
 
-### Requirement: An unknown order is a caller error
+### Requirement: Only an existing draft order can be checked
 
-The system MUST reject a check of an order that does not exist with an order-not-found error, because it is not a credit decision.
+The system MUST reject a check of an order that does not exist with an order-not-found error, and of an order that is not DRAFT with an order-not-draft error, because neither is a credit decision: releasing a CREDIT_BLOCKED order belongs to finance approval (US-008) and moving an order forward belongs to the submission flow. A rejected check MUST NOT call the ERP and MUST NOT change the order or its status history.
 
 #### Scenario: Unknown order
 
 - **WHEN** an order id that does not exist is checked
 - **THEN** the check rejects with an order-not-found error
 - **AND** the ERP is not called
+
+#### Scenario: Credit-blocked order
+
+- **WHEN** an order that is CREDIT_BLOCKED is checked
+- **THEN** the check rejects with an order-not-draft error
+- **AND** the ERP is not called and the order stays CREDIT_BLOCKED with no new status history entry
+
+#### Scenario: Order awaiting finance
+
+- **WHEN** an order that is AWAITING_FINANCE is checked
+- **THEN** the check rejects with an order-not-draft error
+- **AND** the ERP is not called and the order stays AWAITING_FINANCE with no new status history entry
