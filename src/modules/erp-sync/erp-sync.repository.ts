@@ -1,9 +1,64 @@
+import type { CreditReceivable } from "../../shared/customer-credit.js";
 import type { Database } from "../../shared/database/create-database.js";
+import type { Prisma } from "../../shared/database/generated/client.js";
+import type { CustomerStatus } from "../../shared/database/generated/enums.js";
 import type {
   CustomerRecord,
   ProductRecord,
   ReceivableRecord,
 } from "./erp-sync.mappers.js";
+
+/** The stored state of a customer after a refresh, as the credit rule needs it. */
+export interface StoredCustomerCredit {
+  status: CustomerStatus;
+  creditLimitCents: number;
+  /** Every OPEN or OVERDUE receivable of the customer, ERP and legacy alike. */
+  unpaidReceivables: CreditReceivable[];
+}
+
+type Client = Prisma.TransactionClient;
+
+/**
+ * Inserts missing customers and updates stored ones only when the stored ERP
+ * update time is not later than the incoming one, so older ERP data never
+ * replaces newer data (F06, US-006).
+ */
+function customerWrites(client: Client, customers: CustomerRecord[]) {
+  return [
+    client.customer.createMany({ data: customers, skipDuplicates: true }),
+    ...customers.map((customer) =>
+      client.customer.updateMany({
+        where: {
+          code: customer.code,
+          erpUpdatedAt: { lte: customer.erpUpdatedAt },
+        },
+        data: customer,
+      }),
+    ),
+  ];
+}
+
+/**
+ * Same rule as {@link customerWrites}; a receivable without an ERP update time
+ * came from a spreadsheet and is always overwritten by the ERP (RN-09).
+ */
+function receivableWrites(client: Client, receivables: ReceivableRecord[]) {
+  return [
+    client.receivable.createMany({ data: receivables, skipDuplicates: true }),
+    ...receivables.map((receivable) =>
+      client.receivable.updateMany({
+        where: {
+          number: receivable.number,
+          OR: [
+            { erpUpdatedAt: null },
+            { erpUpdatedAt: { lte: receivable.erpUpdatedAt } },
+          ],
+        },
+        data: receivable,
+      }),
+    ),
+  ];
+}
 
 export type SyncEntity = "customers" | "products" | "receivables";
 
@@ -109,15 +164,7 @@ export class PrismaErpSyncRepository implements ErpSyncRepository {
   }
 
   async saveCustomers(customers: CustomerRecord[]): Promise<void> {
-    await this.database.$transaction(
-      customers.map((customer) =>
-        this.database.customer.upsert({
-          where: { code: customer.code },
-          create: customer,
-          update: customer,
-        }),
-      ),
-    );
+    await this.database.$transaction(customerWrites(this.database, customers));
   }
 
   async saveProducts(products: ProductRecord[]): Promise<void> {
@@ -132,15 +179,41 @@ export class PrismaErpSyncRepository implements ErpSyncRepository {
     );
   }
 
+  /**
+   * Stores one customer and its receivables and reads back, in the same
+   * transaction, the stored customer and its unpaid receivables (F06, US-006).
+   */
+  saveCustomerWithReceivables(
+    customer: CustomerRecord,
+    receivables: ReceivableRecord[],
+  ): Promise<StoredCustomerCredit> {
+    return this.database.$transaction(async (tx) => {
+      for (const write of customerWrites(tx, [customer])) await write;
+      for (const write of receivableWrites(tx, receivables)) await write;
+      const stored = await tx.customer.findUniqueOrThrow({
+        where: { code: customer.code },
+        select: { status: true, creditLimitCents: true },
+      });
+      const unpaidReceivables = await tx.receivable.findMany({
+        where: {
+          customerCode: customer.code,
+          status: { in: ["OPEN", "OVERDUE"] },
+        },
+        select: {
+          number: true,
+          installment: true,
+          amountCents: true,
+          dueAt: true,
+          status: true,
+        },
+      });
+      return { ...stored, unpaidReceivables };
+    });
+  }
+
   async saveReceivables(receivables: ReceivableRecord[]): Promise<void> {
     await this.database.$transaction(
-      receivables.map((receivable) =>
-        this.database.receivable.upsert({
-          where: { number: receivable.number },
-          create: receivable,
-          update: receivable,
-        }),
-      ),
+      receivableWrites(this.database, receivables),
     );
   }
 }
