@@ -1,0 +1,166 @@
+import { OrderStatus } from "../../shared/database/generated/enums.js";
+import { openApiRegistry } from "../../shared/http/openapi.js";
+import { z } from "../../shared/http/openapi-zod.js";
+import { MAX_LINE_QUANTITY } from "./order-draft.rules.js";
+
+const quantity = z.number().int().min(1).max(MAX_LINE_QUANTITY).openapi({
+  description: "Whole units, from 1 to 9999.",
+});
+const cents = z.number().int().openapi({ description: "Integer cents (BRL)." });
+
+export const createOrderBodySchema = z
+  .object({ customerCode: z.string().trim().min(1) })
+  .openapi("CreateOrderBody");
+
+export const addOrderItemBodySchema = z
+  .object({ productCode: z.string().trim().min(1), quantity })
+  .openapi("AddOrderItemBody");
+
+export const changeOrderItemBodySchema = z
+  .object({ quantity })
+  .openapi("ChangeOrderItemBody");
+
+export const orderParamsSchema = z.object({
+  id: z.coerce.number().int().positive().openapi({ description: "Order id." }),
+});
+
+export const orderItemParamsSchema = orderParamsSchema.extend({
+  productCode: z
+    .string()
+    .trim()
+    .min(1)
+    .openapi({ description: "Product code." }),
+});
+
+const orderItem = z
+  .object({
+    productCode: z.string(),
+    description: z.string(),
+    unit: z.string(),
+    quantity: z.number().int(),
+    unitPriceCents: cents,
+    subtotalCents: cents,
+  })
+  .openapi("OrderItem");
+
+export const orderDetailSchema = z
+  .object({
+    id: z.number().int(),
+    customerCode: z.string(),
+    status: z.enum(OrderStatus),
+    items: z.array(orderItem),
+    totalCents: cents,
+    availableLimitCents: cents,
+    excessCents: cents,
+    updatedAt: z.iso.datetime().openapi({ description: "Auto-save time." }),
+  })
+  .openapi("OrderDetail");
+
+const orderProblem = z
+  .object({
+    type: z.string(),
+    title: z.string(),
+    status: z.number().int(),
+    detail: z.string(),
+    instance: z.string(),
+    requestId: z.string(),
+  })
+  .openapi("OrderProblem");
+
+const problem = (description: string) => ({
+  description,
+  content: { "application/problem+json": { schema: orderProblem } },
+});
+const detail = (description: string) => ({
+  description,
+  content: { "application/json": { schema: orderDetailSchema } },
+});
+
+const security = [{ bearerAuth: [] }];
+const common = {
+  401: problem("Missing, unknown, revoked, or expired session"),
+  403: problem("The role or owner cannot act on this order or customer"),
+  404: problem("The order, customer, product, or item does not exist"),
+};
+const editErrors = {
+  ...common,
+  400: problem("Invalid body or quantity, or a line above 9999 units"),
+  409: problem("Only DRAFT or CREDIT_BLOCKED orders can be changed"),
+  422: problem(
+    "Customer not ACTIVE, product inactive, a 51st item, or an amount above the supported maximum",
+  ),
+};
+
+openApiRegistry.registerPath({
+  method: "post",
+  path: "/orders",
+  tags: ["orders"],
+  summary: "Create a draft, or return the user's open draft for the customer",
+  security,
+  request: {
+    body: {
+      content: { "application/json": { schema: createOrderBodySchema } },
+    },
+  },
+  responses: {
+    200: detail("The user's open draft for this customer"),
+    201: detail("The new draft"),
+    400: problem("Invalid body"),
+    ...common,
+    422: problem("The customer is not ACTIVE"),
+  },
+});
+
+openApiRegistry.registerPath({
+  method: "get",
+  path: "/orders/{id}",
+  tags: ["orders"],
+  summary: "Read an order with totals against the available limit",
+  security,
+  request: { params: orderParamsSchema },
+  responses: {
+    200: detail("The order"),
+    400: problem("Invalid id"),
+    ...common,
+  },
+});
+
+openApiRegistry.registerPath({
+  method: "post",
+  path: "/orders/{id}/items",
+  tags: ["orders"],
+  summary: "Add an item; a repeated product adds to its line",
+  security,
+  request: {
+    params: orderParamsSchema,
+    body: {
+      content: { "application/json": { schema: addOrderItemBodySchema } },
+    },
+  },
+  responses: { 200: detail("The updated order"), ...editErrors },
+});
+
+openApiRegistry.registerPath({
+  method: "patch",
+  path: "/orders/{id}/items/{productCode}",
+  tags: ["orders"],
+  summary: "Set an item's quantity",
+  security,
+  request: {
+    params: orderItemParamsSchema,
+    body: {
+      content: { "application/json": { schema: changeOrderItemBodySchema } },
+    },
+  },
+  responses: { 200: detail("The updated order"), ...editErrors },
+});
+
+openApiRegistry.registerPath({
+  method: "delete",
+  path: "/orders/{id}/items/{productCode}",
+  tags: ["orders"],
+  summary: "Remove an item",
+  security,
+  request: { params: orderItemParamsSchema },
+  responses: { 200: detail("The updated order"), ...editErrors },
+});

@@ -1,0 +1,275 @@
+import type { CreditReceivable } from "../../shared/customer-credit.js";
+import type { Database } from "../../shared/database/create-database.js";
+import type {
+  CustomerStatus,
+  OrderStatus,
+} from "../../shared/database/generated/enums.js";
+import { subtotalOf } from "./order-draft.rules.js";
+import type { DraftLine } from "./order-draft.rules.js";
+
+export interface CustomerForOrder {
+  code: string;
+  status: CustomerStatus;
+  sellerCode: string;
+  creditLimitCents: number;
+}
+
+export interface ProductForOrder {
+  code: string;
+  description: string;
+  unit: string;
+  listPriceCents: number;
+  active: boolean;
+}
+
+export interface OrderHeader {
+  id: number;
+  customerCode: string;
+  sellerUserId: number;
+  status: OrderStatus;
+  totalCents: number;
+  updatedAt: Date;
+}
+
+export interface OrderLineView extends DraftLine {
+  description: string;
+  unit: string;
+  subtotalCents: number;
+}
+
+/** Everything the order detail needs, read at one point in time. */
+export interface OrderView {
+  order: OrderHeader;
+  customer: CustomerForOrder;
+  lines: OrderLineView[];
+  unpaidReceivables: CreditReceivable[];
+}
+
+/** One locked order being edited inside a transaction. */
+export interface OrderEditSnapshot {
+  order: OrderHeader;
+  customer: CustomerForOrder;
+  lines: DraftLine[];
+  findProduct(code: string): Promise<ProductForOrder | null>;
+  /** Inserts or replaces the line of `line.productCode`, with its subtotal. */
+  saveLine(line: DraftLine): Promise<void>;
+  deleteLine(productCode: string): Promise<void>;
+  /**
+   * Recomputes the total from the stored lines and sets `updatedAt`. With
+   * `reopen`, moves a CREDIT_BLOCKED order to DRAFT and records it (RN-12).
+   */
+  finish(change: { userId: number; at: Date; reopen: boolean }): Promise<void>;
+}
+
+export interface OrderRepository {
+  findCustomer(code: string): Promise<CustomerForOrder | null>;
+  /**
+   * Returns the user's DRAFT for the customer, or creates one with its history
+   * entry. Serialized per user and customer, so a double click creates one.
+   */
+  createDraft(input: {
+    customerCode: string;
+    userId: number;
+    at: Date;
+  }): Promise<{ orderId: number; created: boolean }>;
+  readOrder(orderId: number): Promise<OrderView | null>;
+  /** Runs `edit` with the order locked; `null` when the order does not exist. */
+  editOrder<T>(
+    orderId: number,
+    edit: (snapshot: OrderEditSnapshot) => Promise<T>,
+  ): Promise<T | null>;
+}
+
+const customerFields = {
+  code: true,
+  status: true,
+  sellerCode: true,
+  creditLimitCents: true,
+} as const;
+
+const headerFields = {
+  id: true,
+  customerCode: true,
+  sellerUserId: true,
+  status: true,
+  totalCents: true,
+  updatedAt: true,
+} as const;
+
+const lineFields = {
+  productCode: true,
+  quantity: true,
+  unitPriceCents: true,
+} as const;
+
+export class PrismaOrderRepository implements OrderRepository {
+  constructor(private readonly database: Database) {}
+
+  findCustomer(code: string): Promise<CustomerForOrder | null> {
+    return this.database.customer.findUnique({
+      where: { code },
+      select: customerFields,
+    });
+  }
+
+  createDraft({
+    customerCode,
+    userId,
+    at,
+  }: {
+    customerCode: string;
+    userId: number;
+    at: Date;
+  }): Promise<{ orderId: number; created: boolean }> {
+    return this.database.$transaction(async (tx) => {
+      // Serializes creations per user and customer until the transaction ends.
+      await tx.$queryRaw`SELECT pg_advisory_xact_lock(${userId}::int4, hashtext(${customerCode}))::text AS locked`;
+      const existing = await tx.order.findFirst({
+        // A CREDIT_BLOCKED order is also a draft in progress: reusing it keeps
+        // one draft per user and customer.
+        where: {
+          customerCode,
+          sellerUserId: userId,
+          status: { in: ["DRAFT", "CREDIT_BLOCKED"] },
+        },
+        orderBy: { id: "asc" },
+        select: { id: true },
+      });
+      if (existing) return { orderId: existing.id, created: false };
+
+      const order = await tx.order.create({
+        data: {
+          customerCode,
+          sellerUserId: userId,
+          createdAt: at,
+          updatedAt: at,
+          history: { create: { from: null, to: "DRAFT", userId, at } },
+        },
+        select: { id: true },
+      });
+      return { orderId: order.id, created: true };
+    });
+  }
+
+  async readOrder(orderId: number): Promise<OrderView | null> {
+    const order = await this.database.order.findUnique({
+      where: { id: orderId },
+      select: {
+        ...headerFields,
+        customer: {
+          select: {
+            ...customerFields,
+            receivables: {
+              where: { status: { in: ["OPEN", "OVERDUE"] } },
+              select: {
+                number: true,
+                installment: true,
+                amountCents: true,
+                dueAt: true,
+                status: true,
+              },
+            },
+          },
+        },
+        items: {
+          orderBy: { id: "asc" },
+          select: {
+            ...lineFields,
+            subtotalCents: true,
+            product: { select: { description: true, unit: true } },
+          },
+        },
+      },
+    });
+    if (!order) return null;
+
+    const { customer, items, ...header } = order;
+    const { receivables, ...customerFieldsRead } = customer;
+    return {
+      order: header,
+      customer: customerFieldsRead,
+      lines: items.map(({ product, ...line }) => ({ ...line, ...product })),
+      unpaidReceivables: receivables,
+    };
+  }
+
+  editOrder<T>(
+    orderId: number,
+    edit: (snapshot: OrderEditSnapshot) => Promise<T>,
+  ): Promise<T | null> {
+    return this.database.$transaction(async (tx) => {
+      // Locks the order row, so concurrent edits never miscount the total.
+      const locked = await tx.$queryRaw<
+        { id: number }[]
+      >`SELECT id FROM "Order" WHERE id = ${orderId} FOR UPDATE`;
+      if (locked.length === 0) return null;
+
+      const order = await tx.order.findUniqueOrThrow({
+        where: { id: orderId },
+        select: {
+          ...headerFields,
+          customer: { select: customerFields },
+          items: { orderBy: { id: "asc" }, select: lineFields },
+        },
+      });
+      const { customer, items, ...header } = order;
+
+      return edit({
+        order: header,
+        customer,
+        lines: items,
+        findProduct: (code) =>
+          tx.product.findUnique({
+            where: { code },
+            select: {
+              code: true,
+              description: true,
+              unit: true,
+              listPriceCents: true,
+              active: true,
+            },
+          }),
+        saveLine: async (line) => {
+          const values = { ...line, subtotalCents: subtotalOf(line) };
+          await tx.orderItem.upsert({
+            where: {
+              orderId_productCode: { orderId, productCode: line.productCode },
+            },
+            create: { orderId, ...values },
+            update: values,
+          });
+        },
+        deleteLine: async (productCode) => {
+          await tx.orderItem.delete({
+            where: { orderId_productCode: { orderId, productCode } },
+          });
+        },
+        finish: async ({ userId, at, reopen }) => {
+          const { _sum } = await tx.orderItem.aggregate({
+            where: { orderId },
+            _sum: { subtotalCents: true },
+          });
+          const reopening = reopen && header.status === "CREDIT_BLOCKED";
+          await tx.order.update({
+            where: { id: orderId },
+            data: {
+              totalCents: _sum.subtotalCents ?? 0,
+              updatedAt: at,
+              ...(reopening && { status: "DRAFT" }),
+            },
+          });
+          if (reopening)
+            await tx.orderStatusHistory.create({
+              data: {
+                orderId,
+                from: "CREDIT_BLOCKED",
+                to: "DRAFT",
+                userId,
+                at,
+              },
+            });
+        },
+      });
+    });
+  }
+}
