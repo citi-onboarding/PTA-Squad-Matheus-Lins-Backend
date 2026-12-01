@@ -23,6 +23,7 @@ Skip it for routine implementation details, formatting choices, or a local and r
 
 | Number                                            | Title                                                                                  | Status   | Superseded by |
 | ------------------------------------------------- | -------------------------------------------------------------------------------------- | -------- | ------------- |
+| [0009](0009-newest-erp-data-wins.md)              | Stored ERP data is only replaced by ERP data at least as new                           | Proposed | —             |
 | [0008](0008-shared-credit-and-portfolio-rules.md) | Share customer credit and portfolio rules                                              | Proposed | —             |
 | [0007](0007-order-data-model.md)                  | Orders keep frozen prices, optional unique ERP identifiers, and an undeletable history | Accepted | —             |
 | [0006](0006-erp-sync-scheduling.md)               | The ERP synchronization runs inside the API, locked by the SyncRun table               | Accepted | —             |

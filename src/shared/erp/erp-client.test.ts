@@ -605,3 +605,37 @@ describe("createErpClient getCustomer (F02 / US-002, single-customer ERP lookup)
     expect(fakeFetch).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("F06 / US-006 receivables of one customer", () => {
+  it("sends the customer filter on every page of /v1/titulos", async () => {
+    const fakeFetch = createFakeFetch()
+      .mockResolvedValueOnce(
+        jsonResponse(page([receivable(1, { cliente: "C0016" })], 1, 2, 2)),
+      )
+      .mockResolvedValueOnce(
+        jsonResponse(page([receivable(2, { cliente: "C0016" })], 2, 2, 2)),
+      );
+    const client = createErpClient({ baseUrl, apiKey, fetch: fakeFetch });
+
+    const listing = await client.listReceivables({ customer: "C0016" });
+
+    expect(listing.items.map(({ numero }) => numero)).toEqual([1, 2]);
+    expect(fakeFetch).toHaveBeenCalledTimes(2);
+    for (const call of [0, 1]) {
+      const url = requestedUrl(fakeFetch, call);
+      expect(url.pathname).toBe("/v1/titulos");
+      expect(url.searchParams.get("cliente")).toBe("C0016");
+    }
+  });
+
+  it("sends no customer filter when none is given", async () => {
+    const fakeFetch = createFakeFetch().mockResolvedValueOnce(
+      jsonResponse(page([], 1, 1)),
+    );
+    const client = createErpClient({ baseUrl, apiKey, fetch: fakeFetch });
+
+    await client.listReceivables();
+
+    expect(requestedUrl(fakeFetch, 0).searchParams.has("cliente")).toBe(false);
+  });
+});

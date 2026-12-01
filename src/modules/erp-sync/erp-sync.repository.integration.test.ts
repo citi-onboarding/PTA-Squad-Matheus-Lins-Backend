@@ -180,6 +180,55 @@ describe("F02 / US-002 ERP sync repository against PostgreSQL (RN-09)", () => {
     ).toBe(0);
   });
 
+  it("F06 / US-006 keeps a customer stored with a newer ERP update and stores the rest of the batch", async () => {
+    const newer = new Date("2026-11-30T12:00:00.000Z");
+    await repository().saveCustomers([
+      customer("C-NEWER-1", { status: "BLOCKED", erpUpdatedAt: newer }),
+    ]);
+
+    await repository().saveCustomers([
+      customer("C-NEWER-1", {
+        status: "ACTIVE",
+        erpUpdatedAt: new Date("2026-11-30T11:00:00.000Z"),
+      }),
+      customer("C-NEWER-2"),
+    ]);
+
+    expect(
+      await testDatabase().customer.findUniqueOrThrow({
+        where: { code: "C-NEWER-1" },
+      }),
+    ).toMatchObject({ status: "BLOCKED", erpUpdatedAt: newer });
+    expect(
+      await testDatabase().customer.count({ where: { code: "C-NEWER-2" } }),
+    ).toBe(1);
+  });
+
+  it("F06 / US-006 keeps a receivable stored with a newer ERP update", async () => {
+    const newer = new Date("2026-11-30T12:00:00.000Z");
+    await repository().saveCustomers([customer("C-NEWER-REC")]);
+    await repository().saveReceivables([
+      receivable(7_201, "C-NEWER-REC", {
+        status: "PAID",
+        paidAt: new Date("2026-11-30T00:00:00-03:00"),
+        erpUpdatedAt: newer,
+      }),
+    ]);
+
+    await repository().saveReceivables([
+      receivable(7_201, "C-NEWER-REC", {
+        status: "OPEN",
+        erpUpdatedAt: new Date("2026-11-30T11:00:00.000Z"),
+      }),
+    ]);
+
+    expect(
+      await testDatabase().receivable.findUniqueOrThrow({
+        where: { number: 7_201 },
+      }),
+    ).toMatchObject({ status: "PAID", erpUpdatedAt: newer });
+  });
+
   it("records a run from start to finish with its counts and starting point", async () => {
     const startedAt = new Date("2026-11-26T13:00:00.000Z");
     const runId = await repository().startRun("products", startedAt);
