@@ -1,5 +1,4 @@
 import { calculateCustomerCredit } from "../../shared/customer-credit.js";
-import type { CreditReceivable } from "../../shared/customer-credit.js";
 import type { RefreshCustomer } from "../../shared/customer-refresh.js";
 import type { ErpClient } from "../../shared/erp/erp-client.js";
 import {
@@ -12,13 +11,18 @@ import type {
 } from "../../shared/erp/erp-schemas.js";
 import { toCustomer, toReceivable } from "./erp-sync.mappers.js";
 import type { CustomerRecord, ReceivableRecord } from "./erp-sync.mappers.js";
+import type { StoredCustomerCredit } from "./erp-sync.repository.js";
 
 /** Persistence the single-customer refresh needs (F06). */
 export interface CustomerRefreshRepository {
-  saveCustomers(customers: CustomerRecord[]): Promise<void>;
-  saveReceivables(receivables: ReceivableRecord[]): Promise<void>;
-  /** Every OPEN or OVERDUE receivable of the customer, from any source. */
-  listUnpaidReceivables(customerCode: string): Promise<CreditReceivable[]>;
+  /**
+   * Stores the customer and its receivables, never over newer stored ERP
+   * data, and reads back the stored state in the same transaction.
+   */
+  saveCustomerWithReceivables(
+    customer: CustomerRecord,
+    receivables: ReceivableRecord[],
+  ): Promise<StoredCustomerCredit>;
 }
 
 interface CustomerRefresherDependencies {
@@ -49,6 +53,9 @@ async function readFromErp(
 
     const receivables = await erp.listReceivables({ customer: code });
     if (receivables.rejected.length > 0) return { status: "unavailable" };
+    // Another customer's receivable means the ERP did not apply the filter.
+    if (receivables.items.some(({ cliente }) => cliente !== code))
+      return { status: "unavailable" };
 
     return {
       status: "read",
@@ -64,32 +71,34 @@ async function readFromErp(
 }
 
 /**
- * Re-reads one customer and its receivables from the ERP, stores them with the
- * sync mappers and upserts, and recalculates the available limit over every
- * unpaid receivable, legacy ones included (F06, US-006, RN-01). Nothing is
- * decided on old or incomplete data.
+ * Builds `refreshCustomerFromErp(code)`, which re-reads one customer and its
+ * receivables from the ERP, stores them with the sync mappers (never over newer
+ * stored ERP data), and recalculates the available limit over every unpaid
+ * receivable, legacy ones included (F06, US-006, RN-01). Nothing is decided on
+ * old or incomplete data.
  */
 export function createCustomerRefresher({
   erp,
   repository,
   now,
 }: CustomerRefresherDependencies): RefreshCustomer {
-  return async (code) => {
+  return async function refreshCustomerFromErp(code) {
     const read = await readFromErp(erp, code);
     if (read.status !== "read") return read;
 
-    const customer = toCustomer(read.customer);
-    await repository.saveCustomers([customer]);
-    await repository.saveReceivables(read.receivables.map(toReceivable));
+    const stored = await repository.saveCustomerWithReceivables(
+      toCustomer(read.customer),
+      read.receivables.map(toReceivable),
+    );
 
     const { availableLimitCents } = calculateCustomerCredit(
-      customer.creditLimitCents,
-      await repository.listUnpaidReceivables(code),
+      stored.creditLimitCents,
+      stored.unpaidReceivables,
       now(),
     );
     return {
       status: "refreshed",
-      customerStatus: customer.status,
+      customerStatus: stored.status,
       availableLimitCents,
     };
   };

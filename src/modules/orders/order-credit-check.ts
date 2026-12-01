@@ -1,5 +1,8 @@
 import type { RefreshCustomer } from "../../shared/customer-refresh.js";
-import type { CustomerStatus } from "../../shared/database/generated/enums.js";
+import type {
+  CustomerStatus,
+  OrderStatus,
+} from "../../shared/database/generated/enums.js";
 import type { OrderCreditRepository } from "./order-credit.repository.js";
 
 export type CreditCheckReason =
@@ -25,6 +28,17 @@ export class OrderNotFoundError extends Error {
   constructor(readonly orderId: number) {
     super(`Order ${String(orderId)} was not found.`);
     this.name = "OrderNotFoundError";
+  }
+}
+
+/** Only a DRAFT order is checked; any other status is a caller error. */
+export class OrderNotDraftError extends Error {
+  constructor(
+    readonly orderId: number,
+    readonly status: OrderStatus,
+  ) {
+    super(`Order ${String(orderId)} is ${status}, not DRAFT.`);
+    this.name = "OrderNotDraftError";
   }
 }
 
@@ -62,6 +76,8 @@ export function createOrderCreditCheck({
   return async (orderId, userId) => {
     const order = await repository.findOrder(orderId);
     if (!order) throw new OrderNotFoundError(orderId);
+    if (order.status !== "DRAFT")
+      throw new OrderNotDraftError(order.id, order.status);
     const { totalCents } = order;
 
     const refreshed = await refreshCustomer(order.customerCode);

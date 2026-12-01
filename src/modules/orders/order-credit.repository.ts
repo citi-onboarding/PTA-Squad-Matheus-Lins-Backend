@@ -33,7 +33,8 @@ export class PrismaOrderCreditRepository implements OrderCreditRepository {
     at: Date,
   ): Promise<void> {
     await this.database.$transaction(async (tx) => {
-      // The status filter makes a repeated check a no-op.
+      // The status filter lets only one of two concurrent checks of the same
+      // draft record the block.
       const { count } = await tx.order.updateMany({
         where: { id: orderId, status: "DRAFT" },
         data: { status: "CREDIT_BLOCKED" },
