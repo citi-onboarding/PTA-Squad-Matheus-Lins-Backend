@@ -27,6 +27,11 @@ export interface ErpListOptions {
   updatedSince?: string;
 }
 
+export interface ErpReceivableListOptions extends ErpListOptions {
+  /** Only receivables of this customer code (`cliente`). */
+  customer?: string;
+}
+
 export interface ErpRejectedRecord {
   /** `codigo` or `numero` of the record, when it could be read. */
   key: string | number | undefined;
@@ -48,11 +53,18 @@ export type ErpCustomerLookup =
 export interface ErpClient {
   listCustomers(options?: ErpListOptions): Promise<ErpListing<ErpCustomer>>;
   listProducts(options?: ErpListOptions): Promise<ErpListing<ErpProduct>>;
-  listReceivables(options?: ErpListOptions): Promise<ErpListing<ErpReceivable>>;
+  listReceivables(
+    options?: ErpReceivableListOptions,
+  ): Promise<ErpListing<ErpReceivable>>;
   getCustomer(code: string): Promise<ErpCustomerLookup>;
 }
 
 const PAGE_SIZE = 50;
+
+/** ERP query parameters of a listing (Portuguese names, as the ERP expects). */
+type ErpQueryFilters = Partial<
+  Record<"atualizadoDesde" | "cliente", string | undefined>
+>;
 const TIMEOUT_MILLISECONDS = 60_000;
 
 function readRetryAfterSeconds(response: Response): number | undefined {
@@ -196,13 +208,13 @@ export function createErpClient({
   async function fetchPage(
     path: string,
     page: number,
-    updatedSince: string | undefined,
+    filters: ErpQueryFilters,
   ): Promise<ErpPage> {
     const url = new URL(`${root}${path}`);
     url.searchParams.set("pagina", String(page));
     url.searchParams.set("tamanho", String(PAGE_SIZE));
-    if (updatedSince !== undefined) {
-      url.searchParams.set("atualizadoDesde", updatedSince);
+    for (const [name, value] of Object.entries(filters)) {
+      if (value !== undefined) url.searchParams.set(name, value);
     }
 
     const { status, body } = await request(url);
@@ -243,14 +255,14 @@ export function createErpClient({
 
   async function list<T>(
     resource: ErpResource<T>,
-    options: ErpListOptions,
+    filters: ErpQueryFilters,
   ): Promise<ErpListing<T>> {
     const listing: ErpListing<T> = { items: [], rejected: [] };
     let totalPages = 1;
 
     for (let page = 1; page <= totalPages; page += 1) {
       const envelope = await withRetry(() =>
-        fetchPage(resource.path, page, options.updatedSince),
+        fetchPage(resource.path, page, filters),
       );
       totalPages = envelope.totalPaginas;
       for (const record of envelope.dados) {
@@ -262,9 +274,15 @@ export function createErpClient({
   }
 
   return {
-    listCustomers: (options = {}) => list(customers, options),
-    listProducts: (options = {}) => list(products, options),
-    listReceivables: (options = {}) => list(receivables, options),
+    listCustomers: (options = {}) =>
+      list(customers, { atualizadoDesde: options.updatedSince }),
+    listProducts: (options = {}) =>
+      list(products, { atualizadoDesde: options.updatedSince }),
+    listReceivables: (options = {}) =>
+      list(receivables, {
+        atualizadoDesde: options.updatedSince,
+        cliente: options.customer,
+      }),
     getCustomer,
   };
 }

@@ -1,3 +1,4 @@
+import type { CreditReceivable } from "../../shared/customer-credit.js";
 import type { Database } from "../../shared/database/create-database.js";
 import type {
   CustomerRecord,
@@ -130,6 +131,20 @@ export class PrismaErpSyncRepository implements ErpSyncRepository {
         }),
       ),
     );
+  }
+
+  /** Every OPEN or OVERDUE receivable of the customer, ERP and legacy alike. */
+  listUnpaidReceivables(customerCode: string): Promise<CreditReceivable[]> {
+    return this.database.receivable.findMany({
+      where: { customerCode, status: { in: ["OPEN", "OVERDUE"] } },
+      select: {
+        number: true,
+        installment: true,
+        amountCents: true,
+        dueAt: true,
+        status: true,
+      },
+    });
   }
 
   async saveReceivables(receivables: ReceivableRecord[]): Promise<void> {
