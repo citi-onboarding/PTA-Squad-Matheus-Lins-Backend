@@ -16,6 +16,14 @@ export interface CustomerSummary {
 export interface CustomerDetails extends CustomerSummary {
   segment: string;
   registeredAt: Date;
+  /** When the row was last stored from the ERP (sync or refresh). */
+  syncedAt: Date;
+}
+
+/** End of the last successful ERP sync run per entity, or null (F03). */
+export interface LastSyncTimes {
+  customers: Date | null;
+  receivables: Date | null;
 }
 
 interface CustomerSnapshot {
@@ -24,6 +32,7 @@ interface CustomerSnapshot {
   listUnpaid(
     codes: string[],
   ): Promise<(CreditReceivable & { customerCode: string })[]>;
+  findLastSyncTimes(): Promise<LastSyncTimes>;
 }
 
 export interface CustomerRepository {
@@ -62,6 +71,7 @@ export class PrismaCustomerRepository implements CustomerRepository {
                 ...customerSummarySelect,
                 segment: true,
                 registeredAt: true,
+                syncedAt: true,
               },
             }),
           listUnpaid: (codes) =>
@@ -79,6 +89,22 @@ export class PrismaCustomerRepository implements CustomerRepository {
                 status: true,
               },
             }),
+          findLastSyncTimes: async () => {
+            // Same runs as the header's sync status (ERP_SYNC, SUCCESS).
+            const lastSuccess = (entity: "customers" | "receivables") =>
+              tx.syncRun
+                .findFirst({
+                  where: { type: "ERP_SYNC", entity, result: "SUCCESS" },
+                  orderBy: [{ startedAt: "desc" }, { id: "desc" }],
+                  select: { finishedAt: true },
+                })
+                .then((run) => run?.finishedAt ?? null);
+            const [customers, receivables] = await Promise.all([
+              lastSuccess("customers"),
+              lastSuccess("receivables"),
+            ]);
+            return { customers, receivables };
+          },
         }),
       { isolationLevel: "RepeatableRead" },
     );
