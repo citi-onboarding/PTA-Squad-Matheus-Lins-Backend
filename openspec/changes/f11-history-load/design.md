@@ -29,23 +29,24 @@ See proposal.md (Why) and `specs/legacy-history/spec.md` for the required behavi
 
 `src/modules/history-load/`:
 
-- `history-load.readers.ts`: opens the files and returns rows of text cells with their spreadsheet row numbers, after checking the expected header names. Uses `exceljs` for `.xlsx` and `csv-parse` for the CSV (`delimiter: ";"`, `bom: true`, every value as a string). A missing file or unexpected header throws a typed `HistoryFileError` naming the file.
+- `history-load.readers.ts`: opens the files and returns rows of text cells with their spreadsheet row numbers, after checking the expected header names. Uses `exceljs` for `.xlsx` and `csv-parse` for the CSV (`delimiter: ";"`, `bom: true`, every value as a string). The rows it returns are parsed with Zod schemas (every cell a string, row numbers positive integers), as the repository validates every external input; a row that fails is a `HistoryFileError`. A missing file or unexpected header throws a typed `HistoryFileError` naming the file; the header message names the missing expected columns and only counts the unexpected ones, because without a header those would be the first data row.
 - `history-load.parsers.ts`: pure converters for dates, money, installments, statuses, and customer codes, each returning a value or `undefined` (unreadable).
 - `history-load.customers.ts`: pure planner from register rows and ERP customers to mappings and load issues.
 - `history-load.receivables.ts`: pure planner from receivable rows, the legacy order → customers index, the ERP customer codes, and the ERP receivable numbers to receivable writes and load issues.
 - `history-load.orders-index.ts`: pure builder of the legacy order → customer codes index from the orders sheet.
 - `history-load.repository.ts`: Prisma reads (ERP customers, ERP receivable numbers, last successful ERP sync per entity) and writes (one transaction per file).
 - `history-load.service.ts`: orchestrates preflight, planning, writing, and the `SyncRun`s; receives the readers, repository, clock, and logger by injection.
-- `scripts/load-history.ts` and `pnpm load:history`, like `pnpm sync:erp`; it prints only per-file counts.
+- `history-load.output.ts`: `formatOutcome`, the only text the command prints (per-file counts, the failing file, or the missing or running ERP sync), so it is unit-tested.
+- `scripts/load-history.ts` and `pnpm load:history`, like `pnpm sync:erp`; it prints `formatOutcome`, and any unexpected error only as `history load failed` with exit code 1, because a database error can render the values it tried to write.
 
 Rejected: putting the parsers in `src/shared`; nothing else uses them yet, and the orders load will live in the same module.
 
 ### D2. Preflight, then plan, then write
 
 1. Read and validate all three files. Any `HistoryFileError` records a FAILURE run for the failing file (entity `legacy-customers` or `legacy-receivables`; the orders file is reported under `legacy-receivables`, the load that needs it) and stops before any write.
-2. Check that the last `ERP_SYNC` run for `customers` and for `receivables` has a SUCCESS. If not, stop with a message and write nothing.
+2. Check that the last `ERP_SYNC` run for `customers` and for `receivables` has a SUCCESS, and that no `ERP_SYNC` run is RUNNING (the lock of ADR 0006). If not, stop with `erp-sync-required` or `erp-sync-running` and write nothing.
 3. Plan the customer register, then write it in one transaction with its `SyncRun`.
-4. Plan the receivables, then write them in one transaction with their `SyncRun`.
+4. Plan the receivables, then write them in one transaction with their `SyncRun`. Inside that transaction, the repository reads the stored receivables of the planned numbers; if one is now stored with `source = ERP` (a sync started after step 2), it throws `ErpChangedError`, the transaction writes nothing, and the service records a FAILURE run "ERP data changed during the load; run it again". The ERP data still wins (ADR 0009), and the counts never claim a row that was skipped.
 
 Planning everything in memory first keeps the rules pure and makes the write a mechanical step. One transaction per file means a failure halfway leaves that file as it was. The transactions use a raised timeout, because thousands of rows exceed Prisma's 5-second default.
 
@@ -63,6 +64,7 @@ Rejected: one transaction for both files (a receivables failure would also undo 
 - The issue's `originalValue` holds only the fields involved in the problem (codes, company name, status, amount), never the whole register row, which has CNPJs, contacts, and phones.
 - `reason` is a stable code; the spec's phrases map to it: blank row `blank_row`, total row `total_row`, not in ERP `not_in_erp`, no single ERP customer `no_single_erp_customer`, corrected: ERP wins `erp_value_wins`, exact duplicate `exact_duplicate`, conflicting duplicate `conflicting_duplicate`, ERP wins `erp_wins`, October receivable not in ERP `october_not_in_erp`, reversed receivable `reversed_receivable`, code does not match the order's customer `code_order_mismatch`, no single customer for the order `no_single_order_customer`, customer code rewritten `customer_code_rewritten`, customer taken from the order `customer_from_order`, plus `unreadable_value` for a cell no rule can read and `customer_not_in_erp` for a code the ERP does not have.
 - `method` has no zero-padded value: register codes follow the standard; zero-padding only happens in receivables and is recorded as a `customer_code_rewritten` issue.
+- In the customer register, only the row whose code is `TOTAL` is a total row; a non-blank row with neither code nor company name is pending `no_single_erp_customer`. An `erp_value_wins` issue's original value names the code and its rows, for example `C0112 (rows 71, 90)`.
 
 Rejected: counts derived from issues (the US-012 screen would sum on every read); a separate summary table (duplicates `SyncRun`); a `REVERSED` status (manager, 2026-12-02); one issue per converted cell (thousands of noise lines; the original row text already keeps the source).
 
@@ -81,7 +83,7 @@ For each CSV row, the first matching rule decides:
 
 1. Exact duplicate of an earlier row → discarded `exact_duplicate`.
 2. Status `estornado` → discarded `reversed_receivable`.
-3. Unreadable number, date, amount, installment, or status → pending `unreadable_value`.
+3. Unreadable number, date, amount, installment, or status; a number, order number, or amount in cents outside the `Int` column range (±2,147,483,647); or a negative amount (only `Estornado` rows may be negative, and rule 2 already took them) → pending `unreadable_value`.
 4. Number and installment repeated with other values → every row of the group pending `conflicting_duplicate`.
 5. Number stored with `source = ERP` → discarded `erp_wins`.
 6. Issued on or after 2026-10-01 (Recife) → pending `october_not_in_erp`.
@@ -102,6 +104,8 @@ From the orders sheet, `Nº Pedido` → the set of customer codes of its lines. 
 
 - [Unpaid legacy receivables reduce available credit under the F06 rule: 630 rows, R$ 2,906,896.56, 118 customers on 2026-12-02] → out of scope here; the PR and the change summary say not to run the load on a shared database before the manager decides.
 - [An ERP sync later brings a receivable with a legacy number] → ADR 0009 already makes the ERP overwrite it; the next load run counts that row as `erp_wins`.
+- [An ERP sync runs while the load writes] → the load refuses to start during a running sync, and a sync that starts afterwards makes the receivables transaction fail with `ErpChangedError` instead of miscounting (review fix, 2026-12-02). The load does not take the sync lock itself, so the scheduler is not blocked by a load.
+- [Error messages that carry data] → header errors count unexpected columns instead of naming them, and the command prints only `history load failed` for unexpected errors.
 - [exceljs returns typed cells (numbers, dates) instead of typed text] → the reader converts each cell to its text the same way for every file; tests cover numeric order numbers and codes.
 - [Large transactions] → batched inserts and a raised transaction timeout; measured on the real files before the PR.
 - [The orders sheet changes when the orders load is built] → this change only reads two columns of it; the orders load owns the rest.

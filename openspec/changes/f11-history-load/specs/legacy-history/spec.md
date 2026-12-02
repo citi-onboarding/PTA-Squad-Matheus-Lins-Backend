@@ -16,7 +16,7 @@ The system SHALL provide a history load, started by an operator command, that re
 
 ### Requirement: History load stops before writing when it cannot start safely
 
-The system MUST stop the history load before writing any customer mapping, receivable, or load issue when a file is missing, when a file does not have the expected columns, or when there is no successful ERP synchronization of customers and of receivables. A missing file or unexpected columns MUST be recorded as a FAILURE history-load run with the error naming the file. RN-09, RN-16.
+The system MUST stop the history load before writing any customer mapping, receivable, or load issue when a file is missing, when a file does not have the expected columns, when there is no successful ERP synchronization of customers and of receivables, or while an ERP synchronization is running. A missing file or unexpected columns MUST be recorded as a FAILURE history-load run with the error naming the file; for unexpected columns the error SHALL name the missing expected columns and only the number of columns that are not expected, never their content. RN-09, RN-16.
 
 #### Scenario: Missing file
 
@@ -26,16 +26,26 @@ The system MUST stop the history load before writing any customer mapping, recei
 #### Scenario: Unexpected columns
 
 - **WHEN** the history load starts and `titulos.csv` has no `data_emissao` column
-- **THEN** no mapping, receivable, or load issue is written, and a FAILURE history-load run records the unexpected columns of `titulos.csv`
+- **THEN** no mapping, receivable, or load issue is written, and a FAILURE history-load run records that `titulos.csv` is missing `data_emissao`
+
+#### Scenario: Data row instead of a header
+
+- **WHEN** the history load starts and the first line of `titulos.csv` is a data row
+- **THEN** a FAILURE history-load run names the missing columns and the number of unexpected columns, and contains none of the values of that line
 
 #### Scenario: No previous ERP synchronization
 
 - **WHEN** the history load starts and no ERP synchronization of receivables has ever succeeded
 - **THEN** nothing is written and the load reports that an ERP synchronization must succeed first
 
+#### Scenario: ERP synchronization running
+
+- **WHEN** the history load starts while an ERP synchronization run is still running
+- **THEN** nothing is written and the load reports that an ERP synchronization is running
+
 ### Requirement: Legacy customers are mapped to ERP customers without changing them
 
-The system SHALL map each customer-register row to an ERP customer by its code, or, when the row has no code, by a company name equal to exactly one ERP customer's company name, recording the legacy code or name, the ERP code, the matching method, and the source row. The load MUST NOT create or change any customer; the customer's status SHALL always be the ERP status, including for legacy statuses `ok` and `Prospect` (RN-09, PRD 7.7). Blank rows and the total row SHALL be discarded; a `Prospect` row without an ERP customer SHALL be discarded with reason "not in ERP"; any other row without a single ERP match SHALL go to pending with its reason. A code on several rows with different values SHALL map every row to the same ERP customer, each counted as loaded with a "corrected: ERP wins" load issue.
+The system SHALL map each customer-register row to an ERP customer by its code, or, when the row has no code, by a company name equal to exactly one ERP customer's company name, recording the legacy code or name, the ERP code, the matching method, and the source row. The load MUST NOT create or change any customer; the customer's status SHALL always be the ERP status, including for legacy statuses `ok` and `Prospect` (RN-09, PRD 7.7). Blank rows and the total row (code `TOTAL`) SHALL be discarded; a `Prospect` row without an ERP customer SHALL be discarded with reason "not in ERP"; any other row without a single ERP match, including a non-blank row with neither code nor company name, SHALL go to pending with its reason. A code on several rows with different values SHALL map every row to the same ERP customer, each counted as loaded with a "corrected: ERP wins" load issue whose original value names the code and the rows that share it.
 
 #### Scenario: Row with an ERP code
 
@@ -65,12 +75,17 @@ The system SHALL map each customer-register row to an ERP customer by its code, 
 #### Scenario: Code repeated with different values
 
 - **WHEN** the register has two rows with code `C0112` and different limits
-- **THEN** both rows map to `C0112`, both count as loaded, and each records a "corrected: ERP wins" load issue
+- **THEN** both rows map to `C0112`, both count as loaded, and each records a "corrected: ERP wins" load issue whose original value is `C0112 (rows 71, 90)`
 
 #### Scenario: Blank and total rows
 
 - **WHEN** the register has an empty separator row and a `TOTAL` row
 - **THEN** both are discarded with reasons "blank row" and "total row"
+
+#### Scenario: Row without code and company name
+
+- **WHEN** a non-blank register row has neither code nor company name, only a limit
+- **THEN** no mapping is recorded and the row goes to pending with reason "no single ERP customer"
 
 #### Scenario: No customer is created
 
@@ -79,7 +94,7 @@ The system SHALL map each customer-register row to an ERP customer by its code, 
 
 ### Requirement: Legacy receivable values are stored in one format
 
-The system SHALL store each loaded receivable with `source = SPREADSHEET`, its number, customer code, installment as `n/m`, amount in integer cents, issue, due, and payment dates (empty payment date stays empty) as Recife-midnight dates, and status PAID, OPEN, or OVERDUE, converted from every format listed in the first-read report: dates as ISO, `dd/mm/yyyy`, `dd/mm/yy` (read as 20yy), `dd-mm-yyyy`, or spreadsheet serial numbers (days since 1899-12-30); amounts as `R$ 325,50`, `9.346,12`, `2358,78`, or `9346.14`; installments as `1/3`, `01/03`, or `1 de 3`; statuses `pago`, `em aberto`, and `vencido` in any letter case, accents, or surrounding spaces. A loaded receivable SHALL have no ERP order number and no ERP update time. A row whose number, dates, amount, installment, or status cannot be read by any of these formats SHALL go to pending with reason "unreadable value" and SHALL NOT be stored. RN-13, RN-16.
+The system SHALL store each loaded receivable with `source = SPREADSHEET`, its number, customer code, installment as `n/m`, amount in integer cents, issue, due, and payment dates (empty payment date stays empty) as Recife-midnight dates, and status PAID, OPEN, or OVERDUE, converted from every format listed in the first-read report: dates as ISO, `dd/mm/yyyy`, `dd/mm/yy` (read as 20yy), `dd-mm-yyyy`, or spreadsheet serial numbers (days since 1899-12-30); amounts as `R$ 325,50`, `9.346,12`, `2358,78`, or `9346.14`; installments as `1/3`, `01/03`, or `1 de 3`; statuses `pago`, `em aberto`, and `vencido` in any letter case, accents, or surrounding spaces. A loaded receivable SHALL have no ERP order number and no ERP update time. A row whose number, dates, amount, installment, or status cannot be read by any of these formats, whose number, legacy order number, or amount in cents is outside the database integer range (above 2,147,483,647 in absolute value), or whose amount is negative without the status `Estornado`, SHALL go to pending with reason "unreadable value" and SHALL NOT be stored. RN-13, RN-16.
 
 #### Scenario: Mixed formats are converted
 
@@ -94,6 +109,16 @@ The system SHALL store each loaded receivable with `source = SPREADSHEET`, its n
 #### Scenario: Unreadable value
 
 - **WHEN** a row has the due date `31/31/2025`
+- **THEN** no receivable is stored for it and the row goes to pending with reason "unreadable value"
+
+#### Scenario: Number outside the database range
+
+- **WHEN** a row has the receivable number `3000000000` or the amount `R$ 30.000.000,00`
+- **THEN** no receivable is stored for it and the row goes to pending with reason "unreadable value"
+
+#### Scenario: Negative amount without reversal
+
+- **WHEN** a row with status `pago` has the amount `-150,00`
 - **THEN** no receivable is stored for it and the row goes to pending with reason "unreadable value"
 
 #### Scenario: Spreadsheet source and no ERP fields
@@ -141,7 +166,7 @@ The system SHALL load an exact duplicate row once and discard each further copy 
 
 ### Requirement: The ERP wins over legacy receivables
 
-The system MUST NOT overwrite a receivable stored with `source = ERP`; a row with that number SHALL be discarded with reason "ERP wins" and the stored receivable SHALL stay unchanged (RN-09). Rows issued on or after 2026-10-01 MUST NOT be loaded from the spreadsheet: when their number is an ERP receivable they SHALL be discarded with reason "ERP wins"; otherwise they SHALL go to pending with reason "October receivable not in ERP".
+The system MUST NOT overwrite a receivable stored with `source = ERP`; a row with that number SHALL be discarded with reason "ERP wins" and the stored receivable SHALL stay unchanged (RN-09). When such a receivable appears after the load read the ERP numbers, the load MUST write nothing for that file and record a FAILURE run, so the counts never claim a row that was not stored. Rows issued on or after 2026-10-01 MUST NOT be loaded from the spreadsheet: when their number is an ERP receivable they SHALL be discarded with reason "ERP wins"; otherwise they SHALL go to pending with reason "October receivable not in ERP".
 
 #### Scenario: October receivable already from the ERP
 
@@ -157,6 +182,11 @@ The system MUST NOT overwrite a receivable stored with `source = ERP`; a row wit
 
 - **WHEN** a row issued on 2026-10-05 has a number that is not an ERP receivable
 - **THEN** no receivable is stored and the row goes to pending with reason "October receivable not in ERP"
+
+#### Scenario: ERP receivable appears while the file is written
+
+- **WHEN** a receivable from the ERP is stored with a number the load planned as loaded, after the load read the ERP numbers and before it wrote the file
+- **THEN** nothing is written for that file, the stored ERP receivable is unchanged, and a FAILURE history-load run records that the ERP data changed during the load
 
 ### Requirement: Reversed legacy receivables are discarded
 
@@ -216,9 +246,14 @@ The system SHALL leave the same mappings, receivables, load issues, and counts w
 
 ### Requirement: History load never exposes row contents
 
-The system MUST NOT write row contents, company names, CNPJs, or contact names to logs or command output; the command SHALL print only per-file counts and errors that name the file. Test data MUST be synthetic. RN-16.
+The system MUST NOT write row contents, company names, CNPJs, or contact names to logs or command output; the command SHALL print only per-file counts and errors that name the file. An unexpected error SHALL be reported as a generic failure message without its details. Test data MUST be synthetic. RN-16.
 
 #### Scenario: Command output has only counts
 
 - **WHEN** the history load finishes
 - **THEN** the output lists, per file, rows read, loaded, discarded, and pending, and contains no company name, CNPJ, or row content
+
+#### Scenario: Unexpected error
+
+- **WHEN** the database rejects a write during the history load
+- **THEN** the command output says only that the history load failed, without the error details or any row content
