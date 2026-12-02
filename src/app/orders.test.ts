@@ -795,6 +795,31 @@ describe("F05 / US-005 / RN-08 order access", () => {
       .expect(403);
   });
 
+  it("answers 403 to item changes when the customer left the seller's portfolio, but still reads the order", async () => {
+    const { as, repository } = setup();
+    // The seller's own draft whose customer now belongs to V02.
+    const orderId = repository.seedOrder({
+      customerCode: "C-OTHER",
+      sellerUserId: 1,
+      lines: [{ productCode: "P001", quantity: 2, unitPriceCents: 12_345 }],
+    });
+    const line = `/orders/${String(orderId)}/items/P001`;
+
+    await as("seller")
+      .post(items(orderId), { productCode: "P002", quantity: 1 })
+      .expect(403);
+    await as("seller").patch(line, { quantity: 5 }).expect(403);
+    await as("seller").delete(line).expect(403);
+
+    const order = repository.orders.get(orderId);
+    expect([...(order?.lines.values() ?? [])]).toEqual([
+      { productCode: "P001", quantity: 2, unitPriceCents: 12_345 },
+    ]);
+    await as("seller")
+      .get(`/orders/${String(orderId)}`)
+      .expect(200);
+  });
+
   it("lets finance read any order but not change it", async () => {
     const { as, repository } = setup();
     const orderId = repository.seedOrder({

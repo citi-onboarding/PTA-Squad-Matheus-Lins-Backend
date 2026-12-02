@@ -103,7 +103,9 @@ openApiRegistry.registerPath({
     },
   },
   responses: {
-    200: detail("The user's open draft for this customer"),
+    200: detail(
+      "The user's open order for this customer, DRAFT or CREDIT_BLOCKED; the first item change returns a CREDIT_BLOCKED order to DRAFT",
+    ),
     201: detail("The new draft"),
     400: problem("Invalid body"),
     ...common,

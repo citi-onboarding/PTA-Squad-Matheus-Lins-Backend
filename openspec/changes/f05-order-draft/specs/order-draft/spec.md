@@ -192,7 +192,7 @@ The system SHALL answer `GET /orders/:id` with the items (product code, descript
 
 ### Requirement: Order access follows the role and the owner
 
-Every order route MUST require a session (401 without one). Only sellers and managers MAY create or change orders; finance and admins MUST receive 403. A seller MUST receive 403 on an order of another user, on reads and changes. Managers MAY read and change any order; finance MAY read any order. A missing order MUST answer 404.
+Every order route MUST require a session (401 without one). Only sellers and managers MAY create or change orders; finance and admins MUST receive 403. A seller MUST receive 403 on an order of another user, on reads and changes, and on item changes to their own order when the customer is no longer in their portfolio (RN-08); they MAY still read that order. Managers MAY read and change any order; finance MAY read any order. A missing order MUST answer 404.
 
 #### Scenario: Finance tries to create an order
 
@@ -213,6 +213,12 @@ Every order route MUST require a session (401 without one). Only sellers and man
 
 - **WHEN** a seller posts the code of a customer outside their portfolio
 - **THEN** the response is 403
+
+#### Scenario: Customer moved out of the seller's portfolio
+
+- **WHEN** a seller's draft belongs to a customer that moved to another seller's portfolio and the seller adds, changes, or removes an item
+- **THEN** the response is 403 and the order is unchanged
+- **AND** the seller can still read the order
 
 #### Scenario: No session
 

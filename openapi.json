@@ -870,7 +870,7 @@
         },
         "responses": {
           "200": {
-            "description": "The user's open draft for this customer",
+            "description": "The user's open order for this customer, DRAFT or CREDIT_BLOCKED; the first item change returns a CREDIT_BLOCKED order to DRAFT",
             "content": {
               "application/json": {
                 "schema": {

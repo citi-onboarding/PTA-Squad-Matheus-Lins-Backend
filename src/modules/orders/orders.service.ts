@@ -203,6 +203,10 @@ export class OrderDraftService {
       orderId,
       async (snapshot) => {
         if (!canEditOrder(principal, snapshot.order)) throw forbidden();
+        // A seller keeps reading a draft whose customer left their portfolio,
+        // but can no longer change it (RN-08).
+        if (!canAccessCustomer(principal, snapshot.customer.sellerCode))
+          throw forbidden();
         if (!EDITABLE.includes(snapshot.order.status))
           throw new OrderRuleError(
             "NOT_EDITABLE",

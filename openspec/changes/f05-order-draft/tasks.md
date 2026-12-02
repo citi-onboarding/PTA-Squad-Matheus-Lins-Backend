@@ -11,6 +11,7 @@
 - [x] 2.4 Add stubs with the final signatures so tests fail on assertions
 - [x] 2.5 Run `pnpm test` and `pnpm test:integration` and confirm the new tests fail
 - [x] 2.6 After the self-review, developer adds tests for the maximum amount, a response outside the contract (500), reuse of a CREDIT_BLOCKED order, the current list price on an old-priced line, a repeated product at 50 items, SENT_TO_ERP 409, and 401 on item routes
+- [x] 2.7 After the PR review, developer adds an HTTP test for a seller changing a draft whose customer left their portfolio (403 on add, change, and remove; the order is still readable)
 
 ## 3. Green
 

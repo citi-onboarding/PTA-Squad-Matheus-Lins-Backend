@@ -6,7 +6,7 @@ See `proposal.md` for motivation and `specs/order-draft/spec.md` for the behavio
 - Shared rules from F04 (ADR 0008): `calculateCustomerCredit` and `customerPortfolio` / `canAccessCustomer` in `src/shared`.
 - `createApp` injects a repository per module for tests (`authRepository`, `productRepository`, `customerRepository`) and receives `now`.
 - Errors use `HttpProblem` and RFC 9457; request validation uses Zod and the same schemas feed OpenAPI.
-- The F06 change (PR #12, not merged) also adds files under `src/modules/orders/` with different names (`order-credit-check.ts`, `order-credit.repository.ts`); this change does not depend on it.
+- The F06 change (PR #12, merged) also adds files under `src/modules/orders/` with different names (`order-credit-check.ts`, `order-credit.repository.ts`); this change does not depend on it.
 
 ## Goals / Non-Goals
 
@@ -70,7 +70,16 @@ Item routes answer 200 with the same order detail as `GET /orders/:id`.
 
 To evaluate at consolidation; the decisions apply the existing order model (ADR 0007) and shared rules (ADR 0008), so no ADR is expected.
 
+### D8. Access by role and portfolio
+
+- Managers follow PRD 4.2: a sales manager may do everything a seller may do, for every customer, except approve an order above the limit. So a manager creates a draft for any customer and reads or changes any order, including another user's draft and a CREDIT_BLOCKED order (returning it to DRAFT is not an approval; the submission re-runs the credit check).
+- A draft created by a manager is owned by the manager (`sellerUserId` is the manager's id), and draft reuse is per user. The ERP submission is not affected: the body of `POST /v1/pedidos` carries only the customer, the items, and `referenciaPortal`, and the ERP takes the seller from the customer.
+- A seller changes a draft only while its customer is in their portfolio; otherwise item changes answer 403, and the seller can still read the order (RN-08).
+
 ## Risks / Trade-offs
+
+- [A manager's draft is not in the customer's seller's "My orders"] → the "My orders" task lists only the orders a seller created, so an order a manager builds for another seller's customer is not visible to that seller. That task must decide whether to also list the orders of the seller's portfolio customers.
+- [Editing a CREDIT_BLOCKED order takes it off the finance path] → when forwarding a blocked order to finance exists (US-008), an item change returns the order to DRAFT and removes it from that path; the US-008 change must account for it.
 
 - [Advisory locks are PostgreSQL-specific] → the project runs only on PostgreSQL (ADR 0001).
 - [The available limit uses stored receivables, up to one hour old] → the screen shows it as guidance; F06 re-checks the ERP at submission.

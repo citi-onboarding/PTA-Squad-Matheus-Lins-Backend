@@ -56,7 +56,8 @@ Let the seller build an order with ERP products and list prices, saved as a draf
 - **Stored data outside the order contract:** a generic **500** Problem Details, logged by the shared handler, never a client 400.
 - **Access:**
   - sellers read and change only their own orders (otherwise **403**);
-  - managers read and change any order; finance reads any order; admins have no access;
+  - a seller whose draft belongs to a customer that left their portfolio still reads it, but every item change answers **403** (RN-08);
+  - managers read and change any order (PRD 4.2: everything a seller can do, for every customer); finance reads any order; admins have no access;
   - **401** without a session; **404** for a missing order.
 
 ## Impact
@@ -115,3 +116,4 @@ Every request sends `Authorization: Bearer <token>`. Item routes answer 200 with
   - in `planAdd`, which rejects a line sum above 9999 with 400.
 - `changeItem` answers 404 for a product that is not in the order before looking up its price, so an inactive product absent from the order is 404, not 422.
 - The HTTP tests use an in-memory `OrderRepository`; the Prisma behavior (locks, upserts, totals, history) is covered by `orders.repository.integration.test.ts`.
+- The portfolio is checked again on every item change, not only at creation. The ERP submission task must check it too: otherwise a seller could still send the order of a customer that left their portfolio.
