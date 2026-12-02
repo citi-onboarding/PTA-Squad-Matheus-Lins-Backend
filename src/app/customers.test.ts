@@ -131,6 +131,8 @@ function setup({
   const delegates = {
     customer: { findMany: listed, findUnique: found },
     receivable: { findMany: titles },
+    // No successful sync run: `lastUpdatedAt` is the customer's `syncedAt` (F03).
+    syncRun: { findFirst: () => Promise.resolve(null) },
   };
   const database = {
     ...delegates,
@@ -315,6 +317,7 @@ describe("F04 / US-004 / RN-01 / RN-08 / RN-13 customer detail", () => {
           daysOverdue: 10,
         },
       ],
+      lastUpdatedAt: "2026-11-30T12:00:00.000Z",
     });
   });
 
@@ -430,8 +433,12 @@ describe("F04 / US-004 customer review regressions", () => {
     const list = vi.fn().mockResolvedValue([customer]);
     const findByCode = vi.fn().mockResolvedValue(customer);
     const listUnpaid = vi.fn().mockResolvedValue([]);
+    const findLastSyncTimes = vi
+      .fn()
+      .mockResolvedValue({ customers: null, receivables: null });
     const customerRepository: CustomerRepository = {
-      readSnapshot: (read) => read({ list, findByCode, listUnpaid }),
+      readSnapshot: (read) =>
+        read({ list, findByCode, listUnpaid, findLastSyncTimes }),
     };
     const { get, listed, found, titles } = setup({ customerRepository });
 
