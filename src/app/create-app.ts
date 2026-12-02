@@ -19,6 +19,10 @@ import { PrismaCustomerRepository } from "../modules/customers/customers.reposit
 import type { CustomerRepository } from "../modules/customers/customers.repository.js";
 import { createCustomersRouter } from "../modules/customers/customers.routes.js";
 import { CustomerService } from "../modules/customers/customers.service.js";
+import { PrismaOrderRepository } from "../modules/orders/orders.repository.js";
+import type { OrderRepository } from "../modules/orders/orders.repository.js";
+import { createOrdersRouter } from "../modules/orders/orders.routes.js";
+import { OrderDraftService } from "../modules/orders/orders.service.js";
 import { PrismaErpSyncRepository } from "../modules/erp-sync/erp-sync.repository.js";
 import { createErpSyncRouter } from "../modules/erp-sync/erp-sync.routes.js";
 import type { SyncStatusRepository } from "../modules/erp-sync/erp-sync.status.js";
@@ -48,6 +52,8 @@ interface CreateAppOptions {
   productRepository?: ProductRepository;
   /** Overrides the Prisma repository behind the customer routes, for tests. */
   customerRepository?: CustomerRepository;
+  /** Overrides the Prisma repository behind the order routes, for tests. */
+  orderRepository?: OrderRepository;
   /** Overrides the clock used for session expiry and credit evaluation, for tests. */
   now?: () => Date;
   /** Overrides the log destination, for tests that inspect log output. */
@@ -61,6 +67,7 @@ export function createApp({
   syncStatusRepository = new PrismaErpSyncRepository(database),
   productRepository = new PrismaProductRepository(database),
   customerRepository = new PrismaCustomerRepository(database),
+  orderRepository = new PrismaOrderRepository(database),
   now,
   logDestination,
 }: CreateAppOptions): Express {
@@ -191,6 +198,14 @@ export function createApp({
     "/customers",
     createCustomersRouter({
       service: new CustomerService(customerRepository),
+      requireAuth: authenticated,
+      now: now ?? (() => new Date()),
+    }),
+  );
+  app.use(
+    "/orders",
+    createOrdersRouter({
+      service: new OrderDraftService(orderRepository),
       requireAuth: authenticated,
       now: now ?? (() => new Date()),
     }),

@@ -1,0 +1,250 @@
+import { calculateCustomerCredit } from "../../shared/customer-credit.js";
+import { canAccessCustomer } from "../../shared/customer-portfolio.js";
+import type { OrderStatus } from "../../shared/database/generated/enums.js";
+import { canCreateOrders, canEditOrder, canReadOrder } from "./order-access.js";
+import type { OrderPrincipal } from "./order-access.js";
+import { planAdd, planChange, planRemove } from "./order-draft.rules.js";
+import type { LinePlan } from "./order-draft.rules.js";
+import type {
+  OrderEditSnapshot,
+  OrderRepository,
+  OrderView,
+  ProductForOrder,
+} from "./orders.repository.js";
+
+export type OrderErrorCode =
+  | "INVALID_QUANTITY"
+  | "FORBIDDEN"
+  | "NOT_FOUND"
+  | "NOT_EDITABLE"
+  | "UNPROCESSABLE";
+
+/** A rule the request broke; the routes map `code` to the HTTP status. */
+export class OrderRuleError extends Error {
+  constructor(
+    readonly code: OrderErrorCode,
+    detail: string,
+  ) {
+    super(detail);
+    this.name = "OrderRuleError";
+  }
+}
+
+export interface OrderItemDetail {
+  productCode: string;
+  description: string;
+  unit: string;
+  quantity: number;
+  unitPriceCents: number;
+  subtotalCents: number;
+}
+
+export interface OrderDetail {
+  id: number;
+  customerCode: string;
+  status: OrderStatus;
+  items: OrderItemDetail[];
+  totalCents: number;
+  availableLimitCents: number;
+  excessCents: number;
+  updatedAt: Date;
+}
+
+const EDITABLE: readonly OrderStatus[] = ["DRAFT", "CREDIT_BLOCKED"];
+
+const forbidden = () =>
+  new OrderRuleError("FORBIDDEN", "Order access is denied.");
+const notFound = (what: string) =>
+  new OrderRuleError("NOT_FOUND", `The ${what} was not found.`);
+const customerNotActive = () =>
+  new OrderRuleError("UNPROCESSABLE", "The customer is not active.");
+
+/** Turns a rejected line plan into the error the request gets. */
+function lineOf(plan: LinePlan) {
+  if (plan.kind === "ok") return plan.line;
+  if (plan.kind === "too-many-items")
+    throw new OrderRuleError(
+      "UNPROCESSABLE",
+      "O pedido pode ter no máximo 50 itens.",
+    );
+  if (plan.kind === "amount-out-of-range")
+    throw new OrderRuleError(
+      "UNPROCESSABLE",
+      "The order amount exceeds the supported maximum.",
+    );
+  if (plan.kind === "quantity-out-of-range")
+    throw new OrderRuleError(
+      "INVALID_QUANTITY",
+      "A line holds from 1 to 9999 units.",
+    );
+  throw notFound("order item");
+}
+
+async function activeProduct(
+  snapshot: OrderEditSnapshot,
+  code: string,
+): Promise<ProductForOrder> {
+  const product = await snapshot.findProduct(code);
+  if (!product) throw notFound("product");
+  if (!product.active)
+    throw new OrderRuleError("UNPROCESSABLE", "The product is not active.");
+  return product;
+}
+
+/**
+ * Plans the line with the product's current list price (RN-05, RN-04) and
+ * saves it; a rejected plan throws the matching rule error.
+ */
+async function saveAtListPrice(
+  snapshot: OrderEditSnapshot,
+  item: { productCode: string; quantity: number },
+  plan: typeof planAdd,
+): Promise<void> {
+  const product = await activeProduct(snapshot, item.productCode);
+  await snapshot.saveLine(
+    lineOf(
+      plan(
+        snapshot.lines,
+        item.productCode,
+        item.quantity,
+        product.listPriceCents,
+      ),
+    ),
+  );
+}
+
+/**
+ * Order drafts (F05, US-005): creation and item changes with list prices,
+ * totals against the available limit, and role and portfolio access (RN-08).
+ */
+export class OrderDraftService {
+  constructor(private readonly repository: OrderRepository) {}
+
+  async createDraft(
+    principal: OrderPrincipal,
+    customerCode: string,
+    now: Date,
+  ): Promise<{ created: boolean; order: OrderDetail }> {
+    if (!canCreateOrders(principal.role)) throw forbidden();
+    const customer = await this.repository.findCustomer(customerCode);
+    if (!customer) throw notFound("customer");
+    if (!canAccessCustomer(principal, customer.sellerCode)) throw forbidden();
+    if (customer.status !== "ACTIVE") throw customerNotActive();
+
+    const { orderId, created } = await this.repository.createDraft({
+      customerCode,
+      userId: principal.id,
+      at: now,
+    });
+    return { created, order: await this.detail(orderId, now) };
+  }
+
+  async getOrder(
+    principal: OrderPrincipal,
+    orderId: number,
+    now: Date,
+  ): Promise<OrderDetail> {
+    const view = await this.repository.readOrder(orderId);
+    if (!view) throw notFound("order");
+    if (!canReadOrder(principal, view.order)) throw forbidden();
+    return toDetail(view, now);
+  }
+
+  addItem(
+    principal: OrderPrincipal,
+    orderId: number,
+    item: { productCode: string; quantity: number },
+    now: Date,
+  ): Promise<OrderDetail> {
+    return this.editItems(principal, orderId, now, (snapshot) =>
+      saveAtListPrice(snapshot, item, planAdd),
+    );
+  }
+
+  changeItem(
+    principal: OrderPrincipal,
+    orderId: number,
+    item: { productCode: string; quantity: number },
+    now: Date,
+  ): Promise<OrderDetail> {
+    return this.editItems(principal, orderId, now, async (snapshot) => {
+      // A product not in the order is 404 before its price is looked up.
+      if (!snapshot.lines.some((line) => line.productCode === item.productCode))
+        throw notFound("order item");
+      await saveAtListPrice(snapshot, item, planChange);
+    });
+  }
+
+  removeItem(
+    principal: OrderPrincipal,
+    orderId: number,
+    productCode: string,
+    now: Date,
+  ): Promise<OrderDetail> {
+    return this.editItems(principal, orderId, now, async (snapshot) => {
+      if (planRemove(snapshot.lines, productCode).kind !== "ok")
+        throw notFound("order item");
+      await snapshot.deleteLine(productCode);
+    });
+  }
+
+  /**
+   * Runs one item change on the locked order: access, editable status (DRAFT
+   * or CREDIT_BLOCKED), active customer, then the change; a CREDIT_BLOCKED
+   * order returns to DRAFT (RN-12).
+   */
+  private async editItems(
+    principal: OrderPrincipal,
+    orderId: number,
+    now: Date,
+    change: (snapshot: OrderEditSnapshot) => Promise<void>,
+  ): Promise<OrderDetail> {
+    const edited = await this.repository.editOrder(
+      orderId,
+      async (snapshot) => {
+        if (!canEditOrder(principal, snapshot.order)) throw forbidden();
+        // A seller keeps reading a draft whose customer left their portfolio,
+        // but can no longer change it (RN-08).
+        if (!canAccessCustomer(principal, snapshot.customer.sellerCode))
+          throw forbidden();
+        if (!EDITABLE.includes(snapshot.order.status))
+          throw new OrderRuleError(
+            "NOT_EDITABLE",
+            "Only DRAFT or CREDIT_BLOCKED orders can be changed.",
+          );
+        if (snapshot.customer.status !== "ACTIVE") throw customerNotActive();
+        await change(snapshot);
+        await snapshot.finish({ userId: principal.id, at: now, reopen: true });
+        return true;
+      },
+    );
+    if (edited === null) throw notFound("order");
+    return this.detail(orderId, now);
+  }
+
+  private async detail(orderId: number, now: Date): Promise<OrderDetail> {
+    const view = await this.repository.readOrder(orderId);
+    if (!view) throw notFound("order");
+    return toDetail(view, now);
+  }
+}
+
+/** Total against the available limit (RN-01); excess is never negative. */
+function toDetail(view: OrderView, now: Date): OrderDetail {
+  const { availableLimitCents } = calculateCustomerCredit(
+    view.customer.creditLimitCents,
+    view.unpaidReceivables,
+    now,
+  );
+  const { id, customerCode, status, totalCents, updatedAt } = view.order;
+  return {
+    id,
+    customerCode,
+    status,
+    items: view.lines.map((line) => ({ ...line })),
+    totalCents,
+    availableLimitCents,
+    excessCents: Math.max(0, totalCents - availableLimitCents),
+    updatedAt,
+  };
+}
