@@ -59,6 +59,8 @@ The detail reads the customer's credit limit and OPEN and OVERDUE receivables fr
 
 Item routes answer 200 with the same order detail as `GET /orders/:id`.
 
+The 51st-item detail is an exception to the English-errors rule: it is the limit message meant for the seller (RN-06), so it stays in Portuguese, as the shared `requireRole` 403 detail does. Every other order detail is in English.
+
 ### D6. Tests
 
 - Unit: the planners and access rules.
