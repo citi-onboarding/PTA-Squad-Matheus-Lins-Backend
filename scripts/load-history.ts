@@ -2,7 +2,7 @@ import "dotenv/config";
 
 import { join, resolve } from "node:path";
 
-import { formatOutcome } from "../src/modules/history-load/history-load.output.js";
+import { runHistoryLoad } from "../src/modules/history-load/history-load.output.js";
 import {
   LEGACY_FILES,
   readCustomerRegister,
@@ -16,9 +16,9 @@ import { createDatabase } from "../src/shared/database/create-database.js";
 import { createLogger } from "../src/shared/logging/logger.js";
 
 // Loads the legacy customer register and receivables (`pnpm load:history [folder]`,
-// default `ml/data/raw`). Prints only `formatOutcome` — never row contents,
-// company names, or CNPJs (RN-16). An unexpected error, such as a database
-// error that may render the values it tried to write, prints only a generic line.
+// default `ml/data/raw`). Prints only what `runHistoryLoad` returns — counts,
+// the failing file, or `history load failed` — never row contents, company
+// names, or CNPJs (RN-16).
 const folder = resolve(process.argv[2] ?? "ml/data/raw");
 const database = createDatabase(env.DATABASE_URL);
 const service = new HistoryLoadService({
@@ -35,12 +35,9 @@ const service = new HistoryLoadService({
 });
 
 try {
-  const outcome = await service.run();
-  for (const line of formatOutcome(outcome)) process.stdout.write(`${line}\n`);
-  if (outcome.status !== "completed") process.exitCode = 1;
-} catch {
-  process.stdout.write("history load failed\n");
-  process.exitCode = 1;
+  const { lines, exitCode } = await runHistoryLoad(service);
+  for (const line of lines) process.stdout.write(`${line}\n`);
+  process.exitCode = exitCode;
 } finally {
   await database.$disconnect();
 }

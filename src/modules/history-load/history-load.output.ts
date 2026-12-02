@@ -1,4 +1,33 @@
-import type { HistoryLoadOutcome } from "./history-load.service.js";
+import type {
+  HistoryLoadOutcome,
+  HistoryLoadService,
+} from "./history-load.service.js";
+
+/** What `pnpm load:history` prints and the exit code it ends with. */
+export interface CommandResult {
+  lines: string[];
+  exitCode: 0 | 1;
+}
+
+/**
+ * Runs the load for the command. Any unexpected error, such as a database
+ * error that may render the values it tried to write, becomes only
+ * `history load failed` (RN-16).
+ */
+export async function runHistoryLoad(
+  service: Pick<HistoryLoadService, "run">,
+): Promise<CommandResult> {
+  let outcome: HistoryLoadOutcome;
+  try {
+    outcome = await service.run();
+  } catch {
+    return { lines: ["history load failed"], exitCode: 1 };
+  }
+  return {
+    lines: formatOutcome(outcome),
+    exitCode: outcome.status === "completed" ? 0 : 1,
+  };
+}
 
 /**
  * The lines `pnpm load:history` prints: counts, the failing file, or the ERP

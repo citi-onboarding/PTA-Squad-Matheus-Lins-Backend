@@ -56,3 +56,9 @@
 - [x] 7.7 Green: implement the fixes, `history-load.output.ts`, and the script's generic error
 - [x] 7.8 Refactor without changing behavior; suites stay green
 - [x] 7.9 Rerun the gates, then update `docs/changes/f11-history-load.md` and ADR 0010 (Zod and the sync lock)
+
+## 8. Command error coverage (2026-12-02)
+
+- [x] 8.1 Red: developer writes tests for `runHistoryLoad` (lines and exit code for each outcome; an unexpected error whose message carries row content prints only `history load failed`), so the "Unexpected error" scenario has an automated test
+- [x] 8.2 Green: implement `runHistoryLoad` and make `scripts/load-history.ts` only print its result
+- [x] 8.3 Refactor if needed (none was); run `pnpm vitest run src/modules/history-load`, `pnpm format:check`, and `pnpm verify`; update `docs/changes/f11-history-load.md`
