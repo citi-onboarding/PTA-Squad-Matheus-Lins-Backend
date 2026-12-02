@@ -59,6 +59,8 @@ const fieldsByModel = {
     "source:ReceivableSource",
     "erpUpdatedAt:timestamp?",
     "syncedAt:timestamp",
+    "legacyOrderNumber:int4?",
+    "legacyRowText:text?",
   ],
   SyncRun: [
     "id:int4",
@@ -71,6 +73,9 @@ const fieldsByModel = {
     "itemsRejected:int4",
     "cursorAt:timestamp?",
     "error:text?",
+    "itemsLoaded:int4?",
+    "itemsDiscarded:int4?",
+    "itemsPending:int4?",
   ],
 };
 

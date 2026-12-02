@@ -31,6 +31,7 @@ export type ReceivableAvgAggregateOutputType = {
   number: number | null
   erpOrderNumber: number | null
   amountCents: number | null
+  legacyOrderNumber: number | null
 }
 
 export type ReceivableSumAggregateOutputType = {
@@ -38,6 +39,7 @@ export type ReceivableSumAggregateOutputType = {
   number: number | null
   erpOrderNumber: number | null
   amountCents: number | null
+  legacyOrderNumber: number | null
 }
 
 export type ReceivableMinAggregateOutputType = {
@@ -54,6 +56,8 @@ export type ReceivableMinAggregateOutputType = {
   source: $Enums.ReceivableSource | null
   erpUpdatedAt: Date | null
   syncedAt: Date | null
+  legacyOrderNumber: number | null
+  legacyRowText: string | null
 }
 
 export type ReceivableMaxAggregateOutputType = {
@@ -70,6 +74,8 @@ export type ReceivableMaxAggregateOutputType = {
   source: $Enums.ReceivableSource | null
   erpUpdatedAt: Date | null
   syncedAt: Date | null
+  legacyOrderNumber: number | null
+  legacyRowText: string | null
 }
 
 export type ReceivableCountAggregateOutputType = {
@@ -86,6 +92,8 @@ export type ReceivableCountAggregateOutputType = {
   source: number
   erpUpdatedAt: number
   syncedAt: number
+  legacyOrderNumber: number
+  legacyRowText: number
   _all: number
 }
 
@@ -95,6 +103,7 @@ export type ReceivableAvgAggregateInputType = {
   number?: true
   erpOrderNumber?: true
   amountCents?: true
+  legacyOrderNumber?: true
 }
 
 export type ReceivableSumAggregateInputType = {
@@ -102,6 +111,7 @@ export type ReceivableSumAggregateInputType = {
   number?: true
   erpOrderNumber?: true
   amountCents?: true
+  legacyOrderNumber?: true
 }
 
 export type ReceivableMinAggregateInputType = {
@@ -118,6 +128,8 @@ export type ReceivableMinAggregateInputType = {
   source?: true
   erpUpdatedAt?: true
   syncedAt?: true
+  legacyOrderNumber?: true
+  legacyRowText?: true
 }
 
 export type ReceivableMaxAggregateInputType = {
@@ -134,6 +146,8 @@ export type ReceivableMaxAggregateInputType = {
   source?: true
   erpUpdatedAt?: true
   syncedAt?: true
+  legacyOrderNumber?: true
+  legacyRowText?: true
 }
 
 export type ReceivableCountAggregateInputType = {
@@ -150,6 +164,8 @@ export type ReceivableCountAggregateInputType = {
   source?: true
   erpUpdatedAt?: true
   syncedAt?: true
+  legacyOrderNumber?: true
+  legacyRowText?: true
   _all?: true
 }
 
@@ -253,6 +269,8 @@ export type ReceivableGroupByOutputType = {
   source: $Enums.ReceivableSource
   erpUpdatedAt: Date | null
   syncedAt: Date
+  legacyOrderNumber: number | null
+  legacyRowText: string | null
   _count: ReceivableCountAggregateOutputType | null
   _avg: ReceivableAvgAggregateOutputType | null
   _sum: ReceivableSumAggregateOutputType | null
@@ -292,6 +310,8 @@ export type ReceivableWhereInput = {
   source?: Prisma.EnumReceivableSourceFilter<"Receivable"> | $Enums.ReceivableSource
   erpUpdatedAt?: Prisma.DateTimeNullableFilter<"Receivable"> | Date | string | null
   syncedAt?: Prisma.DateTimeFilter<"Receivable"> | Date | string
+  legacyOrderNumber?: Prisma.IntNullableFilter<"Receivable"> | number | null
+  legacyRowText?: Prisma.StringNullableFilter<"Receivable"> | string | null
   customer?: Prisma.XOR<Prisma.CustomerScalarRelationFilter, Prisma.CustomerWhereInput>
 }
 
@@ -309,6 +329,8 @@ export type ReceivableOrderByWithRelationInput = {
   source?: Prisma.SortOrder
   erpUpdatedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   syncedAt?: Prisma.SortOrder
+  legacyOrderNumber?: Prisma.SortOrderInput | Prisma.SortOrder
+  legacyRowText?: Prisma.SortOrderInput | Prisma.SortOrder
   customer?: Prisma.CustomerOrderByWithRelationInput
 }
 
@@ -329,6 +351,8 @@ export type ReceivableWhereUniqueInput = Prisma.AtLeast<{
   source?: Prisma.EnumReceivableSourceFilter<"Receivable"> | $Enums.ReceivableSource
   erpUpdatedAt?: Prisma.DateTimeNullableFilter<"Receivable"> | Date | string | null
   syncedAt?: Prisma.DateTimeFilter<"Receivable"> | Date | string
+  legacyOrderNumber?: Prisma.IntNullableFilter<"Receivable"> | number | null
+  legacyRowText?: Prisma.StringNullableFilter<"Receivable"> | string | null
   customer?: Prisma.XOR<Prisma.CustomerScalarRelationFilter, Prisma.CustomerWhereInput>
 }, "id" | "number">
 
@@ -346,6 +370,8 @@ export type ReceivableOrderByWithAggregationInput = {
   source?: Prisma.SortOrder
   erpUpdatedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   syncedAt?: Prisma.SortOrder
+  legacyOrderNumber?: Prisma.SortOrderInput | Prisma.SortOrder
+  legacyRowText?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.ReceivableCountOrderByAggregateInput
   _avg?: Prisma.ReceivableAvgOrderByAggregateInput
   _max?: Prisma.ReceivableMaxOrderByAggregateInput
@@ -370,6 +396,8 @@ export type ReceivableScalarWhereWithAggregatesInput = {
   source?: Prisma.EnumReceivableSourceWithAggregatesFilter<"Receivable"> | $Enums.ReceivableSource
   erpUpdatedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Receivable"> | Date | string | null
   syncedAt?: Prisma.DateTimeWithAggregatesFilter<"Receivable"> | Date | string
+  legacyOrderNumber?: Prisma.IntNullableWithAggregatesFilter<"Receivable"> | number | null
+  legacyRowText?: Prisma.StringNullableWithAggregatesFilter<"Receivable"> | string | null
 }
 
 export type ReceivableCreateInput = {
@@ -384,6 +412,8 @@ export type ReceivableCreateInput = {
   source?: $Enums.ReceivableSource
   erpUpdatedAt?: Date | string | null
   syncedAt?: Date | string
+  legacyOrderNumber?: number | null
+  legacyRowText?: string | null
   customer: Prisma.CustomerCreateNestedOneWithoutReceivablesInput
 }
 
@@ -401,6 +431,8 @@ export type ReceivableUncheckedCreateInput = {
   source?: $Enums.ReceivableSource
   erpUpdatedAt?: Date | string | null
   syncedAt?: Date | string
+  legacyOrderNumber?: number | null
+  legacyRowText?: string | null
 }
 
 export type ReceivableUpdateInput = {
@@ -415,6 +447,8 @@ export type ReceivableUpdateInput = {
   source?: Prisma.EnumReceivableSourceFieldUpdateOperationsInput | $Enums.ReceivableSource
   erpUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   syncedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  legacyOrderNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  legacyRowText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customer?: Prisma.CustomerUpdateOneRequiredWithoutReceivablesNestedInput
 }
 
@@ -432,6 +466,8 @@ export type ReceivableUncheckedUpdateInput = {
   source?: Prisma.EnumReceivableSourceFieldUpdateOperationsInput | $Enums.ReceivableSource
   erpUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   syncedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  legacyOrderNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  legacyRowText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type ReceivableCreateManyInput = {
@@ -448,6 +484,8 @@ export type ReceivableCreateManyInput = {
   source?: $Enums.ReceivableSource
   erpUpdatedAt?: Date | string | null
   syncedAt?: Date | string
+  legacyOrderNumber?: number | null
+  legacyRowText?: string | null
 }
 
 export type ReceivableUpdateManyMutationInput = {
@@ -462,6 +500,8 @@ export type ReceivableUpdateManyMutationInput = {
   source?: Prisma.EnumReceivableSourceFieldUpdateOperationsInput | $Enums.ReceivableSource
   erpUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   syncedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  legacyOrderNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  legacyRowText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type ReceivableUncheckedUpdateManyInput = {
@@ -478,6 +518,8 @@ export type ReceivableUncheckedUpdateManyInput = {
   source?: Prisma.EnumReceivableSourceFieldUpdateOperationsInput | $Enums.ReceivableSource
   erpUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   syncedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  legacyOrderNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  legacyRowText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type ReceivableListRelationFilter = {
@@ -504,6 +546,8 @@ export type ReceivableCountOrderByAggregateInput = {
   source?: Prisma.SortOrder
   erpUpdatedAt?: Prisma.SortOrder
   syncedAt?: Prisma.SortOrder
+  legacyOrderNumber?: Prisma.SortOrder
+  legacyRowText?: Prisma.SortOrder
 }
 
 export type ReceivableAvgOrderByAggregateInput = {
@@ -511,6 +555,7 @@ export type ReceivableAvgOrderByAggregateInput = {
   number?: Prisma.SortOrder
   erpOrderNumber?: Prisma.SortOrder
   amountCents?: Prisma.SortOrder
+  legacyOrderNumber?: Prisma.SortOrder
 }
 
 export type ReceivableMaxOrderByAggregateInput = {
@@ -527,6 +572,8 @@ export type ReceivableMaxOrderByAggregateInput = {
   source?: Prisma.SortOrder
   erpUpdatedAt?: Prisma.SortOrder
   syncedAt?: Prisma.SortOrder
+  legacyOrderNumber?: Prisma.SortOrder
+  legacyRowText?: Prisma.SortOrder
 }
 
 export type ReceivableMinOrderByAggregateInput = {
@@ -543,6 +590,8 @@ export type ReceivableMinOrderByAggregateInput = {
   source?: Prisma.SortOrder
   erpUpdatedAt?: Prisma.SortOrder
   syncedAt?: Prisma.SortOrder
+  legacyOrderNumber?: Prisma.SortOrder
+  legacyRowText?: Prisma.SortOrder
 }
 
 export type ReceivableSumOrderByAggregateInput = {
@@ -550,6 +599,7 @@ export type ReceivableSumOrderByAggregateInput = {
   number?: Prisma.SortOrder
   erpOrderNumber?: Prisma.SortOrder
   amountCents?: Prisma.SortOrder
+  legacyOrderNumber?: Prisma.SortOrder
 }
 
 export type ReceivableCreateNestedManyWithoutCustomerInput = {
@@ -622,6 +672,8 @@ export type ReceivableCreateWithoutCustomerInput = {
   source?: $Enums.ReceivableSource
   erpUpdatedAt?: Date | string | null
   syncedAt?: Date | string
+  legacyOrderNumber?: number | null
+  legacyRowText?: string | null
 }
 
 export type ReceivableUncheckedCreateWithoutCustomerInput = {
@@ -637,6 +689,8 @@ export type ReceivableUncheckedCreateWithoutCustomerInput = {
   source?: $Enums.ReceivableSource
   erpUpdatedAt?: Date | string | null
   syncedAt?: Date | string
+  legacyOrderNumber?: number | null
+  legacyRowText?: string | null
 }
 
 export type ReceivableCreateOrConnectWithoutCustomerInput = {
@@ -682,6 +736,8 @@ export type ReceivableScalarWhereInput = {
   source?: Prisma.EnumReceivableSourceFilter<"Receivable"> | $Enums.ReceivableSource
   erpUpdatedAt?: Prisma.DateTimeNullableFilter<"Receivable"> | Date | string | null
   syncedAt?: Prisma.DateTimeFilter<"Receivable"> | Date | string
+  legacyOrderNumber?: Prisma.IntNullableFilter<"Receivable"> | number | null
+  legacyRowText?: Prisma.StringNullableFilter<"Receivable"> | string | null
 }
 
 export type ReceivableCreateManyCustomerInput = {
@@ -697,6 +753,8 @@ export type ReceivableCreateManyCustomerInput = {
   source?: $Enums.ReceivableSource
   erpUpdatedAt?: Date | string | null
   syncedAt?: Date | string
+  legacyOrderNumber?: number | null
+  legacyRowText?: string | null
 }
 
 export type ReceivableUpdateWithoutCustomerInput = {
@@ -711,6 +769,8 @@ export type ReceivableUpdateWithoutCustomerInput = {
   source?: Prisma.EnumReceivableSourceFieldUpdateOperationsInput | $Enums.ReceivableSource
   erpUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   syncedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  legacyOrderNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  legacyRowText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type ReceivableUncheckedUpdateWithoutCustomerInput = {
@@ -726,6 +786,8 @@ export type ReceivableUncheckedUpdateWithoutCustomerInput = {
   source?: Prisma.EnumReceivableSourceFieldUpdateOperationsInput | $Enums.ReceivableSource
   erpUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   syncedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  legacyOrderNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  legacyRowText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type ReceivableUncheckedUpdateManyWithoutCustomerInput = {
@@ -741,6 +803,8 @@ export type ReceivableUncheckedUpdateManyWithoutCustomerInput = {
   source?: Prisma.EnumReceivableSourceFieldUpdateOperationsInput | $Enums.ReceivableSource
   erpUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   syncedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  legacyOrderNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  legacyRowText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 
@@ -759,6 +823,8 @@ export type ReceivableSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   source?: boolean
   erpUpdatedAt?: boolean
   syncedAt?: boolean
+  legacyOrderNumber?: boolean
+  legacyRowText?: boolean
   customer?: boolean | Prisma.CustomerDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["receivable"]>
 
@@ -776,6 +842,8 @@ export type ReceivableSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ex
   source?: boolean
   erpUpdatedAt?: boolean
   syncedAt?: boolean
+  legacyOrderNumber?: boolean
+  legacyRowText?: boolean
   customer?: boolean | Prisma.CustomerDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["receivable"]>
 
@@ -793,6 +861,8 @@ export type ReceivableSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ex
   source?: boolean
   erpUpdatedAt?: boolean
   syncedAt?: boolean
+  legacyOrderNumber?: boolean
+  legacyRowText?: boolean
   customer?: boolean | Prisma.CustomerDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["receivable"]>
 
@@ -810,9 +880,11 @@ export type ReceivableSelectScalar = {
   source?: boolean
   erpUpdatedAt?: boolean
   syncedAt?: boolean
+  legacyOrderNumber?: boolean
+  legacyRowText?: boolean
 }
 
-export type ReceivableOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "number" | "customerCode" | "erpOrderNumber" | "installment" | "amountCents" | "issuedAt" | "dueAt" | "paidAt" | "status" | "source" | "erpUpdatedAt" | "syncedAt", ExtArgs["result"]["receivable"]>
+export type ReceivableOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "number" | "customerCode" | "erpOrderNumber" | "installment" | "amountCents" | "issuedAt" | "dueAt" | "paidAt" | "status" | "source" | "erpUpdatedAt" | "syncedAt" | "legacyOrderNumber" | "legacyRowText", ExtArgs["result"]["receivable"]>
 export type ReceivableInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   customer?: boolean | Prisma.CustomerDefaultArgs<ExtArgs>
 }
@@ -842,6 +914,14 @@ export type $ReceivablePayload<ExtArgs extends runtime.Types.Extensions.Internal
     source: $Enums.ReceivableSource
     erpUpdatedAt: Date | null
     syncedAt: Date
+    /**
+     * Order number of the legacy spreadsheets, only for receivables issued up to 2026-09-30.
+     */
+    legacyOrderNumber: number | null
+    /**
+     * Original `titulos.csv` line of a spreadsheet receivable (RN-16).
+     */
+    legacyRowText: string | null
   }, ExtArgs["result"]["receivable"]>
   composites: {}
 }
@@ -1279,6 +1359,8 @@ export interface ReceivableFieldRefs {
   readonly source: Prisma.FieldRef<"Receivable", 'ReceivableSource'>
   readonly erpUpdatedAt: Prisma.FieldRef<"Receivable", 'DateTime'>
   readonly syncedAt: Prisma.FieldRef<"Receivable", 'DateTime'>
+  readonly legacyOrderNumber: Prisma.FieldRef<"Receivable", 'Int'>
+  readonly legacyRowText: Prisma.FieldRef<"Receivable", 'String'>
 }
     
 
