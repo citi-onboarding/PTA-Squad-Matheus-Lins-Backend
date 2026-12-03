@@ -97,7 +97,7 @@
 - [x] 7.2 Update ADR 0008 with the ERP-only credit source. If it was accepted meanwhile, write ADR 0011 superseding it. Update the ADR index
 - [x] 7.3 Write `docs/changes/f11-legacy-orders.md` from the template and update the index
 - [x] 7.4 Review the change with `citi-review-change` and against the task's acceptance criteria
-- [ ] 7.5 Prepare the pull request with `citi-prepare-pr`
+- [x] 7.5 Prepare the pull request with `citi-prepare-pr`
 - [ ] 7.6 After the merge, the manager archives this change after `f11-legacy-profile`, `f11-history-load`, `f04-customer-credit-api`, `f05-order-draft`, and `f06-credit-guard`
 
 ## 7a. Review fixes (2026-12-03, before 7.5)
