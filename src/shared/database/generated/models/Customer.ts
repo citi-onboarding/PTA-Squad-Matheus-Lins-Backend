@@ -286,6 +286,7 @@ export type CustomerWhereInput = {
   syncedAt?: Prisma.DateTimeFilter<"Customer"> | Date | string
   receivables?: Prisma.ReceivableListRelationFilter
   orders?: Prisma.OrderListRelationFilter
+  legacyMappings?: Prisma.LegacyCustomerMappingListRelationFilter
 }
 
 export type CustomerOrderByWithRelationInput = {
@@ -304,6 +305,7 @@ export type CustomerOrderByWithRelationInput = {
   syncedAt?: Prisma.SortOrder
   receivables?: Prisma.ReceivableOrderByRelationAggregateInput
   orders?: Prisma.OrderOrderByRelationAggregateInput
+  legacyMappings?: Prisma.LegacyCustomerMappingOrderByRelationAggregateInput
 }
 
 export type CustomerWhereUniqueInput = Prisma.AtLeast<{
@@ -325,6 +327,7 @@ export type CustomerWhereUniqueInput = Prisma.AtLeast<{
   syncedAt?: Prisma.DateTimeFilter<"Customer"> | Date | string
   receivables?: Prisma.ReceivableListRelationFilter
   orders?: Prisma.OrderListRelationFilter
+  legacyMappings?: Prisma.LegacyCustomerMappingListRelationFilter
 }, "id" | "code">
 
 export type CustomerOrderByWithAggregationInput = {
@@ -382,6 +385,7 @@ export type CustomerCreateInput = {
   syncedAt?: Date | string
   receivables?: Prisma.ReceivableCreateNestedManyWithoutCustomerInput
   orders?: Prisma.OrderCreateNestedManyWithoutCustomerInput
+  legacyMappings?: Prisma.LegacyCustomerMappingCreateNestedManyWithoutCustomerInput
 }
 
 export type CustomerUncheckedCreateInput = {
@@ -400,6 +404,7 @@ export type CustomerUncheckedCreateInput = {
   syncedAt?: Date | string
   receivables?: Prisma.ReceivableUncheckedCreateNestedManyWithoutCustomerInput
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutCustomerInput
+  legacyMappings?: Prisma.LegacyCustomerMappingUncheckedCreateNestedManyWithoutCustomerInput
 }
 
 export type CustomerUpdateInput = {
@@ -417,6 +422,7 @@ export type CustomerUpdateInput = {
   syncedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   receivables?: Prisma.ReceivableUpdateManyWithoutCustomerNestedInput
   orders?: Prisma.OrderUpdateManyWithoutCustomerNestedInput
+  legacyMappings?: Prisma.LegacyCustomerMappingUpdateManyWithoutCustomerNestedInput
 }
 
 export type CustomerUncheckedUpdateInput = {
@@ -435,6 +441,7 @@ export type CustomerUncheckedUpdateInput = {
   syncedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   receivables?: Prisma.ReceivableUncheckedUpdateManyWithoutCustomerNestedInput
   orders?: Prisma.OrderUncheckedUpdateManyWithoutCustomerNestedInput
+  legacyMappings?: Prisma.LegacyCustomerMappingUncheckedUpdateManyWithoutCustomerNestedInput
 }
 
 export type CustomerCreateManyInput = {
@@ -565,6 +572,20 @@ export type CustomerUpdateOneRequiredWithoutReceivablesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.CustomerUpdateToOneWithWhereWithoutReceivablesInput, Prisma.CustomerUpdateWithoutReceivablesInput>, Prisma.CustomerUncheckedUpdateWithoutReceivablesInput>
 }
 
+export type CustomerCreateNestedOneWithoutLegacyMappingsInput = {
+  create?: Prisma.XOR<Prisma.CustomerCreateWithoutLegacyMappingsInput, Prisma.CustomerUncheckedCreateWithoutLegacyMappingsInput>
+  connectOrCreate?: Prisma.CustomerCreateOrConnectWithoutLegacyMappingsInput
+  connect?: Prisma.CustomerWhereUniqueInput
+}
+
+export type CustomerUpdateOneRequiredWithoutLegacyMappingsNestedInput = {
+  create?: Prisma.XOR<Prisma.CustomerCreateWithoutLegacyMappingsInput, Prisma.CustomerUncheckedCreateWithoutLegacyMappingsInput>
+  connectOrCreate?: Prisma.CustomerCreateOrConnectWithoutLegacyMappingsInput
+  upsert?: Prisma.CustomerUpsertWithoutLegacyMappingsInput
+  connect?: Prisma.CustomerWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CustomerUpdateToOneWithWhereWithoutLegacyMappingsInput, Prisma.CustomerUpdateWithoutLegacyMappingsInput>, Prisma.CustomerUncheckedUpdateWithoutLegacyMappingsInput>
+}
+
 export type CustomerCreateNestedOneWithoutOrdersInput = {
   create?: Prisma.XOR<Prisma.CustomerCreateWithoutOrdersInput, Prisma.CustomerUncheckedCreateWithoutOrdersInput>
   connectOrCreate?: Prisma.CustomerCreateOrConnectWithoutOrdersInput
@@ -593,6 +614,7 @@ export type CustomerCreateWithoutReceivablesInput = {
   erpUpdatedAt: Date | string
   syncedAt?: Date | string
   orders?: Prisma.OrderCreateNestedManyWithoutCustomerInput
+  legacyMappings?: Prisma.LegacyCustomerMappingCreateNestedManyWithoutCustomerInput
 }
 
 export type CustomerUncheckedCreateWithoutReceivablesInput = {
@@ -610,6 +632,7 @@ export type CustomerUncheckedCreateWithoutReceivablesInput = {
   erpUpdatedAt: Date | string
   syncedAt?: Date | string
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutCustomerInput
+  legacyMappings?: Prisma.LegacyCustomerMappingUncheckedCreateNestedManyWithoutCustomerInput
 }
 
 export type CustomerCreateOrConnectWithoutReceivablesInput = {
@@ -642,6 +665,7 @@ export type CustomerUpdateWithoutReceivablesInput = {
   erpUpdatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   syncedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orders?: Prisma.OrderUpdateManyWithoutCustomerNestedInput
+  legacyMappings?: Prisma.LegacyCustomerMappingUpdateManyWithoutCustomerNestedInput
 }
 
 export type CustomerUncheckedUpdateWithoutReceivablesInput = {
@@ -659,6 +683,93 @@ export type CustomerUncheckedUpdateWithoutReceivablesInput = {
   erpUpdatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   syncedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orders?: Prisma.OrderUncheckedUpdateManyWithoutCustomerNestedInput
+  legacyMappings?: Prisma.LegacyCustomerMappingUncheckedUpdateManyWithoutCustomerNestedInput
+}
+
+export type CustomerCreateWithoutLegacyMappingsInput = {
+  code: string
+  legalName: string
+  cnpj: string
+  city: string
+  state: string
+  segment: string
+  creditLimitCents: number
+  sellerCode: string
+  registeredAt: Date | string
+  status: $Enums.CustomerStatus
+  erpUpdatedAt: Date | string
+  syncedAt?: Date | string
+  receivables?: Prisma.ReceivableCreateNestedManyWithoutCustomerInput
+  orders?: Prisma.OrderCreateNestedManyWithoutCustomerInput
+}
+
+export type CustomerUncheckedCreateWithoutLegacyMappingsInput = {
+  id?: number
+  code: string
+  legalName: string
+  cnpj: string
+  city: string
+  state: string
+  segment: string
+  creditLimitCents: number
+  sellerCode: string
+  registeredAt: Date | string
+  status: $Enums.CustomerStatus
+  erpUpdatedAt: Date | string
+  syncedAt?: Date | string
+  receivables?: Prisma.ReceivableUncheckedCreateNestedManyWithoutCustomerInput
+  orders?: Prisma.OrderUncheckedCreateNestedManyWithoutCustomerInput
+}
+
+export type CustomerCreateOrConnectWithoutLegacyMappingsInput = {
+  where: Prisma.CustomerWhereUniqueInput
+  create: Prisma.XOR<Prisma.CustomerCreateWithoutLegacyMappingsInput, Prisma.CustomerUncheckedCreateWithoutLegacyMappingsInput>
+}
+
+export type CustomerUpsertWithoutLegacyMappingsInput = {
+  update: Prisma.XOR<Prisma.CustomerUpdateWithoutLegacyMappingsInput, Prisma.CustomerUncheckedUpdateWithoutLegacyMappingsInput>
+  create: Prisma.XOR<Prisma.CustomerCreateWithoutLegacyMappingsInput, Prisma.CustomerUncheckedCreateWithoutLegacyMappingsInput>
+  where?: Prisma.CustomerWhereInput
+}
+
+export type CustomerUpdateToOneWithWhereWithoutLegacyMappingsInput = {
+  where?: Prisma.CustomerWhereInput
+  data: Prisma.XOR<Prisma.CustomerUpdateWithoutLegacyMappingsInput, Prisma.CustomerUncheckedUpdateWithoutLegacyMappingsInput>
+}
+
+export type CustomerUpdateWithoutLegacyMappingsInput = {
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  legalName?: Prisma.StringFieldUpdateOperationsInput | string
+  cnpj?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
+  state?: Prisma.StringFieldUpdateOperationsInput | string
+  segment?: Prisma.StringFieldUpdateOperationsInput | string
+  creditLimitCents?: Prisma.IntFieldUpdateOperationsInput | number
+  sellerCode?: Prisma.StringFieldUpdateOperationsInput | string
+  registeredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumCustomerStatusFieldUpdateOperationsInput | $Enums.CustomerStatus
+  erpUpdatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  syncedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  receivables?: Prisma.ReceivableUpdateManyWithoutCustomerNestedInput
+  orders?: Prisma.OrderUpdateManyWithoutCustomerNestedInput
+}
+
+export type CustomerUncheckedUpdateWithoutLegacyMappingsInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  legalName?: Prisma.StringFieldUpdateOperationsInput | string
+  cnpj?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
+  state?: Prisma.StringFieldUpdateOperationsInput | string
+  segment?: Prisma.StringFieldUpdateOperationsInput | string
+  creditLimitCents?: Prisma.IntFieldUpdateOperationsInput | number
+  sellerCode?: Prisma.StringFieldUpdateOperationsInput | string
+  registeredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumCustomerStatusFieldUpdateOperationsInput | $Enums.CustomerStatus
+  erpUpdatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  syncedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  receivables?: Prisma.ReceivableUncheckedUpdateManyWithoutCustomerNestedInput
+  orders?: Prisma.OrderUncheckedUpdateManyWithoutCustomerNestedInput
 }
 
 export type CustomerCreateWithoutOrdersInput = {
@@ -675,6 +786,7 @@ export type CustomerCreateWithoutOrdersInput = {
   erpUpdatedAt: Date | string
   syncedAt?: Date | string
   receivables?: Prisma.ReceivableCreateNestedManyWithoutCustomerInput
+  legacyMappings?: Prisma.LegacyCustomerMappingCreateNestedManyWithoutCustomerInput
 }
 
 export type CustomerUncheckedCreateWithoutOrdersInput = {
@@ -692,6 +804,7 @@ export type CustomerUncheckedCreateWithoutOrdersInput = {
   erpUpdatedAt: Date | string
   syncedAt?: Date | string
   receivables?: Prisma.ReceivableUncheckedCreateNestedManyWithoutCustomerInput
+  legacyMappings?: Prisma.LegacyCustomerMappingUncheckedCreateNestedManyWithoutCustomerInput
 }
 
 export type CustomerCreateOrConnectWithoutOrdersInput = {
@@ -724,6 +837,7 @@ export type CustomerUpdateWithoutOrdersInput = {
   erpUpdatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   syncedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   receivables?: Prisma.ReceivableUpdateManyWithoutCustomerNestedInput
+  legacyMappings?: Prisma.LegacyCustomerMappingUpdateManyWithoutCustomerNestedInput
 }
 
 export type CustomerUncheckedUpdateWithoutOrdersInput = {
@@ -741,6 +855,7 @@ export type CustomerUncheckedUpdateWithoutOrdersInput = {
   erpUpdatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   syncedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   receivables?: Prisma.ReceivableUncheckedUpdateManyWithoutCustomerNestedInput
+  legacyMappings?: Prisma.LegacyCustomerMappingUncheckedUpdateManyWithoutCustomerNestedInput
 }
 
 
@@ -751,11 +866,13 @@ export type CustomerUncheckedUpdateWithoutOrdersInput = {
 export type CustomerCountOutputType = {
   receivables: number
   orders: number
+  legacyMappings: number
 }
 
 export type CustomerCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   receivables?: boolean | CustomerCountOutputTypeCountReceivablesArgs
   orders?: boolean | CustomerCountOutputTypeCountOrdersArgs
+  legacyMappings?: boolean | CustomerCountOutputTypeCountLegacyMappingsArgs
 }
 
 /**
@@ -782,6 +899,13 @@ export type CustomerCountOutputTypeCountOrdersArgs<ExtArgs extends runtime.Types
   where?: Prisma.OrderWhereInput
 }
 
+/**
+ * CustomerCountOutputType without action
+ */
+export type CustomerCountOutputTypeCountLegacyMappingsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.LegacyCustomerMappingWhereInput
+}
+
 
 export type CustomerSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -799,6 +923,7 @@ export type CustomerSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   syncedAt?: boolean
   receivables?: boolean | Prisma.Customer$receivablesArgs<ExtArgs>
   orders?: boolean | Prisma.Customer$ordersArgs<ExtArgs>
+  legacyMappings?: boolean | Prisma.Customer$legacyMappingsArgs<ExtArgs>
   _count?: boolean | Prisma.CustomerCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["customer"]>
 
@@ -854,6 +979,7 @@ export type CustomerOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs =
 export type CustomerInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   receivables?: boolean | Prisma.Customer$receivablesArgs<ExtArgs>
   orders?: boolean | Prisma.Customer$ordersArgs<ExtArgs>
+  legacyMappings?: boolean | Prisma.Customer$legacyMappingsArgs<ExtArgs>
   _count?: boolean | Prisma.CustomerCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type CustomerIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -864,6 +990,7 @@ export type $CustomerPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
   objects: {
     receivables: Prisma.$ReceivablePayload<ExtArgs>[]
     orders: Prisma.$OrderPayload<ExtArgs>[]
+    legacyMappings: Prisma.$LegacyCustomerMappingPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
@@ -1275,6 +1402,7 @@ export interface Prisma__CustomerClient<T, Null = never, ExtArgs extends runtime
   readonly [Symbol.toStringTag]: "PrismaPromise"
   receivables<T extends Prisma.Customer$receivablesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Customer$receivablesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReceivablePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   orders<T extends Prisma.Customer$ordersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Customer$ordersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrderPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  legacyMappings<T extends Prisma.Customer$legacyMappingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Customer$legacyMappingsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LegacyCustomerMappingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1755,6 +1883,30 @@ export type Customer$ordersArgs<ExtArgs extends runtime.Types.Extensions.Interna
   take?: number
   skip?: number
   distinct?: Prisma.OrderScalarFieldEnum | Prisma.OrderScalarFieldEnum[]
+}
+
+/**
+ * Customer.legacyMappings
+ */
+export type Customer$legacyMappingsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the LegacyCustomerMapping
+   */
+  select?: Prisma.LegacyCustomerMappingSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the LegacyCustomerMapping
+   */
+  omit?: Prisma.LegacyCustomerMappingOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LegacyCustomerMappingInclude<ExtArgs> | null
+  where?: Prisma.LegacyCustomerMappingWhereInput
+  orderBy?: Prisma.LegacyCustomerMappingOrderByWithRelationInput | Prisma.LegacyCustomerMappingOrderByWithRelationInput[]
+  cursor?: Prisma.LegacyCustomerMappingWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.LegacyCustomerMappingScalarFieldEnum | Prisma.LegacyCustomerMappingScalarFieldEnum[]
 }
 
 /**

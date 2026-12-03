@@ -403,6 +403,8 @@ export const ModelName = {
   Product: 'Product',
   Receivable: 'Receivable',
   SyncRun: 'SyncRun',
+  HistoryLoadIssue: 'HistoryLoadIssue',
+  LegacyCustomerMapping: 'LegacyCustomerMapping',
   Order: 'Order',
   OrderItem: 'OrderItem',
   OrderStatusHistory: 'OrderStatusHistory'
@@ -421,7 +423,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "session" | "customer" | "product" | "receivable" | "syncRun" | "order" | "orderItem" | "orderStatusHistory"
+    modelProps: "user" | "session" | "customer" | "product" | "receivable" | "syncRun" | "historyLoadIssue" | "legacyCustomerMapping" | "order" | "orderItem" | "orderStatusHistory"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -869,6 +871,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    HistoryLoadIssue: {
+      payload: Prisma.$HistoryLoadIssuePayload<ExtArgs>
+      fields: Prisma.HistoryLoadIssueFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.HistoryLoadIssueFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HistoryLoadIssuePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.HistoryLoadIssueFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HistoryLoadIssuePayload>
+        }
+        findFirst: {
+          args: Prisma.HistoryLoadIssueFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HistoryLoadIssuePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.HistoryLoadIssueFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HistoryLoadIssuePayload>
+        }
+        findMany: {
+          args: Prisma.HistoryLoadIssueFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HistoryLoadIssuePayload>[]
+        }
+        create: {
+          args: Prisma.HistoryLoadIssueCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HistoryLoadIssuePayload>
+        }
+        createMany: {
+          args: Prisma.HistoryLoadIssueCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.HistoryLoadIssueCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HistoryLoadIssuePayload>[]
+        }
+        delete: {
+          args: Prisma.HistoryLoadIssueDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HistoryLoadIssuePayload>
+        }
+        update: {
+          args: Prisma.HistoryLoadIssueUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HistoryLoadIssuePayload>
+        }
+        deleteMany: {
+          args: Prisma.HistoryLoadIssueDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.HistoryLoadIssueUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.HistoryLoadIssueUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HistoryLoadIssuePayload>[]
+        }
+        upsert: {
+          args: Prisma.HistoryLoadIssueUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HistoryLoadIssuePayload>
+        }
+        aggregate: {
+          args: Prisma.HistoryLoadIssueAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateHistoryLoadIssue>
+        }
+        groupBy: {
+          args: Prisma.HistoryLoadIssueGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.HistoryLoadIssueGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.HistoryLoadIssueCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.HistoryLoadIssueCountAggregateOutputType> | number
+        }
+      }
+    }
+    LegacyCustomerMapping: {
+      payload: Prisma.$LegacyCustomerMappingPayload<ExtArgs>
+      fields: Prisma.LegacyCustomerMappingFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.LegacyCustomerMappingFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LegacyCustomerMappingPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.LegacyCustomerMappingFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LegacyCustomerMappingPayload>
+        }
+        findFirst: {
+          args: Prisma.LegacyCustomerMappingFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LegacyCustomerMappingPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.LegacyCustomerMappingFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LegacyCustomerMappingPayload>
+        }
+        findMany: {
+          args: Prisma.LegacyCustomerMappingFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LegacyCustomerMappingPayload>[]
+        }
+        create: {
+          args: Prisma.LegacyCustomerMappingCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LegacyCustomerMappingPayload>
+        }
+        createMany: {
+          args: Prisma.LegacyCustomerMappingCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.LegacyCustomerMappingCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LegacyCustomerMappingPayload>[]
+        }
+        delete: {
+          args: Prisma.LegacyCustomerMappingDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LegacyCustomerMappingPayload>
+        }
+        update: {
+          args: Prisma.LegacyCustomerMappingUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LegacyCustomerMappingPayload>
+        }
+        deleteMany: {
+          args: Prisma.LegacyCustomerMappingDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.LegacyCustomerMappingUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.LegacyCustomerMappingUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LegacyCustomerMappingPayload>[]
+        }
+        upsert: {
+          args: Prisma.LegacyCustomerMappingUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LegacyCustomerMappingPayload>
+        }
+        aggregate: {
+          args: Prisma.LegacyCustomerMappingAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateLegacyCustomerMapping>
+        }
+        groupBy: {
+          args: Prisma.LegacyCustomerMappingGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LegacyCustomerMappingGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.LegacyCustomerMappingCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LegacyCustomerMappingCountAggregateOutputType> | number
+        }
+      }
+    }
     Order: {
       payload: Prisma.$OrderPayload<ExtArgs>
       fields: Prisma.OrderFieldRefs
@@ -1202,7 +1352,9 @@ export const ReceivableScalarFieldEnum = {
   status: 'status',
   source: 'source',
   erpUpdatedAt: 'erpUpdatedAt',
-  syncedAt: 'syncedAt'
+  syncedAt: 'syncedAt',
+  legacyOrderNumber: 'legacyOrderNumber',
+  legacyRowText: 'legacyRowText'
 } as const
 
 export type ReceivableScalarFieldEnum = (typeof ReceivableScalarFieldEnum)[keyof typeof ReceivableScalarFieldEnum]
@@ -1218,10 +1370,40 @@ export const SyncRunScalarFieldEnum = {
   itemsRead: 'itemsRead',
   itemsRejected: 'itemsRejected',
   cursorAt: 'cursorAt',
-  error: 'error'
+  error: 'error',
+  itemsLoaded: 'itemsLoaded',
+  itemsDiscarded: 'itemsDiscarded',
+  itemsPending: 'itemsPending'
 } as const
 
 export type SyncRunScalarFieldEnum = (typeof SyncRunScalarFieldEnum)[keyof typeof SyncRunScalarFieldEnum]
+
+
+export const HistoryLoadIssueScalarFieldEnum = {
+  id: 'id',
+  file: 'file',
+  rowNumber: 'rowNumber',
+  treatment: 'treatment',
+  reason: 'reason',
+  originalValue: 'originalValue',
+  correctedValue: 'correctedValue',
+  updatedAt: 'updatedAt'
+} as const
+
+export type HistoryLoadIssueScalarFieldEnum = (typeof HistoryLoadIssueScalarFieldEnum)[keyof typeof HistoryLoadIssueScalarFieldEnum]
+
+
+export const LegacyCustomerMappingScalarFieldEnum = {
+  id: 'id',
+  rowNumber: 'rowNumber',
+  legacyCode: 'legacyCode',
+  legacyName: 'legacyName',
+  customerCode: 'customerCode',
+  method: 'method',
+  updatedAt: 'updatedAt'
+} as const
+
+export type LegacyCustomerMappingScalarFieldEnum = (typeof LegacyCustomerMappingScalarFieldEnum)[keyof typeof LegacyCustomerMappingScalarFieldEnum]
 
 
 export const OrderScalarFieldEnum = {
@@ -1429,6 +1611,48 @@ export type ListEnumSyncRunResultFieldRefInput<$PrismaModel> = FieldRefInputType
 
 
 /**
+ * Reference to a field of type 'HistoryLoadFile'
+ */
+export type EnumHistoryLoadFileFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'HistoryLoadFile'>
+    
+
+
+/**
+ * Reference to a field of type 'HistoryLoadFile[]'
+ */
+export type ListEnumHistoryLoadFileFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'HistoryLoadFile[]'>
+    
+
+
+/**
+ * Reference to a field of type 'IssueTreatment'
+ */
+export type EnumIssueTreatmentFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'IssueTreatment'>
+    
+
+
+/**
+ * Reference to a field of type 'IssueTreatment[]'
+ */
+export type ListEnumIssueTreatmentFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'IssueTreatment[]'>
+    
+
+
+/**
+ * Reference to a field of type 'CustomerMatchMethod'
+ */
+export type EnumCustomerMatchMethodFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CustomerMatchMethod'>
+    
+
+
+/**
+ * Reference to a field of type 'CustomerMatchMethod[]'
+ */
+export type ListEnumCustomerMatchMethodFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CustomerMatchMethod[]'>
+    
+
+
+/**
  * Reference to a field of type 'OrderStatus'
  */
 export type EnumOrderStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'OrderStatus'>
@@ -1626,6 +1850,8 @@ export type GlobalOmitConfig = {
   product?: Prisma.ProductOmit
   receivable?: Prisma.ReceivableOmit
   syncRun?: Prisma.SyncRunOmit
+  historyLoadIssue?: Prisma.HistoryLoadIssueOmit
+  legacyCustomerMapping?: Prisma.LegacyCustomerMappingOmit
   order?: Prisma.OrderOmit
   orderItem?: Prisma.OrderItemOmit
   orderStatusHistory?: Prisma.OrderStatusHistoryOmit

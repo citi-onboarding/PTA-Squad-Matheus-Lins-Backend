@@ -84,8 +84,8 @@ model Session {
 }
 
 model Customer {
-  id               Int            @id @default(autoincrement())
-  code             String         @unique
+  id               Int                     @id @default(autoincrement())
+  code             String                  @unique
   legalName        String
   cnpj             String
   city             String
@@ -96,9 +96,10 @@ model Customer {
   registeredAt     DateTime
   status           CustomerStatus
   erpUpdatedAt     DateTime
-  syncedAt         DateTime       @updatedAt
+  syncedAt         DateTime                @updatedAt
   receivables      Receivable[]
   orders           Order[]
+  legacyMappings   LegacyCustomerMapping[]
 
   @@index([sellerCode])
 }
@@ -117,35 +118,87 @@ model Product {
 }
 
 model Receivable {
-  id             Int              @id @default(autoincrement())
-  number         Int              @unique
-  customerCode   String
-  customer       Customer         @relation(fields: [customerCode], references: [code])
-  erpOrderNumber Int?
-  installment    String
-  amountCents    Int
-  issuedAt       DateTime
-  dueAt          DateTime
-  paidAt         DateTime?
-  status         ReceivableStatus
-  source         ReceivableSource @default(ERP)
-  erpUpdatedAt   DateTime?
-  syncedAt       DateTime         @updatedAt
+  id                Int              @id @default(autoincrement())
+  number            Int              @unique
+  customerCode      String
+  customer          Customer         @relation(fields: [customerCode], references: [code])
+  erpOrderNumber    Int?
+  installment       String
+  amountCents       Int
+  issuedAt          DateTime
+  dueAt             DateTime
+  paidAt            DateTime?
+  status            ReceivableStatus
+  source            ReceivableSource @default(ERP)
+  erpUpdatedAt      DateTime?
+  syncedAt          DateTime         @updatedAt
+  /// Order number of the legacy spreadsheets, only for receivables issued up to 2026-09-30.
+  legacyOrderNumber Int?
+  /// Original `titulos.csv` line of a spreadsheet receivable (RN-16).
+  legacyRowText     String?
 
   @@index([customerCode])
 }
 
 model SyncRun {
-  id            Int           @id @default(autoincrement())
-  type          SyncRunType
-  entity        String
-  startedAt     DateTime      @default(now())
-  finishedAt    DateTime?
-  result        SyncRunResult @default(RUNNING)
-  itemsRead     Int           @default(0)
-  itemsRejected Int           @default(0)
-  cursorAt      DateTime?
-  error         String?
+  id             Int           @id @default(autoincrement())
+  type           SyncRunType
+  entity         String
+  startedAt      DateTime      @default(now())
+  finishedAt     DateTime?
+  result         SyncRunResult @default(RUNNING)
+  itemsRead      Int           @default(0)
+  itemsRejected  Int           @default(0)
+  cursorAt       DateTime?
+  error          String?
+  /// History-load counts per file; null for ERP sync runs.
+  itemsLoaded    Int?
+  itemsDiscarded Int?
+  itemsPending   Int?
+}
+
+enum HistoryLoadFile {
+  CUSTOMERS
+  RECEIVABLES
+}
+
+enum IssueTreatment {
+  DISCARDED
+  CORRECTED
+  PENDING
+}
+
+enum CustomerMatchMethod {
+  EXACT_CODE
+  COMPANY_NAME
+}
+
+/// One discarded, corrected, or pending row of the last history load (RN-16).
+model HistoryLoadIssue {
+  id             Int             @id @default(autoincrement())
+  file           HistoryLoadFile
+  rowNumber      Int
+  treatment      IssueTreatment
+  reason         String
+  originalValue  String?
+  correctedValue String?
+  updatedAt      DateTime        @updatedAt
+
+  @@unique([file, rowNumber, reason])
+}
+
+/// A legacy customer-register row and the ERP customer it matches.
+model LegacyCustomerMapping {
+  id           Int                 @id @default(autoincrement())
+  rowNumber    Int                 @unique
+  legacyCode   String?
+  legacyName   String?
+  customerCode String
+  customer     Customer            @relation(fields: [customerCode], references: [code], onDelete: Restrict)
+  method       CustomerMatchMethod
+  updatedAt    DateTime            @updatedAt
+
+  @@index([customerCode])
 }
 
 model Order {
