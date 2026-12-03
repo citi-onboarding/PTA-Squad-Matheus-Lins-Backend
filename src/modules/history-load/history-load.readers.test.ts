@@ -119,7 +119,7 @@ describe("F11 / US-011 legacy file readers", () => {
   });
 
   describe("orders sheet", () => {
-    it("reads the order number and customer of each line below the row-4 header", async () => {
+    it("reads every column of each line below the row-4 header as text, with the row text", async () => {
       const path = await writeWorkbook(
         "Pedidos 2025-2026 - Comercial.xlsx",
         4,
@@ -138,7 +138,19 @@ describe("F11 / US-011 legacy file readers", () => {
             { formula: "G5*I5" },
             "Faturado",
           ],
-          [40481, null, "Empresa Beta Ltda"],
+          [
+            40481,
+            "07/01/2025",
+            "Empresa Beta Ltda",
+            "Carla",
+            null,
+            "Luminaria LED 18W",
+            "19 un",
+            "UN",
+            125,
+            null,
+            "Cancelado ",
+          ],
           [40482, null, { richText: [{ text: "C00" }, { text: "22" }] }],
         ],
       );
@@ -146,26 +158,92 @@ describe("F11 / US-011 legacy file readers", () => {
       const rows = await readLegacyOrders(path);
 
       expect(rows).toEqual([
-        { rowNumber: 5, orderNumber: "40480", customer: "C0021" },
-        { rowNumber: 6, orderNumber: "40481", customer: "Empresa Beta Ltda" },
-        { rowNumber: 7, orderNumber: "40482", customer: "C0022" },
+        {
+          rowNumber: 5,
+          rawLine:
+            "40480;2025-01-02;C0021;Paty;P00005;Cabo;2;UN;60.87;;Faturado",
+          cells: {
+            "Nº Pedido": "40480",
+            Data: "2025-01-02",
+            Cliente: "C0021",
+            Vendedor: "Paty",
+            Produto: "P00005",
+            Descrição: "Cabo",
+            Qtd: "2",
+            Un: "UN",
+            "Preço Unit.": "60.87",
+            Total: "",
+            Status: "Faturado",
+          },
+        },
+        {
+          rowNumber: 6,
+          rawLine:
+            "40481;07/01/2025;Empresa Beta Ltda;Carla;;Luminaria LED 18W;19 un;UN;125;;Cancelado ",
+          cells: {
+            "Nº Pedido": "40481",
+            Data: "07/01/2025",
+            Cliente: "Empresa Beta Ltda",
+            Vendedor: "Carla",
+            Produto: "",
+            Descrição: "Luminaria LED 18W",
+            Qtd: "19 un",
+            Un: "UN",
+            "Preço Unit.": "125",
+            Total: "",
+            Status: "Cancelado ",
+          },
+        },
+        {
+          rowNumber: 7,
+          rawLine: "40482;;C0022;;;;;;;;",
+          cells: {
+            "Nº Pedido": "40482",
+            Data: "",
+            Cliente: "C0022",
+            Vendedor: "",
+            Produto: "",
+            Descrição: "",
+            Qtd: "",
+            Un: "",
+            "Preço Unit.": "",
+            Total: "",
+            Status: "",
+          },
+        },
       ]);
     });
 
-    it("rejects an orders sheet without the customer column", async () => {
+    it("writes a workbook date cell as its ISO date, which the date parser reads", async () => {
       const path = await writeWorkbook(
         "Pedidos 2025-2026 - Comercial.xlsx",
         4,
-        ORDER_HEADER.filter((name) => name !== "Cliente"),
-        [],
+        ORDER_HEADER,
+        [[40480, new Date("2026-09-30T00:00:00.000Z"), "C0021"]],
       );
 
-      await expect(readLegacyOrders(path)).rejects.toMatchObject({
-        name: "HistoryFileError",
-        file: "Pedidos 2025-2026 - Comercial.xlsx",
-        message: expect.stringContaining("Cliente") as unknown,
-      });
+      const [row] = await readLegacyOrders(path);
+
+      expect(row?.cells.Data).toBe("2026-09-30");
     });
+
+    it.each(["Cliente", "Qtd", "Preço Unit.", "Status"])(
+      "rejects an orders sheet without the %s column, naming it",
+      async (column) => {
+        const path = await writeWorkbook(
+          "Pedidos 2025-2026 - Comercial.xlsx",
+          4,
+          ORDER_HEADER.filter((name) => name !== column),
+          [],
+        );
+
+        await expect(readLegacyOrders(path)).rejects.toMatchObject({
+          name: "HistoryFileError",
+          file: "Pedidos 2025-2026 - Comercial.xlsx",
+          message: expect.stringContaining(column) as unknown,
+        });
+      },
+    );
   });
 
   describe("titulos.csv", () => {
@@ -308,6 +386,19 @@ describe("F11 / US-011 legacy file readers", () => {
       data_pagamento: "",
       status: "pago",
     };
+    const orderCells = {
+      "Nº Pedido": "40480",
+      Data: "",
+      Cliente: "C0021",
+      Vendedor: "",
+      Produto: "",
+      Descrição: "",
+      Qtd: "",
+      Un: "",
+      "Preço Unit.": "",
+      Total: "",
+      Status: "",
+    };
 
     it("accept the rows the readers produce", () => {
       expect(
@@ -322,8 +413,8 @@ describe("F11 / US-011 legacy file readers", () => {
       expect(
         orderRowSchema.safeParse({
           rowNumber: 5,
-          orderNumber: "40480",
-          customer: "C0021",
+          rawLine: "40480;;C0021;;;;;;;;",
+          cells: orderCells,
         }).success,
       ).toBe(true);
       expect(
@@ -349,7 +440,16 @@ describe("F11 / US-011 legacy file readers", () => {
       [
         "an order row without a customer",
         orderRowSchema,
-        { rowNumber: 5, orderNumber: "40480", customer: null },
+        {
+          rowNumber: 5,
+          rawLine: "40480;;;;;;;;;;",
+          cells: { ...orderCells, Cliente: undefined },
+        },
+      ],
+      [
+        "an order row without its row text",
+        orderRowSchema,
+        { rowNumber: 5, cells: orderCells },
       ],
       [
         "a receivable row with a missing column",

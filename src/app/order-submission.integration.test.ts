@@ -1319,6 +1319,47 @@ describe("F07 / RN-05 price review and F06 credit guard", () => {
     },
   );
 
+  /** An unpaid receivable loaded from the legacy spreadsheets (F11, RN-09). */
+  function spreadsheetReceivable(amountCents: number) {
+    return database.receivable.create({
+      data: {
+        number: 8_001,
+        customerCode: CUSTOMER_CODE,
+        installment: "1/1",
+        amountCents,
+        issuedAt: STORED_AT,
+        dueAt: STORED_AT,
+        status: "OVERDUE",
+        source: "SPREADSHEET",
+        legacyOrderNumber: 41_115,
+      },
+    });
+  }
+
+  it("F11 / RN-09 sends an order that fits the limit computed from ERP receivables only", async () => {
+    await spreadsheetReceivable(1_000_000);
+    const order = await draft();
+    erp.openReceivableCents = 1_000_000 - 2_100;
+
+    expectSent(await submit(order.id));
+  });
+
+  it("F11 / RN-09 still blocks an order above the limit computed from ERP receivables only", async () => {
+    await spreadsheetReceivable(1_000_000);
+    const order = await draft();
+    erp.openReceivableCents = 1_000_000 - 1_900;
+
+    const response = await submit(order.id);
+    expectProblem(response, 422, "CREDIT_LIMIT_EXCEEDED");
+    expect(response.body).toMatchObject({
+      availableLimitCents: 1_900,
+      totalCents: 2_000,
+      excessCents: 100,
+    });
+    expectNoCreate();
+    expect(await stored(order.id)).toMatchObject({ status: "CREDIT_BLOCKED" });
+  });
+
   it.each([
     ["BLOQUEADO", "BLOCKED"],
     ["INATIVO", "INACTIVE"],

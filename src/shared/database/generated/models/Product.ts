@@ -253,6 +253,7 @@ export type ProductWhereInput = {
   erpUpdatedAt?: Prisma.DateTimeFilter<"Product"> | Date | string
   syncedAt?: Prisma.DateTimeFilter<"Product"> | Date | string
   orderItems?: Prisma.OrderItemListRelationFilter
+  legacyOrderLines?: Prisma.LegacyOrderLineListRelationFilter
 }
 
 export type ProductOrderByWithRelationInput = {
@@ -266,6 +267,7 @@ export type ProductOrderByWithRelationInput = {
   erpUpdatedAt?: Prisma.SortOrder
   syncedAt?: Prisma.SortOrder
   orderItems?: Prisma.OrderItemOrderByRelationAggregateInput
+  legacyOrderLines?: Prisma.LegacyOrderLineOrderByRelationAggregateInput
 }
 
 export type ProductWhereUniqueInput = Prisma.AtLeast<{
@@ -282,6 +284,7 @@ export type ProductWhereUniqueInput = Prisma.AtLeast<{
   erpUpdatedAt?: Prisma.DateTimeFilter<"Product"> | Date | string
   syncedAt?: Prisma.DateTimeFilter<"Product"> | Date | string
   orderItems?: Prisma.OrderItemListRelationFilter
+  legacyOrderLines?: Prisma.LegacyOrderLineListRelationFilter
 }, "id" | "code">
 
 export type ProductOrderByWithAggregationInput = {
@@ -326,6 +329,7 @@ export type ProductCreateInput = {
   erpUpdatedAt: Date | string
   syncedAt?: Date | string
   orderItems?: Prisma.OrderItemCreateNestedManyWithoutProductInput
+  legacyOrderLines?: Prisma.LegacyOrderLineCreateNestedManyWithoutProductInput
 }
 
 export type ProductUncheckedCreateInput = {
@@ -339,6 +343,7 @@ export type ProductUncheckedCreateInput = {
   erpUpdatedAt: Date | string
   syncedAt?: Date | string
   orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutProductInput
+  legacyOrderLines?: Prisma.LegacyOrderLineUncheckedCreateNestedManyWithoutProductInput
 }
 
 export type ProductUpdateInput = {
@@ -351,6 +356,7 @@ export type ProductUpdateInput = {
   erpUpdatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   syncedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orderItems?: Prisma.OrderItemUpdateManyWithoutProductNestedInput
+  legacyOrderLines?: Prisma.LegacyOrderLineUpdateManyWithoutProductNestedInput
 }
 
 export type ProductUncheckedUpdateInput = {
@@ -364,6 +370,7 @@ export type ProductUncheckedUpdateInput = {
   erpUpdatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   syncedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutProductNestedInput
+  legacyOrderLines?: Prisma.LegacyOrderLineUncheckedUpdateManyWithoutProductNestedInput
 }
 
 export type ProductCreateManyInput = {
@@ -456,6 +463,20 @@ export type BoolFieldUpdateOperationsInput = {
   set?: boolean
 }
 
+export type ProductCreateNestedOneWithoutLegacyOrderLinesInput = {
+  create?: Prisma.XOR<Prisma.ProductCreateWithoutLegacyOrderLinesInput, Prisma.ProductUncheckedCreateWithoutLegacyOrderLinesInput>
+  connectOrCreate?: Prisma.ProductCreateOrConnectWithoutLegacyOrderLinesInput
+  connect?: Prisma.ProductWhereUniqueInput
+}
+
+export type ProductUpdateOneRequiredWithoutLegacyOrderLinesNestedInput = {
+  create?: Prisma.XOR<Prisma.ProductCreateWithoutLegacyOrderLinesInput, Prisma.ProductUncheckedCreateWithoutLegacyOrderLinesInput>
+  connectOrCreate?: Prisma.ProductCreateOrConnectWithoutLegacyOrderLinesInput
+  upsert?: Prisma.ProductUpsertWithoutLegacyOrderLinesInput
+  connect?: Prisma.ProductWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProductUpdateToOneWithWhereWithoutLegacyOrderLinesInput, Prisma.ProductUpdateWithoutLegacyOrderLinesInput>, Prisma.ProductUncheckedUpdateWithoutLegacyOrderLinesInput>
+}
+
 export type ProductCreateNestedOneWithoutOrderItemsInput = {
   create?: Prisma.XOR<Prisma.ProductCreateWithoutOrderItemsInput, Prisma.ProductUncheckedCreateWithoutOrderItemsInput>
   connectOrCreate?: Prisma.ProductCreateOrConnectWithoutOrderItemsInput
@@ -470,6 +491,72 @@ export type ProductUpdateOneRequiredWithoutOrderItemsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ProductUpdateToOneWithWhereWithoutOrderItemsInput, Prisma.ProductUpdateWithoutOrderItemsInput>, Prisma.ProductUncheckedUpdateWithoutOrderItemsInput>
 }
 
+export type ProductCreateWithoutLegacyOrderLinesInput = {
+  code: string
+  description: string
+  category: string
+  unit: string
+  listPriceCents: number
+  active: boolean
+  erpUpdatedAt: Date | string
+  syncedAt?: Date | string
+  orderItems?: Prisma.OrderItemCreateNestedManyWithoutProductInput
+}
+
+export type ProductUncheckedCreateWithoutLegacyOrderLinesInput = {
+  id?: number
+  code: string
+  description: string
+  category: string
+  unit: string
+  listPriceCents: number
+  active: boolean
+  erpUpdatedAt: Date | string
+  syncedAt?: Date | string
+  orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutProductInput
+}
+
+export type ProductCreateOrConnectWithoutLegacyOrderLinesInput = {
+  where: Prisma.ProductWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProductCreateWithoutLegacyOrderLinesInput, Prisma.ProductUncheckedCreateWithoutLegacyOrderLinesInput>
+}
+
+export type ProductUpsertWithoutLegacyOrderLinesInput = {
+  update: Prisma.XOR<Prisma.ProductUpdateWithoutLegacyOrderLinesInput, Prisma.ProductUncheckedUpdateWithoutLegacyOrderLinesInput>
+  create: Prisma.XOR<Prisma.ProductCreateWithoutLegacyOrderLinesInput, Prisma.ProductUncheckedCreateWithoutLegacyOrderLinesInput>
+  where?: Prisma.ProductWhereInput
+}
+
+export type ProductUpdateToOneWithWhereWithoutLegacyOrderLinesInput = {
+  where?: Prisma.ProductWhereInput
+  data: Prisma.XOR<Prisma.ProductUpdateWithoutLegacyOrderLinesInput, Prisma.ProductUncheckedUpdateWithoutLegacyOrderLinesInput>
+}
+
+export type ProductUpdateWithoutLegacyOrderLinesInput = {
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.StringFieldUpdateOperationsInput | string
+  unit?: Prisma.StringFieldUpdateOperationsInput | string
+  listPriceCents?: Prisma.IntFieldUpdateOperationsInput | number
+  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  erpUpdatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  syncedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  orderItems?: Prisma.OrderItemUpdateManyWithoutProductNestedInput
+}
+
+export type ProductUncheckedUpdateWithoutLegacyOrderLinesInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.StringFieldUpdateOperationsInput | string
+  unit?: Prisma.StringFieldUpdateOperationsInput | string
+  listPriceCents?: Prisma.IntFieldUpdateOperationsInput | number
+  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  erpUpdatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  syncedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutProductNestedInput
+}
+
 export type ProductCreateWithoutOrderItemsInput = {
   code: string
   description: string
@@ -479,6 +566,7 @@ export type ProductCreateWithoutOrderItemsInput = {
   active: boolean
   erpUpdatedAt: Date | string
   syncedAt?: Date | string
+  legacyOrderLines?: Prisma.LegacyOrderLineCreateNestedManyWithoutProductInput
 }
 
 export type ProductUncheckedCreateWithoutOrderItemsInput = {
@@ -491,6 +579,7 @@ export type ProductUncheckedCreateWithoutOrderItemsInput = {
   active: boolean
   erpUpdatedAt: Date | string
   syncedAt?: Date | string
+  legacyOrderLines?: Prisma.LegacyOrderLineUncheckedCreateNestedManyWithoutProductInput
 }
 
 export type ProductCreateOrConnectWithoutOrderItemsInput = {
@@ -518,6 +607,7 @@ export type ProductUpdateWithoutOrderItemsInput = {
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   erpUpdatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   syncedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  legacyOrderLines?: Prisma.LegacyOrderLineUpdateManyWithoutProductNestedInput
 }
 
 export type ProductUncheckedUpdateWithoutOrderItemsInput = {
@@ -530,6 +620,7 @@ export type ProductUncheckedUpdateWithoutOrderItemsInput = {
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   erpUpdatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   syncedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  legacyOrderLines?: Prisma.LegacyOrderLineUncheckedUpdateManyWithoutProductNestedInput
 }
 
 
@@ -539,10 +630,12 @@ export type ProductUncheckedUpdateWithoutOrderItemsInput = {
 
 export type ProductCountOutputType = {
   orderItems: number
+  legacyOrderLines: number
 }
 
 export type ProductCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   orderItems?: boolean | ProductCountOutputTypeCountOrderItemsArgs
+  legacyOrderLines?: boolean | ProductCountOutputTypeCountLegacyOrderLinesArgs
 }
 
 /**
@@ -562,6 +655,13 @@ export type ProductCountOutputTypeCountOrderItemsArgs<ExtArgs extends runtime.Ty
   where?: Prisma.OrderItemWhereInput
 }
 
+/**
+ * ProductCountOutputType without action
+ */
+export type ProductCountOutputTypeCountLegacyOrderLinesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.LegacyOrderLineWhereInput
+}
+
 
 export type ProductSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -574,6 +674,7 @@ export type ProductSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   erpUpdatedAt?: boolean
   syncedAt?: boolean
   orderItems?: boolean | Prisma.Product$orderItemsArgs<ExtArgs>
+  legacyOrderLines?: boolean | Prisma.Product$legacyOrderLinesArgs<ExtArgs>
   _count?: boolean | Prisma.ProductCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["product"]>
 
@@ -616,6 +717,7 @@ export type ProductSelectScalar = {
 export type ProductOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "code" | "description" | "category" | "unit" | "listPriceCents" | "active" | "erpUpdatedAt" | "syncedAt", ExtArgs["result"]["product"]>
 export type ProductInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   orderItems?: boolean | Prisma.Product$orderItemsArgs<ExtArgs>
+  legacyOrderLines?: boolean | Prisma.Product$legacyOrderLinesArgs<ExtArgs>
   _count?: boolean | Prisma.ProductCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ProductIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -625,6 +727,7 @@ export type $ProductPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
   name: "Product"
   objects: {
     orderItems: Prisma.$OrderItemPayload<ExtArgs>[]
+    legacyOrderLines: Prisma.$LegacyOrderLinePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
@@ -1031,6 +1134,7 @@ readonly fields: ProductFieldRefs;
 export interface Prisma__ProductClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   orderItems<T extends Prisma.Product$orderItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Product$orderItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrderItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  legacyOrderLines<T extends Prisma.Product$legacyOrderLinesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Product$legacyOrderLinesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LegacyOrderLinePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1483,6 +1587,30 @@ export type Product$orderItemsArgs<ExtArgs extends runtime.Types.Extensions.Inte
   take?: number
   skip?: number
   distinct?: Prisma.OrderItemScalarFieldEnum | Prisma.OrderItemScalarFieldEnum[]
+}
+
+/**
+ * Product.legacyOrderLines
+ */
+export type Product$legacyOrderLinesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the LegacyOrderLine
+   */
+  select?: Prisma.LegacyOrderLineSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the LegacyOrderLine
+   */
+  omit?: Prisma.LegacyOrderLineOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LegacyOrderLineInclude<ExtArgs> | null
+  where?: Prisma.LegacyOrderLineWhereInput
+  orderBy?: Prisma.LegacyOrderLineOrderByWithRelationInput | Prisma.LegacyOrderLineOrderByWithRelationInput[]
+  cursor?: Prisma.LegacyOrderLineWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.LegacyOrderLineScalarFieldEnum | Prisma.LegacyOrderLineScalarFieldEnum[]
 }
 
 /**

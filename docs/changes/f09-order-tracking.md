@@ -127,5 +127,5 @@ Authenticated requests with the session token (ADR 0005):
   extension and a migration.
 - A manager lists only the orders she created, a provisional decision of
   2026-12-03 while US-010 is out of scope; she still reads any order by id.
-- If the legacy spreadsheet orders (PR #17) become `Order` rows, they follow
-  the same rules and appear in the list.
+- The legacy spreadsheet orders (F11, PR #17) are stored as `LegacyOrderLine`
+  rows, not `Order` rows, so they never appear in this listing.

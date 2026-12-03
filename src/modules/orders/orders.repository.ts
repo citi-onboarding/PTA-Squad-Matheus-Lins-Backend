@@ -1,3 +1,4 @@
+import { creditReceivableFilter } from "../../shared/customer-credit.js";
 import type { CreditReceivable } from "../../shared/customer-credit.js";
 import type { Database } from "../../shared/database/create-database.js";
 import type { Prisma } from "../../shared/database/generated/client.js";
@@ -115,7 +116,7 @@ export const lineFields = {
 } as const;
 
 export const unpaidReceivables = {
-  where: { status: { in: ["OPEN", "OVERDUE"] } },
+  where: creditReceivableFilter,
   select: {
     number: true,
     installment: true,

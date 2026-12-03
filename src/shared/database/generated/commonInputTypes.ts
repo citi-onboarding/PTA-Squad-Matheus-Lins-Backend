@@ -355,6 +355,23 @@ export type EnumCustomerMatchMethodWithAggregatesFilter<$PrismaModel = never> = 
   _max?: Prisma.NestedEnumCustomerMatchMethodFilter<$PrismaModel>
 }
 
+export type EnumLegacyOrderStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.LegacyOrderStatus | Prisma.EnumLegacyOrderStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.LegacyOrderStatus[] | Prisma.ListEnumLegacyOrderStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.LegacyOrderStatus[] | Prisma.ListEnumLegacyOrderStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumLegacyOrderStatusFilter<$PrismaModel> | $Enums.LegacyOrderStatus
+}
+
+export type EnumLegacyOrderStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.LegacyOrderStatus | Prisma.EnumLegacyOrderStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.LegacyOrderStatus[] | Prisma.ListEnumLegacyOrderStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.LegacyOrderStatus[] | Prisma.ListEnumLegacyOrderStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumLegacyOrderStatusWithAggregatesFilter<$PrismaModel> | $Enums.LegacyOrderStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumLegacyOrderStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumLegacyOrderStatusFilter<$PrismaModel>
+}
+
 export type EnumOrderStatusFilter<$PrismaModel = never> = {
   equals?: $Enums.OrderStatus | Prisma.EnumOrderStatusFieldRefInput<$PrismaModel>
   in?: $Enums.OrderStatus[] | Prisma.ListEnumOrderStatusFieldRefInput<$PrismaModel>
@@ -809,6 +826,23 @@ export type NestedEnumCustomerMatchMethodWithAggregatesFilter<$PrismaModel = nev
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumCustomerMatchMethodFilter<$PrismaModel>
   _max?: Prisma.NestedEnumCustomerMatchMethodFilter<$PrismaModel>
+}
+
+export type NestedEnumLegacyOrderStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.LegacyOrderStatus | Prisma.EnumLegacyOrderStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.LegacyOrderStatus[] | Prisma.ListEnumLegacyOrderStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.LegacyOrderStatus[] | Prisma.ListEnumLegacyOrderStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumLegacyOrderStatusFilter<$PrismaModel> | $Enums.LegacyOrderStatus
+}
+
+export type NestedEnumLegacyOrderStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.LegacyOrderStatus | Prisma.EnumLegacyOrderStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.LegacyOrderStatus[] | Prisma.ListEnumLegacyOrderStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.LegacyOrderStatus[] | Prisma.ListEnumLegacyOrderStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumLegacyOrderStatusWithAggregatesFilter<$PrismaModel> | $Enums.LegacyOrderStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumLegacyOrderStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumLegacyOrderStatusFilter<$PrismaModel>
 }
 
 export type NestedEnumOrderStatusFilter<$PrismaModel = never> = {

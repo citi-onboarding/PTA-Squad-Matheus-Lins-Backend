@@ -59,6 +59,7 @@ export const ModelName = {
   SyncRun: 'SyncRun',
   HistoryLoadIssue: 'HistoryLoadIssue',
   LegacyCustomerMapping: 'LegacyCustomerMapping',
+  LegacyOrderLine: 'LegacyOrderLine',
   Order: 'Order',
   OrderItem: 'OrderItem',
   OrderStatusHistory: 'OrderStatusHistory'
@@ -204,6 +205,26 @@ export const LegacyCustomerMappingScalarFieldEnum = {
 } as const
 
 export type LegacyCustomerMappingScalarFieldEnum = (typeof LegacyCustomerMappingScalarFieldEnum)[keyof typeof LegacyCustomerMappingScalarFieldEnum]
+
+
+export const LegacyOrderLineScalarFieldEnum = {
+  id: 'id',
+  orderNumber: 'orderNumber',
+  rowNumber: 'rowNumber',
+  orderedAt: 'orderedAt',
+  customerCode: 'customerCode',
+  sellerCode: 'sellerCode',
+  legacySellerName: 'legacySellerName',
+  productCode: 'productCode',
+  quantity: 'quantity',
+  unitPriceCents: 'unitPriceCents',
+  totalCents: 'totalCents',
+  status: 'status',
+  rowText: 'rowText',
+  updatedAt: 'updatedAt'
+} as const
+
+export type LegacyOrderLineScalarFieldEnum = (typeof LegacyOrderLineScalarFieldEnum)[keyof typeof LegacyOrderLineScalarFieldEnum]
 
 
 export const OrderScalarFieldEnum = {

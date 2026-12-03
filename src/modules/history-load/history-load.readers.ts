@@ -6,7 +6,8 @@ import ExcelJS from "exceljs";
 import { z } from "zod";
 
 import type { RegisterRow } from "./history-load.customers.js";
-import type { OrderRow } from "./history-load.orders-index.js";
+import { ORDER_COLUMNS } from "./history-load.orders.js";
+import type { OrderLineRow } from "./history-load.orders.js";
 import { RECEIVABLE_COLUMNS } from "./history-load.receivables.js";
 import type { ReceivableRow } from "./history-load.receivables.js";
 
@@ -40,10 +41,10 @@ export const registerRowSchema: z.ZodType<RegisterRow> = z.object({
 });
 
 /** Shape of an orders-sheet row returned by the reader. */
-export const orderRowSchema: z.ZodType<OrderRow> = z.object({
+export const orderRowSchema: z.ZodType<OrderLineRow> = z.object({
   rowNumber: rowNumberSchema,
-  orderNumber: z.string(),
-  customer: z.string(),
+  rawLine: z.string(),
+  cells: z.record(z.enum(ORDER_COLUMNS), z.string()),
 });
 
 /** Shape of a `titulos.csv` row returned by the reader. */
@@ -110,10 +111,20 @@ function checkColumns(
   }
 }
 
+/**
+ * A workbook date as ISO text without the `Z` the date parser does not read:
+ * the date alone at midnight, otherwise date and time. `exceljs` returns the
+ * wall-clock value of the cell as UTC (design D1).
+ */
+function dateText(value: Date): string {
+  const iso = value.toISOString();
+  return iso.endsWith("T00:00:00.000Z") ? iso.slice(0, 10) : iso.slice(0, 19);
+}
+
 /** The text a person sees in a cell, whatever type the workbook stored. */
 function cellText(value: ExcelJS.CellValue | undefined): string {
   if (value === null || value === undefined) return "";
-  if (value instanceof Date) return value.toISOString();
+  if (value instanceof Date) return dateText(value);
   if (typeof value !== "object") return String(value);
   if ("richText" in value)
     return value.richText.map(({ text }) => text).join("");
@@ -184,17 +195,25 @@ export async function readCustomerRegister(
   );
 }
 
-/** Order number and customer of each line of the orders sheet (header on row 4). */
-export async function readLegacyOrders(path: string): Promise<OrderRow[]> {
-  const rows = await readSheet(path, 4, ["Nº Pedido", "Cliente"]);
+/**
+ * Each line of the orders sheet (header on row 4), every column as text. The
+ * row text is the cell texts in column order separated by `;` (design D1).
+ */
+export async function readLegacyOrders(path: string): Promise<OrderLineRow[]> {
+  const rows = await readSheet(path, 4, ORDER_COLUMNS);
   return validated(
     basename(path),
     orderRowSchema,
-    rows.map(({ rowNumber, cell }) => ({
-      rowNumber,
-      orderNumber: cell("Nº Pedido"),
-      customer: cell("Cliente"),
-    })),
+    rows.map(({ rowNumber, cell }) => {
+      const texts = ORDER_COLUMNS.map((column) => cell(column));
+      return {
+        rowNumber,
+        rawLine: texts.join(";"),
+        cells: Object.fromEntries(
+          ORDER_COLUMNS.map((column, index) => [column, texts[index] ?? ""]),
+        ),
+      };
+    }),
   );
 }
 
