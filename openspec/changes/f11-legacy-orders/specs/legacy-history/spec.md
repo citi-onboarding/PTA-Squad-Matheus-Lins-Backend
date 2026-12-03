@@ -100,7 +100,7 @@ Nicknames are compared after trimming, lowercasing, and removing accents. An unk
 
 ### Requirement: Suspicious legacy quantities are corrected only when receivables confirm it
 
-The system SHALL treat a quantity as suspicious when it is above 10 times the median quantity of the same product in the file. The order's receivables are its spreadsheet receivables whose legacy order number is the order number; ERP receivables are never used, even when their ERP order number is the same. The order total for this check is the sum of the line totals of the order's INVOICED lines.
+The system SHALL treat a quantity as suspicious when it is above 10 times the median quantity of the same product. The median is computed over the lines of that product that would be stored: lines that are pending, discarded, or in conflict do not count. The order's receivables are its spreadsheet receivables whose legacy order number is the order number; ERP receivables are never used, even when their ERP order number is the same. The order total for this check is the sum of the line totals of the order's INVOICED lines.
 
 The quantity SHALL be loaded without its extra zeros when both of these hold:
 
@@ -153,6 +153,7 @@ The system SHALL identify a legacy order line by order number and product.
 
 - **WHEN** two rows of order 40541 with product `P00017` have quantities 10 and 12
 - **THEN** no line of order 40541 with product `P00017` is stored and both rows go to pending as a conflicting duplicate
+- **AND** each load issue records the original value `40541|P00017`
 
 #### Scenario: Total row
 
@@ -191,7 +192,7 @@ The system MUST stop the history load before writing any customer mapping, recei
 
 - a file is missing;
 - a file does not have the expected columns;
-- there is no successful ERP synchronization of customers and of receivables;
+- there is no successful ERP synchronization of customers, of products, and of receivables;
 - an ERP synchronization is running.
 
 A missing file or unexpected columns MUST be recorded as a FAILURE history-load run with the error naming the file. For unexpected columns, the error SHALL name the missing expected columns and only the number of columns that are not expected, never their content. RN-09, RN-16.
@@ -216,6 +217,11 @@ A missing file or unexpected columns MUST be recorded as a FAILURE history-load 
 - **WHEN** the history load starts and no ERP synchronization of receivables has ever succeeded
 - **THEN** nothing is written and the load reports that an ERP synchronization must succeed first
 
+#### Scenario: No successful product synchronization
+
+- **WHEN** the history load starts, the ERP synchronizations of customers and receivables have succeeded, and no ERP synchronization of products has ever succeeded
+- **THEN** nothing is written and the load reports that an ERP synchronization of products must succeed first
+
 #### Scenario: ERP synchronization running
 
 - **WHEN** the history load starts while an ERP synchronization run is still running
@@ -224,6 +230,13 @@ A missing file or unexpected columns MUST be recorded as a FAILURE history-load 
 ### Requirement: Every legacy row is accounted for
 
 The system SHALL end every row of each loaded file as loaded, discarded, or pending. It SHALL record each discard, pending row, and problem correction as a load issue with the file, the spreadsheet row number, the treatment, the reason, and the original value, plus the stored value for corrections. Each loaded receivable and each loaded order line SHALL keep the original text of its row; a conversion of format alone SHALL NOT create a load issue. Each file SHALL produce a history-load run with rows read, loaded, discarded, and pending, where rows read = loaded + discarded + pending and rejected rows = discarded + pending. RN-16.
+
+For a pending order line, the original value SHALL be:
+
+- for an unreadable value, the text of the first cell that cannot be read, in the order: order number, date, quantity, unit price;
+- for a value outside the database integer range, the quantity and unit price texts, written as `<quantity> × <unit price>`;
+- for a conflicting duplicate, the order number and the product code, written as `<order number>|<product code>`;
+- for every other reason, the cell that caused it.
 
 #### Scenario: Counts close per file
 
@@ -239,6 +252,16 @@ The system SHALL end every row of each loaded file as loaded, discarded, or pend
 
 - **WHEN** a row is discarded as an exact duplicate
 - **THEN** a load issue records the file, the spreadsheet row number, treatment "discarded", reason "exact duplicate", and the original value
+
+#### Scenario: Unreadable order line keeps the cell that failed
+
+- **WHEN** an order line has a readable order number and the date `31/31/2025`
+- **THEN** the line goes to pending with reason "unreadable value" and the original value `31/31/2025`
+
+#### Scenario: Order line outside the integer range
+
+- **WHEN** an order line has quantity `3000000` and unit price `1000.00`, whose line total is above the database integer range
+- **THEN** the line goes to pending with reason "unreadable value" and the original value `3000000 × 1000.00`
 
 #### Scenario: Each run is recorded
 

@@ -59,6 +59,7 @@ export type HistoryLoadOutcome =
 
 const ERP_SYNC_ENTITIES: readonly ErpSyncEntity[] = [
   "customers",
+  "products",
   "receivables",
 ];
 

@@ -45,6 +45,7 @@ Load the 15,359 lines of the legacy orders sheet into the portal, cleaned, linke
 - Each loaded line keeps one format: date at Recife midnight, quantity as an integer, prices in integer cents, status `INVOICED` or `CANCELLED`, and the original row text.
 - Customers written as a company name and products written as a description are linked when exactly one ERP record matches, and each link is recorded as a correction. Otherwise the line stays pending (`no_single_erp_customer`, `no_single_erp_product`, `customer_not_in_erp`, `product_not_in_erp`).
 - Each line takes the customer's ERP seller. A known nickname is stored as the seller's name, and an unknown one is recorded as a correction.
+- Every pending order line keeps the original value that caused it: the first unreadable cell, `<quantity> × <unit price>` for a value outside the integer range, or `<order number>|<product code>` for a conflict.
 - A copy of an earlier line is discarded as `exact_duplicate`, also when it writes the customer, the product, or the seller in another way. Lines with the same order and product but different values all stay pending as `conflicting_duplicate`.
 - A quantity above 10 times the product's median is corrected only when the order's spreadsheet receivables confirm the corrected value; it is recorded as `quantity_corrected`.
 - Cancelled lines are stored and kept out of the sales total.
@@ -57,6 +58,8 @@ Load the 15,359 lines of the legacy orders sheet into the portal, cleaned, linke
 - **Specs:** this change modifies `customer-credit` (F04), `order-credit-check` (F06), and `order-draft` (F05), and the F06 scenario "Legacy receivables still count" is replaced. It must be archived after `f11-legacy-profile`, `f11-history-load`, `f04-customer-credit-api`, `f05-order-draft`, and `f06-credit-guard`.
 - **Database:** one additive migration; nothing references `LegacyOrderLine` yet. Sprint 3 (dashboard and churn) reads it.
 - No load runs on a shared or production database before this change is merged.
+- **Rollback:** reverting the filter in `src/shared/customer-credit.ts` restores the previous credit values. The migration is additive and can stay; legacy order lines feed nothing yet, so they can stay or be removed with a scoped delete.
+- **History load preflight:** the load now also requires a successful ERP sync of products, because order lines link to ERP products. Without it, the load stops before writing anything.
 
 ## Validations executed
 
@@ -64,7 +67,14 @@ Load the 15,359 lines of the legacy orders sheet into the portal, cleaned, linke
 - Red B (reader, repository, service, output, migration): `pnpm test` 10 failed (6 `AssertionError` and 4 `.rejects` assertions), 570 passed; `pnpm test:integration` 7 of the new tests failed on `AssertionError`, and the real-ERP test `erp-client.integration` failed once (see Implementation notes). Green B and Refactor B: module `Tests 246 passed (246)`, `pnpm test` `Tests 580 passed (580)`, `pnpm test:integration` `Tests 142 passed (142)`.
 - Duplicate rule fix: Red `pnpm exec vitest run src/modules/history-load/history-load.orders.test.ts` `Tests 2 failed | 50 passed (52)`, both `AssertionError`. Green and Refactor: `Tests 52 passed (52)`; module `Tests 250 passed (250)`; `pnpm test` `Tests 584 passed (584)`; history-load integration `Tests 19 passed (19)`.
 - Credit from ERP receivables: Red `pnpm exec vitest run --config vitest.integration.config.ts src/app/customers.integration.test.ts src/app/order-credit-check.integration.test.ts` `Tests 6 failed | 28 passed (34)`, every failure an `AssertionError` on values (for example available `2000000` instead of `4000000`). Green: `Tests 34 passed (34)`. Refactor: `pnpm test` `Tests 584 passed (584)`, `pnpm test:integration` `Tests 147 passed (147)`.
-- Final gates on 2026-12-03:
+- Review fixes (products sync in the preflight, original values of pending order lines): Red `pnpm exec vitest run src/modules/history-load/history-load.service.test.ts src/modules/history-load/history-load.output.test.ts src/modules/history-load/history-load.orders.test.ts` `Tests 12 failed | 63 passed (75)`, every failure an `AssertionError`. Green: `Tests 75 passed (75)`; module `Tests 253 passed (253)`; `pnpm test` `Tests 587 passed (587)`; history-load integration `Tests 19 passed (19)`. No refactoring was needed.
+- Gates after the review fixes, on 2026-12-03:
+  - `pnpm verify`: `Test Files 34 passed (34)`, `Tests 587 passed (587)`; architecture `Tests 3 passed (3)`; `Totals: 13 passed, 0 failed (13 items)`; OpenAPI and skills checks pass.
+  - `pnpm test:coverage`: `Tests 587 passed (587)`; `All files | 98.14 | 97.29 | 98.18 | 98.02`.
+  - `pnpm build`: exit 0.
+  - `pnpm test:integration`: `Test Files 1 failed | 11 passed (12)`, `Tests 1 failed | 146 passed (147)`. The failure is the pre-existing real-ERP test `src/shared/erp/erp-client.integration.test.ts` "listReceivables returns every record reported by the ERP" (`TypeError: actual value must be number or bigint, received "undefined"`; see Implementation notes). Run alone it passes: `Tests 11 passed (11)`.
+  - `pnpm test:container` and the real-data check were not repeated: there is no new migration, and no count of the real files changes.
+- Final gates before the review, on 2026-12-03:
   - `pnpm format:check`: `All matched files use Prettier code style!`
   - `pnpm verify`: typecheck and lint clean; `Test Files 34 passed (34)`, `Tests 584 passed (584)`; architecture `Tests 3 passed (3)`; `openspec validate --all --strict` `Totals: 13 passed, 0 failed (13 items)`; OpenAPI and skills checks pass, `openapi.json` unchanged.
   - `pnpm test:coverage`: `Tests 584 passed (584)`; `All files | 98.14 | 97.29 | 98.18 | 98.02`.
@@ -103,4 +113,4 @@ The credit change needs no step: it applies to the existing endpoints and to the
 - `2,0` and `19 un` (with the product's unit) are format conversions, like dates: no issue is recorded for them. A quantity with another unit stays pending as `unreadable_quantity`.
 - The suspicious-quantity rule is deterministic (design D4). If future files no longer give exactly the manager's rows, the spec says to switch to an explicit list, not to adjust the rule.
 - `sellerCode` is copied at load time. Sprint 3 decides whether portfolio views use it or the customer's current seller.
-- Pre-existing flaky test, not changed here: the real-ERP test `src/shared/erp/erp-client.integration.test.ts` can hit the ERP per-minute limit inside the full integration run (see the `f11-history-load` summary). It failed once during Red B and passed in every later run.
+- Pre-existing flaky test, not changed here: the real-ERP test `src/shared/erp/erp-client.integration.test.ts` can hit the ERP per-minute limit inside the full integration run (see the `f11-history-load` summary). It failed during Red B and in the full integration run after the review fixes, and passed when run alone.

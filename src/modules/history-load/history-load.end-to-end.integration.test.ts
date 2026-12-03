@@ -194,7 +194,7 @@ beforeAll(async () => {
       erpUpdatedAt: new Date("2026-11-05T09:00:00-03:00"),
     },
   });
-  for (const entity of ["customers", "receivables"]) {
+  for (const entity of ["customers", "products", "receivables"]) {
     await db.syncRun.create({
       data: { type: "ERP_SYNC", entity, result: "SUCCESS" },
     });

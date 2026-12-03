@@ -125,6 +125,7 @@ class FakeRepository implements HistoryLoadRepository {
   constructor(
     private readonly syncedEntities: readonly ErpSyncEntity[] = [
       "customers",
+      "products",
       "receivables",
     ],
   ) {}
@@ -312,8 +313,20 @@ describe("F11 / US-011 history load", () => {
     },
   );
 
+  it("stops before any write without a successful ERP sync of products", async () => {
+    const repository = new FakeRepository(["customers", "receivables"]);
+
+    const outcome = await service(new FakeFiles(), repository).service.run();
+
+    expect(outcome).toEqual({
+      status: "erp-sync-required",
+      missing: ["products"],
+    });
+    expect(repository.writes).toEqual([]);
+  });
+
   it("stops before any write without a successful ERP sync of receivables", async () => {
-    const repository = new FakeRepository(["customers"]);
+    const repository = new FakeRepository(["customers", "products"]);
 
     const outcome = await service(new FakeFiles(), repository).service.run();
 

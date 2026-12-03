@@ -149,6 +149,17 @@ describe("F11 / US-011 history load command output", () => {
     ]);
   });
 
+  it("lists three missing ERP syncs as a sentence", () => {
+    expect(
+      formatOutcome({
+        status: "erp-sync-required",
+        missing: ["customers", "products", "receivables"],
+      }),
+    ).toEqual([
+      "stopped: a successful ERP sync of customers, products, and receivables is required first",
+    ]);
+  });
+
   it("prints that an ERP sync is running", () => {
     expect(formatOutcome({ status: "erp-sync-running" })).toEqual([
       "stopped: an ERP sync is running; run the history load after it ends",

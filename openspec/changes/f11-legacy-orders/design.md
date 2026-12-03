@@ -56,6 +56,7 @@ All three filter by status OPEN and OVERDUE only, and all three feed `calculateC
   - `saveOrderLines(plan, run)` writes in one transaction with the `ORDERS` issues and the `SyncRun`.
 - `history-load.service.ts`: after the receivables, plans and writes the orders. The receivable totals per order come from the receivables plan of the same run, as the loaded rows with a legacy order number. The database is not read again, so the order check sees exactly what was just written.
 - `history-load.output.ts`: adds the `legacy-orders` line and the sales total in reais (`R$ 1.234,56`, RN-13).
+- The preflight also requires a successful ERP sync of `products`, because order lines link to ERP products (added after the review on 2026-12-03). Without it, every order line would go to pending and the load would still end as SUCCESS.
 - Order-file read errors are recorded under the new entity `legacy-orders`. Today they are recorded under `legacy-receivables`, the load that used to need them.
 
 Rejected: a separate module or command for the orders. The flow, the readers, the preflight, and the issues table are the same, and the suspicious-quantity rule needs the receivables plan of the same run.
@@ -84,7 +85,7 @@ For each row, the first matching rule decides:
 1. All cells empty → discarded `blank_row`.
 2. `Nº Pedido` not a number and a cell starting with `total` → discarded `total_row`.
 3. Same text as an earlier row → discarded `exact_duplicate`. This also discards copies of rows that later rules would send to pending.
-4. Unreadable order number, date, price, or quantity, or a value outside the `Int` range → pending `unreadable_value`. A status other than invoiced or cancelled → pending `unknown_status`.
+4. Unreadable order number, date, quantity, or price → pending `unreadable_value`, with the text of the first unreadable cell in that order as the original value. A value outside the `Int` range → pending `unreadable_value`, with `<quantity> × <unit price>` as the original value. A status other than invoiced or cancelled → pending `unknown_status`.
 5. Customer:
    - a code goes through the register mapping or the ERP; a code not in the ERP → pending `customer_not_in_erp`;
    - a name matching exactly one ERP company name links, with a `CORRECTED` `customer_by_name` issue;
@@ -95,7 +96,7 @@ For each row, the first matching rule decides:
    - otherwise → pending `no_single_erp_product`.
 7. Quantity with a unit different from the product unit (compared case-insensitively) → pending `unreadable_quantity`.
 8. Same values to store as an earlier row that reached this step → discarded `exact_duplicate`. The values are the order number, date, ERP customer, ERP product, quantity, unit price, status, and legacy seller name (the normalized nickname when unknown). The copy's corrections (customer by name, product by description) are not recorded, because the copy is not loaded.
-9. Rows that reach this step and share order number and product (resolved code) but have other values → every row of the group pending `conflicting_duplicate`.
+9. Rows that reach this step and share order number and product (resolved code) but have other values → every row of the group pending `conflicting_duplicate`, with `<order number>|<product code>` as the original value.
 10. Suspicious quantity (D4) → loaded as typed, or corrected with a `CORRECTED` `quantity_corrected` issue.
 11. Seller: the customer's ERP seller. The nickname is translated, or an unknown nickname adds a `CORRECTED` `unknown_seller_nickname` issue.
 12. Otherwise loaded.

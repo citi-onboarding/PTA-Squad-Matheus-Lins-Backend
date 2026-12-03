@@ -96,6 +96,16 @@
 - [x] 7.1 Run `pnpm format:check`, `pnpm verify`, `pnpm test:coverage`, `pnpm test:integration`, `pnpm build`, and `pnpm test:container`
 - [x] 7.2 Update ADR 0008 with the ERP-only credit source. If it was accepted meanwhile, write ADR 0011 superseding it. Update the ADR index
 - [x] 7.3 Write `docs/changes/f11-legacy-orders.md` from the template and update the index
-- [ ] 7.4 Review the change with `citi-review-change` and against the task's acceptance criteria
+- [x] 7.4 Review the change with `citi-review-change` and against the task's acceptance criteria
 - [ ] 7.5 Prepare the pull request with `citi-prepare-pr`
 - [ ] 7.6 After the merge, the manager archives this change after `f11-legacy-profile`, `f11-history-load`, `f04-customer-credit-api`, `f05-order-draft`, and `f06-credit-guard`
+
+## 7a. Review fixes (2026-12-03, before 7.5)
+
+- [x] 7a.1 SDD: the preflight requires a successful ERP sync of products; pending order lines record the original value of an unreadable cell, an out-of-range value, and a conflict; the median wording follows design D4. Update the `legacy-history` spec, design D1 and D3, and these tasks; run `pnpm exec openspec validate f11-legacy-orders --strict`
+- [x] 7a.2 Red: developer writes tests:
+  - service: with successful syncs of customers and receivables but none of products, nothing is written and the load reports the missing products sync;
+  - planner: an unreadable date records its text; an out-of-range line records `<quantity> × <unit price>`; a conflicting duplicate records `<order number>|<product code>` on every row of the group.
+- [x] 7a.3 Green: add `products` to the preflight entities; pass the original values in the planner
+- [x] 7a.4 Refactor without changing behavior; the suites stay green
+- [x] 7a.5 Add the rollback note and the new validations to `docs/changes/f11-legacy-orders.md`; rerun `pnpm format:check`, `pnpm verify`, `pnpm test:coverage`, `pnpm test:integration`, and `pnpm build` (no new migration, so `pnpm test:container` and the real-data check are not repeated); then tick 7.4

@@ -20,7 +20,7 @@ export type HistoryLoadEntity =
   "legacy-customers" | "legacy-receivables" | "legacy-orders";
 
 /** ERP sync entities the load depends on. */
-export type ErpSyncEntity = "customers" | "receivables";
+export type ErpSyncEntity = "customers" | "products" | "receivables";
 
 export interface RunTimes {
   startedAt: Date;

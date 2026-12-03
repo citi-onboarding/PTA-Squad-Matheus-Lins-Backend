@@ -45,6 +45,12 @@ function formatReais(cents: number): string {
  * The lines `pnpm load:history` prints: counts, the failing file, or the ERP
  * sync state. Never a row content, company name, or CNPJ (RN-16).
  */
+/** `a`, `a and b`, or `a, b, and c`. */
+function listOf(items: readonly string[]): string {
+  if (items.length <= 2) return items.join(" and ");
+  return `${items.slice(0, -1).join(", ")}, and ${items.at(-1) ?? ""}`;
+}
+
 export function formatOutcome(outcome: HistoryLoadOutcome): string[] {
   switch (outcome.status) {
     case "completed":
@@ -59,7 +65,7 @@ export function formatOutcome(outcome: HistoryLoadOutcome): string[] {
       return [`${outcome.entity}: FAILURE — ${outcome.error}`];
     case "erp-sync-required":
       return [
-        `stopped: a successful ERP sync of ${outcome.missing.join(" and ")} is required first`,
+        `stopped: a successful ERP sync of ${listOf(outcome.missing)} is required first`,
       ];
     case "erp-sync-running":
       return [

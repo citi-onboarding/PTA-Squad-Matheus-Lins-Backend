@@ -174,15 +174,22 @@ export const legacyLineKey = ({
 const lineKey = ({ values, productCode }: Candidate) =>
   legacyLineKey({ orderNumber: values.orderNumber, productCode });
 
-function readValues(
-  cells: Record<OrderColumn, string>,
-): ReadValues | undefined {
+/** The converted values, or the original value of the first cell that cannot be read. */
+type Read = { values: ReadValues } | { unreadable: string };
+
+function readValues(cells: Record<OrderColumn, string>): Read {
   const number = cells["Nº Pedido"].trim();
+  const date = cells.Data.trim();
+  const typedQuantity = cells.Qtd.trim();
+  const typedPrice = cells["Preço Unit."].trim();
   const orderedAt = parseLegacyDate(cells.Data);
   const quantity = parseOrderQuantity(cells.Qtd);
   const unitPriceCents = parseLegacyAmount(cells["Preço Unit."]);
-  if (!/^\d+$/.test(number) || !orderedAt || !quantity) return undefined;
-  if (unitPriceCents === undefined) return undefined;
+  if (!/^\d+$/.test(number)) return { unreadable: number };
+  if (!orderedAt) return { unreadable: date };
+  if (!quantity) return { unreadable: typedQuantity };
+  if (unitPriceCents === undefined || unitPriceCents < 0)
+    return { unreadable: typedPrice };
 
   const values = {
     orderNumber: Number(number),
@@ -197,7 +204,9 @@ function readValues(
     values.unitPriceCents,
     values.quantity * values.unitPriceCents,
   ].every(withinInt);
-  return inRange ? values : undefined;
+  return inRange
+    ? { values }
+    : { unreadable: `${typedQuantity} × ${typedPrice}` };
 }
 
 /** Same values to store → same key (design D3, rule 8). */
@@ -305,10 +314,12 @@ type Matchers = ReturnType<typeof buildMatchers>;
 /** The single-row rules of design D3, steps 4 to 7: a candidate or the reason it is pending. */
 function planRow(
   row: OrderLineRow,
-  values: ReadValues | undefined,
+  read: Read,
   matchers: Matchers,
 ): Candidate | LoadIssue {
-  if (!values) return pending(row.rowNumber, "unreadable_value");
+  if ("unreadable" in read)
+    return pending(row.rowNumber, "unreadable_value", read.unreadable);
+  const { values } = read;
   const status = parseOrderStatus(row.cells.Status);
   if (!status)
     return pending(row.rowNumber, "unknown_status", row.cells.Status.trim());
@@ -350,7 +361,13 @@ function withoutConflicts(
   }
   return candidates.filter((candidate) => {
     if (counts.get(lineKey(candidate)) === 1) return true;
-    issues.push(pending(candidate.row.rowNumber, "conflicting_duplicate"));
+    issues.push(
+      pending(
+        candidate.row.rowNumber,
+        "conflicting_duplicate",
+        lineKey(candidate),
+      ),
+    );
     return false;
   });
 }

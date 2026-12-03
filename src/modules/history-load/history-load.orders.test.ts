@@ -179,36 +179,50 @@ describe("F11 / US-011 legacy orders planner", () => {
       ]);
     });
 
-    it.each<[string, Partial<Record<OrderColumn, string>>]>([
-      ["order number", { "Nº Pedido": "40A80" }],
-      ["date", { Data: "31/31/2025" }],
-      ["price", { "Preço Unit.": "abc" }],
-      ["negative price", { "Preço Unit.": "-10.00" }],
-      ["quantity with decimals", { Qtd: "2,5" }],
-      ["zero quantity", { Qtd: "0" }],
-      ["quantity outside the Int range", { Qtd: "3000000000" }],
+    it.each<[string, Partial<Record<OrderColumn, string>>, string]>([
+      ["order number", { "Nº Pedido": "40A80" }, "40A80"],
+      ["date", { Data: "31/31/2025" }, "31/31/2025"],
+      ["price", { "Preço Unit.": "abc" }, "abc"],
+      ["negative price", { "Preço Unit.": "-10.00" }, "-10.00"],
+      ["quantity with decimals", { Qtd: "2,5" }, "2,5"],
+      ["zero quantity", { Qtd: "0" }, "0"],
+      [
+        "quantity outside the Int range",
+        { Qtd: "3000000000" },
+        "3000000000 × 60.87",
+      ],
       [
         "total outside the Int range",
         { Qtd: "100000", "Preço Unit.": "50000" },
+        "100000 × 50000",
       ],
-    ])("sends an unreadable %s to pending", (_label, overrides) => {
-      const result = plan([orderRow(31, overrides)]);
+      [
+        "line total of the spec outside the Int range",
+        { Qtd: "3000000", "Preço Unit.": "1000.00" },
+        "3000000 × 1000.00",
+      ],
+    ])(
+      "sends an unreadable %s to pending with the cell that failed",
+      (_label, overrides, originalValue) => {
+        const result = plan([orderRow(31, overrides)]);
 
-      expect(result.lines).toEqual([]);
-      expect(result.issues).toEqual([
-        expect.objectContaining({
-          rowNumber: 31,
-          treatment: "PENDING",
-          reason: "unreadable_value",
-        }),
-      ]);
-      expect(result.counts).toEqual({
-        read: 1,
-        loaded: 0,
-        discarded: 0,
-        pending: 1,
-      });
-    });
+        expect(result.lines).toEqual([]);
+        expect(result.issues).toEqual([
+          {
+            rowNumber: 31,
+            treatment: "PENDING",
+            reason: "unreadable_value",
+            originalValue,
+          },
+        ]);
+        expect(result.counts).toEqual({
+          read: 1,
+          loaded: 0,
+          discarded: 0,
+          pending: 1,
+        });
+      },
+    );
   });
 
   describe("customers and products (spec: linked to ERP customers and products)", () => {
@@ -578,16 +592,18 @@ describe("F11 / US-011 legacy orders planner", () => {
 
       expect(result.lines).toEqual([]);
       expect(result.issues).toEqual([
-        expect.objectContaining({
+        {
           rowNumber: 330,
           treatment: "PENDING",
           reason: "conflicting_duplicate",
-        }),
-        expect.objectContaining({
+          originalValue: "40630|P00017",
+        },
+        {
           rowNumber: 331,
           treatment: "PENDING",
           reason: "conflicting_duplicate",
-        }),
+          originalValue: "40630|P00017",
+        },
       ]);
     });
 
