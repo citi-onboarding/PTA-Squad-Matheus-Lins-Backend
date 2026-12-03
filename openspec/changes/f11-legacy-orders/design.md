@@ -83,7 +83,7 @@ For each row, the first matching rule decides:
 
 1. All cells empty → discarded `blank_row`.
 2. `Nº Pedido` not a number and a cell starting with `total` → discarded `total_row`.
-3. Exact copy of an earlier row → discarded `exact_duplicate`. Rows are compared by their converted values (number, date, customer cell, product cell, description, quantity, price, status); unreadable rows are compared by their text.
+3. Same text as an earlier row → discarded `exact_duplicate`. This also discards copies of rows that later rules would send to pending.
 4. Unreadable order number, date, price, or quantity, or a value outside the `Int` range → pending `unreadable_value`. A status other than invoiced or cancelled → pending `unknown_status`.
 5. Customer:
    - a code goes through the register mapping or the ERP; a code not in the ERP → pending `customer_not_in_erp`;
@@ -94,18 +94,21 @@ For each row, the first matching rule decides:
    - an empty code with a description matching exactly one ERP product links, with a `CORRECTED` `product_by_description` issue;
    - otherwise → pending `no_single_erp_product`.
 7. Quantity with a unit different from the product unit (compared case-insensitively) → pending `unreadable_quantity`.
-8. Rows that reach this step and share order number and product (resolved code) but have other values → every row of the group pending `conflicting_duplicate`.
-9. Suspicious quantity (D4) → loaded as typed, or corrected with a `CORRECTED` `quantity_corrected` issue.
-10. Seller: the customer's ERP seller. The nickname is translated, or an unknown nickname adds a `CORRECTED` `unknown_seller_nickname` issue.
-11. Otherwise loaded.
+8. Same values to store as an earlier row that reached this step → discarded `exact_duplicate`. The values are the order number, date, ERP customer, ERP product, quantity, unit price, status, and legacy seller name (the normalized nickname when unknown). The copy's corrections (customer by name, product by description) are not recorded, because the copy is not loaded.
+9. Rows that reach this step and share order number and product (resolved code) but have other values → every row of the group pending `conflicting_duplicate`.
+10. Suspicious quantity (D4) → loaded as typed, or corrected with a `CORRECTED` `quantity_corrected` issue.
+11. Seller: the customer's ERP seller. The nickname is translated, or an unknown nickname adds a `CORRECTED` `unknown_seller_nickname` issue.
+12. Otherwise loaded.
+
+Rule 8 compares stored values, not the typed cells (revised 2026-12-03). In the first real-data run, 30 of the 36 lines sent to pending as conflicts differed only in how they were written: another nickname of the same seller, the customer as a code in one row and a name in the other, or the date, status, or description format. Another 6 differed in the product written as a code or a description.
 
 `2,0` and `19 un` (with the product unit) are format conversions, like dates: the original row text is kept and no issue is created. This avoids 308 noise lines in the report, as decided for date formats in `f11-history-load`.
 
 ### D4. Suspicious quantity check
 
-- The median quantity per product is computed over the rows that reach step 8.
+- The median quantity per product is computed over the rows that reach step 10.
 - A quantity is a candidate when it is above 10 × that median, the threshold of the first-read report.
-- The order total is computed over the order's INVOICED rows that reach step 9.
+- The order total is computed over the order's INVOICED rows that reach step 10.
 - The receivables total of an order and its installment count come from the receivables plan: loaded rows whose legacy order number is the order number. A reversed receivable is never loaded, so it never counts.
 - An order without spreadsheet receivables confirms nothing, so its quantities stay as typed. This covers the cancelled orders and the October ERP receivables with coinciding numbers: those are ERP rows, never in the plan.
 - A quantity is confirmed when `|receivables total − order total| ≤ installment count` cents.

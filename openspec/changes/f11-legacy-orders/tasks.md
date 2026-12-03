@@ -61,10 +61,22 @@
 
 ## 5. Real-data check
 
-- [ ] 5.1 On a disposable Postgres (port 55432), apply migrations, run `pnpm sync:erp`, then `pnpm load:history` twice with the files in `ml/data/raw/`
-- [ ] 5.2 Confirm that, per file, rows read = loaded + discarded + pending, and that the second run gives the same counts
-- [ ] 5.3 Confirm the corrected quantities are exactly rows 2007, 2165, 3060, 4457, and 10769, with none pending. If not, stop and update the spec to the explicit list (design D4)
-- [ ] 5.4 Compare the counts with the first-read report and save the output as evidence
+- [x] 5.1 On a disposable Postgres (port 55432), apply migrations, run `pnpm sync:erp`, then `pnpm load:history` twice with the files in `ml/data/raw/`
+- [x] 5.2 Confirm that, per file, rows read = loaded + discarded + pending, and that the second run gives the same counts
+- [x] 5.3 Confirm the corrected quantities are exactly rows 2007, 2165, 3060, 4457, and 10769, with none pending. If not, stop and update the spec to the explicit list (design D4)
+- [x] 5.4 Compare the counts with the first-read report and save the output as evidence
+
+## 5a. Duplicate rule fix (2026-12-03)
+
+- [x] 5a.1 SDD: revise the `legacy-history` spec, design D3, the task file, and tasks so copies are compared by the values to store; run `pnpm exec openspec validate f11-legacy-orders --strict`
+- [x] 5a.2 Red: developer writes planner tests:
+  - another nickname of the same seller;
+  - the customer as a name and the product as a description in the copy, with no correction recorded for it;
+  - a text-identical copy of an unreadable row;
+  - a real difference still in conflict.
+- [x] 5a.3 Green: compare candidates by the values to store before the conflict rule
+- [x] 5a.4 Refactor without changing behavior; the suites stay green
+- [x] 5a.5 Rerun the real-data check (5.1 to 5.4) and compare the duplicate and conflict counts
 
 ## 6. Credit from ERP receivables only
 

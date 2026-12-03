@@ -129,7 +129,7 @@ The receivables confirm a quantity when their total differs from the order total
 
 The system SHALL identify a legacy order line by order number and product.
 
-- An exact copy of an earlier line, with the same values after format conversion, SHALL be discarded with reason "exact duplicate".
+- An exact copy of an earlier line SHALL be discarded with reason "exact duplicate". Two lines are copies when the values that would be stored are the same: order number, date, ERP customer, ERP product, quantity, unit price, status, and legacy seller name (the nickname text when the nickname is unknown). A copy MAY write the customer as a code or a company name, the product as a code or a description, the seller with another nickname of the same seller, or any value in another format.
 - Lines that share order number and product but differ in any other value SHALL all go to pending with reason "conflicting duplicate", and none of them SHALL be stored (RN-06).
 - A row with no value SHALL be discarded with reason "blank row".
 - A row whose order number is not a number and that has a cell starting with `total` (any letter case) SHALL be discarded with reason "total row".
@@ -138,6 +138,16 @@ The system SHALL identify a legacy order line by order number and product.
 
 - **WHEN** row 2408 repeats row 2407 (order 41241, product `P00052`) with the same values
 - **THEN** one line is stored and row 2408 is discarded as an exact duplicate
+
+#### Scenario: Copy with another nickname of the same seller
+
+- **WHEN** rows 300 and 301 of order 40600 with product `P00017` have the same values, and the seller is `Paty` in one and `Patrícia` in the other
+- **THEN** row 300 is stored and row 301 is discarded as an exact duplicate
+
+#### Scenario: Copy with the customer as a name and the product as a description
+
+- **WHEN** row 310 has customer `C0042` and product `P00051`, and row 311 has the same values with the customer's company name and the product's description
+- **THEN** row 310 is stored and row 311 is discarded as an exact duplicate, with no correction recorded for row 311
 
 #### Scenario: Same order and product with different quantities
 
