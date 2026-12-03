@@ -3,6 +3,15 @@ import type { ErrorRequestHandler, Request, RequestHandler } from "express";
 
 import { HttpProblem } from "../../shared/http/problem.js";
 import { unauthorized } from "../../shared/http/require-auth.js";
+import { requireRole } from "../../shared/http/require-role.js";
+import {
+  submittedOrderSchema,
+  submissionProblemSchema,
+  submitOrderBodySchema,
+  submitOrderParamsSchema,
+} from "./order-submission.schemas.js";
+import { OrderSubmissionError } from "./order-submission.service.js";
+import type { OrderSubmissionService } from "./order-submission.service.js";
 import {
   addOrderItemBodySchema,
   changeOrderItemBodySchema,
@@ -20,6 +29,7 @@ import type {
 
 export interface OrdersRouterDependencies {
   service: OrderDraftService;
+  submission: OrderSubmissionService;
   requireAuth: RequestHandler;
   now: () => Date;
 }
@@ -65,8 +75,56 @@ const orderProblems: ErrorRequestHandler = (
   next(new HttpProblem(status, title, error.message));
 };
 
+const submissionExtensions = submissionProblemSchema.pick({
+  code: true,
+  reason: true,
+  totalCents: true,
+  changes: true,
+  priceReviewId: true,
+  availableLimitCents: true,
+  excessCents: true,
+});
+
+const submissionTitles = {
+  403: "Forbidden",
+  404: "Not Found",
+  409: "Conflict",
+  422: "Unprocessable Content",
+  502: "Bad Gateway",
+};
+
+const submissionProblems: ErrorRequestHandler = (
+  error,
+  _request,
+  _response,
+  next,
+) => {
+  if (!(error instanceof OrderSubmissionError)) {
+    next(error);
+    return;
+  }
+  const extensions = submissionExtensions.safeParse({
+    code: error.code,
+    ...error.data,
+  });
+  if (!extensions.success) {
+    next(new Error("Invalid order submission problem."));
+    return;
+  }
+  next(
+    new HttpProblem(
+      error.status,
+      submissionTitles[error.status],
+      error.message,
+      "about:blank",
+      extensions.data,
+    ),
+  );
+};
+
 export function createOrdersRouter({
   service,
+  submission,
   requireAuth,
   now,
 }: OrdersRouterDependencies): Router {
@@ -87,6 +145,21 @@ export function createOrdersRouter({
     const { id } = orderParamsSchema.parse(request.params);
     response.json(body(await service.getOrder(principal(request), id, now())));
   });
+
+  router.post(
+    "/:id/submit",
+    requireRole("SELLER", "MANAGER"),
+    async (request, response) => {
+      const { id } = submitOrderParamsSchema.parse(request.params);
+      const input = submitOrderBodySchema.parse(request.body ?? {});
+      const result = submittedOrderSchema.safeParse(
+        await submission.submit(principal(request), id, input),
+      );
+      if (!result.success)
+        throw new Error("Invalid order submission response.");
+      response.json(result.data);
+    },
+  );
 
   router.post("/:id/items", async (request, response) => {
     const { id } = orderParamsSchema.parse(request.params);
@@ -120,6 +193,7 @@ export function createOrdersRouter({
     );
   });
 
+  router.use(submissionProblems);
   router.use(orderProblems);
   return router;
 }

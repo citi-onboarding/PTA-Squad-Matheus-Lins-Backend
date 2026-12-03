@@ -36,6 +36,14 @@ export class ErpRequestError extends Error {
   }
 }
 
+/** A documented order validation failure on the first HTTP attempt of this call. */
+export class ErpOrderRefusedError extends ErpRequestError {
+  constructor(detail: string) {
+    super({ kind: "http", status: 422, detail });
+    this.name = "ErpOrderRefusedError";
+  }
+}
+
 /** The ERP asked to wait longer than a caller should block (e.g. daily limit). */
 export class RateLimitedError extends Error {
   constructor(readonly retryAfterSeconds: number) {

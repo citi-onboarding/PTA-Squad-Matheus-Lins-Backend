@@ -31,6 +31,7 @@ export type OrderAvgAggregateOutputType = {
   sellerUserId: number | null
   totalCents: number | null
   erpOrderNumber: number | null
+  draftRevision: number | null
 }
 
 export type OrderSumAggregateOutputType = {
@@ -38,6 +39,7 @@ export type OrderSumAggregateOutputType = {
   sellerUserId: number | null
   totalCents: number | null
   erpOrderNumber: number | null
+  draftRevision: number | null
 }
 
 export type OrderMinAggregateOutputType = {
@@ -49,6 +51,10 @@ export type OrderMinAggregateOutputType = {
   totalCents: number | null
   erpOrderNumber: number | null
   submissionKey: string | null
+  submissionPayload: string | null
+  submissionStartedAt: Date | null
+  submissionRefused: boolean | null
+  draftRevision: number | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -62,6 +68,10 @@ export type OrderMaxAggregateOutputType = {
   totalCents: number | null
   erpOrderNumber: number | null
   submissionKey: string | null
+  submissionPayload: string | null
+  submissionStartedAt: Date | null
+  submissionRefused: boolean | null
+  draftRevision: number | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -75,6 +85,11 @@ export type OrderCountAggregateOutputType = {
   totalCents: number
   erpOrderNumber: number
   submissionKey: number
+  submissionPayload: number
+  submissionStartedAt: number
+  submissionRefused: number
+  draftRevision: number
+  priceReview: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -86,6 +101,7 @@ export type OrderAvgAggregateInputType = {
   sellerUserId?: true
   totalCents?: true
   erpOrderNumber?: true
+  draftRevision?: true
 }
 
 export type OrderSumAggregateInputType = {
@@ -93,6 +109,7 @@ export type OrderSumAggregateInputType = {
   sellerUserId?: true
   totalCents?: true
   erpOrderNumber?: true
+  draftRevision?: true
 }
 
 export type OrderMinAggregateInputType = {
@@ -104,6 +121,10 @@ export type OrderMinAggregateInputType = {
   totalCents?: true
   erpOrderNumber?: true
   submissionKey?: true
+  submissionPayload?: true
+  submissionStartedAt?: true
+  submissionRefused?: true
+  draftRevision?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -117,6 +138,10 @@ export type OrderMaxAggregateInputType = {
   totalCents?: true
   erpOrderNumber?: true
   submissionKey?: true
+  submissionPayload?: true
+  submissionStartedAt?: true
+  submissionRefused?: true
+  draftRevision?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -130,6 +155,11 @@ export type OrderCountAggregateInputType = {
   totalCents?: true
   erpOrderNumber?: true
   submissionKey?: true
+  submissionPayload?: true
+  submissionStartedAt?: true
+  submissionRefused?: true
+  draftRevision?: true
+  priceReview?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -230,6 +260,11 @@ export type OrderGroupByOutputType = {
   totalCents: number
   erpOrderNumber: number | null
   submissionKey: string | null
+  submissionPayload: string | null
+  submissionStartedAt: Date | null
+  submissionRefused: boolean
+  draftRevision: number
+  priceReview: runtime.JsonValue | null
   createdAt: Date
   updatedAt: Date
   _count: OrderCountAggregateOutputType | null
@@ -266,6 +301,11 @@ export type OrderWhereInput = {
   totalCents?: Prisma.IntFilter<"Order"> | number
   erpOrderNumber?: Prisma.IntNullableFilter<"Order"> | number | null
   submissionKey?: Prisma.StringNullableFilter<"Order"> | string | null
+  submissionPayload?: Prisma.StringNullableFilter<"Order"> | string | null
+  submissionStartedAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
+  submissionRefused?: Prisma.BoolFilter<"Order"> | boolean
+  draftRevision?: Prisma.IntFilter<"Order"> | number
+  priceReview?: Prisma.JsonNullableFilter<"Order">
   createdAt?: Prisma.DateTimeFilter<"Order"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Order"> | Date | string
   customer?: Prisma.XOR<Prisma.CustomerScalarRelationFilter, Prisma.CustomerWhereInput>
@@ -283,6 +323,11 @@ export type OrderOrderByWithRelationInput = {
   totalCents?: Prisma.SortOrder
   erpOrderNumber?: Prisma.SortOrderInput | Prisma.SortOrder
   submissionKey?: Prisma.SortOrderInput | Prisma.SortOrder
+  submissionPayload?: Prisma.SortOrderInput | Prisma.SortOrder
+  submissionStartedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  submissionRefused?: Prisma.SortOrder
+  draftRevision?: Prisma.SortOrder
+  priceReview?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   customer?: Prisma.CustomerOrderByWithRelationInput
@@ -303,6 +348,11 @@ export type OrderWhereUniqueInput = Prisma.AtLeast<{
   status?: Prisma.EnumOrderStatusFilter<"Order"> | $Enums.OrderStatus
   source?: Prisma.EnumOrderSourceFilter<"Order"> | $Enums.OrderSource
   totalCents?: Prisma.IntFilter<"Order"> | number
+  submissionPayload?: Prisma.StringNullableFilter<"Order"> | string | null
+  submissionStartedAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
+  submissionRefused?: Prisma.BoolFilter<"Order"> | boolean
+  draftRevision?: Prisma.IntFilter<"Order"> | number
+  priceReview?: Prisma.JsonNullableFilter<"Order">
   createdAt?: Prisma.DateTimeFilter<"Order"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Order"> | Date | string
   customer?: Prisma.XOR<Prisma.CustomerScalarRelationFilter, Prisma.CustomerWhereInput>
@@ -320,6 +370,11 @@ export type OrderOrderByWithAggregationInput = {
   totalCents?: Prisma.SortOrder
   erpOrderNumber?: Prisma.SortOrderInput | Prisma.SortOrder
   submissionKey?: Prisma.SortOrderInput | Prisma.SortOrder
+  submissionPayload?: Prisma.SortOrderInput | Prisma.SortOrder
+  submissionStartedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  submissionRefused?: Prisma.SortOrder
+  draftRevision?: Prisma.SortOrder
+  priceReview?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.OrderCountOrderByAggregateInput
@@ -341,6 +396,11 @@ export type OrderScalarWhereWithAggregatesInput = {
   totalCents?: Prisma.IntWithAggregatesFilter<"Order"> | number
   erpOrderNumber?: Prisma.IntNullableWithAggregatesFilter<"Order"> | number | null
   submissionKey?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
+  submissionPayload?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
+  submissionStartedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Order"> | Date | string | null
+  submissionRefused?: Prisma.BoolWithAggregatesFilter<"Order"> | boolean
+  draftRevision?: Prisma.IntWithAggregatesFilter<"Order"> | number
+  priceReview?: Prisma.JsonNullableWithAggregatesFilter<"Order">
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Order"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Order"> | Date | string
 }
@@ -351,6 +411,11 @@ export type OrderCreateInput = {
   totalCents?: number
   erpOrderNumber?: number | null
   submissionKey?: string | null
+  submissionPayload?: string | null
+  submissionStartedAt?: Date | string | null
+  submissionRefused?: boolean
+  draftRevision?: number
+  priceReview?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
   customer: Prisma.CustomerCreateNestedOneWithoutOrdersInput
@@ -368,6 +433,11 @@ export type OrderUncheckedCreateInput = {
   totalCents?: number
   erpOrderNumber?: number | null
   submissionKey?: string | null
+  submissionPayload?: string | null
+  submissionStartedAt?: Date | string | null
+  submissionRefused?: boolean
+  draftRevision?: number
+  priceReview?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
   items?: Prisma.OrderItemUncheckedCreateNestedManyWithoutOrderInput
@@ -380,6 +450,11 @@ export type OrderUpdateInput = {
   totalCents?: Prisma.IntFieldUpdateOperationsInput | number
   erpOrderNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   submissionKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submissionPayload?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submissionStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  submissionRefused?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  draftRevision?: Prisma.IntFieldUpdateOperationsInput | number
+  priceReview?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   customer?: Prisma.CustomerUpdateOneRequiredWithoutOrdersNestedInput
@@ -397,6 +472,11 @@ export type OrderUncheckedUpdateInput = {
   totalCents?: Prisma.IntFieldUpdateOperationsInput | number
   erpOrderNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   submissionKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submissionPayload?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submissionStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  submissionRefused?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  draftRevision?: Prisma.IntFieldUpdateOperationsInput | number
+  priceReview?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   items?: Prisma.OrderItemUncheckedUpdateManyWithoutOrderNestedInput
@@ -412,6 +492,11 @@ export type OrderCreateManyInput = {
   totalCents?: number
   erpOrderNumber?: number | null
   submissionKey?: string | null
+  submissionPayload?: string | null
+  submissionStartedAt?: Date | string | null
+  submissionRefused?: boolean
+  draftRevision?: number
+  priceReview?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -422,6 +507,11 @@ export type OrderUpdateManyMutationInput = {
   totalCents?: Prisma.IntFieldUpdateOperationsInput | number
   erpOrderNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   submissionKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submissionPayload?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submissionStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  submissionRefused?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  draftRevision?: Prisma.IntFieldUpdateOperationsInput | number
+  priceReview?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -435,6 +525,11 @@ export type OrderUncheckedUpdateManyInput = {
   totalCents?: Prisma.IntFieldUpdateOperationsInput | number
   erpOrderNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   submissionKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submissionPayload?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submissionStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  submissionRefused?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  draftRevision?: Prisma.IntFieldUpdateOperationsInput | number
+  priceReview?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -458,6 +553,11 @@ export type OrderCountOrderByAggregateInput = {
   totalCents?: Prisma.SortOrder
   erpOrderNumber?: Prisma.SortOrder
   submissionKey?: Prisma.SortOrder
+  submissionPayload?: Prisma.SortOrder
+  submissionStartedAt?: Prisma.SortOrder
+  submissionRefused?: Prisma.SortOrder
+  draftRevision?: Prisma.SortOrder
+  priceReview?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -467,6 +567,7 @@ export type OrderAvgOrderByAggregateInput = {
   sellerUserId?: Prisma.SortOrder
   totalCents?: Prisma.SortOrder
   erpOrderNumber?: Prisma.SortOrder
+  draftRevision?: Prisma.SortOrder
 }
 
 export type OrderMaxOrderByAggregateInput = {
@@ -478,6 +579,10 @@ export type OrderMaxOrderByAggregateInput = {
   totalCents?: Prisma.SortOrder
   erpOrderNumber?: Prisma.SortOrder
   submissionKey?: Prisma.SortOrder
+  submissionPayload?: Prisma.SortOrder
+  submissionStartedAt?: Prisma.SortOrder
+  submissionRefused?: Prisma.SortOrder
+  draftRevision?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -491,6 +596,10 @@ export type OrderMinOrderByAggregateInput = {
   totalCents?: Prisma.SortOrder
   erpOrderNumber?: Prisma.SortOrder
   submissionKey?: Prisma.SortOrder
+  submissionPayload?: Prisma.SortOrder
+  submissionStartedAt?: Prisma.SortOrder
+  submissionRefused?: Prisma.SortOrder
+  draftRevision?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -500,6 +609,7 @@ export type OrderSumOrderByAggregateInput = {
   sellerUserId?: Prisma.SortOrder
   totalCents?: Prisma.SortOrder
   erpOrderNumber?: Prisma.SortOrder
+  draftRevision?: Prisma.SortOrder
 }
 
 export type OrderScalarRelationFilter = {
@@ -633,6 +743,11 @@ export type OrderCreateWithoutSellerInput = {
   totalCents?: number
   erpOrderNumber?: number | null
   submissionKey?: string | null
+  submissionPayload?: string | null
+  submissionStartedAt?: Date | string | null
+  submissionRefused?: boolean
+  draftRevision?: number
+  priceReview?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
   customer: Prisma.CustomerCreateNestedOneWithoutOrdersInput
@@ -648,6 +763,11 @@ export type OrderUncheckedCreateWithoutSellerInput = {
   totalCents?: number
   erpOrderNumber?: number | null
   submissionKey?: string | null
+  submissionPayload?: string | null
+  submissionStartedAt?: Date | string | null
+  submissionRefused?: boolean
+  draftRevision?: number
+  priceReview?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
   items?: Prisma.OrderItemUncheckedCreateNestedManyWithoutOrderInput
@@ -692,6 +812,11 @@ export type OrderScalarWhereInput = {
   totalCents?: Prisma.IntFilter<"Order"> | number
   erpOrderNumber?: Prisma.IntNullableFilter<"Order"> | number | null
   submissionKey?: Prisma.StringNullableFilter<"Order"> | string | null
+  submissionPayload?: Prisma.StringNullableFilter<"Order"> | string | null
+  submissionStartedAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
+  submissionRefused?: Prisma.BoolFilter<"Order"> | boolean
+  draftRevision?: Prisma.IntFilter<"Order"> | number
+  priceReview?: Prisma.JsonNullableFilter<"Order">
   createdAt?: Prisma.DateTimeFilter<"Order"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Order"> | Date | string
 }
@@ -702,6 +827,11 @@ export type OrderCreateWithoutCustomerInput = {
   totalCents?: number
   erpOrderNumber?: number | null
   submissionKey?: string | null
+  submissionPayload?: string | null
+  submissionStartedAt?: Date | string | null
+  submissionRefused?: boolean
+  draftRevision?: number
+  priceReview?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
   seller: Prisma.UserCreateNestedOneWithoutOrdersInput
@@ -717,6 +847,11 @@ export type OrderUncheckedCreateWithoutCustomerInput = {
   totalCents?: number
   erpOrderNumber?: number | null
   submissionKey?: string | null
+  submissionPayload?: string | null
+  submissionStartedAt?: Date | string | null
+  submissionRefused?: boolean
+  draftRevision?: number
+  priceReview?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
   items?: Prisma.OrderItemUncheckedCreateNestedManyWithoutOrderInput
@@ -755,6 +890,11 @@ export type OrderCreateWithoutItemsInput = {
   totalCents?: number
   erpOrderNumber?: number | null
   submissionKey?: string | null
+  submissionPayload?: string | null
+  submissionStartedAt?: Date | string | null
+  submissionRefused?: boolean
+  draftRevision?: number
+  priceReview?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
   customer: Prisma.CustomerCreateNestedOneWithoutOrdersInput
@@ -771,6 +911,11 @@ export type OrderUncheckedCreateWithoutItemsInput = {
   totalCents?: number
   erpOrderNumber?: number | null
   submissionKey?: string | null
+  submissionPayload?: string | null
+  submissionStartedAt?: Date | string | null
+  submissionRefused?: boolean
+  draftRevision?: number
+  priceReview?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
   history?: Prisma.OrderStatusHistoryUncheckedCreateNestedManyWithoutOrderInput
@@ -798,6 +943,11 @@ export type OrderUpdateWithoutItemsInput = {
   totalCents?: Prisma.IntFieldUpdateOperationsInput | number
   erpOrderNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   submissionKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submissionPayload?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submissionStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  submissionRefused?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  draftRevision?: Prisma.IntFieldUpdateOperationsInput | number
+  priceReview?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   customer?: Prisma.CustomerUpdateOneRequiredWithoutOrdersNestedInput
@@ -814,6 +964,11 @@ export type OrderUncheckedUpdateWithoutItemsInput = {
   totalCents?: Prisma.IntFieldUpdateOperationsInput | number
   erpOrderNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   submissionKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submissionPayload?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submissionStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  submissionRefused?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  draftRevision?: Prisma.IntFieldUpdateOperationsInput | number
+  priceReview?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   history?: Prisma.OrderStatusHistoryUncheckedUpdateManyWithoutOrderNestedInput
@@ -825,6 +980,11 @@ export type OrderCreateWithoutHistoryInput = {
   totalCents?: number
   erpOrderNumber?: number | null
   submissionKey?: string | null
+  submissionPayload?: string | null
+  submissionStartedAt?: Date | string | null
+  submissionRefused?: boolean
+  draftRevision?: number
+  priceReview?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
   customer: Prisma.CustomerCreateNestedOneWithoutOrdersInput
@@ -841,6 +1001,11 @@ export type OrderUncheckedCreateWithoutHistoryInput = {
   totalCents?: number
   erpOrderNumber?: number | null
   submissionKey?: string | null
+  submissionPayload?: string | null
+  submissionStartedAt?: Date | string | null
+  submissionRefused?: boolean
+  draftRevision?: number
+  priceReview?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
   items?: Prisma.OrderItemUncheckedCreateNestedManyWithoutOrderInput
@@ -868,6 +1033,11 @@ export type OrderUpdateWithoutHistoryInput = {
   totalCents?: Prisma.IntFieldUpdateOperationsInput | number
   erpOrderNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   submissionKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submissionPayload?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submissionStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  submissionRefused?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  draftRevision?: Prisma.IntFieldUpdateOperationsInput | number
+  priceReview?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   customer?: Prisma.CustomerUpdateOneRequiredWithoutOrdersNestedInput
@@ -884,6 +1054,11 @@ export type OrderUncheckedUpdateWithoutHistoryInput = {
   totalCents?: Prisma.IntFieldUpdateOperationsInput | number
   erpOrderNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   submissionKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submissionPayload?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submissionStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  submissionRefused?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  draftRevision?: Prisma.IntFieldUpdateOperationsInput | number
+  priceReview?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   items?: Prisma.OrderItemUncheckedUpdateManyWithoutOrderNestedInput
@@ -897,6 +1072,11 @@ export type OrderCreateManySellerInput = {
   totalCents?: number
   erpOrderNumber?: number | null
   submissionKey?: string | null
+  submissionPayload?: string | null
+  submissionStartedAt?: Date | string | null
+  submissionRefused?: boolean
+  draftRevision?: number
+  priceReview?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -907,6 +1087,11 @@ export type OrderUpdateWithoutSellerInput = {
   totalCents?: Prisma.IntFieldUpdateOperationsInput | number
   erpOrderNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   submissionKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submissionPayload?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submissionStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  submissionRefused?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  draftRevision?: Prisma.IntFieldUpdateOperationsInput | number
+  priceReview?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   customer?: Prisma.CustomerUpdateOneRequiredWithoutOrdersNestedInput
@@ -922,6 +1107,11 @@ export type OrderUncheckedUpdateWithoutSellerInput = {
   totalCents?: Prisma.IntFieldUpdateOperationsInput | number
   erpOrderNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   submissionKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submissionPayload?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submissionStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  submissionRefused?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  draftRevision?: Prisma.IntFieldUpdateOperationsInput | number
+  priceReview?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   items?: Prisma.OrderItemUncheckedUpdateManyWithoutOrderNestedInput
@@ -936,6 +1126,11 @@ export type OrderUncheckedUpdateManyWithoutSellerInput = {
   totalCents?: Prisma.IntFieldUpdateOperationsInput | number
   erpOrderNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   submissionKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submissionPayload?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submissionStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  submissionRefused?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  draftRevision?: Prisma.IntFieldUpdateOperationsInput | number
+  priceReview?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -948,6 +1143,11 @@ export type OrderCreateManyCustomerInput = {
   totalCents?: number
   erpOrderNumber?: number | null
   submissionKey?: string | null
+  submissionPayload?: string | null
+  submissionStartedAt?: Date | string | null
+  submissionRefused?: boolean
+  draftRevision?: number
+  priceReview?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -958,6 +1158,11 @@ export type OrderUpdateWithoutCustomerInput = {
   totalCents?: Prisma.IntFieldUpdateOperationsInput | number
   erpOrderNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   submissionKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submissionPayload?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submissionStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  submissionRefused?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  draftRevision?: Prisma.IntFieldUpdateOperationsInput | number
+  priceReview?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   seller?: Prisma.UserUpdateOneRequiredWithoutOrdersNestedInput
@@ -973,6 +1178,11 @@ export type OrderUncheckedUpdateWithoutCustomerInput = {
   totalCents?: Prisma.IntFieldUpdateOperationsInput | number
   erpOrderNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   submissionKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submissionPayload?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submissionStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  submissionRefused?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  draftRevision?: Prisma.IntFieldUpdateOperationsInput | number
+  priceReview?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   items?: Prisma.OrderItemUncheckedUpdateManyWithoutOrderNestedInput
@@ -987,6 +1197,11 @@ export type OrderUncheckedUpdateManyWithoutCustomerInput = {
   totalCents?: Prisma.IntFieldUpdateOperationsInput | number
   erpOrderNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   submissionKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submissionPayload?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submissionStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  submissionRefused?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  draftRevision?: Prisma.IntFieldUpdateOperationsInput | number
+  priceReview?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1040,6 +1255,11 @@ export type OrderSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   totalCents?: boolean
   erpOrderNumber?: boolean
   submissionKey?: boolean
+  submissionPayload?: boolean
+  submissionStartedAt?: boolean
+  submissionRefused?: boolean
+  draftRevision?: boolean
+  priceReview?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   customer?: boolean | Prisma.CustomerDefaultArgs<ExtArgs>
@@ -1058,6 +1278,11 @@ export type OrderSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   totalCents?: boolean
   erpOrderNumber?: boolean
   submissionKey?: boolean
+  submissionPayload?: boolean
+  submissionStartedAt?: boolean
+  submissionRefused?: boolean
+  draftRevision?: boolean
+  priceReview?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   customer?: boolean | Prisma.CustomerDefaultArgs<ExtArgs>
@@ -1073,6 +1298,11 @@ export type OrderSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   totalCents?: boolean
   erpOrderNumber?: boolean
   submissionKey?: boolean
+  submissionPayload?: boolean
+  submissionStartedAt?: boolean
+  submissionRefused?: boolean
+  draftRevision?: boolean
+  priceReview?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   customer?: boolean | Prisma.CustomerDefaultArgs<ExtArgs>
@@ -1088,11 +1318,16 @@ export type OrderSelectScalar = {
   totalCents?: boolean
   erpOrderNumber?: boolean
   submissionKey?: boolean
+  submissionPayload?: boolean
+  submissionStartedAt?: boolean
+  submissionRefused?: boolean
+  draftRevision?: boolean
+  priceReview?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type OrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "customerCode" | "sellerUserId" | "status" | "source" | "totalCents" | "erpOrderNumber" | "submissionKey" | "createdAt" | "updatedAt", ExtArgs["result"]["order"]>
+export type OrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "customerCode" | "sellerUserId" | "status" | "source" | "totalCents" | "erpOrderNumber" | "submissionKey" | "submissionPayload" | "submissionStartedAt" | "submissionRefused" | "draftRevision" | "priceReview" | "createdAt" | "updatedAt", ExtArgs["result"]["order"]>
 export type OrderInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   customer?: boolean | Prisma.CustomerDefaultArgs<ExtArgs>
   seller?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -1126,6 +1361,11 @@ export type $OrderPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     totalCents: number
     erpOrderNumber: number | null
     submissionKey: string | null
+    submissionPayload: string | null
+    submissionStartedAt: Date | null
+    submissionRefused: boolean
+    draftRevision: number
+    priceReview: runtime.JsonValue | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["order"]>
@@ -1563,6 +1803,11 @@ export interface OrderFieldRefs {
   readonly totalCents: Prisma.FieldRef<"Order", 'Int'>
   readonly erpOrderNumber: Prisma.FieldRef<"Order", 'Int'>
   readonly submissionKey: Prisma.FieldRef<"Order", 'String'>
+  readonly submissionPayload: Prisma.FieldRef<"Order", 'String'>
+  readonly submissionStartedAt: Prisma.FieldRef<"Order", 'DateTime'>
+  readonly submissionRefused: Prisma.FieldRef<"Order", 'Boolean'>
+  readonly draftRevision: Prisma.FieldRef<"Order", 'Int'>
+  readonly priceReview: Prisma.FieldRef<"Order", 'Json'>
   readonly createdAt: Prisma.FieldRef<"Order", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Order", 'DateTime'>
 }
