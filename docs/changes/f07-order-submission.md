@@ -75,7 +75,7 @@ uses integration tests and is independent of the unchanged shared-code gate.
 - [Tasks](../../openspec/changes/f07-order-submission/tasks.md)
 - [RED evidence](../../openspec/changes/f07-order-submission/red-evidence.md)
 - [GREEN evidence](../../openspec/changes/f07-order-submission/green-evidence.md)
-- [ADR 0011, Proposed](../adr/0011-persist-erp-submission-identity.md)
+- [ADR 0011, Accepted](../adr/0011-persist-erp-submission-identity.md)
 
 ## Usage
 

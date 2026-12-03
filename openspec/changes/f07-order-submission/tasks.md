@@ -35,5 +35,5 @@
 ## 5. Consolidation
 
 - [x] 5.1 Run `pnpm format:check`, `pnpm verify` (including typecheck), `pnpm test:integration`, `pnpm test:coverage`, `pnpm build`, `pnpm openapi:check`, `pnpm test:container`, and strict OpenSpec validation. Record the output of each.
-- [ ] 5.2 Review the proposed ADR 0011, including its retention and reconciliation conditions, before accepting it. The ADR and index are recorded.
+- [x] 5.2 Review and accept ADR 0011, including its retention and reconciliation conditions. The ADR and index are recorded.
 - [x] 5.3 Write the change summary from real test and review evidence, update its index, and prepare commit groups and the PR description for the human owner.

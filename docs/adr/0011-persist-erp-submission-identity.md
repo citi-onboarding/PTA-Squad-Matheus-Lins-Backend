@@ -1,6 +1,6 @@
 ---
 title: ADR-0011
-status: proposed
+status: accepted
 date: 2026-12-02
 owners: []
 tags: [f07, us-007, rn-07, orders, erp]
