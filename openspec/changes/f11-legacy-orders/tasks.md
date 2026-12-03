@@ -1,0 +1,89 @@
+## 1. SDD
+
+- [x] 1.1 Write the task `docs/tasks/legacy-orders.md` and resolve every pending decision (F11, US-011, RN-01, RN-09, RN-16)
+- [x] 1.2 Write proposal, delta specs (`legacy-history`, `customer-credit`, `order-credit-check`, `order-draft`), design, and tasks
+- [x] 1.3 Run `pnpm exec openspec validate f11-legacy-orders --strict`
+
+## 2. Red A: orders load, pure rules
+
+- [ ] 2.1 Developer writes parser tests:
+  - order dates (ISO with and without time, `dd/mm/yyyy`, `dd.mm.yyyy`);
+  - unit prices (`60.87`, integer);
+  - quantities (`3`, `2,0`, `19 un`, `2,5`, `0`, `-1`, empty);
+  - order statuses (letter case, trailing space, unknown);
+  - seller nicknames (every spelling of the spec table, unknown).
+- [ ] 2.2 Developer writes tests for the orders planner, one per rule of design D3 and per spec scenario:
+  - blank and total rows;
+  - exact and conflicting duplicates;
+  - unreadable values and `Int` range;
+  - unknown status;
+  - customer by code, by mapping, by name, not in the ERP, no single match;
+  - product by code and by description, inactive product, not in the ERP, no single match;
+  - unit different from the product unit;
+  - ERP seller with known and unknown nickname;
+  - recalculated total;
+  - cancelled lines and the sales total;
+  - original row text;
+  - counts (read = loaded + discarded + pending).
+- [ ] 2.3 Developer writes tests for the suspicious-quantity check (design D4):
+  - correction like line 2007 (2500 → 25, issue with typed value, stored value, and reason);
+  - typed quantity confirmed;
+  - no spreadsheet receivables (cancelled order, ERP receivable with the same order number);
+  - tolerance of one cent per installment;
+  - inexact division never tried.
+- [ ] 2.4 Add stubs with the final signatures and run the narrowest command; confirm the new tests fail on assertions
+
+## 3. Red B: orders load, files and database
+
+- [ ] 3.1 Developer writes reader tests on a synthetic orders `.xlsx` with every column, header on row 4, numeric and date cells as text, and unexpected columns
+- [ ] 3.2 Developer writes service tests with in-memory fakes:
+  - orders planned after the receivables, with the receivables plan's totals;
+  - order-file errors recorded under `legacy-orders`;
+  - one SUCCESS run per file;
+  - output with the orders line and the sales total in reais, without row contents.
+- [ ] 3.3 Write the additive migration (`LegacyOrderLine`, `LegacyOrderStatus`, `HistoryLoadFile.ORDERS`), regenerate the Prisma client, and update the base data model column lists, so integration tests fail on assertions instead of missing tables
+- [ ] 3.4 Developer writes integration tests on Testcontainers Postgres:
+  - lines written once;
+  - unique order number + product;
+  - idempotent second run (same counts, lines, issues, and corrected quantity);
+  - stale lines removed;
+  - `ORDERS` issues replaced;
+  - no portal order, customer, product, or receivable changed;
+  - the end-to-end test with synthetic files including the orders sheet.
+- [ ] 3.5 Run `pnpm test` and `pnpm test:integration` and confirm the new tests fail for the expected reason
+
+## 4. Green and Refactor: orders load
+
+- [ ] 4.1 Implement the parsers, the orders planner, and the suspicious-quantity check
+- [ ] 4.2 Implement the reader, repository (`listErpProducts`, seller code of ERP customers, `saveOrderLines` in one transaction with batches), service, and output
+- [ ] 4.3 Run `pnpm test` and `pnpm test:integration` and confirm every test passes
+- [ ] 4.4 Refactor without changing behavior; the suites stay green
+
+## 5. Real-data check
+
+- [ ] 5.1 On a disposable Postgres (port 55432), apply migrations, run `pnpm sync:erp`, then `pnpm load:history` twice with the files in `ml/data/raw/`
+- [ ] 5.2 Confirm that, per file, rows read = loaded + discarded + pending, and that the second run gives the same counts
+- [ ] 5.3 Confirm the corrected quantities are exactly rows 2007, 2165, 3060, 4457, and 10769, with none pending. If not, stop and update the spec to the explicit list (design D4)
+- [ ] 5.4 Compare the counts with the first-read report and save the output as evidence
+
+## 6. Credit from ERP receivables only
+
+- [ ] 6.1 Red: developer writes integration and HTTP tests with receivables of both sources:
+  - `GET /customers/:code`: limit R$ 50,000.00, ERP open R$ 10,000.00, spreadsheet open R$ 20,000.00 → open R$ 10,000.00 and available R$ 40,000.00;
+  - an overdue spreadsheet receivable stays out of the overdue list and amount;
+  - `GET /customers`: available limit of the list;
+  - `GET /orders/:id`: same available limit and excess as the customer record;
+  - credit check: allowed when it fits only without spreadsheet receivables, `CREDIT_LIMIT_EXCEEDED` above the ERP-only limit.
+- [ ] 6.2 Run the narrowest commands and confirm the new tests fail for the expected reason
+- [ ] 6.3 Green: add `creditReceivableFilter` to `src/shared/customer-credit.ts` and use it in the customers, orders, and erp-sync repositories; correct the "legacy included" comments
+- [ ] 6.4 Refactor without changing behavior; run `pnpm test` and `pnpm test:integration`
+- [ ] 6.5 Confirm `openapi.json` is unchanged (`pnpm verify` contract check)
+
+## 7. Consolidation
+
+- [ ] 7.1 Run `pnpm format:check`, `pnpm verify`, `pnpm test:coverage`, `pnpm test:integration`, `pnpm build`, and `pnpm test:container`
+- [ ] 7.2 Update ADR 0008 with the ERP-only credit source. If it was accepted meanwhile, write ADR 0011 superseding it. Update the ADR index
+- [ ] 7.3 Write `docs/changes/f11-legacy-orders.md` from the template and update the index
+- [ ] 7.4 Review the change with `citi-review-change` and against the task's acceptance criteria
+- [ ] 7.5 Prepare the pull request with `citi-prepare-pr`
+- [ ] 7.6 After the merge, the manager archives this change after `f11-legacy-profile`, `f11-history-load`, `f04-customer-credit-api`, `f05-order-draft`, and `f06-credit-guard`
