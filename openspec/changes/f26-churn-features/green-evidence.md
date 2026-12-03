@@ -1,0 +1,44 @@
+# F26 GREEN evidence
+
+## Validation
+
+Python 3.12.16 and pytest 9.2.0 were used. The integration fixture applied all seven portal migrations on fresh PostgreSQL 18.6 instances and called the export CLI with a select-only role. CI is configured to run the suite on Python 3.12 with PostgreSQL 17.
+
+| Command                                                                                                                 | Observed result                                                                                                                                                                    |
+| ----------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `python -m pytest -c ml/pytest.ini -q ml/tests/churn/test_churn_dataset.py::test_ac1_manual_dictionary_and_unique_rows` | `1 passed` in the narrow Green run.                                                                                                                                                |
+| `python -m pytest -c ml/pytest.ini -q ml/tests/churn` with the synthetic database                                       | `21 passed in 4.13s`.                                                                                                                                                              |
+| `python -m pytest -c ml/pytest.ini -q ml/tests` with a fresh synthetic database                                         | `79 passed in 3.17s` on the final implementation.                                                                                                                                  |
+| `pnpm format:check`                                                                                                     | `All matched files use Prettier code style!`                                                                                                                                       |
+| `pnpm verify`                                                                                                           | Typecheck and lint passed, `595 passed` backend unit tests and `3 passed` architecture tests. Strict OpenSpec reported `15 passed, 0 failed`. OpenAPI and skills checks completed. |
+| `pnpm test:coverage`                                                                                                    | `595 passed`, 97.57% statements, 97.08% branches, 98.33% functions, and 97.42% lines.                                                                                              |
+
+The backend checks used Node.js 22.23.1 and the repository pin pnpm 12.5.1. The first sandboxed `pnpm verify` was denied local socket creation and a read-only Git subprocess. The rerun with those permissions passed. The build and consolidation remain pending.
+
+## Acceptance and independent sample
+
+| Criterion | Evidence                                                                                                                                                                                                                                                                                                                                                      |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| AC1       | One row per eligible customer-month and every ordered dictionary column. For the synthetic reference of 2026-05-31, expected and actual recency were 0, 3/6/12-month counts were 2/3/4, and totals were 800/1,000/1,100 cents. Variations were +300%, +900%, and null. Mean delay was 1 day, max was 2 days and 50% of paid titles were late. Baseline was 0. |
+| AC2       | Purchases on days 89, 90 and 91 yielded 0, 0 and 1. A return on day 40 after the reference yielded 0 even after a streak of more than 90 elapsed days between purchases. Configurable horizon, cancellations and incomplete follow-up were exercised.                                                                                                         |
+| AC3       | The May 2026 split admitted training references through December 2025. January 31 was excluded because its 90-day target ends on May 1. Validation references were May and June 2026.                                                                                                                                                                         |
+| AC4       | Repeated real reads of the same synthetic database produced identical CSV bytes. Unit tests also permuted inputs and checked the fixed column and row order.                                                                                                                                                                                                  |
+
+Seven deliberate defects in disposable source copies all triggered assertion failures in the corresponding tests. The mutations changed purchase totals, payment delay, title deduplication, the day-90 target boundary, the day-60 baseline boundary, the split equality condition, and customer ordering. The repository implementation was unmodified by this exercise.
+
+## Remaining work and source limitations
+
+Official checklist items 1–7 are implemented and verified on synthetic inputs. The GitHub Actions job has not been observed in a PR. Real-snapshot validation, the change summary, PR, and post-merge archive and index updates remain open. The authorized aggregate-only probe could not access the configured local portal database or its required tables, so no real-data run was made. Overwritten title versions and historical status changes cannot be reconstructed from the current schema.
+
+## Independent review corrections
+
+The reader preserves all order item statuses. The calculation validates all items of each covered order before filtering cancellations. Conflicting statuses stop the export with a diagnostic that contains no record identifiers. The PostgreSQL test fixture moves URI authentication values to the environment, captures subprocess output, and reports sanitized command and migration failures.
+
+- The seven focused unit cases passed, including both consistent-status controls and the synthetic query password regression.
+- `python -m pytest -c ml/pytest.ini -q ml/tests` with a fresh disposable PostgreSQL database: `87 passed in 3.43s`, including the day-90 mixed-status CLI case with all seven migrations.
+- The hand-calculated fixture with consistent order statuses produced byte-identical CSV before and after the fix. The full suite also reran the future-event invariance, target, baseline, split and repeated-export assertions.
+- `pnpm format:check` and `openspec validate f26-churn-features --strict` passed.
+
+### Final verification after review corrections
+
+The Refactor review retained the production implementation and tightened the credential regression to verify that the synthetic password reaches the subprocess through its environment. Final Python verification reported `87 passed in 4.04s` against disposable PostgreSQL with the seven migrations. Backend format, verify, coverage and build all passed. Strict OpenSpec validation reported `15 passed, 0 failed (15 items)` during verify.
