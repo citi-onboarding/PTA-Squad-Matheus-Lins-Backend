@@ -150,3 +150,39 @@ recovers ambiguous failures without creating a second ERP order (F07, US-007).
       order when a second editable order for that owner and customer exists.
       Consult the F07 DocuData entry and “Respostas às dúvidas da Sprint 2” when
       available.
+
+## Official task checklist
+
+1. [x] Preencher o template de task e abrir a OpenSpec change.
+2. [x] Acrescentar createOrder com Idempotency-Key no adaptador.
+3. [x] Escrever o teste de envio repetido que gera um único pedido (Red).
+4. [x] Checar com quem revisa e implementar o mínimo até os testes passarem (Green).
+5. [x] Checar com quem revisa e refatorar com os testes verdes (Refactor).
+6. [ ] Implementar a conferência de preço com confirmação.
+7. [x] Escrever o ADR de idempotência.
+8. [ ] Escrever o resumo em docs/changes e abrir o PR com o CI verde.
+9. [ ] Depois do merge: openspec archive, docs/changes como shipped e índices de changes e ADRs atualizados.
+
+## Compatibility limits
+
+- **Price confirmation.** The original request uses only `confirmPrices: true`.
+  It works for the first current review presented to the same user. After a
+  newer review supersedes it, requests from two tabs that saw different prices
+  can be identical. The API returns the current review with 409 until the
+  client confirms its `priceReviewId`. The team needs to agree on this binding
+  with the portal to preserve consent across revisions.
+- **Key retention and retry.** The original retry after `SUBMIT_ERROR` reuses
+  the same key. The implementation also reuses the exact body, but sends it
+  only within the configured replay window and subject to the current
+  authorization, catalog, and credit checks. Without a confirmed window, the
+  API keeps the key and body for reconciliation. The ERP could create a second
+  order if it had accepted the first POST and expired the key before retry.
+  Confirm retention and team scope with the ERP or agree on an authoritative
+  reconciliation procedure.
+- **Definitive refusal.** After a definitive 422, the original flow returns the
+  order to DRAFT. If an editable order already occupies the F05 slot for the
+  same owner and customer, the refused order stays in `SUBMIT_ERROR` with
+  reconciliation required. Returning both to an editable state would violate
+  F05. The team needs to decide how to reopen the refused order while
+  preserving both records. An ambiguous outcome retains its submission
+  identity independently of this draft conflict.

@@ -117,7 +117,7 @@ submission has acquired the order (RN-07).
 #### Scenario: AC05 Completed submission
 
 - **WHEN** a request finds an order in `SENT_TO_ERP`
-- **THEN** the persisted ERP number and status are preserved without contacting the ERP
+- **THEN** the API returns HTTP 409 and preserves the ERP number and status without contacting the ERP
 
 #### Scenario: AC08 Key is durable before the ERP receives the request
 
@@ -242,3 +242,15 @@ and then clear the old submission key and body. A later submission MUST start wi
 
 - **WHEN** a user retries within the allowed interval but the current customer's credit is insufficient
 - **THEN** the portal reports the credit block, keeps the order in `SUBMIT_ERROR`, and sends no creation request with any key
+
+### Requirement: Enforce submission conflicts and expose credit block details
+
+The API SHALL return HTTP 409 for an authorized repeat submit of a SENT_TO_ERP
+or SUBMITTING order. Credit block responses SHALL include reason,
+availableLimitCents, totalCents, and excessCents. Amounts that depend on
+unavailable credit data SHALL be null.
+
+#### Scenario: Credit refresh fails
+
+- **WHEN** the ERP cannot confirm available credit during submission
+- **THEN** the response includes ERP_UNAVAILABLE, the known order total, and null available limit and excess

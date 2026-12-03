@@ -483,8 +483,7 @@ describe("F07 / US-007 submission acquisition and persistence", () => {
 
     const repeat = await submit(order.id);
 
-    if (repeat.status >= 200 && repeat.status < 300) expectSent(repeat);
-    else expectProblem(repeat, 409);
+    expectProblem(repeat, 409);
     expect(erp.calls).toHaveLength(callCount);
     expectCreate(order.id);
     expect(await stored(order.id)).toEqual(accepted);
@@ -624,8 +623,7 @@ describe("F07 / US-007 submission acquisition and persistence", () => {
     const before = await stored(order.id);
     const response = await submit(order.id);
 
-    if (response.status >= 200 && response.status < 300) expectSent(response);
-    else expectProblem(response, 409);
+    expectProblem(response, 409);
     expectNoErpCalls();
     expect(await stored(order.id)).toEqual(before);
   });
@@ -1220,6 +1218,12 @@ describe("F07 / RN-05 price review and F06 credit guard", () => {
 
       const response = await submit(order.id, seller, app, submission);
       expectBusinessBlock(response, [409, 422], "CREDIT_LIMIT_EXCEEDED");
+      expect(response.body).toMatchObject({
+        reason: "CREDIT_LIMIT_EXCEEDED",
+        availableLimitCents: available,
+        totalCents: total,
+        excessCents: 100,
+      });
       expectNoCreate();
       expect(
         erp.calls
@@ -1284,7 +1288,14 @@ describe("F07 / RN-05 price review and F06 credit guard", () => {
     erp.customerUnavailable = true;
     const before = await stored(order.id);
 
-    expectBusinessBlock(await submit(order.id), [502, 503], "ERP_UNAVAILABLE");
+    const response = await submit(order.id);
+    expectBusinessBlock(response, [502, 503], "ERP_UNAVAILABLE");
+    expect(response.body).toMatchObject({
+      reason: "ERP_UNAVAILABLE",
+      availableLimitCents: null,
+      totalCents: 2_000,
+      excessCents: null,
+    });
     expectNoCreate();
     expect(
       erp.calls.filter(({ path }) => path === `/v1/clientes/${CUSTOMER_CODE}`),

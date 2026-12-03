@@ -50,7 +50,8 @@ type ProblemData = Partial<{
   changes: PriceReview["changes"];
   priceReviewId: string;
   availableLimitCents: number | null;
-  excessCents: number;
+  excessCents: number | null;
+  reason: CreditCheckResult["reason"];
 }>;
 
 export class OrderSubmissionError extends Error {
@@ -84,7 +85,6 @@ interface AcquiredSubmission {
 
 type Preflight =
   | { kind: "blocked"; error: OrderSubmissionError }
-  | { kind: "sent"; order: SubmittedOrder }
   | { kind: "acquired"; submission: AcquiredSubmission };
 
 const missingOrder = () =>
@@ -126,13 +126,13 @@ function submitted(id: number, erpOrderNumber: number): SubmittedOrder {
   return { id, status: "SENT_TO_ERP", erpOrderNumber };
 }
 
-function inspectStatus({
-  order,
-}: SubmissionSnapshot): SubmittedOrder | undefined {
-  if (order.status === "SENT_TO_ERP") {
-    if (order.erpOrderNumber === null) throw recoveryRequired();
-    return submitted(order.id, order.erpOrderNumber);
-  }
+function inspectStatus({ order }: SubmissionSnapshot): void {
+  if (order.status === "SENT_TO_ERP")
+    throw new OrderSubmissionError(
+      409,
+      "SENT_TO_ERP",
+      "The order has already been sent.",
+    );
   if (order.status === "SUBMITTING")
     throw new OrderSubmissionError(
       409,
@@ -145,7 +145,6 @@ function inspectStatus({
       "NOT_SUBMITTABLE",
       "The order cannot be submitted in its current status.",
     );
-  return undefined;
 }
 
 function priceChanged(review: PriceReview, totalCents: number) {
@@ -162,27 +161,32 @@ function priceChanged(review: PriceReview, totalCents: number) {
 }
 
 function creditProblem(result: CreditCheckResult): OrderSubmissionError {
+  const data = {
+    reason: result.reason,
+    totalCents: result.totalCents,
+    availableLimitCents: result.availableLimitCents,
+    excessCents:
+      result.availableLimitCents === null ? null : result.excessCents,
+  };
   if (result.reason === "ERP_UNAVAILABLE")
     return new OrderSubmissionError(
       503,
       result.reason,
       "The ERP could not confirm the customer's credit.",
+      data,
     );
   if (result.reason === "CUSTOMER_NOT_ACTIVE")
     return new OrderSubmissionError(
       422,
       result.reason,
       "The customer is not active.",
+      data,
     );
   return new OrderSubmissionError(
     422,
     "CREDIT_LIMIT_EXCEEDED",
     "The order exceeds the available credit.",
-    {
-      totalCents: result.totalCents,
-      availableLimitCents: result.availableLimitCents,
-      excessCents: result.excessCents,
-    },
+    data,
   );
 }
 
@@ -215,8 +219,7 @@ export class OrderSubmissionService {
     const initial = await repository.read(orderId);
     if (!initial) throw missingOrder();
     assertAccess(principal, initial);
-    const alreadySent = inspectStatus(initial);
-    if (alreadySent) return alreadySent;
+    inspectStatus(initial);
     const replay =
       initial.order.status === "SUBMIT_ERROR"
         ? this.replay(initial)
@@ -228,7 +231,6 @@ export class OrderSubmissionService {
       this.acquire(locked, initial, principal, body, lines, refreshed, replay),
     );
     if (!result) throw missingOrder();
-    if (result.kind === "sent") return result.order;
     if (result.kind === "blocked") throw result.error;
 
     return this.dispatch(orderId, principal.id, result.submission);
@@ -346,8 +348,7 @@ export class OrderSubmissionService {
     replay: AcquiredSubmission | undefined,
   ): Promise<Preflight> {
     assertAccess(principal, locked);
-    const alreadySent = inspectStatus(locked);
-    if (alreadySent) return { kind: "sent", order: alreadySent };
+    inspectStatus(locked);
     const { order } = locked;
     if (
       initial.order.status !== order.status ||

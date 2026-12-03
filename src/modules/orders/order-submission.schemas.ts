@@ -51,7 +51,10 @@ export const submissionProblemSchema = z
     changes: z.array(priceChangeSchema).optional(),
     priceReviewId: z.uuid().optional(),
     availableLimitCents: z.int().nullable().optional(),
-    excessCents: z.int().nonnegative().optional(),
+    reason: z
+      .enum(["ERP_UNAVAILABLE", "CUSTOMER_NOT_ACTIVE", "CREDIT_LIMIT_EXCEEDED"])
+      .optional(),
+    excessCents: z.int().nonnegative().nullable().optional(),
   })
   .openapi("OrderSubmissionProblem");
 

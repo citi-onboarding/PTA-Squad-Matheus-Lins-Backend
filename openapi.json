@@ -545,8 +545,19 @@
               "null"
             ]
           },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "ERP_UNAVAILABLE",
+              "CUSTOMER_NOT_ACTIVE",
+              "CREDIT_LIMIT_EXCEEDED"
+            ]
+          },
           "excessCents": {
-            "type": "integer",
+            "type": [
+              "integer",
+              "null"
+            ],
             "minimum": 0
           }
         },

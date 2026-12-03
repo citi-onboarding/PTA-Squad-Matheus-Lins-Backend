@@ -77,6 +77,7 @@ const orderProblems: ErrorRequestHandler = (
 
 const submissionExtensions = submissionProblemSchema.pick({
   code: true,
+  reason: true,
   totalCents: true,
   changes: true,
   priceReviewId: true,
