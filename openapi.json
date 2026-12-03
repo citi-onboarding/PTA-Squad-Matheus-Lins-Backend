@@ -459,6 +459,132 @@
           "quantity"
         ]
       },
+      "SubmittedOrder": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "exclusiveMinimum": 0
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "SENT_TO_ERP"
+            ]
+          },
+          "erpOrderNumber": {
+            "type": "integer",
+            "exclusiveMinimum": 0
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "erpOrderNumber"
+        ]
+      },
+      "OrderSubmissionProblem": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "instance": {
+            "type": "string"
+          },
+          "requestId": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "totalCents": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "changes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "productCode": {
+                  "type": "string"
+                },
+                "oldUnitPriceCents": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "newUnitPriceCents": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "productCode",
+                "oldUnitPriceCents",
+                "newUnitPriceCents"
+              ]
+            }
+          },
+          "priceReviewId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "availableLimitCents": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "ERP_UNAVAILABLE",
+              "CUSTOMER_NOT_ACTIVE",
+              "CREDIT_LIMIT_EXCEEDED"
+            ]
+          },
+          "excessCents": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "status",
+          "detail",
+          "instance",
+          "requestId"
+        ]
+      },
+      "SubmitOrderBody": {
+        "type": "object",
+        "properties": {
+          "confirmPrices": {
+            "type": "boolean",
+            "default": false
+          },
+          "priceReviewId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Identifies the exact price review being confirmed."
+          }
+        },
+        "additionalProperties": false
+      },
       "SyncStatus": {
         "type": "object",
         "properties": {
@@ -1345,6 +1471,124 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/OrderProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/orders/{id}/submit": {
+      "post": {
+        "tags": [
+          "orders"
+        ],
+        "summary": "Submit a sales order or recover a previous ERP submission",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 2147483647,
+              "description": "Order id."
+            },
+            "required": true,
+            "description": "Order id.",
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmitOrderBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "ERP acceptance confirmed for this submission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubmittedOrder"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid order ID or submission body",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderSubmissionProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, unknown, revoked, or expired session",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderSubmissionProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The role, ownership, or portfolio does not permit submission",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderSubmissionProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The order does not exist",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderSubmissionProblem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Price review required, order is not submittable, or replay requires reconciliation",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderSubmissionProblem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Credit, customer, or ERP availability block, invalid draft items, or confirmed ERP refusal",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderSubmissionProblem"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "ERP creation failed or acceptance is uncertain",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderSubmissionProblem"
                 }
               }
             }

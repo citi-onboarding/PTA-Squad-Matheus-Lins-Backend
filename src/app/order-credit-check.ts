@@ -12,6 +12,18 @@ interface AppOrderCreditCheckDependencies {
   now?: () => Date;
 }
 
+export function createAppCustomerRefresher({
+  database,
+  erp,
+  now = () => new Date(),
+}: AppOrderCreditCheckDependencies) {
+  return createCustomerRefresher({
+    erp,
+    repository: new PrismaErpSyncRepository(database),
+    now,
+  });
+}
+
 /**
  * Wires the order credit check (orders module) to the ERP customer refresh
  * (erp-sync module), so neither module imports the other (F06, US-006). The
@@ -22,11 +34,7 @@ export function createAppOrderCreditCheck({
   erp,
   now = () => new Date(),
 }: AppOrderCreditCheckDependencies): CheckOrderCredit {
-  const refreshCustomer = createCustomerRefresher({
-    erp,
-    repository: new PrismaErpSyncRepository(database),
-    now,
-  });
+  const refreshCustomer = createAppCustomerRefresher({ database, erp, now });
   return createOrderCreditCheck({
     repository: new PrismaOrderCreditRepository(database),
     refreshCustomer,

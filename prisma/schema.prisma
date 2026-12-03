@@ -202,20 +202,25 @@ model LegacyCustomerMapping {
 }
 
 model Order {
-  id             Int                  @id @default(autoincrement())
-  customerCode   String
-  customer       Customer             @relation(fields: [customerCode], references: [code], onDelete: Restrict)
-  sellerUserId   Int
-  seller         User                 @relation(fields: [sellerUserId], references: [id], onDelete: Restrict)
-  status         OrderStatus          @default(DRAFT)
-  source         OrderSource          @default(PORTAL)
-  totalCents     Int                  @default(0)
-  erpOrderNumber Int?                 @unique
-  submissionKey  String?              @unique
-  createdAt      DateTime             @default(now())
-  updatedAt      DateTime             @updatedAt
-  items          OrderItem[]
-  history        OrderStatusHistory[]
+  id                  Int                  @id @default(autoincrement())
+  customerCode        String
+  customer            Customer             @relation(fields: [customerCode], references: [code], onDelete: Restrict)
+  sellerUserId        Int
+  seller              User                 @relation(fields: [sellerUserId], references: [id], onDelete: Restrict)
+  status              OrderStatus          @default(DRAFT)
+  source              OrderSource          @default(PORTAL)
+  totalCents          Int                  @default(0)
+  erpOrderNumber      Int?                 @unique
+  submissionKey       String?              @unique
+  submissionPayload   String?
+  submissionStartedAt DateTime?
+  submissionRefused   Boolean              @default(false)
+  draftRevision       Int                  @default(0)
+  priceReview         Json?
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+  items               OrderItem[]
+  history             OrderStatusHistory[]
 
   @@index([customerCode])
   @@index([sellerUserId])

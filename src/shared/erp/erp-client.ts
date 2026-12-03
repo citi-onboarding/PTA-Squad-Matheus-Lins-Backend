@@ -1,7 +1,9 @@
 import type { z } from "zod";
 
 import {
+  erpCreateOrderBodySchema,
   erpCustomerSchema,
+  erpOrderSchema,
   erpPageSchema,
   erpProblemSchema,
   erpProductSchema,
@@ -9,11 +11,12 @@ import {
 } from "./erp-schemas.js";
 import type {
   ErpCustomer,
+  ErpOrder,
   ErpPage,
   ErpProduct,
   ErpReceivable,
 } from "./erp-schemas.js";
-import { ErpRequestError } from "./erp-errors.js";
+import { ErpOrderRefusedError, ErpRequestError } from "./erp-errors.js";
 import { withRetry } from "./with-retry.js";
 
 export interface ErpClientDependencies {
@@ -59,6 +62,21 @@ export interface ErpClient {
   getCustomer(code: string): Promise<ErpCustomerLookup>;
 }
 
+export interface ErpSubmissionClient {
+  getProduct(code: string): Promise<ErpProduct | null>;
+  createOrder(
+    key: string,
+    payload: string,
+    beforeAttempt?: () => void | Promise<void>,
+  ): Promise<ErpOrder>;
+}
+
+interface OrderRequest {
+  key: string;
+  payload: string;
+  firstAttempt: boolean;
+}
+
 const PAGE_SIZE = 50;
 
 /** ERP query parameters of a listing (Portuguese names, as the ERP expects). */
@@ -73,7 +91,10 @@ function readRetryAfterSeconds(response: Response): number | undefined {
 }
 
 /** Builds the error for a non-2xx response; keeps only Problem fields, never the body. */
-async function toHttpError(response: Response): Promise<ErpRequestError> {
+async function toHttpError(
+  response: Response,
+  firstOrderAttempt: boolean,
+): Promise<ErpRequestError> {
   let body: unknown;
   try {
     body = JSON.parse(await response.text());
@@ -81,6 +102,15 @@ async function toHttpError(response: Response): Promise<ErpRequestError> {
     body = undefined;
   }
   const problem = erpProblemSchema.safeParse(body);
+  if (
+    firstOrderAttempt &&
+    response.status === 422 &&
+    problem.success &&
+    problem.data.status === 422
+  ) {
+    return new ErpOrderRefusedError(problem.data.detail);
+  }
+
   return new ErpRequestError({
     kind: "http",
     status: response.status,
@@ -175,15 +205,30 @@ export function createErpClient({
   baseUrl,
   apiKey,
   fetch: fetchImplementation,
-}: ErpClientDependencies): ErpClient {
+}: ErpClientDependencies): ErpClient & ErpSubmissionClient {
   const root = baseUrl.replace(/\/+$/, "");
 
   /** One authenticated ERP call; returns the parsed JSON body, or `undefined` when it is not JSON. */
-  async function request(url: URL): Promise<{ status: number; body: unknown }> {
+  async function request(
+    url: URL,
+    order?: OrderRequest,
+  ): Promise<{ status: number; body: unknown }> {
     let response: Response;
     try {
       response = await fetchImplementation(url, {
-        headers: { "X-Api-Key": apiKey, Accept: "application/json" },
+        ...(order && {
+          method: "POST",
+          body: order.payload,
+          redirect: "error",
+        }),
+        headers: {
+          "X-Api-Key": apiKey,
+          Accept: "application/json",
+          ...(order && {
+            "Content-Type": "application/json",
+            "Idempotency-Key": order.key,
+          }),
+        },
         signal: AbortSignal.timeout(TIMEOUT_MILLISECONDS),
       });
     } catch (error) {
@@ -193,7 +238,7 @@ export function createErpClient({
     }
 
     if (!response.ok) {
-      throw await toHttpError(response);
+      throw await toHttpError(response, order?.firstAttempt === true);
     }
 
     let body: unknown;
@@ -253,6 +298,56 @@ export function createErpClient({
     return { status: "found", customer: parsed.data };
   }
 
+  async function getProduct(code: string): Promise<ErpProduct | null> {
+    const url = new URL(`${root}${products.path}/${encodeURIComponent(code)}`);
+    try {
+      return await withRetry(async () => {
+        const { body, status } = await request(url);
+        const parsed = erpProductSchema.safeParse(body);
+        if (!parsed.success || parsed.data.codigo !== code) {
+          throw new ErpRequestError({ kind: "malformed", status });
+        }
+        return parsed.data;
+      });
+    } catch (error) {
+      if (error instanceof ErpRequestError && error.status === 404) return null;
+      throw error;
+    }
+  }
+
+  async function createOrder(
+    key: string,
+    payload: string,
+    beforeAttempt?: () => void | Promise<void>,
+  ): Promise<ErpOrder> {
+    let orderBody: unknown;
+    try {
+      orderBody = JSON.parse(payload);
+    } catch {
+      throw new ErpRequestError({ kind: "malformed" });
+    }
+    if (!key.trim() || !erpCreateOrderBodySchema.safeParse(orderBody).success) {
+      throw new ErpRequestError({ kind: "malformed" });
+    }
+
+    const url = new URL(`${root}/v1/pedidos`);
+    let attempts = 0;
+    return withRetry(async () => {
+      await beforeAttempt?.();
+      // Only the first response can establish this call failed before any prior acceptance.
+      const { body, status } = await request(url, {
+        key,
+        payload,
+        firstAttempt: attempts++ === 0,
+      });
+      const parsed = erpOrderSchema.safeParse(body);
+      if (status !== 201 || !parsed.success) {
+        throw new ErpRequestError({ kind: "malformed", status });
+      }
+      return parsed.data;
+    });
+  }
+
   async function list<T>(
     resource: ErpResource<T>,
     filters: ErpQueryFilters,
@@ -284,5 +379,7 @@ export function createErpClient({
         cliente: options.customer,
       }),
     getCustomer,
+    getProduct,
+    createOrder,
   };
 }

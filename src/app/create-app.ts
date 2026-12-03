@@ -19,6 +19,8 @@ import { PrismaCustomerRepository } from "../modules/customers/customers.reposit
 import type { CustomerRepository } from "../modules/customers/customers.repository.js";
 import { createCustomersRouter } from "../modules/customers/customers.routes.js";
 import { CustomerService } from "../modules/customers/customers.service.js";
+import { PrismaOrderSubmissionRepository } from "../modules/orders/order-submission.repository.js";
+import { OrderSubmissionService } from "../modules/orders/order-submission.service.js";
 import { PrismaOrderRepository } from "../modules/orders/orders.repository.js";
 import type { OrderRepository } from "../modules/orders/orders.repository.js";
 import { createOrdersRouter } from "../modules/orders/orders.routes.js";
@@ -31,6 +33,7 @@ import type { ProductRepository } from "../modules/products/products.repository.
 import { createProductsRouter } from "../modules/products/products.routes.js";
 import type { Environment } from "../shared/config/env.js";
 import type { Database } from "../shared/database/create-database.js";
+import { createErpClient } from "../shared/erp/erp-client.js";
 import { createOpenApiDocument } from "../shared/http/openapi.js";
 import {
   createProblemHandler,
@@ -38,6 +41,7 @@ import {
 } from "../shared/http/problem.js";
 import { requireAuth } from "../shared/http/require-auth.js";
 import { createLogger } from "../shared/logging/logger.js";
+import { createAppCustomerRefresher } from "./order-credit-check.js";
 
 const customerRequestIdSchema = z.uuid();
 
@@ -202,12 +206,26 @@ export function createApp({
       now: now ?? (() => new Date()),
     }),
   );
+  const clock = now ?? (() => new Date());
+  const erp = createErpClient({
+    baseUrl: environment.ERP_BASE_URL,
+    apiKey: environment.ERP_API_KEY,
+    fetch,
+  });
+  const submission = new OrderSubmissionService({
+    repository: new PrismaOrderSubmissionRepository(database),
+    erp,
+    refreshCustomer: createAppCustomerRefresher({ database, erp, now: clock }),
+    now: clock,
+    replayWindowSeconds: environment.ERP_ORDER_REPLAY_WINDOW_SECONDS,
+  });
   app.use(
     "/orders",
     createOrdersRouter({
       service: new OrderDraftService(orderRepository),
+      submission,
       requireAuth: authenticated,
-      now: now ?? (() => new Date()),
+      now: clock,
     }),
   );
 

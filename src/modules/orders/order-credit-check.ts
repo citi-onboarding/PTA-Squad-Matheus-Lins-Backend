@@ -1,4 +1,7 @@
-import type { RefreshCustomer } from "../../shared/customer-refresh.js";
+import type {
+  CustomerRefreshResult,
+  RefreshCustomer,
+} from "../../shared/customer-refresh.js";
 import type {
   CustomerStatus,
   OrderStatus,
@@ -78,31 +81,38 @@ export function createOrderCreditCheck({
     if (!order) throw new OrderNotFoundError(orderId);
     if (order.status !== "DRAFT")
       throw new OrderNotDraftError(order.id, order.status);
-    const { totalCents } = order;
 
     const refreshed = await refreshCustomer(order.customerCode);
-    if (refreshed.status === "unavailable")
-      return unconfirmed("ERP_UNAVAILABLE", totalCents);
-    if (refreshed.status === "not-found")
-      return unconfirmed("CUSTOMER_NOT_ACTIVE", totalCents);
-
-    const { customerStatus, availableLimitCents } = refreshed;
-    const excessCents = Math.max(0, totalCents - availableLimitCents);
-    const result = {
-      availableLimitCents,
-      totalCents,
-      excessCents,
-      customerStatus,
-    };
-
-    if (customerStatus !== "ACTIVE")
-      return { allowed: false, reason: "CUSTOMER_NOT_ACTIVE", ...result };
-
-    if (excessCents > 0) {
+    const result = evaluateOrderCredit(refreshed, order.totalCents);
+    if (result.reason === "CREDIT_LIMIT_EXCEEDED")
       await repository.markCreditBlocked(order.id, userId, now());
-      return { allowed: false, reason: "CREDIT_LIMIT_EXCEEDED", ...result };
-    }
-
-    return { allowed: true, reason: null, ...result };
+    return result;
   };
+}
+
+/** Reuses F06's decision when the caller owns the status transition. */
+export function evaluateOrderCredit(
+  refreshed: CustomerRefreshResult,
+  totalCents: number,
+): CreditCheckResult {
+  if (refreshed.status === "unavailable")
+    return unconfirmed("ERP_UNAVAILABLE", totalCents);
+  if (refreshed.status === "not-found")
+    return unconfirmed("CUSTOMER_NOT_ACTIVE", totalCents);
+
+  const { customerStatus, availableLimitCents } = refreshed;
+  const excessCents = Math.max(0, totalCents - availableLimitCents);
+  const result = {
+    availableLimitCents,
+    totalCents,
+    excessCents,
+    customerStatus,
+  };
+
+  if (customerStatus !== "ACTIVE")
+    return { allowed: false, reason: "CUSTOMER_NOT_ACTIVE", ...result };
+  if (excessCents > 0)
+    return { allowed: false, reason: "CREDIT_LIMIT_EXCEEDED", ...result };
+
+  return { allowed: true, reason: null, ...result };
 }
