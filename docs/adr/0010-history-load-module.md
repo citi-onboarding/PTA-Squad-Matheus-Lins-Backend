@@ -1,6 +1,6 @@
 ---
 title: ADR-0010
-status: proposed
+status: accepted
 date: 2026-12-02
 owners: [Flávio Norberto Marques de Santana]
 tags: [F11, US-011, RN-09, RN-16, RN-17, history-load, legacy, dependencies]
