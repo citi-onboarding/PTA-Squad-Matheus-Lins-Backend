@@ -23,6 +23,7 @@ import { PrismaOrderRepository } from "../modules/orders/orders.repository.js";
 import type { OrderRepository } from "../modules/orders/orders.repository.js";
 import { createOrdersRouter } from "../modules/orders/orders.routes.js";
 import { OrderDraftService } from "../modules/orders/orders.service.js";
+import { createCustomerRefresher } from "../modules/erp-sync/erp-sync.refresh.js";
 import { PrismaErpSyncRepository } from "../modules/erp-sync/erp-sync.repository.js";
 import { createErpSyncRouter } from "../modules/erp-sync/erp-sync.routes.js";
 import type { SyncStatusRepository } from "../modules/erp-sync/erp-sync.status.js";
@@ -30,7 +31,10 @@ import { PrismaProductRepository } from "../modules/products/products.repository
 import type { ProductRepository } from "../modules/products/products.repository.js";
 import { createProductsRouter } from "../modules/products/products.routes.js";
 import type { Environment } from "../shared/config/env.js";
+import type { RefreshCustomer } from "../shared/customer-refresh.js";
 import type { Database } from "../shared/database/create-database.js";
+import { createErpClient } from "../shared/erp/erp-client.js";
+import type { ErpClient } from "../shared/erp/erp-client.js";
 import { createOpenApiDocument } from "../shared/http/openapi.js";
 import {
   createProblemHandler,
@@ -54,6 +58,10 @@ interface CreateAppOptions {
   customerRepository?: CustomerRepository;
   /** Overrides the Prisma repository behind the order routes, for tests. */
   orderRepository?: OrderRepository;
+  /** Overrides the ERP client behind the customer refresh, for tests. */
+  erp?: Pick<ErpClient, "getCustomer" | "listReceivables">;
+  /** Overrides the whole customer refresh (F03), for tests without a database. */
+  refreshCustomer?: RefreshCustomer;
   /** Overrides the clock used for session expiry and credit evaluation, for tests. */
   now?: () => Date;
   /** Overrides the log destination, for tests that inspect log output. */
@@ -68,6 +76,8 @@ export function createApp({
   productRepository = new PrismaProductRepository(database),
   customerRepository = new PrismaCustomerRepository(database),
   orderRepository = new PrismaOrderRepository(database),
+  erp,
+  refreshCustomer,
   now,
   logDestination,
 }: CreateAppOptions): Express {
@@ -194,10 +204,26 @@ export function createApp({
       requireAuth: authenticated,
     }),
   );
+  // The customers module receives the erp-sync refresher by injection, so
+  // neither module imports the other (F03, as F06 in order-credit-check.ts).
+  // Building the ERP client sends no request.
+  const customerRefresh =
+    refreshCustomer ??
+    createCustomerRefresher({
+      erp:
+        erp ??
+        createErpClient({
+          baseUrl: environment.ERP_BASE_URL,
+          apiKey: environment.ERP_API_KEY,
+          fetch,
+        }),
+      repository: new PrismaErpSyncRepository(database),
+      now: now ?? (() => new Date()),
+    });
   app.use(
     "/customers",
     createCustomersRouter({
-      service: new CustomerService(customerRepository),
+      service: new CustomerService(customerRepository, customerRefresh),
       requireAuth: authenticated,
       now: now ?? (() => new Date()),
     }),

@@ -30,6 +30,7 @@ to date as the change evolves.
 
 | Change ID                                             | Title                                                            | Status      | Related ADRs                                                 |
 | ----------------------------------------------------- | ---------------------------------------------------------------- | ----------- | ------------------------------------------------------------ |
+| [f03-customer-refresh](f03-customer-refresh.md)       | Refresh a customer from the ERP on demand                        | in-progress | —                                                            |
 | [f05-order-draft](f05-order-draft.md)                 | Order draft API: create the draft and edit its items             | in-progress | —                                                            |
 | [f06-credit-guard](f06-credit-guard.md)               | Block orders above the limit or for customers who are not active | in-progress | [ADR 0009](../adr/0009-newest-erp-data-wins.md)              |
 | [f04-customer-credit-api](f04-customer-credit-api.md) | Consult customers and available credit                           | in-progress | [ADR 0008](../adr/0008-shared-credit-and-portfolio-rules.md) |

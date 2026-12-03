@@ -12,6 +12,8 @@ const baseCustomer = {
   sellerCode: "V01",
   registeredAt,
   erpUpdatedAt: evaluationTime(),
+  /** When the row was last stored from the ERP (F03 `lastUpdatedAt`). */
+  syncedAt: new Date("2026-11-30T12:00:00.000Z"),
 };
 
 export const customers = {
