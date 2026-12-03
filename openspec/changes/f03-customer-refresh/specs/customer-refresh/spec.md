@@ -16,7 +16,10 @@ portfolio, and 403 for other roles and for sellers without a seller code. For an
 authorized, stored customer it SHALL read the customer record and the customer's
 receivables from the ERP, store them without replacing newer stored ERP data,
 and answer 200 with the same fields as `GET /customers/:code`, recalculated from
-the stored data, with `lastUpdatedAt` equal to the time of the refresh. Errors
+the stored data, with `lastUpdatedAt` equal to the time the refresh stored the
+customer, which is the time of the refresh. When the ERP returns an older
+version than the stored one, the stored data is kept and `lastUpdatedAt` keeps
+the time that data was stored. Errors
 SHALL use RFC 9457 Problem Details.
 
 #### Scenario: Seller refreshes a customer of their portfolio

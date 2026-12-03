@@ -71,7 +71,16 @@ The snapshot gains one read: the `finishedAt` of the last successful run for
 `customers` and for `receivables`. A successful run confirms every customer
 (or receivable) as of its end, even the unchanged ones it did not write, so the
 data is confirmed as of the earlier of the two. A refresh writes the customer
-row, so after it `syncedAt` is the refresh time and wins. Without any
+row, so after it `syncedAt` is the refresh time and wins. The write applies
+when the ERP version is the same or newer than the stored one
+(`erpUpdatedAt <=`), the normal case; when the ERP returns an older version, the
+write is skipped and `syncedAt` keeps the time of the stored data, which is the
+honest time for what is shown.
+
+Two clocks are involved: `syncedAt` is stamped by the database client
+(Prisma `@updatedAt`) with the real clock, while the app's injected `now()`
+is used elsewhere. The refresh time therefore comes from the database write,
+and the next `GET` returns the same value. Without any
 successful run the customer's `syncedAt` is used. The customers repository reads
 `SyncRun` directly (a table, not a module), so no module is imported.
 

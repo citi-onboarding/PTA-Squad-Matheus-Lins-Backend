@@ -134,8 +134,14 @@ ERP; on 503, show the stored detail with `lastUpdatedAt` from the problem body.
 
 ## Implementation notes
 
-- `syncedAt` is set by the database client with the real clock. The refresh
-  answer therefore carries the time the refresh stored the customer, and the
-  next `GET` returns the same time.
+- `syncedAt` is set by the database client (Prisma `@updatedAt`) with the real
+  clock, not by the app's injected `now()`. The refresh answer therefore
+  carries the time the refresh stored the customer, and the next `GET` returns
+  the same time.
+- The customer write is skipped only when the ERP returns an older version than
+  the stored one (`erpUpdatedAt` newer in the database); then `lastUpdatedAt`
+  keeps the time of the stored data, as the spec states.
 - The route has no rate limit of its own; the global API limit and the ERP's
-  usage-limit answer (503) bound it.
+  usage-limit answer (503) bound it. A minimum interval per customer or user
+  would be a new rule (interval and message) for a separate task (review of PR
+  #14).
