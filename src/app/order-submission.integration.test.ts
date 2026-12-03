@@ -251,16 +251,6 @@ function expectProblem(response: Response, status: number, code?: string) {
   });
 }
 
-/** Status mapping is open for business blocks. Enforce an explicit Problem with its domain reason. */
-function expectBusinessBlock(
-  response: Response,
-  statuses: number[],
-  code: string,
-) {
-  expect(statuses, response.text).toContain(response.status);
-  expectProblem(response, response.status, code);
-}
-
 function expectSent(response: Response) {
   expect([200, 201], response.text).toContain(response.status);
   expect(response.body).toMatchObject({
@@ -820,7 +810,7 @@ describe("F07 / RN-07 ambiguous submission outcomes", () => {
     const order = await draft();
     erp.onCreate = () => erpProblem(409, "Conflito de idempotência");
 
-    expectBusinessBlock(await submit(order.id), [409, 502], "SUBMIT_ERROR");
+    expectProblem(await submit(order.id), 502, "SUBMIT_ERROR");
     expectIdenticalCreates(1);
     expect(erp.orders.size).toBe(0);
     expect(await stored(order.id)).toMatchObject({
@@ -997,7 +987,7 @@ describe("F07 / RN-07 ambiguous submission outcomes", () => {
     expect((await stored(order.id)).submissionKey).toBe(replacement?.key);
   });
 
-  it("preserves submission identity when a retry detects a changed price before creation", async () => {
+  it("reviews a price changed before a retry and then replays the original key and body", async () => {
     const order = await draft();
     erp.onCreate = () =>
       erpProblem(503, "Resposta temporariamente indisponível.", {
@@ -1010,10 +1000,28 @@ describe("F07 / RN-07 ambiguous submission outcomes", () => {
 
     erp.priceCents = NEW_PRICE;
     erp.onCreate = (_attempt, accept) => accept();
-    expectProblem(await submit(order.id, manager, independentApp), 409);
+    const review = await submit(order.id, manager, independentApp);
+    expectProblem(review, 409, "PRICE_CHANGED");
+    expect(review.body).toMatchObject({ totalCents: 3_000 });
     expectIdenticalCreates(4);
-    expect(erp.orders.size).toBe(0);
-    expect(await stored(order.id)).toEqual(failed);
+    expect(await stored(order.id)).toMatchObject({
+      status: "SUBMIT_ERROR",
+      submissionKey: failed.submissionKey,
+      submissionPayload: failed.submissionPayload,
+      totalCents: 3_000,
+      items: [expect.objectContaining({ unitPriceCents: NEW_PRICE })],
+    });
+
+    expectSent(
+      await submit(order.id, manager, independentApp, { confirmPrices: true }),
+    );
+    expectIdenticalCreates(5);
+    expect(erp.orders.size).toBe(1);
+    expect(await stored(order.id)).toMatchObject({
+      status: "SENT_TO_ERP",
+      submissionKey: failed.submissionKey,
+      erpOrderNumber: ERP_NUMBER,
+    });
   });
 
   it("preserves the identity when an explicitly configured retry window expires", async () => {
@@ -1052,13 +1060,12 @@ describe("F07 / RN-07 ambiguous submission outcomes", () => {
     };
     expectProblem(await submit(order.id), 502, "SUBMIT_ERROR");
     const failed = await stored(order.id);
-    erp.openReceivableCents = 998_000;
-    erp.priceCents = NEW_PRICE;
+    erp.openReceivableCents = 999_000;
     erp.onCreate = (_attempt, accept) => accept();
 
-    expectBusinessBlock(
+    expectProblem(
       await submit(order.id, manager, independentApp),
-      [409, 422],
+      422,
       "CREDIT_LIMIT_EXCEEDED",
     );
     expectIdenticalCreates(4);
@@ -1212,7 +1219,7 @@ describe("F07 / RN-05 price review and F06 credit guard", () => {
     expectCreate(order.id);
   });
 
-  it("rejects an older tab and a bare boolean after another request has recorded newer prices", async () => {
+  it("rejects an older review id but accepts a bare boolean for the latest prices", async () => {
     const order = await draft();
     const earlier = await reviewPrices(order.id);
     erp.priceCents = LATEST_PRICE;
@@ -1221,13 +1228,25 @@ describe("F07 / RN-05 price review and F06 credit guard", () => {
     expect(latest.body.priceReviewId).toEqual(expect.any(String));
     expect(latest.body.priceReviewId).not.toBe(earlier.body.priceReviewId);
 
-    for (const body of [confirm(earlier), { confirmPrices: true }]) {
-      const stale = await submit(order.id, seller, independentApp, body);
-      expectProblem(stale, 409, "PRICE_CHANGED");
-      expect(stale.body.priceReviewId).toBe(latest.body.priceReviewId);
-    }
+    const stale = await submit(
+      order.id,
+      seller,
+      independentApp,
+      confirm(earlier),
+    );
+    expectProblem(stale, 409, "PRICE_CHANGED");
+    expect(stale.body.priceReviewId).toBe(latest.body.priceReviewId);
     expectNoCreate();
-    expectSent(await submit(order.id, seller, app, confirm(latest)));
+    expectSent(await submit(order.id, seller, app, { confirmPrices: true }));
+    expectCreate(order.id);
+  });
+
+  it("accepts a bare boolean when a manager confirms a review issued to the seller", async () => {
+    const order = await draft();
+    await reviewPrices(order.id);
+
+    expectProblem(await submit(order.id, manager), 409, "PRICE_CHANGED");
+    expectSent(await submit(order.id, manager, app, { confirmPrices: true }));
     expectCreate(order.id);
   });
 
@@ -1262,7 +1281,7 @@ describe("F07 / RN-05 price review and F06 credit guard", () => {
       erp.openReceivableCents = 1_000_000 - available;
 
       const response = await submit(order.id, seller, app, submission);
-      expectBusinessBlock(response, [409, 422], "CREDIT_LIMIT_EXCEEDED");
+      expectProblem(response, 422, "CREDIT_LIMIT_EXCEEDED");
       expect(response.body).toMatchObject({
         reason: "CREDIT_LIMIT_EXCEEDED",
         availableLimitCents: available,
@@ -1309,11 +1328,7 @@ describe("F07 / RN-05 price review and F06 credit guard", () => {
       const order = await draft();
       erp.customerStatus = upstream;
 
-      expectBusinessBlock(
-        await submit(order.id),
-        [409, 422],
-        "CUSTOMER_NOT_ACTIVE",
-      );
+      expectProblem(await submit(order.id), 422, "CUSTOMER_NOT_ACTIVE");
       expectNoCreate();
       expect(await stored(order.id)).toMatchObject({
         status: "DRAFT",
@@ -1334,7 +1349,7 @@ describe("F07 / RN-05 price review and F06 credit guard", () => {
     const before = await stored(order.id);
 
     const response = await submit(order.id);
-    expectBusinessBlock(response, [502, 503], "ERP_UNAVAILABLE");
+    expectProblem(response, 422, "ERP_UNAVAILABLE");
     expect(response.body).toMatchObject({
       reason: "ERP_UNAVAILABLE",
       availableLimitCents: null,
@@ -1353,7 +1368,9 @@ describe("F07 / RN-05 price review and F06 credit guard", () => {
     erp.productUnavailable = true;
     const before = await stored(order.id);
 
-    expectBusinessBlock(await submit(order.id), [502, 503], "ERP_UNAVAILABLE");
+    const response = await submit(order.id);
+    expectProblem(response, 422, "ERP_UNAVAILABLE");
+    expect(response.body).toMatchObject({ reason: "ERP_UNAVAILABLE" });
     expectNoCreate();
     expect(
       erp.calls.filter(({ path }) => path === `/v1/produtos/${PRODUCT_CODE}`),

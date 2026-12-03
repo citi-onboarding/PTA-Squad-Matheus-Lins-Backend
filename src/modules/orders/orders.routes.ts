@@ -91,7 +91,6 @@ const submissionTitles = {
   409: "Conflict",
   422: "Unprocessable Content",
   502: "Bad Gateway",
-  503: "Service Unavailable",
 };
 
 const submissionProblems: ErrorRequestHandler = (

@@ -54,14 +54,14 @@ recovers ambiguous failures without creating a second ERP order (F07, US-007).
 
 ## Rules and contract
 
-| Item       | Definition                                                                                                                                                                                                                                                                                                                                                     |
-| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Fields     | Positive order ID using the existing route schema. `confirmPrices` opts in to the prices already presented for review. The form of the review reference and complete Problem Details extensions are pending. The ERP body contains `cliente`, `itens` with `produto` and `quantidade`, and `referenciaPortal` set to the order ID as a string.                 |
-| Uniqueness | A portal order creates at most one ERP order. The portal supplies the unique `Idempotency-Key` header and reuses the exact body throughout the key's lifecycle.                                                                                                                                                                                                |
-| Listing    | Not applicable.                                                                                                                                                                                                                                                                                                                                                |
-| Update     | Store changed prices in the draft and require review. Store accepted ERP prices and order number on success. Preserve the key after ambiguous failures. Clear it only after a definitive ERP refusal that proves absence of an accepted order for that key. Record status, time, and actor together.                                                           |
-| Deletion   | Not applicable.                                                                                                                                                                                                                                                                                                                                                |
-| Errors     | 401 for missing session, 403 for unauthorized role, ownership, or portfolio, 404 for missing order, 409 `PRICE_CHANGED` for new prices, 422 for a definitive refusal with Portuguese detail, and 502 `SUBMIT_ERROR` after exhausted transient creation attempts. Exact status/code mappings for the other business blocks and non-submit statuses are pending. |
+| Item       | Definition                                                                                                                                                                                                                                                                                                                                                                    |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Fields     | Positive order ID using the existing route schema. `confirmPrices` opts in to the prices already presented for review. The form of the review reference and complete Problem Details extensions are pending. The ERP body contains `cliente`, `itens` with `produto` and `quantidade`, and `referenciaPortal` set to the order ID as a string.                                |
+| Uniqueness | A portal order creates at most one ERP order. The portal supplies the unique `Idempotency-Key` header and reuses the exact body throughout the key's lifecycle.                                                                                                                                                                                                               |
+| Listing    | Not applicable.                                                                                                                                                                                                                                                                                                                                                               |
+| Update     | Store changed prices in the draft and require review. Store accepted ERP prices and order number on success. Preserve the key after ambiguous failures. Clear it only after a definitive ERP refusal that proves absence of an accepted order for that key. Record status, time, and actor together.                                                                          |
+| Deletion   | Not applicable.                                                                                                                                                                                                                                                                                                                                                               |
+| Errors     | 401 for missing session, 403 for unauthorized role, ownership, or portfolio, 404 for missing order, 409 `PRICE_CHANGED` for new prices, 422 for a definitive refusal with Portuguese detail, and 502 `SUBMIT_ERROR` after exhausted transient creation attempts. Credit, customer, and ERP availability blocks answer 422 with `reason`; already sent or sending answers 409. |
 
 ## Acceptance criteria
 
@@ -139,9 +139,9 @@ recovers ambiguous failures without creating a second ERP order (F07, US-007).
 - [ ] **ERP replay and reconciliation.** Confirm retention and team scope.
       Agree on recovery for interrupted `SUBMITTING` and possible acceptance
       when current price, credit, or catalog checks stop replay.
-- [ ] **Price confirmation proof.** Review the optional `priceReviewId`,
-      compatibility with an unsuperseded first review for the same actor, and the
-      repeated review response before portal adoption.
+- [x] **Price confirmation proof.** Resolved by the task contract:
+      `confirmPrices: true` confirms the latest review. The optional
+      `priceReviewId` must match it when sent.
 - [ ] **Portal responses and F05 coordination.** Confirm the proposed Problem
       Details mappings and how an operator should reopen a definitively refused
       order when a second editable order for that owner and customer exists.
@@ -155,28 +155,23 @@ recovers ambiguous failures without creating a second ERP order (F07, US-007).
 3. [x] Escrever o teste de envio repetido que gera um único pedido (Red).
 4. [x] Checar com quem revisa e implementar o mínimo até os testes passarem (Green).
 5. [x] Checar com quem revisa e refatorar com os testes verdes (Refactor).
-6. [ ] Implementar a conferência de preço com confirmação.
+6. [x] Implementar a conferência de preço com confirmação.
 7. [x] Escrever o ADR de idempotência.
 8. [ ] Escrever o resumo em docs/changes e abrir o PR com o CI verde.
 9. [ ] Depois do merge: openspec archive, docs/changes como shipped e índices de changes e ADRs atualizados.
 
 ## Compatibility limits
 
-- **Price confirmation.** The original request uses only `confirmPrices: true`.
-  It works for the first current review presented to the same user. After a
-  newer review supersedes it, requests from two tabs that saw different prices
-  can be identical. The API returns the current review with 409 until the
-  client confirms its `priceReviewId`. An order revision or user session on
-  the server cannot distinguish old and new confirmations from two tabs
-  sharing that session. An explicit reference to the shown review carries
-  that distinction. The team needs to agree on this binding
-  with the portal to preserve consent across revisions.
+- **Price confirmation.** `confirmPrices: true` confirms the latest review
+  stored on the order. Two tabs that saw different prices send identical
+  requests, so the boolean confirms the latest prices. A client that needs to
+  tell them apart can send the optional `priceReviewId`.
 - **Key retention and retry.** Retry reuses the original key and exact body
   without a required setting. An explicitly configured replay window limits
   dispatch. Fresh authorization, catalog, and credit checks still apply. A
-  known item price change stops dispatch and preserves the original identity
-  because the same POST could create the order for the first time. Confirm
-  retention and team scope with the ERP and agree on reconciliation.
+  known item price change returns 409 `PRICE_CHANGED` and keeps the original
+  identity; after confirmation the retry replays the same key and body.
+  Confirm retention and team scope with the ERP.
 - **Definitive refusal.** After a definitive 422, the original flow returns the
   order to DRAFT. If an editable order already occupies the F05 slot for the
   same owner and customer, the refused order stays in `SUBMIT_ERROR` with

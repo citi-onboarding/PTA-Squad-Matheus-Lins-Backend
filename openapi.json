@@ -1574,7 +1574,7 @@
             }
           },
           "422": {
-            "description": "Credit or customer block, invalid draft items, or confirmed ERP refusal",
+            "description": "Credit, customer, or ERP availability block, invalid draft items, or confirmed ERP refusal",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1585,16 +1585,6 @@
           },
           "502": {
             "description": "ERP creation failed or acceptance is uncertain",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/OrderSubmissionProblem"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Current ERP products or credit could not be verified",
             "content": {
               "application/problem+json": {
                 "schema": {

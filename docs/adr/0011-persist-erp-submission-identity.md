@@ -55,8 +55,8 @@ with draft creation when checking for that sibling.
   create for the first time. The ERP provides no price or credit reservation.
 - Interrupted SUBMITTING and refused submissions with an editable sibling
   require an agreed reconciliation procedure.
-- The optional price review ID identifies superseding reviews. Boolean-only
-  compatibility for the first unchanged review assumes the client received it.
+- `confirmPrices: true` confirms the latest stored review. The optional price
+  review ID lets a client bind consent to the review it showed.
 
 ## Alternatives considered
 

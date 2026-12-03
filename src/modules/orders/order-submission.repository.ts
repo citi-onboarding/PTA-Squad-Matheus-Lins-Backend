@@ -1,6 +1,6 @@
 import type { CreditReceivable } from "../../shared/customer-credit.js";
 import type { Database } from "../../shared/database/create-database.js";
-import type { Prisma } from "../../shared/database/generated/client.js";
+import { Prisma } from "../../shared/database/generated/client.js";
 import type { OrderStatus } from "../../shared/database/generated/enums.js";
 import { subtotalOf, totalOf } from "./order-draft.rules.js";
 import type { DraftLine } from "./order-draft.rules.js";
@@ -166,8 +166,10 @@ export class PrismaOrderSubmissionRepository implements OrderSubmissionRepositor
               ...changes,
               ...priceUpdates(orderId, lines),
               status,
+              // Starting a send consumes the confirmed price review.
               ...(status === "SUBMITTING" && {
                 draftRevision: { increment: 1 },
+                priceReview: Prisma.DbNull,
               }),
               updatedAt: at,
               history: {

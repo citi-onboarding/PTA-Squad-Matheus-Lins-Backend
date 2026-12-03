@@ -40,9 +40,10 @@ and verify that the draft has from 1 to 50 distinct active products with
 supported quantities (RN-04 through RN-06). It MUST refresh the customer's
 status and credit using F06 (RN-01 through RN-03). A changed price MUST be
 recorded on the draft and presented for review with the new total in a 409
-`PRICE_CHANGED` Problem Details response. `confirmPrices` MUST authorize only
-the draft snapshot presented for review. Any subsequent change to the reviewed
-prices requires a new review.
+`PRICE_CHANGED` Problem Details response. `confirmPrices: true` MUST authorize
+the latest review stored on the order, including one issued to another user.
+An optional `priceReviewId` MUST match that latest review. Any subsequent
+change to the reviewed prices requires a new review.
 
 #### Scenario: AC10 Prices changed after drafting
 
@@ -62,8 +63,8 @@ prices requires a new review.
 
 #### Scenario: Earlier or absent price confirmation
 
-- **WHEN** a user retries without confirmation or submits a stale confirmation after a draft edit or more recent review
-- **THEN** the draft is not sent using that request
+- **WHEN** a user retries without confirmation, or sends a `priceReviewId` that a more recent review superseded
+- **THEN** the draft is not sent using that request and the latest review is returned with 409 `PRICE_CHANGED`
 
 #### Scenario: AC16 Credit limit exceeded
 
@@ -78,7 +79,7 @@ prices requires a new review.
 #### Scenario: AC18 ERP cannot confirm prices or credit
 
 - **WHEN** the ERP cannot confirm current products or credit before the first create call
-- **THEN** the request reports the unavailability and makes no ERP create call or submission key
+- **THEN** the response is 422 with reason `ERP_UNAVAILABLE` and no ERP create call or submission key is made
 
 #### Scenario: Empty order or unavailable product
 
@@ -246,8 +247,9 @@ and then clear the old submission key and body. A later submission MUST start wi
 
 #### Scenario: User retry detects a changed item price
 
-- **WHEN** current prices differ from the stored item prices and the retry POST could create the order for the first time
-- **THEN** the portal preserves the original submission identity and requires reconciliation before dispatch
+- **WHEN** current prices differ from the stored item prices when a user retries from `SUBMIT_ERROR`
+- **THEN** the portal stores the new prices, returns 409 `PRICE_CHANGED`, keeps the original key and body, and creates nothing
+- **AND** after confirmation the retry replays the original key and exact body
 
 #### Scenario: User retry encounters an updated credit block
 

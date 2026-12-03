@@ -5,7 +5,7 @@
 - [x] 1.3 Run strict OpenSpec validation.
 - [x] 1.4 Record the official replay evidence from the project manager and its limits.
 - [x] 1.5 Record the human authorization to start Red after validating the updated SDD.
-- [ ] 1.6 Resolve implementation policy for stale recovery, confirmation binding, portal responses, and F05 draft coordination before release. Preserve the key when earlier acceptance remains possible.
+- [ ] 1.6 Resolve implementation policy for stale recovery and F05 draft coordination before release. Preserve the key when earlier acceptance remains possible. Confirmation binding (`confirmPrices` confirms the latest review), retry after a price change (ordinary review, then same key), and business-block status (422, including `ERP_UNAVAILABLE`) follow the F07 task contract.
 
 ## 2. Red
 
@@ -14,7 +14,7 @@
 - [x] 2.3 Write failure and recovery tests for AC06–AC09, AC14–AC15, and AC23–AC24, including a possibly accepted attempt followed by 422, invalid acceptance data, and failed local finalization. Exact stale recovery and retention tests follow the decision in 1.6.
 - [x] 2.4 Write price, confirmation, and credit tests for AC10–AC13 and AC16–AC18, including repeat calls without confirmation, a price that changes again, and a portfolio move found on refresh.
 - [x] 2.5 Run the narrow tests and record behavior failures separately from fixture or environment failures in [RED evidence](red-evidence.md).
-- [ ] 2.6 Confirm the optional portal review-reference contract. The test for an obsolete confirmation after another request stores a newer review is implemented.
+- [x] 2.6 Align price confirmation with the task contract: a bare `confirmPrices: true` confirms the latest review, and an optional `priceReviewId` must match it.
 - [x] 2.7 Obtain the Green checkpoint after the human review of the RED evidence.
 
 ## 3. Green

@@ -26,7 +26,6 @@ export const priceReviewSchema = z.object({
   id: z.uuid(),
   revision: z.int().nonnegative(),
   userId: z.int().positive(),
-  requiresId: z.boolean(),
   changes: z.array(priceChangeSchema).min(1),
 });
 
@@ -90,10 +89,9 @@ openApiRegistry.registerPath({
       "Price review required, order is not submittable, or replay requires reconciliation",
     ),
     422: problem(
-      "Credit or customer block, invalid draft items, or confirmed ERP refusal",
+      "Credit, customer, or ERP availability block, invalid draft items, or confirmed ERP refusal",
     ),
     502: problem("ERP creation failed or acceptance is uncertain"),
-    503: problem("Current ERP products or credit could not be verified"),
   },
 });
 

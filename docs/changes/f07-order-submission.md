@@ -24,7 +24,9 @@ receipt validation and ERP payload mapping into a separate module.
 
 ## Resulting behavior
 
-- Price changes require review. A superseded review requires its current ID.
+- Price changes require review, also on Try again. `confirmPrices: true`
+  confirms the latest review; an optional `priceReviewId` must match it.
+- Credit, customer, and ERP availability blocks answer 422 with `reason`.
 - The current portfolio, customer status, and credit are checked before dispatch.
 - A verified receipt supplies the ERP number and stored amounts.
 - Timeout, unusable receipt, ambiguous 422, and failed local finalization retain
@@ -78,12 +80,15 @@ uses integration tests and is independent of the unchanged shared-code gate.
 ## Usage
 
 Use the authenticated submit route. Follow the latest price review when
-presented. The replay window is an optional operational limit. A known item
-price change stops replay and preserves the original identity for reconciliation.
+presented. The replay window is an optional operational limit. A price change
+found on Try again asks for review and then replays the original identity.
 
 ## Implementation notes
 
 The proposed ADR records a cross-system idempotency invariant. Release review
-still needs to confirm retention for automatic and later retries, the price
-review contract, reconciliation of interrupted sends, and handling of
-definitive refusal with a second editable draft.
+still needs to confirm retention for automatic and later retries,
+reconciliation of interrupted sends, and handling of definitive refusal with
+a second editable draft.
+The stuck paths and a proposed reconciliation by `referenciaPortal` are
+recorded for triage in
+[order-submission-reconciliation](../tasks/order-submission-reconciliation.md).

@@ -44,7 +44,7 @@ import type {
   SubmitOrderBody,
 } from "./order-submission.schemas.js";
 
-type SubmissionStatus = 403 | 404 | 409 | 422 | 502 | 503;
+type SubmissionStatus = 403 | 404 | 409 | 422 | 502;
 type ProblemData = Partial<{
   totalCents: number;
   changes: PriceReview["changes"];
@@ -170,7 +170,7 @@ function creditProblem(result: CreditCheckResult): OrderSubmissionError {
   };
   if (result.reason === "ERP_UNAVAILABLE")
     return new OrderSubmissionError(
-      503,
+      422,
       result.reason,
       "The ERP could not confirm the customer's credit.",
       data,
@@ -272,9 +272,10 @@ export class OrderSubmissionService {
         ))
           throw error;
         throw new OrderSubmissionError(
-          503,
+          422,
           "ERP_UNAVAILABLE",
           "The ERP could not confirm current product prices.",
+          { reason: "ERP_UNAVAILABLE" },
         );
       }
     }
@@ -386,19 +387,22 @@ export class OrderSubmissionService {
     )
       throw creditProblem(credit);
 
-    if (!replay) {
-      if (order.submissionKey !== null || order.submissionPayload !== null)
-        throw recoveryRequired();
-      const review = await this.review(
-        locked,
-        principal,
-        body,
-        lines,
-        currentTotal,
-        at,
-      );
-      if (review) return { kind: "blocked", error: review };
-    }
+    if (
+      !replay &&
+      (order.submissionKey !== null || order.submissionPayload !== null)
+    )
+      throw recoveryRequired();
+    // A retry reviews price changes too. The ERP body has no prices, so the
+    // confirmed retry still replays the original key and bytes.
+    const review = await this.review(
+      locked,
+      principal,
+      body,
+      lines,
+      currentTotal,
+      at,
+    );
+    if (review) return { kind: "blocked", error: review };
     if (!credit.allowed) {
       if (!replay)
         await locked.transition({
@@ -407,18 +411,6 @@ export class OrderSubmissionService {
           at,
         });
       return { kind: "blocked", error: creditProblem(credit) };
-    }
-
-    if (replay) {
-      const prices = new Map(
-        locked.lines.map((line) => [line.productCode, line.unitPriceCents]),
-      );
-      if (
-        lines.some(
-          (line) => prices.get(line.productCode) !== line.unitPriceCents,
-        )
-      )
-        throw recoveryRequired();
     }
 
     const request = requestFor(locked);
@@ -479,7 +471,6 @@ export class OrderSubmissionService {
         id: randomUUID(),
         revision: order.draftRevision + (repriced ? 1 : 0),
         userId: principal.id,
-        requiresId: stored !== undefined,
         changes: repriced ? changes : allPrices,
       };
       await locked.saveReview({
@@ -493,8 +484,7 @@ export class OrderSubmissionService {
 
     const confirmed =
       body.confirmPrices &&
-      (body.priceReviewId === stored.id ||
-        (body.priceReviewId === undefined && !stored.requiresId));
+      (body.priceReviewId === undefined || body.priceReviewId === stored.id);
     return confirmed ? undefined : priceChanged(stored, totalCents);
   }
 

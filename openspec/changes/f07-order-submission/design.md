@@ -107,10 +107,9 @@ overwrite a later outcome.
 A 409 `PRICE_CHANGED` saves the checked draft prices and total and returns the
 changes for review. Saving prices without retaining a review requirement would
 let an unconfirmed second request bypass consent. A bare `confirmPrices=true`
-also cannot distinguish an earlier tab's prices from a review updated by another
-request. The proposed design associates the boolean with a version of the
-presented order lines and total. The review reference format needs approval.
-An unconfirmed call or stale confirmation cannot submit. Refresh product prices
+confirms the latest review stored on the order, as the F07 task defines. An
+optional `priceReviewId` lets a client bind the confirmation to one review;
+when sent, it must match the latest one. An unconfirmed call cannot submit. Refresh product prices
 again on confirmation, issue a fresh 409 if any changed again, and run the
 existing credit guard for the final checked total. If the total exceeds the
 available credit, F06 records the block and creation never starts.
@@ -190,21 +189,20 @@ the added persistence while any outcome is unresolved.
 
 ## GREEN implementation boundaries
 
-- **Price confirmation.** The optional `priceReviewId` identifies the exact
-  persisted review and draft revision. The server continues accepting the
-  existing boolean-only confirmation for an unsuperseded first review issued
-  to the same actor. After repricing, a draft edit, or a different reviewer
-  supersedes it, ambiguous confirmations return the current review with 409.
-  A client can submit the optional ID alongside `confirmPrices: true`. Review
-  this additive contract before relying on it in the portal.
+- **Price confirmation.** `confirmPrices: true` confirms the latest stored
+  review, as the task contract requires. After repricing, a draft edit, or a
+  different reviewer, the API first returns the current review with 409 and
+  then accepts the boolean. The optional `priceReviewId` must match the latest
+  review when sent. Starting a send clears the consumed review.
 - **User retry.** The official December decision allows replay with the
   original key and exact body without a required setting. A configured window
   caps dispatch from the original acquisition time. Retention and team scope
   remain unverified. The service checks current authorization, catalog, and
-  credit. It preserves the original identity and requires reconciliation when
-  item prices changed, since the POST could either recover a receipt or create
-  the order for the first time. The ERP can still change prices after the
-  preflight check.
+  credit. When item prices changed, the retry follows the ordinary review:
+  409 `PRICE_CHANGED` with the stored draft updated, then `confirmPrices`
+  replays the original key and exact body. The ERP body carries no prices, so
+  the confirmed replay never conflicts with the key. The ERP can still change
+  prices after the preflight check; the receipt is authoritative.
 - **Definitive refusal with another editable draft.** Take the same seller and
   customer advisory lock as draft creation. If another DRAFT or CREDIT_BLOCKED
   order exists, retain both orders, record `SUBMIT_ERROR` with a definitive
