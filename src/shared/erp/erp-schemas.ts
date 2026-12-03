@@ -31,6 +31,38 @@ export const erpProductSchema = z.object({
   atualizadoEm: erpDateTime,
 });
 
+export const erpCreateOrderBodySchema = z.strictObject({
+  cliente: z.string().min(1),
+  itens: z
+    .array(
+      z.strictObject({
+        produto: z.string().min(1),
+        quantidade: z.int().min(1).max(9999),
+      }),
+    )
+    .min(1)
+    .max(50),
+  referenciaPortal: z.string().min(1).max(64),
+});
+
+export const erpOrderSchema = z.object({
+  numero: z.int(),
+  status: z.literal("RECEBIDO"),
+  cliente: z.string(),
+  itens: z.array(
+    z.object({
+      produto: z.string(),
+      descricao: z.string(),
+      quantidade: z.int(),
+      precoUnitarioCentavos: z.int(),
+      subtotalCentavos: z.int(),
+    }),
+  ),
+  valorTotalCentavos: z.int(),
+  referenciaPortal: z.string().nullable(),
+  criadoEm: erpDateTime,
+});
+
 export const erpReceivableSchema = z.object({
   numero: z.int(),
   cliente: z.string(),
@@ -67,5 +99,7 @@ export const erpProblemSchema = z.object({
 
 export type ErpCustomer = z.infer<typeof erpCustomerSchema>;
 export type ErpProduct = z.infer<typeof erpProductSchema>;
+export type ErpCreateOrderBody = z.infer<typeof erpCreateOrderBodySchema>;
+export type ErpOrder = z.infer<typeof erpOrderSchema>;
 export type ErpReceivable = z.infer<typeof erpReceivableSchema>;
 export type ErpPage = z.infer<typeof erpPageSchema>;
