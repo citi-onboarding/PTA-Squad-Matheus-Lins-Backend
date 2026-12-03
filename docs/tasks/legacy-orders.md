@@ -80,23 +80,23 @@ state use only ERP receivables. F11 (US-011), sprint 2, 3 story points.
 
 ## Acceptance criteria
 
-- [ ] Given the orders file, when the load runs, then the order lines have dates, amounts, codes, and statuses in a single format.
-- [ ] Given repeated lines or total rows, when the load runs, then they are not loaded twice nor as an order.
-- [ ] Given a line whose product is identified only by its description, when exactly one ERP product matches, then it is linked to that ERP code and the correction is recorded; with no single match, the line goes to pending.
-- [ ] Given a line whose customer is a company name matching exactly one ERP customer, when the load runs, then it is linked to that ERP code and the correction is recorded.
-- [ ] Given cancelled orders, when the load runs, then their lines are marked CANCELLED and excluded from the sales totals of the load.
-- [ ] Given the load run twice, when checked, then the totals do not change and rows read = loaded + discarded + pending.
-- [ ] Given line 2007 (order 41115, `P00051`, typed 2,500), when the load runs, then it is loaded with quantity 25 and the correction is recorded with the typed value, the corrected value, and the reason.
-- [ ] Given a suspicious quantity confirmed as typed by the order's receivables, when the load runs, then it is loaded as typed.
-- [ ] Given a line whose `Total` column is empty, when the load runs, then its total is quantity × unit price in cents.
-- [ ] Given quantities `2,0` and `19 un` (unit matching the product), when the load runs, then they are loaded as 2 and 19; with a different unit, the line goes to pending.
-- [ ] Given a line whose spreadsheet seller differs from the customer's ERP seller, when the load runs, then the stored seller is the ERP seller.
-- [ ] Given two lines with the same order and product and different values, when the load runs, then both go to pending and neither is stored.
-- [ ] Given a customer with a limit of R$ 50,000.00, an open ERP receivable of R$ 10,000.00, and an open spreadsheet receivable of R$ 20,000.00, when `GET /customers/:code` is called, then the response is 200 with an open amount of R$ 10,000.00 and an available limit of R$ 40,000.00.
-- [ ] Given a customer with an overdue spreadsheet receivable, when the customer record is read, then that receivable is not in the overdue list and does not add to the overdue amount.
-- [ ] Given an order that fits the limit computed with ERP receivables only but would not fit with the spreadsheet ones added, when the credit check runs at submission, then it allows the order (no `CREDIT_LIMIT_EXCEEDED`).
-- [ ] Given an order above the limit computed with ERP receivables only, when the credit check runs at submission, then it still blocks with `CREDIT_LIMIT_EXCEEDED`, the available limit, total, and excess, and the order becomes CREDIT_BLOCKED.
-- [ ] Given a draft, when `GET /orders/:id` is called, then its available limit and excess equal what the customer record shows.
+- [x] Given the orders file, when the load runs, then the order lines have dates, amounts, codes, and statuses in a single format.
+- [x] Given repeated lines or total rows, when the load runs, then they are not loaded twice nor as an order.
+- [x] Given a line whose product is identified only by its description, when exactly one ERP product matches, then it is linked to that ERP code and the correction is recorded; with no single match, the line goes to pending.
+- [x] Given a line whose customer is a company name matching exactly one ERP customer, when the load runs, then it is linked to that ERP code and the correction is recorded.
+- [x] Given cancelled orders, when the load runs, then their lines are marked CANCELLED and excluded from the sales totals of the load.
+- [x] Given the load run twice, when checked, then the totals do not change and rows read = loaded + discarded + pending.
+- [x] Given line 2007 (order 41115, `P00051`, typed 2,500), when the load runs, then it is loaded with quantity 25 and the correction is recorded with the typed value, the corrected value, and the reason.
+- [x] Given a suspicious quantity confirmed as typed by the order's receivables, when the load runs, then it is loaded as typed.
+- [x] Given a line whose `Total` column is empty, when the load runs, then its total is quantity × unit price in cents.
+- [x] Given quantities `2,0` and `19 un` (unit matching the product), when the load runs, then they are loaded as 2 and 19; with a different unit, the line goes to pending.
+- [x] Given a line whose spreadsheet seller differs from the customer's ERP seller, when the load runs, then the stored seller is the ERP seller.
+- [x] Given two lines with the same order and product and different values, when the load runs, then both go to pending and neither is stored.
+- [x] Given a customer with a limit of R$ 50,000.00, an open ERP receivable of R$ 10,000.00, and an open spreadsheet receivable of R$ 20,000.00, when `GET /customers/:code` is called, then the response is 200 with an open amount of R$ 10,000.00 and an available limit of R$ 40,000.00.
+- [x] Given a customer with an overdue spreadsheet receivable, when the customer record is read, then that receivable is not in the overdue list and does not add to the overdue amount.
+- [x] Given an order that fits the limit computed with ERP receivables only but would not fit with the spreadsheet ones added, when the credit check runs at submission, then it allows the order (no `CREDIT_LIMIT_EXCEEDED`).
+- [x] Given an order above the limit computed with ERP receivables only, when the credit check runs at submission, then it still blocks with `CREDIT_LIMIT_EXCEEDED`, the available limit, total, and excess, and the order becomes CREDIT_BLOCKED.
+- [x] Given a draft, when `GET /orders/:id` is called, then its available limit and excess equal what the customer record shows.
 
 ## Technical constraints
 

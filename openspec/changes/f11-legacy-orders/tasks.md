@@ -93,9 +93,9 @@
 
 ## 7. Consolidation
 
-- [ ] 7.1 Run `pnpm format:check`, `pnpm verify`, `pnpm test:coverage`, `pnpm test:integration`, `pnpm build`, and `pnpm test:container`
-- [ ] 7.2 Update ADR 0008 with the ERP-only credit source. If it was accepted meanwhile, write ADR 0011 superseding it. Update the ADR index
-- [ ] 7.3 Write `docs/changes/f11-legacy-orders.md` from the template and update the index
+- [x] 7.1 Run `pnpm format:check`, `pnpm verify`, `pnpm test:coverage`, `pnpm test:integration`, `pnpm build`, and `pnpm test:container`
+- [x] 7.2 Update ADR 0008 with the ERP-only credit source. If it was accepted meanwhile, write ADR 0011 superseding it. Update the ADR index
+- [x] 7.3 Write `docs/changes/f11-legacy-orders.md` from the template and update the index
 - [ ] 7.4 Review the change with `citi-review-change` and against the task's acceptance criteria
 - [ ] 7.5 Prepare the pull request with `citi-prepare-pr`
 - [ ] 7.6 After the merge, the manager archives this change after `f11-legacy-profile`, `f11-history-load`, `f04-customer-credit-api`, `f05-order-draft`, and `f06-credit-guard`

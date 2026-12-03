@@ -28,20 +28,21 @@ to date as the change evolves.
 
 ## Index
 
-| Change ID                                             | Title                                                                 | Status      | Related ADRs                                                 |
-| ----------------------------------------------------- | --------------------------------------------------------------------- | ----------- | ------------------------------------------------------------ |
-| [f11-history-load](f11-history-load.md)               | Load and clean customers and receivables from the legacy spreadsheets | in-progress | [ADR 0010](../adr/0010-history-load-module.md)               |
-| [f05-order-draft](f05-order-draft.md)                 | Order draft API: create the draft and edit its items                  | in-progress | —                                                            |
-| [f06-credit-guard](f06-credit-guard.md)               | Block orders above the limit or for customers who are not active      | in-progress | [ADR 0009](../adr/0009-newest-erp-data-wins.md)              |
-| [f04-customer-credit-api](f04-customer-credit-api.md) | Consult customers and available credit                                | in-progress | [ADR 0008](../adr/0008-shared-credit-and-portfolio-rules.md) |
-| [f05-order-model](f05-order-model.md)                 | Model the order and search active products                            | in-progress | [ADR 0007](../adr/0007-order-data-model.md)                  |
-| [erp-sync-schedule](erp-sync-schedule.md)             | Schedule the ERP sync and report its status                           | in-progress | [ADR 0006](../adr/0006-erp-sync-scheduling.md)               |
-| [f01-auth-api](f01-auth-api.md)                       | Backend authentication                                                | in-progress | [ADR 0005](../adr/0005-session-authentication.md)            |
-| [erp-sync-persist](erp-sync-persist.md)               | Persist ERP data with incremental sync runs                           | in-progress | [ADR 0004](../adr/0004-english-names-with-erp-mapping.md)    |
-| [f11-legacy-profile](f11-legacy-profile.md)           | First read of the legacy spreadsheets                                 | in-progress | —                                                            |
-| [erp-client](erp-client.md)                           | ERP HTTP client                                                       | in-progress | [ADR 0003](../adr/0003-required-erp-credentials.md)          |
-| [base-data-model](base-data-model.md)                 | Base data model for DistriLux                                         | in-progress | [ADR 0002](../adr/0002-base-data-model.md)                   |
-| create-backend-foundation                             | Create the backend foundation                                         | shipped     | —                                                            |
+| Change ID                                             | Title                                                                       | Status      | Related ADRs                                                                                                 |
+| ----------------------------------------------------- | --------------------------------------------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------ |
+| [f11-legacy-orders](f11-legacy-orders.md)             | Load and clean the legacy orders, and count only ERP receivables for credit | in-progress | [ADR 0008](../adr/0008-shared-credit-and-portfolio-rules.md), [ADR 0010](../adr/0010-history-load-module.md) |
+| [f11-history-load](f11-history-load.md)               | Load and clean customers and receivables from the legacy spreadsheets       | in-progress | [ADR 0010](../adr/0010-history-load-module.md)                                                               |
+| [f05-order-draft](f05-order-draft.md)                 | Order draft API: create the draft and edit its items                        | in-progress | —                                                                                                            |
+| [f06-credit-guard](f06-credit-guard.md)               | Block orders above the limit or for customers who are not active            | in-progress | [ADR 0009](../adr/0009-newest-erp-data-wins.md)                                                              |
+| [f04-customer-credit-api](f04-customer-credit-api.md) | Consult customers and available credit                                      | in-progress | [ADR 0008](../adr/0008-shared-credit-and-portfolio-rules.md)                                                 |
+| [f05-order-model](f05-order-model.md)                 | Model the order and search active products                                  | in-progress | [ADR 0007](../adr/0007-order-data-model.md)                                                                  |
+| [erp-sync-schedule](erp-sync-schedule.md)             | Schedule the ERP sync and report its status                                 | in-progress | [ADR 0006](../adr/0006-erp-sync-scheduling.md)                                                               |
+| [f01-auth-api](f01-auth-api.md)                       | Backend authentication                                                      | in-progress | [ADR 0005](../adr/0005-session-authentication.md)                                                            |
+| [erp-sync-persist](erp-sync-persist.md)               | Persist ERP data with incremental sync runs                                 | in-progress | [ADR 0004](../adr/0004-english-names-with-erp-mapping.md)                                                    |
+| [f11-legacy-profile](f11-legacy-profile.md)           | First read of the legacy spreadsheets                                       | in-progress | —                                                                                                            |
+| [erp-client](erp-client.md)                           | ERP HTTP client                                                             | in-progress | [ADR 0003](../adr/0003-required-erp-credentials.md)                                                          |
+| [base-data-model](base-data-model.md)                 | Base data model for DistriLux                                               | in-progress | [ADR 0002](../adr/0002-base-data-model.md)                                                                   |
+| create-backend-foundation                             | Create the backend foundation                                               | shipped     | —                                                                                                            |
 
 <!--
 Add one row per change doc.
