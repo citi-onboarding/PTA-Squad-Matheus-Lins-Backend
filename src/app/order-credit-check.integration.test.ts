@@ -434,31 +434,84 @@ describe("F06 / US-006 / RN-01 fresh receivables", () => {
       await db().receivable.findUnique({ where: { number: 5101 } }),
     ).toMatchObject({ status: "PAID" });
   });
+});
 
-  it("still counts an unpaid receivable from the legacy history", async () => {
+/** Stores an unpaid receivable loaded from the legacy spreadsheets. */
+async function storeSpreadsheetReceivable(
+  customerCode: string,
+  number: number,
+  amountCents: number,
+) {
+  await db().receivable.create({
+    data: {
+      number,
+      customerCode,
+      installment: "1/1",
+      amountCents,
+      issuedAt: new Date("2026-08-01T03:00:00.000Z"),
+      dueAt: new Date("2026-12-01T03:00:00.000Z"),
+      status: "OPEN",
+      source: "SPREADSHEET",
+    },
+  });
+}
+
+describe("F11 / US-011 / F06 / RN-01 / RN-09 spreadsheet receivables do not count", () => {
+  it("allows an order that fits only without the spreadsheet receivables", async () => {
     const scenario = await arrange({
-      code: "F06-LEGACY",
+      code: "F11-SHEET-ALLOW",
       erp: "ATIVO",
-      orderTotalCents: 500_000,
+      creditLimitCents: 5_000_000,
+      erpTitles: [
+        { numero: 6101, valorCentavos: 1_000_000, status: "EM_ABERTO" },
+      ],
+      orderTotalCents: 3_500_000,
     });
-    await db().receivable.create({
-      data: {
-        number: 6001,
-        customerCode: "F06-LEGACY",
-        installment: "1/1",
-        amountCents: 600_000,
-        issuedAt: new Date("2026-08-01T03:00:00.000Z"),
-        dueAt: new Date("2026-09-01T03:00:00.000Z"),
-        status: "OVERDUE",
-        source: "SPREADSHEET",
-      },
-    });
+    await storeSpreadsheetReceivable("F11-SHEET-ALLOW", 6102, 2_000_000);
 
-    await expect(scenario.check()).resolves.toMatchObject({
+    await expect(scenario.check()).resolves.toEqual({
+      allowed: true,
+      reason: null,
+      availableLimitCents: 4_000_000,
+      totalCents: 3_500_000,
+      excessCents: 0,
+      customerStatus: "ACTIVE",
+    });
+    const order = await scenario.order();
+    expect(order.status).toBe("DRAFT");
+    expect(order.history).toEqual([]);
+  });
+
+  it("blocks an order above the ERP-only limit with the excess from it", async () => {
+    const scenario = await arrange({
+      code: "F11-SHEET-BLOCK",
+      erp: "ATIVO",
+      creditLimitCents: 5_000_000,
+      erpTitles: [
+        { numero: 6201, valorCentavos: 1_000_000, status: "EM_ABERTO" },
+      ],
+      orderTotalCents: 4_500_000,
+    });
+    await storeSpreadsheetReceivable("F11-SHEET-BLOCK", 6202, 2_000_000);
+
+    await expect(scenario.check()).resolves.toEqual({
       allowed: false,
       reason: "CREDIT_LIMIT_EXCEEDED",
-      availableLimitCents: 400_000,
+      availableLimitCents: 4_000_000,
+      totalCents: 4_500_000,
+      excessCents: 500_000,
+      customerStatus: "ACTIVE",
     });
+    const order = await scenario.order();
+    expect(order.status).toBe("CREDIT_BLOCKED");
+    expect(order.history).toEqual([
+      expect.objectContaining({
+        from: "DRAFT",
+        to: "CREDIT_BLOCKED",
+        userId: sellerId,
+        at: NOW,
+      }),
+    ]);
   });
 });
 

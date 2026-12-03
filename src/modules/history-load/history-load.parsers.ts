@@ -25,16 +25,24 @@ export function normalizeText(value: string): string {
     .join(" ");
 }
 
+/** Normalized text → the codes of the records that have it. */
+export function codesByNormalizedText<T extends { code: string }>(
+  records: readonly T[],
+  text: (record: T) => string,
+): ReadonlyMap<string, readonly string[]> {
+  const byText = new Map<string, string[]>();
+  for (const record of records) {
+    const key = normalizeText(text(record));
+    byText.set(key, [...(byText.get(key) ?? []), record.code]);
+  }
+  return byText;
+}
+
 /** Normalized company name → the ERP customer codes that have it. */
 export function codesByCompanyName(
   erpCustomers: readonly ErpCustomerRef[],
 ): ReadonlyMap<string, readonly string[]> {
-  const byName = new Map<string, string[]>();
-  for (const { code, legalName } of erpCustomers) {
-    const name = normalizeText(legalName);
-    byName.set(name, [...(byName.get(name) ?? []), code]);
-  }
-  return byName;
+  return codesByNormalizedText(erpCustomers, ({ legalName }) => legalName);
 }
 
 const ISO_DATE =
@@ -137,6 +145,58 @@ const STATUSES: Readonly<Record<string, ParsedStatus>> = {
 /** A receivable status, the reversed marker, or `undefined` when unknown. */
 export function parseReceivableStatus(text: string): ParsedStatus | undefined {
   return STATUSES[normalizeText(text)];
+}
+
+const WHOLE_QUANTITY = /^(\d+)(?:,0{1,2})?$/;
+const QUANTITY_WITH_UNIT = /^(\d+)\s*(\p{L}+)$/u;
+
+/**
+ * A positive integer quantity and, when written after it, its unit: `2,0` is
+ * 2 and `19 un` is 19 in `un`. `undefined` when it is not a positive integer.
+ */
+export function parseOrderQuantity(
+  text: string,
+): { quantity: number; unit?: string } | undefined {
+  const value = text.trim();
+  const whole = WHOLE_QUANTITY.exec(value);
+  const withUnit = whole ? undefined : QUANTITY_WITH_UNIT.exec(value);
+  const quantity = Number((whole ?? withUnit)?.[1]);
+  if (!(quantity > 0)) return undefined;
+  return withUnit?.[2] === undefined
+    ? { quantity }
+    : { quantity, unit: withUnit[2] };
+}
+
+const ORDER_STATUSES: Readonly<Record<string, "INVOICED" | "CANCELLED">> = {
+  faturado: "INVOICED",
+  cancelado: "CANCELLED",
+};
+
+/** A legacy order status, or `undefined` when unknown. */
+export function parseOrderStatus(
+  text: string,
+): "INVOICED" | "CANCELLED" | undefined {
+  return ORDER_STATUSES[normalizeText(text)];
+}
+
+/** ERP seller name → the nicknames found in the spreadsheets (first-read report). */
+const SELLER_NICKNAMES: Readonly<Record<string, readonly string[]>> = {
+  "Patrícia Lins": ["Patricia Lins", "Patrícia", "Paty"],
+  "Juliana Freitas": ["Juliana", "Ju Freitas"],
+  "Carla Menezes": ["Carla", "Carla M.", "Carlinha"],
+  "Rodrigo Albuquerque": ["Rodrigo", "Rodrigo A."],
+  "Marcos Viana": ["Marcos", "Marcos V."],
+};
+
+const SELLER_BY_NICKNAME: ReadonlyMap<string, string> = new Map(
+  Object.entries(SELLER_NICKNAMES).flatMap(([name, nicknames]) =>
+    nicknames.map((nickname) => [normalizeText(nickname), name] as const),
+  ),
+);
+
+/** The ERP seller name of a spreadsheet nickname, or `undefined` when unknown. */
+export function legacySellerName(nickname: string): string | undefined {
+  return SELLER_BY_NICKNAME.get(normalizeText(nickname));
 }
 
 /** A customer code in the ERP pattern, a 3-digit code to confirm, empty, or `undefined`. */

@@ -86,7 +86,8 @@ export type OrderSource = (typeof OrderSource)[keyof typeof OrderSource]
 
 export const HistoryLoadFile = {
   CUSTOMERS: 'CUSTOMERS',
-  RECEIVABLES: 'RECEIVABLES'
+  RECEIVABLES: 'RECEIVABLES',
+  ORDERS: 'ORDERS'
 } as const
 
 export type HistoryLoadFile = (typeof HistoryLoadFile)[keyof typeof HistoryLoadFile]
@@ -107,3 +108,11 @@ export const CustomerMatchMethod = {
 } as const
 
 export type CustomerMatchMethod = (typeof CustomerMatchMethod)[keyof typeof CustomerMatchMethod]
+
+
+export const LegacyOrderStatus = {
+  INVOICED: 'INVOICED',
+  CANCELLED: 'CANCELLED'
+} as const
+
+export type LegacyOrderStatus = (typeof LegacyOrderStatus)[keyof typeof LegacyOrderStatus]

@@ -82,6 +82,11 @@ export type HistoryLoadIssue = Prisma.HistoryLoadIssueModel
  */
 export type LegacyCustomerMapping = Prisma.LegacyCustomerMappingModel
 /**
+ * Model LegacyOrderLine
+ * One line of the legacy orders sheet (PRD 7.1), separate from portal orders (F11, US-011).
+ */
+export type LegacyOrderLine = Prisma.LegacyOrderLineModel
+/**
  * Model Order
  * 
  */

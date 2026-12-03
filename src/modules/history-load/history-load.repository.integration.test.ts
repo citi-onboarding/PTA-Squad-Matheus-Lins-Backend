@@ -184,8 +184,8 @@ describe("F11 / US-011 history load repository", () => {
 
     await expect(repository().listErpCustomers()).resolves.toEqual(
       expect.arrayContaining([
-        { code: "C0021", legalName: "Empresa Alfa Ltda" },
-        { code: "C0022", legalName: "Empresa Beta Ltda" },
+        { code: "C0021", legalName: "Empresa Alfa Ltda", sellerCode: "V01" },
+        { code: "C0022", legalName: "Empresa Beta Ltda", sellerCode: "V01" },
       ]),
     );
     await expect(repository().listErpReceivableNumbers()).resolves.toEqual(

@@ -46,9 +46,37 @@ async function writeLegacyFiles(): Promise<void> {
     ["", "Empresa Beta Ltda", "", "", "", "", "187 mil", "Ativo"],
     ["TOTAL", "", "", "", "", "", 235000],
   ]);
+  const cancelledLine = [
+    40490,
+    "07/01/2025",
+    "Empresa Beta Ltda",
+    "Carla",
+    null,
+    "Luminaria LED 18W",
+    "19 un",
+    "UN",
+    125,
+    null,
+    "Cancelado",
+  ];
   await writeWorkbook(dir, LEGACY_FILES.orders, 4, ORDER_HEADER, [
-    [40480, null, "C0021"],
-    [40490, null, "Empresa Beta Ltda"],
+    [
+      40480,
+      new Date("2025-01-02T00:00:00.000Z"),
+      "C0021",
+      "Paty",
+      "P00005",
+      "Cabo flexivel 2,5mm 100m",
+      2,
+      "RL",
+      60.87,
+      { formula: "G5*I5" },
+      "Faturado",
+    ],
+    cancelledLine,
+    cancelledLine,
+    [],
+    ["TOTAL"],
   ]);
   await writeCsv(
     dir,
@@ -99,6 +127,10 @@ async function snapshot() {
       orderBy: { rowNumber: "asc" },
       omit: { updatedAt: true },
     }),
+    orderLines: await db.legacyOrderLine.findMany({
+      orderBy: { rowNumber: "asc" },
+      omit: { updatedAt: true },
+    }),
   };
 }
 
@@ -132,6 +164,22 @@ beforeAll(async () => {
       },
     });
   }
+  for (const [code, description, unit] of [
+    ["P00005", "Cabo flexivel 2,5mm 100m", "RL"],
+    ["P00051", "Luminaria LED 18W", "UN"],
+  ] as const) {
+    await db.product.create({
+      data: {
+        code,
+        description,
+        category: "Electrical",
+        unit,
+        listPriceCents: 10_000,
+        active: true,
+        erpUpdatedAt: new Date("2026-11-05T09:00:00-03:00"),
+      },
+    });
+  }
   await db.receivable.create({
     data: {
       number: 900500,
@@ -146,7 +194,7 @@ beforeAll(async () => {
       erpUpdatedAt: new Date("2026-11-05T09:00:00-03:00"),
     },
   });
-  for (const entity of ["customers", "receivables"]) {
+  for (const entity of ["customers", "products", "receivables"]) {
     await db.syncRun.create({
       data: { type: "ERP_SYNC", entity, result: "SUCCESS" },
     });
@@ -177,6 +225,11 @@ describe("F11 / US-011 history load, end to end", () => {
           entity: "legacy-receivables",
           counts: { read: 5, loaded: 2, discarded: 3, pending: 0 },
         },
+        {
+          entity: "legacy-orders",
+          counts: { read: 5, loaded: 2, discarded: 3, pending: 0 },
+          salesTotalCents: 12_174,
+        },
       ],
     });
     expect(second).toEqual(first);
@@ -190,10 +243,55 @@ describe("F11 / US-011 history load, end to end", () => {
       { rowNumber: 4, customerCode: "C0021", method: "EXACT_CODE" },
       { rowNumber: 6, customerCode: "C0022", method: "COMPANY_NAME" },
     ]);
+    expect(stored.orderLines).toMatchObject([
+      {
+        rowNumber: 5,
+        orderNumber: 40480,
+        orderedAt: recifeMidnight("2025-01-02"),
+        customerCode: "C0021",
+        sellerCode: "V01",
+        legacySellerName: "Patrícia Lins",
+        productCode: "P00005",
+        quantity: 2,
+        unitPriceCents: 6087,
+        totalCents: 12_174,
+        status: "INVOICED",
+      },
+      {
+        rowNumber: 6,
+        orderNumber: 40490,
+        orderedAt: recifeMidnight("2025-01-07"),
+        customerCode: "C0022",
+        legacySellerName: "Carla Menezes",
+        productCode: "P00051",
+        quantity: 19,
+        totalCents: 237_500,
+        status: "CANCELLED",
+      },
+    ]);
+    expect(
+      stored.issues
+        .filter(({ file }) => file === "ORDERS")
+        .map(({ rowNumber, treatment, reason }) => ({
+          rowNumber,
+          treatment,
+          reason,
+        })),
+    ).toEqual([
+      { rowNumber: 6, treatment: "CORRECTED", reason: "customer_by_name" },
+      {
+        rowNumber: 6,
+        treatment: "CORRECTED",
+        reason: "product_by_description",
+      },
+      { rowNumber: 7, treatment: "DISCARDED", reason: "exact_duplicate" },
+      { rowNumber: 8, treatment: "DISCARDED", reason: "blank_row" },
+      { rowNumber: 9, treatment: "DISCARDED", reason: "total_row" },
+    ]);
     await expect(
       testDatabase().syncRun.count({
         where: { type: "HISTORY_LOAD", result: "SUCCESS" },
       }),
-    ).resolves.toBe(4);
+    ).resolves.toBe(6);
   });
 });

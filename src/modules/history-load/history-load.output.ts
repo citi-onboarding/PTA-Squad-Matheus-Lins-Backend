@@ -29,22 +29,43 @@ export async function runHistoryLoad(
   };
 }
 
+/** Integer cents as Brazilian reais, `R$ 1.234,56` (RN-13), with a plain space. */
+function formatReais(cents: number): string {
+  const sign = cents < 0 ? "-" : "";
+  const absolute = Math.abs(cents);
+  const reais = String(Math.floor(absolute / 100)).replace(
+    /\B(?=(\d{3})+(?!\d))/g,
+    ".",
+  );
+  const centavos = String(absolute % 100).padStart(2, "0");
+  return `${sign}R$ ${reais},${centavos}`;
+}
+
 /**
  * The lines `pnpm load:history` prints: counts, the failing file, or the ERP
  * sync state. Never a row content, company name, or CNPJ (RN-16).
  */
+/** `a`, `a and b`, or `a, b, and c`. */
+function listOf(items: readonly string[]): string {
+  if (items.length <= 2) return items.join(" and ");
+  return `${items.slice(0, -1).join(", ")}, and ${items.at(-1) ?? ""}`;
+}
+
 export function formatOutcome(outcome: HistoryLoadOutcome): string[] {
   switch (outcome.status) {
     case "completed":
       return outcome.results.map(
-        ({ entity, counts }) =>
-          `${entity}: read ${String(counts.read)}, loaded ${String(counts.loaded)}, discarded ${String(counts.discarded)}, pending ${String(counts.pending)}`,
+        ({ entity, counts, salesTotalCents }) =>
+          `${entity}: read ${String(counts.read)}, loaded ${String(counts.loaded)}, discarded ${String(counts.discarded)}, pending ${String(counts.pending)}` +
+          (salesTotalCents === undefined
+            ? ""
+            : `, sales ${formatReais(salesTotalCents)}`),
       );
     case "failed":
       return [`${outcome.entity}: FAILURE — ${outcome.error}`];
     case "erp-sync-required":
       return [
-        `stopped: a successful ERP sync of ${outcome.missing.join(" and ")} is required first`,
+        `stopped: a successful ERP sync of ${listOf(outcome.missing)} is required first`,
       ];
     case "erp-sync-running":
       return [
