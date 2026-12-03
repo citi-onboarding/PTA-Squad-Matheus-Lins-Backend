@@ -57,6 +57,8 @@ export const ModelName = {
   Product: 'Product',
   Receivable: 'Receivable',
   SyncRun: 'SyncRun',
+  HistoryLoadIssue: 'HistoryLoadIssue',
+  LegacyCustomerMapping: 'LegacyCustomerMapping',
   Order: 'Order',
   OrderItem: 'OrderItem',
   OrderStatusHistory: 'OrderStatusHistory'
@@ -150,7 +152,9 @@ export const ReceivableScalarFieldEnum = {
   status: 'status',
   source: 'source',
   erpUpdatedAt: 'erpUpdatedAt',
-  syncedAt: 'syncedAt'
+  syncedAt: 'syncedAt',
+  legacyOrderNumber: 'legacyOrderNumber',
+  legacyRowText: 'legacyRowText'
 } as const
 
 export type ReceivableScalarFieldEnum = (typeof ReceivableScalarFieldEnum)[keyof typeof ReceivableScalarFieldEnum]
@@ -166,10 +170,40 @@ export const SyncRunScalarFieldEnum = {
   itemsRead: 'itemsRead',
   itemsRejected: 'itemsRejected',
   cursorAt: 'cursorAt',
-  error: 'error'
+  error: 'error',
+  itemsLoaded: 'itemsLoaded',
+  itemsDiscarded: 'itemsDiscarded',
+  itemsPending: 'itemsPending'
 } as const
 
 export type SyncRunScalarFieldEnum = (typeof SyncRunScalarFieldEnum)[keyof typeof SyncRunScalarFieldEnum]
+
+
+export const HistoryLoadIssueScalarFieldEnum = {
+  id: 'id',
+  file: 'file',
+  rowNumber: 'rowNumber',
+  treatment: 'treatment',
+  reason: 'reason',
+  originalValue: 'originalValue',
+  correctedValue: 'correctedValue',
+  updatedAt: 'updatedAt'
+} as const
+
+export type HistoryLoadIssueScalarFieldEnum = (typeof HistoryLoadIssueScalarFieldEnum)[keyof typeof HistoryLoadIssueScalarFieldEnum]
+
+
+export const LegacyCustomerMappingScalarFieldEnum = {
+  id: 'id',
+  rowNumber: 'rowNumber',
+  legacyCode: 'legacyCode',
+  legacyName: 'legacyName',
+  customerCode: 'customerCode',
+  method: 'method',
+  updatedAt: 'updatedAt'
+} as const
+
+export type LegacyCustomerMappingScalarFieldEnum = (typeof LegacyCustomerMappingScalarFieldEnum)[keyof typeof LegacyCustomerMappingScalarFieldEnum]
 
 
 export const OrderScalarFieldEnum = {

@@ -1,5 +1,5 @@
 ---
-title: ADR-0010
+title: ADR-0011
 status: proposed
 date: 2026-12-02
 owners: []
@@ -8,7 +8,7 @@ supersedes: null
 superseded_by: null
 ---
 
-# 0010: Persist ERP submission identity before dispatch
+# 0011: Persist ERP submission identity before dispatch
 
 ## Context
 

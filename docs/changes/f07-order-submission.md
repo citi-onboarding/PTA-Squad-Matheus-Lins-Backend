@@ -4,7 +4,7 @@ date: 2026-12-02
 status: in-progress
 owners: []
 tags: [F07, US-007, RN-05, RN-07, RN-12, orders, erp]
-related_adrs: [ADR-0010]
+related_adrs: [ADR-0011]
 openspec_change: openspec/changes/f07-order-submission/
 ---
 
@@ -73,7 +73,7 @@ uses integration tests and is independent of the unchanged shared-code gate.
 - [Tasks](../../openspec/changes/f07-order-submission/tasks.md)
 - [RED evidence](../../openspec/changes/f07-order-submission/red-evidence.md)
 - [GREEN evidence](../../openspec/changes/f07-order-submission/green-evidence.md)
-- [ADR 0010, Proposed](../adr/0010-persist-erp-submission-identity.md)
+- [ADR 0011, Proposed](../adr/0011-persist-erp-submission-identity.md)
 
 ## Usage
 

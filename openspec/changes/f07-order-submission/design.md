@@ -184,8 +184,8 @@ the added persistence while any outcome is unresolved.
   including the already-sent response. Determine what the F05 create-draft
   route should do while an existing order might return to DRAFT. The original
   Sprint 2 answers and DocuData entry were unavailable.
-- **ADR numbering.** ADRs 0008 and 0009 already exist. The repository's next
-  number is 0010. Proposed ADR title for review is “Persist ERP order
+- **ADR numbering.** ADR 0010 is assigned to the F11 history load. The next
+  number for F07 is 0011. Proposed ADR title for review is “Persist ERP order
   submission identity before dispatch.”
 
 ## GREEN implementation boundaries
