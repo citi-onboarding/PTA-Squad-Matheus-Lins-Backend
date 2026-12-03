@@ -59,3 +59,9 @@ For a reference of 2026-05-31, assume verified continuous coverage from 2025-01-
 Two eligible paid titles have delays of 0 and 2 days, with the latter paid on May 31. A title with a June 1 payment and an unpaid title leave the metrics at mean 1, max 2 and 50% late. An October boundary fixture separately exercises source selection and duplicate title numbers. The database enforces title uniqueness, so test conflicting sources through the stored precedence path, not by disabling its constraint.
 
 Give separate eligible customers next invoiced purchases on August 28, 29 and 30 (days 89, 90 and 91). The expected labels are 0, 0 and 1. With H=89, the August 29 case yields 1. An August 29 cancellation also yields 1 if no other purchase occurs in the horizon. With coverage only through August 28, exclude this reference under H=90. At the same May 31 reference, April 1 and March 31 last-purchase dates give baseline 0 and 1 respectively.
+
+## 9. Independent review corrections
+
+- [x] 9.1 Add and run RED regressions for mixed order statuses and fixture credential handling.
+- [x] 9.2 Obtain explicit Green approval, apply the minimal fixes, and rerun the regressions.
+- [x] 9.3 Obtain explicit Refactor approval, review both fixes, rerun the applicable gates, and update the change summary and validation evidence.

@@ -25,7 +25,6 @@ def read_snapshot(database_url: str):
                        ("orderedAt" AT TIME ZONE 'UTC' AT TIME ZONE 'America/Recife')::date AS date,
                        "orderNumber" AS order_number, "totalCents" AS total_cents, status
                 FROM public."LegacyOrderLine"
-                WHERE status = 'INVOICED'
             """)
             orders = cursor.fetchall()
             cursor.execute("""

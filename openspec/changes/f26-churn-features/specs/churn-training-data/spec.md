@@ -13,6 +13,12 @@ The dataset SHALL contain one row per eligible customer and reference month with
 - **WHEN** two lines belong to the same invoiced order, a cancelled order lies within the window and an invoiced order lies one day before the window starts
 - **THEN** the two lines contribute one order and both amounts, and the other two orders contribute neither count nor value to that window
 
+#### Scenario: Conflicting statuses across items of one order
+
+- **WHEN** an order in the covered history contains both invoiced and cancelled items, including on the inclusive last day of a target window
+- **THEN** the export rejects the snapshot with a sanitized diagnostic and emits no dataset
+- **AND** the diagnostic omits customer, order and item identifiers
+
 #### Scenario: Eligibility and baseline
 
 - **WHEN** customers have no past invoiced purchase or last purchased 60 or 61 days ago

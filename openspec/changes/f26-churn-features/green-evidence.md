@@ -29,3 +29,16 @@ Seven deliberate defects in disposable source copies all triggered assertion fai
 ## Remaining work and source limitations
 
 Official checklist items 1–7 are implemented and verified on synthetic inputs. The GitHub Actions job has not been observed in a PR. Real-snapshot validation, the change summary, PR, and post-merge archive and index updates remain open. The authorized aggregate-only probe could not access the configured local portal database or its required tables, so no real-data run was made. Overwritten title versions and historical status changes cannot be reconstructed from the current schema.
+
+## Independent review corrections
+
+The reader preserves all order item statuses. The calculation validates all items of each covered order before filtering cancellations. Conflicting statuses stop the export with a diagnostic that contains no record identifiers. The PostgreSQL test fixture moves URI authentication values to the environment, captures subprocess output, and reports sanitized command and migration failures.
+
+- The seven focused unit cases passed, including both consistent-status controls and the synthetic query password regression.
+- `python -m pytest -c ml/pytest.ini -q ml/tests` with a fresh disposable PostgreSQL database: `87 passed in 3.43s`, including the day-90 mixed-status CLI case with all seven migrations.
+- The hand-calculated fixture with consistent order statuses produced byte-identical CSV before and after the fix. The full suite also reran the future-event invariance, target, baseline, split and repeated-export assertions.
+- `pnpm format:check` and `openspec validate f26-churn-features --strict` passed.
+
+### Final verification after review corrections
+
+The Refactor review retained the production implementation and tightened the credential regression to verify that the synthetic password reaches the subprocess through its environment. Final Python verification reported `87 passed in 4.04s` against disposable PostgreSQL with the seven migrations. Backend format, verify, coverage and build all passed. Strict OpenSpec validation reported `15 passed, 0 failed (15 items)` during verify.

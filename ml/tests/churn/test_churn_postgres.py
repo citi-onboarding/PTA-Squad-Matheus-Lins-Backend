@@ -5,7 +5,7 @@ import os
 import subprocess
 import sys
 from pathlib import Path
-from urllib.parse import unquote, urlsplit, urlunsplit
+from urllib.parse import parse_qsl, unquote, urlencode, urlsplit, urlunsplit
 
 import pytest
 
@@ -20,23 +20,40 @@ def portal_reader():
     parts = urlsplit(url)
     assert parts.path == "/f26_churn_test", "Use the dedicated disposable database"
 
+    options = parse_qsl(parts.query, keep_blank_values=True)
+    if any(key == "sslpassword" for key, _ in options):
+        raise ValueError("The disposable fixture does not accept SSL key passwords in its URI.")
+    auth = dict(options)
+    env = os.environ.copy()
+    for field, variable, authority_value in (
+        ("user", "PGUSER", parts.username),
+        ("password", "PGPASSWORD", parts.password),
+    ):
+        if field in auth:
+            env[variable] = auth[field]
+        elif authority_value is not None:
+            env[variable] = unquote(authority_value)
+    safe_query = urlencode([(key, value) for key, value in options if key not in {"user", "password"}])
+    host = parts.netloc.rsplit("@", 1)[-1]
+    connection = parts._replace(netloc=host, query=safe_query)
+
     def psql(statement):
-        host = parts.netloc.rsplit("@", 1)[-1]
-        username = parts.netloc.split("@", 1)[0].split(":", 1)[0] if "@" in parts.netloc else ""
-        connection = parts._replace(netloc=f"{username}@{host}" if username else host)
-        env = os.environ.copy()
-        if parts.password is not None:
-            env["PGPASSWORD"] = unquote(parts.password)
-        return subprocess.run(
-            ["psql", urlunsplit(connection), "-XqAt", "-v", "ON_ERROR_STOP=1"],
-            input=statement, text=True, capture_output=True, check=True, env=env,
-        ).stdout.strip()
+        try:
+            return subprocess.run(
+                ["psql", urlunsplit(connection), "-XqAt", "-v", "ON_ERROR_STOP=1"],
+                input=statement, text=True, capture_output=True, check=True, env=env,
+            ).stdout.strip()
+        except (subprocess.CalledProcessError, OSError):
+            raise RuntimeError("PostgreSQL fixture command failed.") from None
 
     assert psql("SELECT count(*) FROM pg_tables WHERE schemaname = 'public';") == "0"
-    subprocess.run(
-        [str(ROOT / "node_modules/.bin/prisma"), "migrate", "deploy"],
-        cwd=ROOT, env=os.environ | {"DATABASE_URL": url}, check=True,
-    )
+    try:
+        subprocess.run(
+            [str(ROOT / "node_modules/.bin/prisma"), "migrate", "deploy"],
+            cwd=ROOT, env=os.environ | {"DATABASE_URL": url}, capture_output=True, check=True,
+        )
+    except (subprocess.CalledProcessError, OSError):
+        raise RuntimeError("PostgreSQL fixture migration failed.") from None
     psql("""
         BEGIN;
         INSERT INTO "Customer"
@@ -90,8 +107,7 @@ def portal_reader():
         COMMIT;
     """)
     assert psql("""SELECT source FROM "Receivable" WHERE number = 3;""") == "ERP"
-    reader_host = parts.netloc.rsplit("@", 1)[-1]
-    return urlunsplit(parts._replace(netloc=f"f26_churn_reader:synthetic-read-only@{reader_host}"))
+    return urlunsplit(connection._replace(netloc=f"f26_churn_reader:synthetic-read-only@{host}"))
 
 
 def run_export(reader, output, coverage_end="2026-09-30"):
@@ -140,4 +156,66 @@ def test_ac3_disposable_postgres_cannot_export_unobserved_validation(portal_read
     result = run_export(portal_reader, output, coverage_end="2026-08-28")
     assert result.returncode != 0
     assert "coverage" in result.stderr.lower()
+    assert not output.exists()
+
+
+def test_fixture_query_password_is_absent_from_psql_arguments_and_failure(monkeypatch, capsys):
+    import traceback
+
+    marker = "SYNTHETIC-F26-QUERY-PASSWORD"
+    monkeypatch.setenv(
+        "F26_TEST_DATABASE_URL",
+        f"postgresql://fixture@127.0.0.1:5432/f26_churn_test?password={marker}",
+    )
+    commands = []
+
+    def fail_psql(command, **kwargs):
+        commands.extend(command)
+        assert kwargs["env"]["PGPASSWORD"] == marker
+        raise subprocess.CalledProcessError(2, command, stderr=f"synthetic diagnostic: {marker}")
+
+    monkeypatch.setattr(subprocess, "run", fail_psql)
+    with pytest.raises(RuntimeError, match=r"^PostgreSQL fixture command failed\.$") as error:
+        portal_reader.__wrapped__()
+    diagnostic = "".join(traceback.format_exception(error.value))
+    captured = capsys.readouterr()
+    exposure = (
+        any(marker in argument for argument in commands),
+        marker in diagnostic + captured.out + captured.err,
+    )
+    assert exposure == (False, False)
+
+
+def test_conflicting_order_items_on_day_90_reject_postgres_export(portal_reader, tmp_path):
+    from contextlib import closing
+
+    from psycopg2 import connect
+
+    output = tmp_path / "conflicting-orders.csv"
+    with closing(connect(os.environ["F26_TEST_DATABASE_URL"])) as connection:
+        with connection, connection.cursor() as cursor:
+            cursor.execute("""
+                INSERT INTO "Product"
+                    (code, description, category, unit, "listPriceCents", active, "erpUpdatedAt", "syncedAt")
+                SELECT 'SYN-P-MIXED', description, category, unit, "listPriceCents", active, "erpUpdatedAt", "syncedAt"
+                FROM "Product" WHERE code = 'P1';
+                INSERT INTO "LegacyOrderLine"
+                    ("orderNumber", "rowNumber", "orderedAt", "customerCode", "sellerCode", "productCode",
+                     quantity, "unitPriceCents", "totalCents", status, "rowText", "updatedAt")
+                SELECT "orderNumber", 79231, "orderedAt", "customerCode", "sellerCode", 'SYN-P-MIXED',
+                       quantity, "unitPriceCents", "totalCents", 'INVOICED', '', "updatedAt"
+                FROM "LegacyOrderLine" WHERE "orderNumber" = 4;
+            """)
+        try:
+            result = run_export(portal_reader, output)
+        finally:
+            with connection, connection.cursor() as cursor:
+                cursor.execute("""
+                    DELETE FROM "LegacyOrderLine" WHERE "productCode" = 'SYN-P-MIXED';
+                    DELETE FROM "Product" WHERE code = 'SYN-P-MIXED';
+                """)
+
+    assert result.returncode != 0, "A mixed-status order must prevent CSV generation"
+    assert "conflict" in result.stderr.lower() and "status" in result.stderr.lower()
+    assert "SYN-A" not in result.stderr and "SYN-P-MIXED" not in result.stderr
     assert not output.exists()

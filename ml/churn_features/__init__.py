@@ -54,8 +54,16 @@ def covered_references(start: date, end: date, horizon: timedelta, validation: d
 
 
 def purchases_by_customer(lines: Iterable[OrderLine], start: date, end: date):
+    rows = list(lines)
+    covered_orders = {line["order_number"] for line in rows if start <= line["date"] <= end}
+    statuses: dict[int, str] = {}
+    for line in rows:
+        number = line["order_number"]
+        if number in covered_orders and statuses.setdefault(number, line["status"]) != line["status"]:
+            raise ValueError("Conflicting statuses across items of a legacy order.")
+
     grouped: dict[tuple[str, int], tuple[date, int]] = {}
-    for line in lines:
+    for line in rows:
         day = line["date"]
         if line["status"] != "INVOICED" or not start <= day <= end:
             continue

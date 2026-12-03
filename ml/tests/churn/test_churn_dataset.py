@@ -266,3 +266,25 @@ def test_ac1_partial_payment_window_remains_null(export, history, payments):
     assert may["payment_delay_mean_days_12m"] == ""
     assert may["payment_delay_max_days_12m"] == ""
     assert may["late_payment_pct_12m"] == ""
+
+
+@pytest.mark.parametrize("day", ["2026-05-31", "2026-08-29"], ids=["reference", "target-day-90"])
+@pytest.mark.parametrize("statuses", [("INVOICED", "CANCELLED"), ("CANCELLED", "INVOICED")])
+def test_conflicting_order_item_statuses_abort_export_safely(export, history, day, statuses):
+    lines = [
+        order(day, 79231, product=product, status=status)
+        for product, status in zip(("SYN-P-X", "SYN-P-Y"), statuses, strict=True)
+    ]
+    with pytest.raises(ValueError, match=r"(?i)conflict.*status") as error:
+        generate(export, [*history, *lines])
+    assert all(marker not in str(error.value) for marker in ("SYN-A", "79231", "SYN-P-X", "SYN-P-Y"))
+
+
+@pytest.mark.parametrize(("status", "target"), [("INVOICED", "0"), ("CANCELLED", "1")])
+def test_consistent_multi_item_orders_preserve_day_90_label(export, history, status, target):
+    orders = [
+        *history,
+        order("2026-08-29", 79231, product="SYN-P-X", status=status),
+        order("2026-08-29", 79231, product="SYN-P-Y", status=status),
+    ]
+    assert reference(parse(generate(export, orders)))["churn_target"] == target

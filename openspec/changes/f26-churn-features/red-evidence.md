@@ -19,3 +19,8 @@ The sandbox has Python 3.14.10. The RED run used cached pytest 9.1.1 and its dep
 These failures establish that the intended entry points are unavailable. The feature assertions and CLI checks are specified, with their actual dataset comparisons pending the approved implementation. The independently calculated sample arithmetic and calendar boundaries were checked separately.
 
 The real loaded historical dataset remains unverified. The synthetic integration used only a temporary PostgreSQL instance and a select-only export role.
+
+## Independent review corrections
+
+- `python -m pytest -c ml/pytest.ini -q --tb=short ml/tests/churn/test_churn_dataset.py::test_conflicting_order_item_statuses_abort_export_safely ml/tests/churn/test_churn_dataset.py::test_consistent_multi_item_orders_preserve_day_90_label ml/tests/churn/test_churn_postgres.py::test_fixture_query_password_is_absent_from_psql_arguments_and_failure`: `5 failed, 2 passed`. The four mixed-status cases did not raise. The synthetic credential marker appeared both in the arguments and in the failure traceback. Both consistent-status controls passed.
+- `python -m pytest -c ml/pytest.ini -q --tb=short ml/tests/churn/test_churn_postgres.py::test_conflicting_order_items_on_day_90_reject_postgres_export`: `1 failed` after the seven migrations applied in disposable PostgreSQL. The CLI exited 0 and wrote a CSV when a second item made the day-90 order inconsistent.
