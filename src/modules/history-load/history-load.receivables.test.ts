@@ -137,6 +137,102 @@ describe("F11 / US-011 legacy receivables", () => {
     ]);
   });
 
+  it("loads a duplicate written in other formats once and discards the copy (RN-16)", () => {
+    const plan = planReceivables(
+      [
+        receivableRow(40, { id_titulo: "900002" }),
+        receivableRow(41, {
+          id_titulo: "900002",
+          id_cliente: " c0021 ",
+          parcela: "01/03",
+          valor: "R$ 2.358,78",
+          status: " Pago ",
+        }),
+      ],
+      context,
+    );
+
+    expect(plan.receivables).toMatchObject([
+      { rowNumber: 40, number: 900_002 },
+    ]);
+    expect(plan.issues).toMatchObject([
+      { rowNumber: 41, treatment: "DISCARDED", reason: "exact_duplicate" },
+    ]);
+    expect(plan.counts).toEqual({
+      read: 2,
+      loaded: 1,
+      discarded: 1,
+      pending: 0,
+    });
+  });
+
+  it("sends every row of a number repeated with another installment to pending, because the number is unique (ADR 0002)", () => {
+    const plan = planReceivables(
+      [
+        receivableRow(42, { id_titulo: "900003", parcela: "1/3" }),
+        receivableRow(43, {
+          id_titulo: "900003",
+          parcela: "2/3",
+          data_vencimento: "01/03/2025",
+        }),
+      ],
+      context,
+    );
+
+    expect(plan.receivables).toEqual([]);
+    expect(plan.issues).toMatchObject([
+      { rowNumber: 42, treatment: "PENDING", reason: "conflicting_duplicate" },
+      { rowNumber: 43, treatment: "PENDING", reason: "conflicting_duplicate" },
+    ]);
+  });
+
+  it("loads a receivable reversed later in the file and discards only the reversal (RN-01, RN-17)", () => {
+    const plan = planReceivables(
+      [
+        receivableRow(50, { id_titulo: "900004" }),
+        receivableRow(51, {
+          id_titulo: "900004",
+          status: "Estornado",
+          valor: "-2358,78",
+        }),
+      ],
+      context,
+    );
+
+    expect(plan.receivables).toMatchObject([
+      { rowNumber: 50, number: 900_004 },
+    ]);
+    expect(plan.issues).toMatchObject([
+      {
+        rowNumber: 51,
+        treatment: "DISCARDED",
+        reason: "reversed_receivable",
+      },
+    ]);
+    expect(plan.counts).toEqual({
+      read: 2,
+      loaded: 1,
+      discarded: 1,
+      pending: 0,
+    });
+  });
+
+  it("discards every row of an ERP number repeated with different values as ERP wins (RN-09)", () => {
+    const plan = planReceivables(
+      [
+        receivableRow(60, { id_titulo: "900500" }),
+        receivableRow(61, { id_titulo: "900500", valor: "999,99" }),
+      ],
+      context,
+    );
+
+    expect(plan.receivables).toEqual([]);
+    expect(plan.issues).toMatchObject([
+      { rowNumber: 60, treatment: "DISCARDED", reason: "erp_wins" },
+      { rowNumber: 61, treatment: "DISCARDED", reason: "erp_wins" },
+    ]);
+  });
+
   it("discards a reversed receivable (RN-01, RN-17)", () => {
     const plan = planReceivables(
       [receivableRow(8309, { status: "Estornado", valor: "-1200,00" })],

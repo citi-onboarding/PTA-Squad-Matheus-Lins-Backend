@@ -129,23 +129,67 @@ function readValues(
   };
 }
 
-const rowKey = (cells: ReceivableRow["cells"]) =>
-  RECEIVABLE_COLUMNS.map((column) => cells[column].trim()).join("\u0000");
+/** A CSV row read once, with the keys that compare it with the other rows. */
+interface ReadRow {
+  row: ReceivableRow;
+  /** Absent for an `Estornado` row, which is discarded without being read. */
+  read?: ReturnType<typeof readValues>;
+  /**
+   * What makes two rows the same receivable: the values after format
+   * conversion, so `01/03` equals `1/3` and `R$ 2.358,78` equals `2358,78`.
+   * An unreadable or reversed row is compared by its text (design D5).
+   */
+  contentKey: string;
+  /** The receivable number, the unique key of a receivable (ADR 0002). */
+  numberKey: string;
+}
 
-const receivableKey = (cells: ReceivableRow["cells"]) =>
-  `${cells.id_titulo.trim()}|${parseInstallment(cells.parcela) ?? cells.parcela.trim()}`;
+function readRow(row: ReceivableRow): ReadRow {
+  const { cells } = row;
+  const numberKey = String(
+    wholeNumber(cells.id_titulo) ?? cells.id_titulo.trim(),
+  );
+  const textKey = [
+    "text",
+    ...RECEIVABLE_COLUMNS.map((column) => cells[column].trim()),
+  ].join("\u0000");
+
+  if (parseReceivableStatus(cells.status)?.kind === "reversed") {
+    return { row, contentKey: textKey, numberKey };
+  }
+  const read = readValues(cells);
+  if ("unreadable" in read)
+    return { row, read, contentKey: textKey, numberKey };
+
+  const { values } = read;
+  const contentKey = [
+    "values",
+    values.number,
+    values.legacyOrderNumber ?? "",
+    values.installment,
+    values.amountCents,
+    values.issuedAt.getTime(),
+    values.dueAt.getTime(),
+    values.paidAt?.getTime() ?? "",
+    values.status,
+    cells.id_cliente.trim().toUpperCase(),
+  ].join("\u0000");
+  return { row, read, contentKey, numberKey };
+}
 
 /**
- * Receivable keys (number and installment) found with different values.
- * Exact copies add nothing, because rows are compared by their whole content.
+ * Receivable numbers found with different values, including another
+ * installment. Duplicates add nothing, because rows are compared by their
+ * converted values; reversals are left out, so a reversal never makes the
+ * receivable it reverses a conflict.
  */
-function conflictingKeys(rows: readonly ReceivableRow[]): ReadonlySet<string> {
+function conflictingNumbers(rows: readonly ReadRow[]): ReadonlySet<string> {
   const contents = new Map<string, Set<string>>();
-  for (const { cells } of rows) {
-    const key = receivableKey(cells);
-    const seen = contents.get(key) ?? new Set<string>();
-    seen.add(rowKey(cells));
-    contents.set(key, seen);
+  for (const { read, contentKey, numberKey } of rows) {
+    if (read === undefined) continue;
+    const seen = contents.get(numberKey) ?? new Set<string>();
+    seen.add(contentKey);
+    contents.set(numberKey, seen);
   }
   return new Set(
     [...contents].filter(([, seen]) => seen.size > 1).map(([key]) => key),
@@ -201,17 +245,15 @@ function resolveCustomer(
 
 /** Rules in the order of design D5: the first one that applies decides the row. */
 function planRow(
-  row: ReceivableRow,
+  { row, read, numberKey }: ReadRow,
   context: ReceivablesContext,
   conflicts: ReadonlySet<string>,
 ): { receivable: LegacyReceivable; correction?: LoadIssue } | LoadIssue {
   const { rowNumber, rawLine, cells } = row;
 
-  if (parseReceivableStatus(cells.status)?.kind === "reversed") {
+  if (read === undefined) {
     return discarded(rowNumber, "reversed_receivable", cells.status.trim());
   }
-
-  const read = readValues(cells);
   if ("unreadable" in read) {
     const column = read.unreadable;
     return pending(
@@ -223,11 +265,11 @@ function planRow(
   const { values } = read;
   const number = String(values.number);
 
-  if (conflicts.has(receivableKey(cells))) {
-    return pending(rowNumber, "conflicting_duplicate", number);
-  }
   if (context.erpReceivableNumbers.has(values.number)) {
     return discarded(rowNumber, "erp_wins", number);
+  }
+  if (conflicts.has(numberKey)) {
+    return pending(rowNumber, "conflicting_duplicate", number);
   }
   if (values.issuedAt >= ERP_ONLY_FROM) {
     return pending(rowNumber, "october_not_in_erp", number);
@@ -261,18 +303,18 @@ export function planReceivables(
 ): ReceivablesPlan {
   const receivables: LegacyReceivable[] = [];
   const issues: LoadIssue[] = [];
-  const conflicts = conflictingKeys(rows);
+  const readRows = rows.map(readRow);
+  const conflicts = conflictingNumbers(readRows);
   const seenRows = new Set<string>();
 
-  for (const row of rows) {
-    const key = rowKey(row.cells);
-    if (seenRows.has(key)) {
-      issues.push(discarded(row.rowNumber, "exact_duplicate"));
+  for (const readRow of readRows) {
+    if (seenRows.has(readRow.contentKey)) {
+      issues.push(discarded(readRow.row.rowNumber, "exact_duplicate"));
       continue;
     }
-    seenRows.add(key);
+    seenRows.add(readRow.contentKey);
 
-    const outcome = planRow(row, context, conflicts);
+    const outcome = planRow(readRow, context, conflicts);
     if ("receivable" in outcome) {
       if (outcome.correction) issues.push(outcome.correction);
       receivables.push(outcome.receivable);

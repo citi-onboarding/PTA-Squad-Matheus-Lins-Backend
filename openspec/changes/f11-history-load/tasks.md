@@ -43,7 +43,7 @@
 - [x] 6.2 Write ADR 0010 (history-load module, `exceljs` and `csv-parse`, load tables) and update the ADR index
 - [x] 6.3 Write `docs/changes/f11-history-load.md` from the template, with the warning not to run the load on a shared database before the manager decides on unpaid legacy receivables, and update the index
 - [x] 6.4 Review the change with `citi-review-change` and against the task text and acceptance criteria (six findings and two observations, fixed in section 7)
-- [ ] 6.5 Prepare the pull request with `citi-prepare-pr`
+- [x] 6.5 Prepare the pull request with `citi-prepare-pr`
 
 ## 7. Review fixes (2026-12-02)
 
@@ -62,3 +62,11 @@
 - [x] 8.1 Red: developer writes tests for `runHistoryLoad` (lines and exit code for each outcome; an unexpected error whose message carries row content prints only `history load failed`), so the "Unexpected error" scenario has an automated test
 - [x] 8.2 Green: implement `runHistoryLoad` and make `scripts/load-history.ts` only print its result
 - [x] 8.3 Refactor if needed (none was); run `pnpm vitest run src/modules/history-load`, `pnpm format:check`, and `pnpm verify`; update `docs/changes/f11-history-load.md`
+
+## 9. Pull request review fixes (2026-12-02)
+
+- [x] 9.1 SDD: duplicates compared by converted values; the receivable number alone is the conflict key (ADR 0002); `Estornado` rows out of the conflict groups; "ERP wins" before the conflict check; record the manager's credit decision (2026-12-02); run `pnpm exec openspec validate f11-history-load --strict`
+- [x] 9.2 Red: planner tests for a duplicate written in other formats, the same number with another installment, a reversal of a receivable in the file, and an ERP number repeated with different values; run them and confirm they fail on assertions
+- [x] 9.3 Green: implement the comparison by converted values and the new conflict key and rule order
+- [x] 9.4 Refactor without changing behavior; rerun the gates and update `docs/changes/f11-history-load.md`
+- [ ] 9.5 Rerun `pnpm load:history` twice on the real files (disposable database) and update the counts in the change summary and the pull request
