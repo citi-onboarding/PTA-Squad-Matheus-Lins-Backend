@@ -69,4 +69,4 @@
 - [x] 9.2 Red: planner tests for a duplicate written in other formats, the same number with another installment, a reversal of a receivable in the file, and an ERP number repeated with different values; run them and confirm they fail on assertions
 - [x] 9.3 Green: implement the comparison by converted values and the new conflict key and rule order
 - [x] 9.4 Refactor without changing behavior; rerun the gates and update `docs/changes/f11-history-load.md`
-- [ ] 9.5 Rerun `pnpm load:history` twice on the real files (disposable database) and update the counts in the change summary and the pull request
+- [x] 9.5 Rerun `pnpm load:history` twice on the real files (disposable database) and update the counts in the change summary and the pull request
