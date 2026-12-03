@@ -200,6 +200,8 @@ function readRequest(payload: string): ErpCreateOrderBody {
 
 /** Convert a known business reason to fixed display text without echoing ERP data. */
 function refusalDetail(detail: string | undefined): string {
+  if (detail?.trim().toLowerCase() === "parâmetros inválidos")
+    return "O ERP recusou os dados do pedido. Revise o cliente e os itens. Como orientação, o ERP aceita de 1 a 50 itens e quantidades inteiras de 1 a 9999 por item.";
   if (detail && /produto.*(?:indispon|inativ|não encontr)/i.test(detail))
     return "Produto indisponível para este pedido.";
   if (detail && /cliente.*(?:inativ|bloque|não encontr)/i.test(detail))

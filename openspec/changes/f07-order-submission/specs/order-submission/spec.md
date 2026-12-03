@@ -213,6 +213,12 @@ MUST report the reason in Portuguese, restore `DRAFT` when it can do so without 
 and then clear the old submission key and body. A later submission MUST start with a fresh key
 (RN-07, RN-12).
 
+#### Scenario: ERP reports invalid parameters
+
+- **WHEN** the ERP definitively refuses submission with its documented invalid-parameters reason
+- **THEN** the portal explains the relevant item and quantity constraints in Portuguese
+- **AND** the response uses safe display text without copying upstream diagnostics
+
 #### Scenario: AC14 Definitive 422
 
 - **WHEN** the ERP definitively refuses creation with 422

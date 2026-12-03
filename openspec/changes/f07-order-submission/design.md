@@ -126,15 +126,15 @@ as definitive returns a Portuguese Problem Details message. Only allow safe
 user-facing domain details and use a Portuguese fallback for generic invalid
 data. Do not pass raw ERP responses to the HTTP boundary or logs.
 
-| ERP result                                         | Portal handling                                                                                             |
-| -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| Verified acceptance                                | Save the receipt and move to `SENT_TO_ERP`.                                                                 |
-| 429 or 503                                         | Retry as allowed by delay, budget, and verified replay rules.                                               |
-| Timeout, network failure, 5xx, or unusable receipt | Acceptance is unknown. Keep key and body and replay only when safe.                                         |
-| Exhausted transient attempts                       | Return 502 `SUBMIT_ERROR` and keep the durable submission identity.                                         |
-| 400, 401, or 409 during creation                   | Avoid immediate retry and preserve the identity for diagnosis. ERP 409 raises a key/body consistency issue. |
-| 422 with definitive non-acceptance                 | Report a Portuguese refusal and clear key and body in the same transaction that returns to DRAFT.           |
-| 422 after a possibly accepted attempt              | Keep the order unresolved unless the ERP contract proves the earlier attempt created nothing.               |
+| ERP result                                         | Portal handling                                                                                                                |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Verified acceptance                                | Save the receipt and move to `SENT_TO_ERP`.                                                                                    |
+| 429 or 503                                         | Retry with the original key and bytes within the delay and attempt budget. A configured window also limits dispatch.           |
+| Timeout, network failure, 5xx, or unusable receipt | Acceptance is unknown. Preserve key and body. The approved identical replay follows the retry policy and any configured limit. |
+| Exhausted transient attempts                       | Return 502 `SUBMIT_ERROR` and keep the durable submission identity.                                                            |
+| 400, 401, or 409 during creation                   | Avoid immediate retry and preserve the identity for diagnosis. ERP 409 raises a key/body consistency issue.                    |
+| 422 with definitive non-acceptance                 | Report a Portuguese refusal and clear key and body in the same transaction that returns to DRAFT.                              |
+| 422 after a possibly accepted attempt              | Keep the order unresolved unless the ERP contract proves the earlier attempt created nothing.                                  |
 
 On the first attempt, a definitive 422 requires an authoritative guarantee of
 no side effect. On a later attempt, the status code alone cannot resolve the

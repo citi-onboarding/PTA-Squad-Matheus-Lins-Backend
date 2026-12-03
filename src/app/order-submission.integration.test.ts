@@ -915,6 +915,38 @@ describe("F07 / RN-07 ambiguous submission outcomes", () => {
     }
   });
 
+  it.each([
+    [
+      "Parâmetros inválidos",
+      "O ERP recusou os dados do pedido. Revise o cliente e os itens. Como orientação, o ERP aceita de 1 a 50 itens e quantidades inteiras de 1 a 9999 por item.",
+    ],
+    [
+      "Produto indisponível. Diagnóstico interno: token=private-value",
+      "Produto indisponível para este pedido.",
+    ],
+    [
+      "Diagnóstico interno: token=private-value",
+      "O ERP recusou o pedido. Revise o cliente, os produtos e as quantidades.",
+    ],
+  ])(
+    "returns a safe, actionable detail for definitive ERP refusal %s",
+    async (detail, expected) => {
+      const order = await draft();
+      erp.onCreate = () => erpProblem(422, detail);
+
+      const response = await submit(order.id);
+      expectProblem(response, 422, "ERP_REFUSED");
+      expect(response.body.detail).toBe(expected);
+      expect(erp.creates).toHaveLength(1);
+      expect(erp.orders.size).toBe(0);
+      expect(await stored(order.id)).toMatchObject({
+        status: "DRAFT",
+        submissionKey: null,
+        submissionPayload: null,
+      });
+    },
+  );
+
   it("AC14 and AC15 clear the key after an initial definitive 422 and generate a new key after editing", async () => {
     const order = await draft();
     erp.onCreate = () => erpProblem(422, REFUSAL);
