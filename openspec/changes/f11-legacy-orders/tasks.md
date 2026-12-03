@@ -80,16 +80,16 @@
 
 ## 6. Credit from ERP receivables only
 
-- [ ] 6.1 Red: developer writes integration and HTTP tests with receivables of both sources:
+- [x] 6.1 Red: developer writes integration and HTTP tests with receivables of both sources:
   - `GET /customers/:code`: limit R$ 50,000.00, ERP open R$ 10,000.00, spreadsheet open R$ 20,000.00 → open R$ 10,000.00 and available R$ 40,000.00;
   - an overdue spreadsheet receivable stays out of the overdue list and amount;
   - `GET /customers`: available limit of the list;
   - `GET /orders/:id`: same available limit and excess as the customer record;
   - credit check: allowed when it fits only without spreadsheet receivables, `CREDIT_LIMIT_EXCEEDED` above the ERP-only limit.
-- [ ] 6.2 Run the narrowest commands and confirm the new tests fail for the expected reason
-- [ ] 6.3 Green: add `creditReceivableFilter` to `src/shared/customer-credit.ts` and use it in the customers, orders, and erp-sync repositories; correct the "legacy included" comments
-- [ ] 6.4 Refactor without changing behavior; run `pnpm test` and `pnpm test:integration`
-- [ ] 6.5 Confirm `openapi.json` is unchanged (`pnpm verify` contract check)
+- [x] 6.2 Run the narrowest commands and confirm the new tests fail for the expected reason
+- [x] 6.3 Green: add `creditReceivableFilter` to `src/shared/customer-credit.ts` and use it in the customers, orders, and erp-sync repositories; correct the "legacy included" comments
+- [x] 6.4 Refactor without changing behavior; run `pnpm test` and `pnpm test:integration`
+- [x] 6.5 Confirm `openapi.json` is unchanged (`pnpm verify` contract check)
 
 ## 7. Consolidation
 

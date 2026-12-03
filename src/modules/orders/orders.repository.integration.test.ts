@@ -219,7 +219,7 @@ describe("F05 / US-005 order draft repository", () => {
     ]);
   });
 
-  it("reads the customer and only its OPEN and OVERDUE receivables", async () => {
+  it("reads the customer and only its OPEN and OVERDUE ERP receivables", async () => {
     await customer("D-READ");
     await db().receivable.createMany({
       data: [

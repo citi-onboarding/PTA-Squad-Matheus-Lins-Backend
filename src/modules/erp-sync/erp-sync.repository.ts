@@ -1,3 +1,4 @@
+import { creditReceivableFilter } from "../../shared/customer-credit.js";
 import type { CreditReceivable } from "../../shared/customer-credit.js";
 import type { Database } from "../../shared/database/create-database.js";
 import type { Prisma } from "../../shared/database/generated/client.js";
@@ -12,7 +13,7 @@ import type {
 export interface StoredCustomerCredit {
   status: CustomerStatus;
   creditLimitCents: number;
-  /** Every OPEN or OVERDUE receivable of the customer, ERP and legacy alike. */
+  /** Every OPEN or OVERDUE ERP receivable of the customer; spreadsheet ones never count. */
   unpaidReceivables: CreditReceivable[];
 }
 
@@ -197,7 +198,7 @@ export class PrismaErpSyncRepository implements ErpSyncRepository {
       const unpaidReceivables = await tx.receivable.findMany({
         where: {
           customerCode: customer.code,
-          status: { in: ["OPEN", "OVERDUE"] },
+          ...creditReceivableFilter,
         },
         select: {
           number: true,

@@ -44,6 +44,58 @@ function search(term?: string, actor?: string) {
 
 const detail = (code: string) => `/customers/${encodeURIComponent(code)}`;
 
+/** Customers with receivables of both sources (F11, US-011, RN-01, RN-09). */
+const mixedSources = {
+  open: {
+    ...customers.own,
+    code: "CLI-F11-MIX",
+    legalName: "Fonte Mista Comercial",
+    cnpj: "44567890000145",
+    creditLimitCents: 5_000_000,
+  },
+  overdue: {
+    ...customers.own,
+    code: "CLI-F11-OVERDUE",
+    legalName: "Fonte Vencida Comercial",
+    cnpj: "55678901000156",
+    creditLimitCents: 1_000_000,
+  },
+} as const;
+
+const mixedSourceReceivables = [
+  {
+    ...receivables.open,
+    number: 9101,
+    customerCode: mixedSources.open.code,
+    amountCents: 1_000_000,
+    source: "ERP" as const,
+  },
+  {
+    ...receivables.open,
+    number: 9102,
+    customerCode: mixedSources.open.code,
+    amountCents: 2_000_000,
+    source: "SPREADSHEET" as const,
+  },
+  {
+    ...receivables.overdue,
+    number: 9111,
+    customerCode: mixedSources.overdue.code,
+    amountCents: 250_000,
+    source: "ERP" as const,
+  },
+  {
+    ...receivables.overdue,
+    number: 9112,
+    customerCode: mixedSources.overdue.code,
+    amountCents: 600_000,
+    dueAt: new Date("2026-09-01T03:00:00.000Z"),
+    source: "SPREADSHEET" as const,
+  },
+];
+
+let sellerUserId = 0;
+
 beforeAll(async () => {
   postgres = await startPostgres(
     "f04_customers_test",
@@ -53,7 +105,10 @@ beforeAll(async () => {
   database = connect(postgres.url);
   database.$on("query", ({ query }) => queries.push(query));
 
-  const fixtures = Object.values(customers);
+  const fixtures = [
+    ...Object.values(customers),
+    ...Object.values(mixedSources),
+  ];
   const samples = Array.from(
     { length: sampleCustomerCount - fixtures.length },
     (_, index) => ({
@@ -68,6 +123,7 @@ beforeAll(async () => {
   await database.receivable.createMany({
     data: [
       ...Object.values(receivables),
+      ...mixedSourceReceivables,
       ...samples.flatMap(({ code }, index) =>
         Array.from({ length: titlesPerSampleCustomer }, (_, title) => ({
           ...receivables.open,
@@ -95,6 +151,7 @@ beforeAll(async () => {
         sellerCode: actor === "seller" ? "V01" : null,
       },
     });
+    if (actor === "seller") sellerUserId = user.id;
     await database.session.create({
       data: {
         userId: user.id,
@@ -236,9 +293,12 @@ describe("F04 / US-004 / RN-01 / RN-08 / RN-13 against PostgreSQL", () => {
       database: "PostgreSQL",
       customers: sampleCustomerCount,
       receivables:
-        (sampleCustomerCount - Object.keys(customers).length) *
+        (sampleCustomerCount -
+          Object.keys(customers).length -
+          Object.keys(mixedSources).length) *
           titlesPerSampleCustomer +
-        Object.keys(receivables).length,
+        Object.keys(receivables).length +
+        mixedSourceReceivables.length,
       roles,
       terms,
       warmup: mix.length,
@@ -249,4 +309,75 @@ describe("F04 / US-004 / RN-01 / RN-08 / RN-13 against PostgreSQL", () => {
     });
     expect(p95).toBeLessThan(2_000);
   }, 120_000);
+});
+
+describe("F11 / US-011 / RN-01 / RN-09 credit counts only ERP receivables", () => {
+  it("leaves an open spreadsheet receivable out of the customer record", async () => {
+    const response = await get(detail(mixedSources.open.code)).expect(200);
+
+    expect(response.body).toMatchObject({
+      creditLimitCents: 5_000_000,
+      openAmountCents: 1_000_000,
+      overdueAmountCents: 0,
+      availableLimitCents: 4_000_000,
+      overdueReceivables: [],
+    });
+  });
+
+  it("leaves an overdue spreadsheet receivable out of the overdue list and amount", async () => {
+    const response = await get(detail(mixedSources.overdue.code)).expect(200);
+
+    expect(response.body).toMatchObject({
+      creditLimitCents: 1_000_000,
+      openAmountCents: 0,
+      overdueAmountCents: 250_000,
+      availableLimitCents: 750_000,
+    });
+    expect(
+      response.body.overdueReceivables.map(
+        (receivable: { number: number }) => receivable.number,
+      ),
+    ).toEqual([9111]);
+  });
+
+  it("lists the same available limits as the customer records", async () => {
+    const response = await search("cli-f11").expect(200);
+
+    expect(
+      Object.fromEntries(
+        response.body.items.map(
+          (item: { code: string; availableLimitCents: number }) => [
+            item.code,
+            item.availableLimitCents,
+          ],
+        ),
+      ),
+    ).toEqual({
+      [mixedSources.open.code]: 4_000_000,
+      [mixedSources.overdue.code]: 750_000,
+    });
+  });
+
+  it("shows on the order the same available limit as the customer record and the excess from it", async () => {
+    const order = await database.order.create({
+      data: {
+        customerCode: mixedSources.open.code,
+        sellerUserId,
+        totalCents: 4_500_000,
+        status: "DRAFT",
+      },
+    });
+
+    const response = await get(`/orders/${String(order.id)}`).expect(200);
+    const record = await get(detail(mixedSources.open.code)).expect(200);
+
+    expect(response.body).toMatchObject({
+      totalCents: 4_500_000,
+      availableLimitCents: 4_000_000,
+      excessCents: 500_000,
+    });
+    expect(response.body.availableLimitCents).toBe(
+      record.body.availableLimitCents,
+    );
+  });
 });
