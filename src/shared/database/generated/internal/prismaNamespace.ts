@@ -405,6 +405,7 @@ export const ModelName = {
   SyncRun: 'SyncRun',
   HistoryLoadIssue: 'HistoryLoadIssue',
   LegacyCustomerMapping: 'LegacyCustomerMapping',
+  LegacyOrderLine: 'LegacyOrderLine',
   Order: 'Order',
   OrderItem: 'OrderItem',
   OrderStatusHistory: 'OrderStatusHistory'
@@ -423,7 +424,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "session" | "customer" | "product" | "receivable" | "syncRun" | "historyLoadIssue" | "legacyCustomerMapping" | "order" | "orderItem" | "orderStatusHistory"
+    modelProps: "user" | "session" | "customer" | "product" | "receivable" | "syncRun" | "historyLoadIssue" | "legacyCustomerMapping" | "legacyOrderLine" | "order" | "orderItem" | "orderStatusHistory"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1019,6 +1020,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    LegacyOrderLine: {
+      payload: Prisma.$LegacyOrderLinePayload<ExtArgs>
+      fields: Prisma.LegacyOrderLineFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.LegacyOrderLineFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LegacyOrderLinePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.LegacyOrderLineFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LegacyOrderLinePayload>
+        }
+        findFirst: {
+          args: Prisma.LegacyOrderLineFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LegacyOrderLinePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.LegacyOrderLineFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LegacyOrderLinePayload>
+        }
+        findMany: {
+          args: Prisma.LegacyOrderLineFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LegacyOrderLinePayload>[]
+        }
+        create: {
+          args: Prisma.LegacyOrderLineCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LegacyOrderLinePayload>
+        }
+        createMany: {
+          args: Prisma.LegacyOrderLineCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.LegacyOrderLineCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LegacyOrderLinePayload>[]
+        }
+        delete: {
+          args: Prisma.LegacyOrderLineDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LegacyOrderLinePayload>
+        }
+        update: {
+          args: Prisma.LegacyOrderLineUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LegacyOrderLinePayload>
+        }
+        deleteMany: {
+          args: Prisma.LegacyOrderLineDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.LegacyOrderLineUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.LegacyOrderLineUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LegacyOrderLinePayload>[]
+        }
+        upsert: {
+          args: Prisma.LegacyOrderLineUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LegacyOrderLinePayload>
+        }
+        aggregate: {
+          args: Prisma.LegacyOrderLineAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateLegacyOrderLine>
+        }
+        groupBy: {
+          args: Prisma.LegacyOrderLineGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LegacyOrderLineGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.LegacyOrderLineCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LegacyOrderLineCountAggregateOutputType> | number
+        }
+      }
+    }
     Order: {
       payload: Prisma.$OrderPayload<ExtArgs>
       fields: Prisma.OrderFieldRefs
@@ -1406,6 +1481,26 @@ export const LegacyCustomerMappingScalarFieldEnum = {
 export type LegacyCustomerMappingScalarFieldEnum = (typeof LegacyCustomerMappingScalarFieldEnum)[keyof typeof LegacyCustomerMappingScalarFieldEnum]
 
 
+export const LegacyOrderLineScalarFieldEnum = {
+  id: 'id',
+  orderNumber: 'orderNumber',
+  rowNumber: 'rowNumber',
+  orderedAt: 'orderedAt',
+  customerCode: 'customerCode',
+  sellerCode: 'sellerCode',
+  legacySellerName: 'legacySellerName',
+  productCode: 'productCode',
+  quantity: 'quantity',
+  unitPriceCents: 'unitPriceCents',
+  totalCents: 'totalCents',
+  status: 'status',
+  rowText: 'rowText',
+  updatedAt: 'updatedAt'
+} as const
+
+export type LegacyOrderLineScalarFieldEnum = (typeof LegacyOrderLineScalarFieldEnum)[keyof typeof LegacyOrderLineScalarFieldEnum]
+
+
 export const OrderScalarFieldEnum = {
   id: 'id',
   customerCode: 'customerCode',
@@ -1653,6 +1748,20 @@ export type ListEnumCustomerMatchMethodFieldRefInput<$PrismaModel> = FieldRefInp
 
 
 /**
+ * Reference to a field of type 'LegacyOrderStatus'
+ */
+export type EnumLegacyOrderStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'LegacyOrderStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'LegacyOrderStatus[]'
+ */
+export type ListEnumLegacyOrderStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'LegacyOrderStatus[]'>
+    
+
+
+/**
  * Reference to a field of type 'OrderStatus'
  */
 export type EnumOrderStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'OrderStatus'>
@@ -1852,6 +1961,7 @@ export type GlobalOmitConfig = {
   syncRun?: Prisma.SyncRunOmit
   historyLoadIssue?: Prisma.HistoryLoadIssueOmit
   legacyCustomerMapping?: Prisma.LegacyCustomerMappingOmit
+  legacyOrderLine?: Prisma.LegacyOrderLineOmit
   order?: Prisma.OrderOmit
   orderItem?: Prisma.OrderItemOmit
   orderStatusHistory?: Prisma.OrderStatusHistoryOmit

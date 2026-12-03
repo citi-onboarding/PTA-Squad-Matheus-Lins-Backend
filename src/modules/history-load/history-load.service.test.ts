@@ -4,7 +4,14 @@ import type {
   CustomerRegisterPlan,
   RegisterRow,
 } from "./history-load.customers.js";
-import type { OrderRow } from "./history-load.orders-index.js";
+import { ORDER_COLUMNS } from "./history-load.orders.js";
+import type {
+  ErpOrderCustomerRef,
+  ErpProductRef,
+  OrderColumn,
+  OrderLineRow,
+  OrdersPlan,
+} from "./history-load.orders.js";
 import { HistoryFileError } from "./history-load.readers.js";
 import type {
   ReceivableRow,
@@ -19,11 +26,10 @@ import type {
 } from "./history-load.repository.js";
 import { HistoryLoadService } from "./history-load.service.js";
 import type { HistoryLoadLogger, LegacyFiles } from "./history-load.service.js";
-import type { ErpCustomerRef } from "./history-load.types.js";
 
 const LEGAL_NAME = "Empresa Alfa Ltda";
 const RAW_LINE =
-  "894007;C0021;40480;1/3;2358,78;02/01/2025;01/02/2025;30/01/2025;pago";
+  "894007;;40480;1/3;250,00;02/01/2025;01/02/2025;30/01/2025;pago";
 
 const registerRows: RegisterRow[] = [
   {
@@ -35,8 +41,37 @@ const registerRows: RegisterRow[] = [
   },
 ];
 
-const orderRows: OrderRow[] = [
-  { rowNumber: 5, orderNumber: "40480", customer: "C0021" },
+function orderRow(
+  rowNumber: number,
+  orderNumber: string,
+  quantity: string,
+): OrderLineRow {
+  const cells: Record<OrderColumn, string> = {
+    "Nº Pedido": orderNumber,
+    Data: "2025-01-02",
+    Cliente: "C0021",
+    Vendedor: "Paty",
+    Produto: "P00051",
+    Descrição: "Luminaria LED 18W",
+    Qtd: quantity,
+    Un: "UN",
+    "Preço Unit.": "10.00",
+    Total: "",
+    Status: "Faturado",
+  };
+  return {
+    rowNumber,
+    rawLine: ORDER_COLUMNS.map((column) => cells[column]).join(";"),
+    cells,
+  };
+}
+
+// Order 40480 was typed with 2500 units; its receivable (R$ 250,00) confirms 25.
+const orderRows: OrderLineRow[] = [
+  orderRow(5, "40480", "2500"),
+  orderRow(6, "40900", "20"),
+  orderRow(7, "40901", "25"),
+  orderRow(8, "40902", "30"),
 ];
 
 const receivableRows: ReceivableRow[] = [
@@ -48,7 +83,7 @@ const receivableRows: ReceivableRow[] = [
       id_cliente: "",
       num_pedido: "40480",
       parcela: "1/3",
-      valor: "2358,78",
+      valor: "250,00",
       data_emissao: "02/01/2025",
       data_vencimento: "01/02/2025",
       data_pagamento: "30/01/2025",
@@ -83,6 +118,7 @@ class FakeRepository implements HistoryLoadRepository {
   readonly failures: { entity: HistoryLoadEntity; error: string }[] = [];
   customerPlan: CustomerRegisterPlan | undefined;
   receivablesPlan: ReceivablesPlan | undefined;
+  ordersPlan: OrdersPlan | undefined;
   readonly runs: RunTimes[] = [];
   syncRunning = false;
 
@@ -101,8 +137,16 @@ class FakeRepository implements HistoryLoadRepository {
     return Promise.resolve(this.syncRunning);
   }
 
-  listErpCustomers(): Promise<ErpCustomerRef[]> {
-    return Promise.resolve([{ code: "C0021", legalName: LEGAL_NAME }]);
+  listErpCustomers(): Promise<ErpOrderCustomerRef[]> {
+    return Promise.resolve([
+      { code: "C0021", legalName: LEGAL_NAME, sellerCode: "V01" },
+    ]);
+  }
+
+  listErpProducts(): Promise<ErpProductRef[]> {
+    return Promise.resolve([
+      { code: "P00051", description: "Luminaria LED 18W", unit: "UN" },
+    ]);
   }
 
   listErpReceivableNumbers(): Promise<ReadonlySet<number>> {
@@ -119,6 +163,13 @@ class FakeRepository implements HistoryLoadRepository {
   saveReceivables(plan: ReceivablesPlan, run: RunTimes) {
     this.writes.push("receivables");
     this.receivablesPlan = plan;
+    this.runs.push(run);
+    return Promise.resolve();
+  }
+
+  saveOrderLines(plan: OrdersPlan, run: RunTimes) {
+    this.writes.push("orders");
+    this.ordersPlan = plan;
     this.runs.push(run);
     return Promise.resolve();
   }
@@ -190,7 +241,7 @@ describe("F11 / US-011 history load", () => {
     ]);
   });
 
-  it("loads the register, then the receivables, and returns the counts of each file", async () => {
+  it("loads the register, then the receivables, then the orders, and returns the counts of each file", async () => {
     const repository = new FakeRepository();
 
     const outcome = await service(new FakeFiles(), repository).service.run();
@@ -206,15 +257,29 @@ describe("F11 / US-011 history load", () => {
           entity: "legacy-receivables",
           counts: { read: 1, loaded: 1, discarded: 0, pending: 0 },
         },
+        {
+          entity: "legacy-orders",
+          counts: { read: 4, loaded: 4, discarded: 0, pending: 0 },
+          salesTotalCents: 100_000,
+        },
       ],
     });
-    expect(repository.writes).toEqual(["customers", "receivables"]);
+    expect(repository.writes).toEqual(["customers", "receivables", "orders"]);
     expect(repository.customerPlan?.mappings).toMatchObject([
       { rowNumber: 4, customerCode: "C0021" },
     ]);
     expect(repository.receivablesPlan?.receivables).toMatchObject([
       { number: 894007, customerCode: "C0021", legacyOrderNumber: 40480 },
     ]);
+    expect(repository.ordersPlan?.lines[0]).toMatchObject({
+      rowNumber: 5,
+      orderNumber: 40480,
+      customerCode: "C0021",
+      sellerCode: "V01",
+      productCode: "P00051",
+      quantity: 25,
+    });
+    expect(repository.runs).toHaveLength(3);
     for (const { startedAt, finishedAt } of repository.runs) {
       expect(startedAt.getTime()).toBeLessThan(finishedAt.getTime());
     }
@@ -222,7 +287,7 @@ describe("F11 / US-011 history load", () => {
 
   it.each([
     ["Clientes - Comercial.xlsx", "legacy-customers"],
-    ["Pedidos 2025-2026 - Comercial.xlsx", "legacy-receivables"],
+    ["Pedidos 2025-2026 - Comercial.xlsx", "legacy-orders"],
     ["titulos.csv", "legacy-receivables"],
   ] as const)(
     "stops before any write when %s is missing and records a FAILURE run for %s",
@@ -271,11 +336,25 @@ describe("F11 / US-011 history load", () => {
       expect.arrayContaining([
         expect.objectContaining({ entity: "legacy-customers", loaded: 1 }),
         expect.objectContaining({ entity: "legacy-receivables", loaded: 1 }),
+        expect.objectContaining({ entity: "legacy-orders", loaded: 4 }),
       ]),
     );
     const logged = JSON.stringify(logger.lines);
     expect(logged).not.toContain(LEGAL_NAME);
     expect(logged).not.toContain(RAW_LINE);
+    expect(logged).not.toContain(orderRows[0]?.rawLine);
+  });
+
+  it("rethrows an orders write error without recording a failure", async () => {
+    const repository = new FakeRepository();
+    repository.saveOrderLines = () =>
+      Promise.reject(new Error("database is down"));
+
+    await expect(
+      service(new FakeFiles(), repository).service.run(),
+    ).rejects.toThrow("database is down");
+    expect(repository.writes).toEqual(["customers", "receivables"]);
+    expect(repository.failures).toEqual([]);
   });
 
   it("rethrows an error that is not a file error, without recording a failure", async () => {

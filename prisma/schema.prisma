@@ -100,21 +100,23 @@ model Customer {
   receivables      Receivable[]
   orders           Order[]
   legacyMappings   LegacyCustomerMapping[]
+  legacyOrderLines LegacyOrderLine[]
 
   @@index([sellerCode])
 }
 
 model Product {
-  id             Int         @id @default(autoincrement())
-  code           String      @unique
-  description    String
-  category       String
-  unit           String
-  listPriceCents Int
-  active         Boolean
-  erpUpdatedAt   DateTime
-  syncedAt       DateTime    @updatedAt
-  orderItems     OrderItem[]
+  id               Int               @id @default(autoincrement())
+  code             String            @unique
+  description      String
+  category         String
+  unit             String
+  listPriceCents   Int
+  active           Boolean
+  erpUpdatedAt     DateTime
+  syncedAt         DateTime          @updatedAt
+  orderItems       OrderItem[]
+  legacyOrderLines LegacyOrderLine[]
 }
 
 model Receivable {
@@ -160,6 +162,7 @@ model SyncRun {
 enum HistoryLoadFile {
   CUSTOMERS
   RECEIVABLES
+  ORDERS
 }
 
 enum IssueTreatment {
@@ -199,6 +202,40 @@ model LegacyCustomerMapping {
   updatedAt    DateTime            @updatedAt
 
   @@index([customerCode])
+}
+
+enum LegacyOrderStatus {
+  INVOICED
+  CANCELLED
+}
+
+/// One line of the legacy orders sheet (PRD 7.1), separate from portal orders (F11, US-011).
+model LegacyOrderLine {
+  id               Int               @id @default(autoincrement())
+  orderNumber      Int
+  /// Spreadsheet row of the line, as a person sees it.
+  rowNumber        Int
+  orderedAt        DateTime
+  customerCode     String
+  customer         Customer          @relation(fields: [customerCode], references: [code], onDelete: Restrict)
+  /// ERP seller of the customer at load time (RN-09).
+  sellerCode       String
+  /// Seller nickname of the spreadsheet translated to the ERP seller name; null when unknown.
+  legacySellerName String?
+  productCode      String
+  product          Product           @relation(fields: [productCode], references: [code], onDelete: Restrict)
+  quantity         Int
+  unitPriceCents   Int
+  /// Quantity × unit price; the spreadsheet `Total` column is empty.
+  totalCents       Int
+  status           LegacyOrderStatus
+  /// Cell texts of the original row, in column order (RN-16).
+  rowText          String
+  updatedAt        DateTime          @updatedAt
+
+  @@unique([orderNumber, productCode])
+  @@index([customerCode])
+  @@index([orderedAt])
 }
 
 model Order {

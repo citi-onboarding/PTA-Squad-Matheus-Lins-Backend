@@ -18,7 +18,15 @@ export type IssueReason =
   | "no_single_order_customer"
   | "customer_code_rewritten"
   | "customer_from_order"
-  | "unreadable_value";
+  | "unreadable_value"
+  | "unknown_status"
+  | "unreadable_quantity"
+  | "no_single_erp_product"
+  | "product_not_in_erp"
+  | "customer_by_name"
+  | "product_by_description"
+  | "quantity_corrected"
+  | "unknown_seller_nickname";
 
 export interface LoadIssue {
   /** Row number as a person sees it in the spreadsheet. */

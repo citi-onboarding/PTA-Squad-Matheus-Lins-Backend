@@ -29,6 +29,8 @@ All three filter by status OPEN and OVERDUE only, and all three feed `calculateC
 ### D1. Module additions
 
 - `history-load.readers.ts`: `readOrders` reads every column of the orders sheet (`Nº Pedido`, `Data`, `Cliente`, `Vendedor`, `Produto`, `Descrição`, `Qtd`, `Un`, `Preço Unit.`, `Total`, `Status`). Each cell is still read as text, and the rows are validated with Zod.
+  - In the real sheet, 14,877 of the 15,359 `Data` cells are workbook dates, which `exceljs` returns as UTC midnight. The reader writes a date cell as its ISO date (`2025-01-02`), because the full ISO instant ends in `Z`, which the date parser does not read. Order numbers, quantities, and prices are numeric cells and are written as their plain number text.
+  - The original row text of an order line is its cell texts in column order, separated by `;`, because a workbook row has no text line of its own.
 - The order index keeps using the same rows, so the sheet is read once.
 - `history-load.parsers.ts` gets new pure converters:
   - order date (adds `dd.mm.yyyy`);

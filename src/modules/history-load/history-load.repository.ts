@@ -2,18 +2,22 @@ import type { Database } from "../../shared/database/create-database.js";
 import type { Prisma } from "../../shared/database/generated/client.js";
 import type { HistoryLoadFile } from "../../shared/database/generated/enums.js";
 import type { CustomerRegisterPlan } from "./history-load.customers.js";
+import { legacyLineKey as lineKey } from "./history-load.orders.js";
+import type {
+  ErpOrderCustomerRef,
+  ErpProductRef,
+  LegacyOrderLine,
+  OrdersPlan,
+} from "./history-load.orders.js";
 import type {
   LegacyReceivable,
   ReceivablesPlan,
 } from "./history-load.receivables.js";
-import type {
-  ErpCustomerRef,
-  LoadCounts,
-  LoadIssue,
-} from "./history-load.types.js";
+import type { LoadCounts, LoadIssue } from "./history-load.types.js";
 
 /** `SyncRun.entity` of each history-load file. */
-export type HistoryLoadEntity = "legacy-customers" | "legacy-receivables";
+export type HistoryLoadEntity =
+  "legacy-customers" | "legacy-receivables" | "legacy-orders";
 
 /** ERP sync entities the load depends on. */
 export type ErpSyncEntity = "customers" | "receivables";
@@ -36,7 +40,10 @@ export interface HistoryLoadRepository {
   hasSuccessfulErpSync(entity: ErpSyncEntity): Promise<boolean>;
   /** Whether an ERP sync run is still RUNNING (the lock of ADR 0006). */
   hasRunningErpSync(): Promise<boolean>;
-  listErpCustomers(): Promise<ErpCustomerRef[]>;
+  /** ERP customers with the seller the ERP assigns to each. */
+  listErpCustomers(): Promise<ErpOrderCustomerRef[]>;
+  /** Every ERP product, inactive ones included (RN-04 applies to new orders only). */
+  listErpProducts(): Promise<ErpProductRef[]>;
   /** Numbers of the receivables stored with `source = ERP`. */
   listErpReceivableNumbers(): Promise<ReadonlySet<number>>;
   /** Mappings, the file's issues, and a SUCCESS run, in one transaction. */
@@ -46,6 +53,8 @@ export interface HistoryLoadRepository {
   ): Promise<void>;
   /** Spreadsheet receivables, the file's issues, and a SUCCESS run, in one transaction. */
   saveReceivables(plan: ReceivablesPlan, run: RunTimes): Promise<void>;
+  /** Legacy order lines, the file's issues, and a SUCCESS run, in one transaction. */
+  saveOrderLines(plan: OrdersPlan, run: RunTimes): Promise<void>;
   /** A FAILURE run of the file; nothing else is written. */
   recordFailure(
     entity: HistoryLoadEntity,
@@ -181,6 +190,21 @@ function changed(
   );
 }
 
+function lineChanged(stored: LegacyOrderLine, next: LegacyOrderLine): boolean {
+  return (
+    stored.rowNumber !== next.rowNumber ||
+    stored.orderedAt.getTime() !== next.orderedAt.getTime() ||
+    stored.customerCode !== next.customerCode ||
+    stored.sellerCode !== next.sellerCode ||
+    stored.legacySellerName !== next.legacySellerName ||
+    stored.quantity !== next.quantity ||
+    stored.unitPriceCents !== next.unitPriceCents ||
+    stored.totalCents !== next.totalCents ||
+    stored.status !== next.status ||
+    stored.rowText !== next.rowText
+  );
+}
+
 export class PrismaHistoryLoadRepository implements HistoryLoadRepository {
   constructor(private readonly database: Database) {}
 
@@ -198,9 +222,16 @@ export class PrismaHistoryLoadRepository implements HistoryLoadRepository {
     return running > 0;
   }
 
-  listErpCustomers(): Promise<ErpCustomerRef[]> {
+  listErpCustomers(): Promise<ErpOrderCustomerRef[]> {
     return this.database.customer.findMany({
-      select: { code: true, legalName: true },
+      select: { code: true, legalName: true, sellerCode: true },
+      orderBy: { code: "asc" },
+    });
+  }
+
+  listErpProducts(): Promise<ErpProductRef[]> {
+    return this.database.product.findMany({
+      select: { code: true, description: true, unit: true },
       orderBy: { code: "asc" },
     });
   }
@@ -275,6 +306,48 @@ export class PrismaHistoryLoadRepository implements HistoryLoadRepository {
       await replaceIssues(tx, "RECEIVABLES", plan.issues);
       await tx.syncRun.create({
         data: successfulRun("legacy-receivables", plan.counts, run),
+      });
+    }, TRANSACTION_OPTIONS);
+  }
+
+  /**
+   * Makes the stored legacy order lines equal the plan (design D5): inserts
+   * new lines, updates changed ones in place, and removes lines no longer
+   * planned. Nothing references these lines and they never feed credit.
+   */
+  async saveOrderLines(plan: OrdersPlan, run: RunTimes): Promise<void> {
+    await this.database.$transaction(async (tx) => {
+      const stored = await tx.legacyOrderLine.findMany();
+      const storedByKey = new Map(stored.map((line) => [lineKey(line), line]));
+      const planned = new Set(plan.lines.map(lineKey));
+
+      const staleIds = stored
+        .filter((line) => !planned.has(lineKey(line)))
+        .map(({ id }) => id);
+      for (const batch of batches(staleIds)) {
+        await tx.legacyOrderLine.deleteMany({ where: { id: { in: batch } } });
+      }
+
+      const fresh = plan.lines.filter(
+        (line) => !storedByKey.has(lineKey(line)),
+      );
+      for (const batch of batches(fresh)) {
+        await tx.legacyOrderLine.createMany({ data: batch });
+      }
+
+      for (const line of plan.lines) {
+        const current = storedByKey.get(lineKey(line));
+        if (current && lineChanged(current, line)) {
+          await tx.legacyOrderLine.update({
+            where: { id: current.id },
+            data: line,
+          });
+        }
+      }
+
+      await replaceIssues(tx, "ORDERS", plan.issues);
+      await tx.syncRun.create({
+        data: successfulRun("legacy-orders", plan.counts, run),
       });
     }, TRANSACTION_OPTIONS);
   }

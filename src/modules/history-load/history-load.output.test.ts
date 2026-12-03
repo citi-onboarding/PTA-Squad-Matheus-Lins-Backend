@@ -105,6 +105,29 @@ describe("F11 / US-011 history load command output", () => {
     ]);
   });
 
+  it("prints the sales total of the orders in reais, cancelled lines already left out (RN-13)", () => {
+    expect(
+      formatOutcome({
+        status: "completed",
+        results: [
+          {
+            entity: "legacy-orders",
+            counts: { read: 15359, loaded: 15328, discarded: 5, pending: 26 },
+            salesTotalCents: 123_456_789,
+          },
+          {
+            entity: "legacy-orders",
+            counts: { read: 1, loaded: 1, discarded: 0, pending: 0 },
+            salesTotalCents: 5,
+          },
+        ],
+      }),
+    ).toEqual([
+      "legacy-orders: read 15359, loaded 15328, discarded 5, pending 26, sales R$ 1.234.567,89",
+      "legacy-orders: read 1, loaded 1, discarded 0, pending 0, sales R$ 0,05",
+    ]);
+  });
+
   it("prints a rejected file with its run and message", () => {
     expect(
       formatOutcome({

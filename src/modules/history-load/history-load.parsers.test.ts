@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  legacySellerName,
   parseCustomerCode,
   parseInstallment,
   parseLegacyAmount,
   parseLegacyDate,
+  parseOrderQuantity,
+  parseOrderStatus,
   parseReceivableStatus,
 } from "./history-load.parsers.js";
 
@@ -118,5 +121,78 @@ describe("F11 / US-011 legacy value parsers", () => {
         expect(parseCustomerCode(text)).toBeUndefined();
       },
     );
+  });
+});
+
+describe("F11 / US-011 legacy order parsers", () => {
+  describe("order quantities", () => {
+    it.each([
+      ["3", 3],
+      [" 12 ", 12],
+      ["2,0", 2],
+      ["2,00", 2],
+      ["2500", 2500],
+    ])("reads %j as %i with no unit", (text, quantity) => {
+      expect(parseOrderQuantity(text)).toEqual({ quantity });
+    });
+
+    it.each([
+      ["19 un", 19, "un"],
+      ["19un", 19, "un"],
+      ["4 CX", 4, "CX"],
+    ])("reads %j as %i with the unit %s", (text, quantity, unit) => {
+      expect(parseOrderQuantity(text)).toEqual({ quantity, unit });
+    });
+
+    it.each(["2,5", "0", "-1", "", "abc", "1.000", "19 un 2"])(
+      "does not read %j",
+      (text) => {
+        expect(parseOrderQuantity(text)).toBeUndefined();
+      },
+    );
+  });
+
+  describe("order statuses", () => {
+    it.each(["Faturado", "faturado ", "FATURADO"])(
+      "reads %j as INVOICED",
+      (text) => {
+        expect(parseOrderStatus(text)).toBe("INVOICED");
+      },
+    );
+
+    it.each(["Cancelado", "cancelado ", "CANCELADO"])(
+      "reads %j as CANCELLED",
+      (text) => {
+        expect(parseOrderStatus(text)).toBe("CANCELLED");
+      },
+    );
+
+    it.each(["devolvido", "", "pago"])("does not read %j", (text) => {
+      expect(parseOrderStatus(text)).toBeUndefined();
+    });
+  });
+
+  describe("seller nicknames (first-read table)", () => {
+    it.each([
+      ["Patricia Lins", "Patrícia Lins"],
+      ["Patrícia", "Patrícia Lins"],
+      ["Paty", "Patrícia Lins"],
+      [" paty ", "Patrícia Lins"],
+      ["Juliana", "Juliana Freitas"],
+      ["Ju Freitas", "Juliana Freitas"],
+      ["Carla", "Carla Menezes"],
+      ["Carla M.", "Carla Menezes"],
+      ["Carlinha", "Carla Menezes"],
+      ["Rodrigo", "Rodrigo Albuquerque"],
+      ["Rodrigo A.", "Rodrigo Albuquerque"],
+      ["Marcos", "Marcos Viana"],
+      ["MARCOS V.", "Marcos Viana"],
+    ])("translates %j to %s", (nickname, name) => {
+      expect(legacySellerName(nickname)).toBe(name);
+    });
+
+    it.each(["Zé", "", "Patricia L."])("does not translate %j", (nickname) => {
+      expect(legacySellerName(nickname)).toBeUndefined();
+    });
   });
 });

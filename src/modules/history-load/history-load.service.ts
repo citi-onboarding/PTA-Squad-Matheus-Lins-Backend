@@ -1,10 +1,20 @@
 import { planCustomerRegister } from "./history-load.customers.js";
-import type { RegisterRow } from "./history-load.customers.js";
+import type {
+  CustomerRegisterPlan,
+  RegisterRow,
+} from "./history-load.customers.js";
 import { buildOrderIndex } from "./history-load.orders-index.js";
-import type { OrderRow } from "./history-load.orders-index.js";
+import { planOrders, receivableTotalsByOrder } from "./history-load.orders.js";
+import type {
+  ErpOrderCustomerRef,
+  OrderLineRow,
+} from "./history-load.orders.js";
 import { HistoryFileError } from "./history-load.readers.js";
 import { planReceivables } from "./history-load.receivables.js";
-import type { ReceivableRow } from "./history-load.receivables.js";
+import type {
+  ReceivableRow,
+  ReceivablesPlan,
+} from "./history-load.receivables.js";
 import { ErpChangedError } from "./history-load.repository.js";
 import type {
   ErpSyncEntity,
@@ -17,7 +27,7 @@ import type { LoadCounts } from "./history-load.types.js";
 /** The legacy files, read by the readers; each read may throw `HistoryFileError`. */
 export interface LegacyFiles {
   readCustomerRegister(): Promise<RegisterRow[]>;
-  readOrders(): Promise<OrderRow[]>;
+  readOrders(): Promise<OrderLineRow[]>;
   readReceivables(): Promise<ReceivableRow[]>;
 }
 
@@ -37,6 +47,8 @@ export interface HistoryLoadDependencies {
 export interface FileResult {
   entity: HistoryLoadEntity;
   counts: LoadCounts;
+  /** Only for the orders: sales of the INVOICED lines, in cents. */
+  salesTotalCents?: number;
 }
 
 export type HistoryLoadOutcome =
@@ -50,9 +62,28 @@ const ERP_SYNC_ENTITIES: readonly ErpSyncEntity[] = [
   "receivables",
 ];
 
+/** Legacy customer code → ERP customer code, from the register's mappings. */
+function customerMappingsOf(
+  register: CustomerRegisterPlan,
+): ReadonlyMap<string, string> {
+  return new Map(
+    register.mappings.flatMap(({ legacyCode, customerCode }) =>
+      legacyCode === null
+        ? []
+        : [[legacyCode.trim().toUpperCase(), customerCode] as const],
+    ),
+  );
+}
+
+/** The result of one loaded file and the plan that was written. */
+interface LoadedFile<Plan> {
+  result: FileResult;
+  plan: Plan;
+}
+
 interface LegacyRows {
   register: RegisterRow[];
-  orders: OrderRow[];
+  orders: OrderLineRow[];
   receivables: ReceivableRow[];
 }
 
@@ -80,7 +111,7 @@ async function readFor<T>(
   }
 }
 
-/** Loads the customer register, then the receivables (design D2). */
+/** Loads the customer register, then the receivables, then the orders (design D2, D1). */
 export class HistoryLoadService {
   constructor(private readonly dependencies: HistoryLoadDependencies) {}
 
@@ -109,7 +140,7 @@ export class HistoryLoadService {
     }
 
     const erpCustomers = await repository.listErpCustomers();
-    const customers = await this.loadFile(
+    const { result: customers, plan: register } = await this.loadFile(
       "legacy-customers",
       () => planCustomerRegister(rows.register, erpCustomers),
       (plan, run) => repository.saveCustomerRegister(plan, run),
@@ -117,13 +148,20 @@ export class HistoryLoadService {
 
     const erpReceivableNumbers = await repository.listErpReceivableNumbers();
     const receivablesStartedAt = clock();
-    let receivables: FileResult;
+    let receivables: LoadedFile<ReceivablesPlan>;
     try {
       receivables = await this.loadFile(
         "legacy-receivables",
         () =>
           planReceivables(rows.receivables, {
-            orderIndex: buildOrderIndex(rows.orders, erpCustomers),
+            orderIndex: buildOrderIndex(
+              rows.orders.map(({ rowNumber, cells }) => ({
+                rowNumber,
+                orderNumber: cells["Nº Pedido"],
+                customer: cells.Cliente,
+              })),
+              erpCustomers,
+            ),
             erpCustomerCodes: new Set(erpCustomers.map(({ code }) => code)),
             erpReceivableNumbers,
           }),
@@ -138,7 +176,43 @@ export class HistoryLoadService {
       );
     }
 
-    return { status: "completed", results: [customers, receivables] };
+    const orders = await this.loadOrders(
+      rows.orders,
+      erpCustomers,
+      register,
+      receivables.plan,
+    );
+
+    return {
+      status: "completed",
+      results: [customers, receivables.result, orders],
+    };
+  }
+
+  /**
+   * Plans the orders with the register's mappings and the receivables written
+   * in this run (design D1, D4), saves them, and adds the sales total.
+   */
+  private async loadOrders(
+    rows: readonly OrderLineRow[],
+    erpCustomers: readonly ErpOrderCustomerRef[],
+    register: CustomerRegisterPlan,
+    receivables: ReceivablesPlan,
+  ): Promise<FileResult> {
+    const { repository } = this.dependencies;
+    const erpProducts = await repository.listErpProducts();
+    const { result, plan } = await this.loadFile(
+      "legacy-orders",
+      () =>
+        planOrders(rows, {
+          erpCustomers,
+          customerMappings: customerMappingsOf(register),
+          erpProducts,
+          receivablesByOrder: receivableTotalsByOrder(receivables.receivables),
+        }),
+      (planned, run) => repository.saveOrderLines(planned, run),
+    );
+    return { ...result, salesTotalCents: plan.salesTotalCents };
   }
 
   /** Records a FAILURE run of the file, logs only its entity, and returns `failed`. */
@@ -164,7 +238,7 @@ export class HistoryLoadService {
       register: await readFor("legacy-customers", () =>
         files.readCustomerRegister(),
       ),
-      orders: await readFor("legacy-receivables", () => files.readOrders()),
+      orders: await readFor("legacy-orders", () => files.readOrders()),
       receivables: await readFor("legacy-receivables", () =>
         files.readReceivables(),
       ),
@@ -186,12 +260,12 @@ export class HistoryLoadService {
     entity: HistoryLoadEntity,
     plan: () => Plan,
     save: (plan: Plan, run: RunTimes) => Promise<void>,
-  ): Promise<FileResult> {
+  ): Promise<LoadedFile<Plan>> {
     const { clock, logger } = this.dependencies;
     const startedAt = clock();
     const planned = plan();
     await save(planned, { startedAt, finishedAt: clock() });
     logger.info({ entity, ...planned.counts }, "history load file finished");
-    return { entity, counts: planned.counts };
+    return { result: { entity, counts: planned.counts }, plan: planned };
   }
 }

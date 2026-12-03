@@ -6,13 +6,13 @@
 
 ## 2. Red A: orders load, pure rules
 
-- [ ] 2.1 Developer writes parser tests:
+- [x] 2.1 Developer writes parser tests:
   - order dates (ISO with and without time, `dd/mm/yyyy`, `dd.mm.yyyy`);
   - unit prices (`60.87`, integer);
   - quantities (`3`, `2,0`, `19 un`, `2,5`, `0`, `-1`, empty);
   - order statuses (letter case, trailing space, unknown);
   - seller nicknames (every spelling of the spec table, unknown).
-- [ ] 2.2 Developer writes tests for the orders planner, one per rule of design D3 and per spec scenario:
+- [x] 2.2 Developer writes tests for the orders planner, one per rule of design D3 and per spec scenario:
   - blank and total rows;
   - exact and conflicting duplicates;
   - unreadable values and `Int` range;
@@ -25,24 +25,24 @@
   - cancelled lines and the sales total;
   - original row text;
   - counts (read = loaded + discarded + pending).
-- [ ] 2.3 Developer writes tests for the suspicious-quantity check (design D4):
+- [x] 2.3 Developer writes tests for the suspicious-quantity check (design D4):
   - correction like line 2007 (2500 → 25, issue with typed value, stored value, and reason);
   - typed quantity confirmed;
   - no spreadsheet receivables (cancelled order, ERP receivable with the same order number);
   - tolerance of one cent per installment;
   - inexact division never tried.
-- [ ] 2.4 Add stubs with the final signatures and run the narrowest command; confirm the new tests fail on assertions
+- [x] 2.4 Add stubs with the final signatures and run the narrowest command; confirm the new tests fail on assertions
 
 ## 3. Red B: orders load, files and database
 
-- [ ] 3.1 Developer writes reader tests on a synthetic orders `.xlsx` with every column, header on row 4, numeric and date cells as text, and unexpected columns
-- [ ] 3.2 Developer writes service tests with in-memory fakes:
+- [x] 3.1 Developer writes reader tests on a synthetic orders `.xlsx` with every column, header on row 4, numeric and date cells as text, and unexpected columns
+- [x] 3.2 Developer writes service tests with in-memory fakes:
   - orders planned after the receivables, with the receivables plan's totals;
   - order-file errors recorded under `legacy-orders`;
   - one SUCCESS run per file;
   - output with the orders line and the sales total in reais, without row contents.
-- [ ] 3.3 Write the additive migration (`LegacyOrderLine`, `LegacyOrderStatus`, `HistoryLoadFile.ORDERS`), regenerate the Prisma client, and update the base data model column lists, so integration tests fail on assertions instead of missing tables
-- [ ] 3.4 Developer writes integration tests on Testcontainers Postgres:
+- [x] 3.3 Write the additive migration (`LegacyOrderLine`, `LegacyOrderStatus`, `HistoryLoadFile.ORDERS`), regenerate the Prisma client, and update the base data model column lists, so integration tests fail on assertions instead of missing tables
+- [x] 3.4 Developer writes integration tests on Testcontainers Postgres:
   - lines written once;
   - unique order number + product;
   - idempotent second run (same counts, lines, issues, and corrected quantity);
@@ -50,14 +50,14 @@
   - `ORDERS` issues replaced;
   - no portal order, customer, product, or receivable changed;
   - the end-to-end test with synthetic files including the orders sheet.
-- [ ] 3.5 Run `pnpm test` and `pnpm test:integration` and confirm the new tests fail for the expected reason
+- [x] 3.5 Run `pnpm test` and `pnpm test:integration` and confirm the new tests fail for the expected reason
 
 ## 4. Green and Refactor: orders load
 
-- [ ] 4.1 Implement the parsers, the orders planner, and the suspicious-quantity check
-- [ ] 4.2 Implement the reader, repository (`listErpProducts`, seller code of ERP customers, `saveOrderLines` in one transaction with batches), service, and output
-- [ ] 4.3 Run `pnpm test` and `pnpm test:integration` and confirm every test passes
-- [ ] 4.4 Refactor without changing behavior; the suites stay green
+- [x] 4.1 Implement the parsers, the orders planner, and the suspicious-quantity check
+- [x] 4.2 Implement the reader, repository (`listErpProducts`, seller code of ERP customers, `saveOrderLines` in one transaction with batches), service, and output
+- [x] 4.3 Run `pnpm test` and `pnpm test:integration` and confirm every test passes
+- [x] 4.4 Refactor without changing behavior; the suites stay green
 
 ## 5. Real-data check
 

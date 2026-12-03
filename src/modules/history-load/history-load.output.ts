@@ -29,6 +29,18 @@ export async function runHistoryLoad(
   };
 }
 
+/** Integer cents as Brazilian reais, `R$ 1.234,56` (RN-13), with a plain space. */
+function formatReais(cents: number): string {
+  const sign = cents < 0 ? "-" : "";
+  const absolute = Math.abs(cents);
+  const reais = String(Math.floor(absolute / 100)).replace(
+    /\B(?=(\d{3})+(?!\d))/g,
+    ".",
+  );
+  const centavos = String(absolute % 100).padStart(2, "0");
+  return `${sign}R$ ${reais},${centavos}`;
+}
+
 /**
  * The lines `pnpm load:history` prints: counts, the failing file, or the ERP
  * sync state. Never a row content, company name, or CNPJ (RN-16).
@@ -37,8 +49,11 @@ export function formatOutcome(outcome: HistoryLoadOutcome): string[] {
   switch (outcome.status) {
     case "completed":
       return outcome.results.map(
-        ({ entity, counts }) =>
-          `${entity}: read ${String(counts.read)}, loaded ${String(counts.loaded)}, discarded ${String(counts.discarded)}, pending ${String(counts.pending)}`,
+        ({ entity, counts, salesTotalCents }) =>
+          `${entity}: read ${String(counts.read)}, loaded ${String(counts.loaded)}, discarded ${String(counts.discarded)}, pending ${String(counts.pending)}` +
+          (salesTotalCents === undefined
+            ? ""
+            : `, sales ${formatReais(salesTotalCents)}`),
       );
     case "failed":
       return [`${outcome.entity}: FAILURE — ${outcome.error}`];
