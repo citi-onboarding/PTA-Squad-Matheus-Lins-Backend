@@ -197,6 +197,13 @@ class InMemoryOrderRepository implements OrderRepository {
         };
       }),
       unpaidReceivables: customer.code === "C-OWN" ? unpaidOfOwn : [],
+      tracking: {
+        customerName: `Customer ${customer.code}`,
+        source: "PORTAL" as const,
+        erpOrderNumber: null,
+        createdAt: header.updatedAt,
+        createdBy: { id: header.sellerUserId, name: "Order seller" },
+      },
     }).then((view) =>
       this.breakContract
         ? {

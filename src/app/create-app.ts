@@ -21,6 +21,9 @@ import { createCustomersRouter } from "../modules/customers/customers.routes.js"
 import { CustomerService } from "../modules/customers/customers.service.js";
 import { PrismaOrderSubmissionRepository } from "../modules/orders/order-submission.repository.js";
 import { OrderSubmissionService } from "../modules/orders/order-submission.service.js";
+import { PrismaOrderTrackingRepository } from "../modules/orders/order-tracking.repository.js";
+import type { OrderTrackingRepository } from "../modules/orders/order-tracking.repository.js";
+import { OrderTrackingService } from "../modules/orders/order-tracking.service.js";
 import { PrismaOrderRepository } from "../modules/orders/orders.repository.js";
 import type { OrderRepository } from "../modules/orders/orders.repository.js";
 import { createOrdersRouter } from "../modules/orders/orders.routes.js";
@@ -58,6 +61,8 @@ interface CreateAppOptions {
   customerRepository?: CustomerRepository;
   /** Overrides the Prisma repository behind the order routes, for tests. */
   orderRepository?: OrderRepository;
+  /** Overrides the Prisma repository behind the order listing and history, for tests. */
+  orderTrackingRepository?: OrderTrackingRepository;
   /** Overrides the clock used for session expiry and credit evaluation, for tests. */
   now?: () => Date;
   /** Overrides the log destination, for tests that inspect log output. */
@@ -72,6 +77,7 @@ export function createApp({
   productRepository = new PrismaProductRepository(database),
   customerRepository = new PrismaCustomerRepository(database),
   orderRepository = new PrismaOrderRepository(database),
+  orderTrackingRepository = new PrismaOrderTrackingRepository(database),
   now,
   logDestination,
 }: CreateAppOptions): Express {
@@ -224,6 +230,7 @@ export function createApp({
     createOrdersRouter({
       service: new OrderDraftService(orderRepository),
       submission,
+      tracking: new OrderTrackingService(orderTrackingRepository),
       requireAuth: authenticated,
       now: clock,
     }),

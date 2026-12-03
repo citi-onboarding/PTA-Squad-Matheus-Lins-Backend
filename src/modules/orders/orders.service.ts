@@ -1,7 +1,15 @@
 import { calculateCustomerCredit } from "../../shared/customer-credit.js";
 import { canAccessCustomer } from "../../shared/customer-portfolio.js";
-import type { OrderStatus } from "../../shared/database/generated/enums.js";
-import { canCreateOrders, canEditOrder, canReadOrder } from "./order-access.js";
+import type {
+  OrderSource,
+  OrderStatus,
+} from "../../shared/database/generated/enums.js";
+import {
+  canActOnOrder,
+  canCreateOrders,
+  canEditOrder,
+  canReadOrder,
+} from "./order-access.js";
 import type { OrderPrincipal } from "./order-access.js";
 import { planAdd, planChange, planRemove } from "./order-draft.rules.js";
 import type { LinePlan } from "./order-draft.rules.js";
@@ -48,6 +56,13 @@ export interface OrderDetail {
   availableLimitCents: number;
   excessCents: number;
   updatedAt: Date;
+  customerName: string;
+  source: OrderSource;
+  erpOrderNumber: number | null;
+  createdAt: Date;
+  createdBy: { id: number; name: string };
+  /** Whether the role, creator, and portfolio allow editing (F09); status apart. */
+  canEdit: boolean;
 }
 
 const EDITABLE: readonly OrderStatus[] = ["DRAFT", "CREDIT_BLOCKED"];
@@ -136,7 +151,7 @@ export class OrderDraftService {
       userId: principal.id,
       at: now,
     });
-    return { created, order: await this.detail(orderId, now) };
+    return { created, order: await this.detail(principal, orderId, now) };
   }
 
   async getOrder(
@@ -146,8 +161,9 @@ export class OrderDraftService {
   ): Promise<OrderDetail> {
     const view = await this.repository.readOrder(orderId);
     if (!view) throw notFound("order");
-    if (!canReadOrder(principal, view.order)) throw forbidden();
-    return toDetail(view, now);
+    if (!canReadOrder(principal, view.order, view.customer.sellerCode))
+      throw forbidden();
+    return toDetail(view, now, principal);
   }
 
   addItem(
@@ -219,18 +235,29 @@ export class OrderDraftService {
       },
     );
     if (edited === null) throw notFound("order");
-    return this.detail(orderId, now);
+    return this.detail(principal, orderId, now);
   }
 
-  private async detail(orderId: number, now: Date): Promise<OrderDetail> {
+  private async detail(
+    principal: OrderPrincipal,
+    orderId: number,
+    now: Date,
+  ): Promise<OrderDetail> {
     const view = await this.repository.readOrder(orderId);
     if (!view) throw notFound("order");
-    return toDetail(view, now);
+    return toDetail(view, now, principal);
   }
 }
 
-/** Total against the available limit (RN-01); excess is never negative. */
-function toDetail(view: OrderView, now: Date): OrderDetail {
+/**
+ * Total against the available limit (RN-01), excess never negative, and the
+ * creator, source, and editing permission of this user (F09).
+ */
+function toDetail(
+  view: OrderView,
+  now: Date,
+  principal: OrderPrincipal,
+): OrderDetail {
   const { availableLimitCents } = calculateCustomerCredit(
     view.customer.creditLimitCents,
     view.unpaidReceivables,
@@ -246,5 +273,7 @@ function toDetail(view: OrderView, now: Date): OrderDetail {
     availableLimitCents,
     excessCents: Math.max(0, totalCents - availableLimitCents),
     updatedAt,
+    ...view.tracking,
+    canEdit: canActOnOrder(principal, view.order, view.customer.sellerCode),
   };
 }

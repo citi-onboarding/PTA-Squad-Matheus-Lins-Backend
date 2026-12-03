@@ -30,6 +30,7 @@ to date as the change evolves.
 
 | Change ID                                             | Title                                                                 | Status      | Related ADRs                                                 |
 | ----------------------------------------------------- | --------------------------------------------------------------------- | ----------- | ------------------------------------------------------------ |
+| [f09-order-tracking](f09-order-tracking.md)           | Order tracking API: list, widened detail, and history                 | in-progress | —                                                            |
 | [f07-order-submission](f07-order-submission.md)       | Submit an order to the ERP without duplicate creation                 | in-progress | [ADR 0011](../adr/0011-persist-erp-submission-identity.md)   |
 | [f11-history-load](f11-history-load.md)               | Load and clean customers and receivables from the legacy spreadsheets | in-progress | [ADR 0010](../adr/0010-history-load-module.md)               |
 | [f05-order-draft](f05-order-draft.md)                 | Order draft API: create the draft and edit its items                  | in-progress | —                                                            |
