@@ -95,13 +95,11 @@ tables, so the choice is hard to reverse once they exist.
   receivable).
 - Unpaid legacy receivables are stored with their spreadsheet status and count
   in the available limit under the existing credit rule (ADR 0008, F06). On
-  2026-12-02 that is 624 receivables of 118 customers; whether they should
-  count is an open question for the manager, and the load must not run on a
-  shared database before it is answered. The task owner recommends that
-  credit and current-state screens read only ERP receivables (RN-01, RN-09),
-  in a separate fix to F04/F06 merged before the load runs on a shared
-  database, and that the churn variables never treat these receivables as
-  overdue.
+  2026-12-02 that is 624 receivables of 118 customers. The manager decided
+  on 2026-12-02 that credit and current-state screens read only ERP
+  receivables (RN-01, RN-09), in a separate F04/F06 task merged before the
+  load runs on a shared database, and the churn variables never treat these
+  receivables as overdue.
 - The readers know these three files (header rows 3 and 4, exact CSV columns);
   a new layout needs a code change.
 

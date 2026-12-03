@@ -9,7 +9,7 @@ DistriLux's history before October 2026 lives only in hand-filled legacy spreads
 - Receivables: stored with `source = SPREADSHEET`, with dates, amounts in integer cents, installments (`n/m`), and statuses (PAID, OPEN, OVERDUE) in one format. Rules:
   - off-pattern customer codes become `C` plus 4 digits; a 3-digit code is zero-padded and must match the customer of the legacy order;
   - a missing customer is taken from the legacy order when that order has a single customer;
-  - exact duplicates load once; rows repeating number and installment with different values go to pending;
+  - duplicates (same values after format conversion) load once; rows repeating a number with different values, including another installment, go to pending; a reversal does not count as a repeat;
   - receivables issued from 2026-10-01 are never loaded from the spreadsheet: the ERP wins, and one missing from the ERP goes to pending;
   - a number already stored from the ERP is never overwritten (RN-09);
   - `Estornado` receivables are discarded with reason "reversed receivable" (not debt, RN-01; not invoicing, RN-17);
@@ -22,7 +22,7 @@ DistriLux's history before October 2026 lives only in hand-filled legacy spreads
 
 - Loading orders and order items, and mapping seller nicknames (task "Load and clean the orders from the spreadsheets").
 - The load report screen and any HTTP route (US-012).
-- How credit, overdue lists, and dashboards read receivables (F04, F06). Unpaid legacy receivables count in the available limit under the existing F06 rule; whether they should is an open question for the manager, and the load must not run on a shared database before it is answered.
+- How credit, overdue lists, and dashboards read receivables (F04, F06). Unpaid legacy receivables count in the available limit under the existing F06 rule; decided by the manager on 2026-12-02: credit and current-state screens read only ERP receivables (RN-01, RN-09), in the separate task "Credit and current customer state from ERP receivables only" (F04, F06); spreadsheet receivables stay for history, the load report, invoicing, and churn. The load runs on a shared database only after that task is merged.
 - Editing or re-saving the original spreadsheets; creating customers from the legacy register (PRD 7.7).
 
 ## Capabilities

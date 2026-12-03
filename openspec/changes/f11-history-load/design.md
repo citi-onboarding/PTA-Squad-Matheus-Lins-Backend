@@ -81,11 +81,11 @@ Rejected: delete-and-reload of spreadsheet receivables (simple, but a moment of 
 
 For each CSV row, the first matching rule decides:
 
-1. Exact duplicate of an earlier row → discarded `exact_duplicate`.
+1. Duplicate of an earlier row → discarded `exact_duplicate`. Rows are compared by their converted values (number, installment, amount, dates, status, order number) and the customer cell trimmed and uppercased, so `01/03` and `1/3`, or `2358,78` and `R$ 2.358,78`, are the same value; a row whose values cannot be read, and an `Estornado` row, are compared by their text.
 2. Status `estornado` → discarded `reversed_receivable`.
 3. Unreadable number, date, amount, installment, or status; a number, order number, or amount in cents outside the `Int` column range (±2,147,483,647); or a negative amount (only `Estornado` rows may be negative, and rule 2 already took them) → pending `unreadable_value`.
-4. Number and installment repeated with other values → every row of the group pending `conflicting_duplicate`.
-5. Number stored with `source = ERP` → discarded `erp_wins`.
+4. Number stored with `source = ERP` → discarded `erp_wins`, before any conflict check: the ERP wins whatever the spreadsheet says (RN-09).
+5. Number repeated with other values, including another installment → every row of the group pending `conflicting_duplicate`. The group key is the receivable number alone, because `Receivable.number` is unique (ADR 0002): two rows with one number can never both be stored. `Estornado` rows are left out of the groups, so a reversal never sends the receivable it reverses to pending.
 6. Issued on or after 2026-10-01 (Recife) → pending `october_not_in_erp`.
 7. Customer code: trimmed and uppercased; `C` plus 3 digits → zero-padded and checked against the order index, or pending `code_order_mismatch`; empty → the order's single customer, or pending `no_single_order_customer`; anything else unreadable → pending `unreadable_value`; not an ERP customer → pending `customer_not_in_erp`. A rewritten or filled code adds a `CORRECTED` issue.
 8. Otherwise loaded, with `legacyOrderNumber` from `num_pedido` and `legacyRowText` from the line.
@@ -102,7 +102,7 @@ From the orders sheet, `Nº Pedido` → the set of customer codes of its lines. 
 
 ## Risks / Trade-offs
 
-- [Unpaid legacy receivables reduce available credit under the F06 rule: 630 rows, R$ 2,906,896.56, 118 customers on 2026-12-02] → out of scope here; the PR and the change summary say not to run the load on a shared database before the manager decides.
+- [Unpaid legacy receivables reduce available credit under the F06 rule: 624 receivables issued before October, about R$ 2.9 million, 118 of 120 customers on 2026-12-02] → decided by the manager on 2026-12-02: credit and current-state screens will read only ERP receivables (RN-01, RN-09), in the separate task "Credit and current customer state from ERP receivables only" (F04, F06). This change does not change; the load runs on a shared database only after that task is merged.
 - [An ERP sync later brings a receivable with a legacy number] → ADR 0009 already makes the ERP overwrite it; the next load run counts that row as `erp_wins`.
 - [An ERP sync runs while the load writes] → the load refuses to start during a running sync, and a sync that starts afterwards makes the receivables transaction fail with `ErpChangedError` instead of miscounting (review fix, 2026-12-02). The load does not take the sync lock itself, so the scheduler is not blocked by a load.
 - [Error messages that carry data] → header errors count unexpected columns instead of naming them, and the command prints only `history load failed` for unexpected errors.

@@ -152,21 +152,36 @@ The system SHALL rewrite an off-pattern customer code as `C` plus four digits. A
 
 ### Requirement: Duplicate legacy receivables are stored once
 
-The system SHALL load an exact duplicate row once and discard each further copy with reason "exact duplicate". Rows that share receivable number and installment (after reading `01/03` as `1/3`) but differ in any other value SHALL all go to pending with reason "conflicting duplicate", and none of them SHALL be stored. RN-16.
+The system SHALL compare receivable rows by their values after format conversion: a row whose number, installment, amount, dates, status, legacy order number, and customer code (ignoring letter case and surrounding spaces) equal those of an earlier row is a duplicate, even when they are written in other formats; the first row SHALL be loaded and each further copy discarded with reason "exact duplicate". The receivable number is the receivable's unique key (ADR 0002), so rows that share the number but differ in any converted value, including the installment, SHALL all go to pending with reason "conflicting duplicate", and none of them SHALL be stored. A row with status `Estornado` SHALL NOT take part in this comparison: it is discarded as a reversed receivable and does not turn another row with its number into a conflict. A row whose values cannot be read SHALL be compared by its text. RN-16.
 
 #### Scenario: Exact duplicate
 
 - **WHEN** two rows are identical
 - **THEN** one receivable is stored, and the second row is discarded with reason "exact duplicate"
 
+#### Scenario: Duplicate written in other formats
+
+- **WHEN** two rows have number `900002`, one with installment `1/3`, amount `2358,78`, and status `pago`, the other with installment `01/03`, amount `R$ 2.358,78`, and status `Pago`, and every other value equal
+- **THEN** one receivable `900002` is stored, and the second row is discarded with reason "exact duplicate"
+
 #### Scenario: Conflicting duplicate
 
 - **WHEN** two rows have number `900001` and installments `1/3` and `01/03` with different amounts
 - **THEN** no receivable `900001` is stored from the spreadsheet and both rows go to pending with reason "conflicting duplicate"
 
+#### Scenario: Same number with another installment
+
+- **WHEN** two rows have number `900003`, one with installment `1/3` and the other with installment `2/3`
+- **THEN** no receivable `900003` is stored from the spreadsheet and both rows go to pending with reason "conflicting duplicate"
+
+#### Scenario: Reversal of a receivable in the file
+
+- **WHEN** a row with number `900004`, installment `1/3`, and status `pago` is followed by a row with the same number and installment, status `Estornado`, and amount `-2358,78`
+- **THEN** receivable `900004` is stored from the first row, and the second row is discarded with reason "reversed receivable"
+
 ### Requirement: The ERP wins over legacy receivables
 
-The system MUST NOT overwrite a receivable stored with `source = ERP`; a row with that number SHALL be discarded with reason "ERP wins" and the stored receivable SHALL stay unchanged (RN-09). When such a receivable appears after the load read the ERP numbers, the load MUST write nothing for that file and record a FAILURE run, so the counts never claim a row that was not stored. Rows issued on or after 2026-10-01 MUST NOT be loaded from the spreadsheet: when their number is an ERP receivable they SHALL be discarded with reason "ERP wins"; otherwise they SHALL go to pending with reason "October receivable not in ERP".
+The system MUST NOT overwrite a receivable stored with `source = ERP`; a row with that number SHALL be discarded with reason "ERP wins", even when the spreadsheet repeats that number with different values, and the stored receivable SHALL stay unchanged (RN-09). When such a receivable appears after the load read the ERP numbers, the load MUST write nothing for that file and record a FAILURE run, so the counts never claim a row that was not stored. Rows issued on or after 2026-10-01 MUST NOT be loaded from the spreadsheet: when their number is an ERP receivable they SHALL be discarded with reason "ERP wins"; otherwise they SHALL go to pending with reason "October receivable not in ERP".
 
 #### Scenario: October receivable already from the ERP
 
@@ -177,6 +192,11 @@ The system MUST NOT overwrite a receivable stored with `source = ERP`; a row wit
 
 - **WHEN** a row issued on 2026-09-10 has the number of a receivable stored from the ERP
 - **THEN** the stored ERP receivable is unchanged and the row is discarded with reason "ERP wins"
+
+#### Scenario: ERP receivable repeated with different values in the file
+
+- **WHEN** two rows with different amounts have the number of a receivable stored from the ERP
+- **THEN** the stored ERP receivable is unchanged and both rows are discarded with reason "ERP wins"
 
 #### Scenario: October receivable missing from the ERP
 
