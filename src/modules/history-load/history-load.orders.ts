@@ -139,6 +139,8 @@ interface Candidate {
   status: LegacyOrderStatus;
   customerCode: string;
   productCode: string;
+  /** The ERP seller name of the nickname, or `undefined` when it is unknown. */
+  sellerName: string | undefined;
   corrections: LoadIssue[];
 }
 
@@ -198,23 +200,33 @@ function readValues(
   return inRange ? values : undefined;
 }
 
-/** Same converted values → same key; unreadable rows are compared by their text. */
-function duplicateKey(row: OrderLineRow, values: ReadValues | undefined) {
-  const { cells } = row;
-  if (!values) return `text:${row.rawLine}`;
+/** Same values to store → same key (design D3, rule 8). */
+function storedKey({
+  row,
+  values,
+  status,
+  customerCode,
+  productCode,
+  sellerName,
+}: Candidate) {
+  const seller = sellerName ?? normalizeText(row.cells.Vendedor);
   return JSON.stringify([
     values.orderNumber,
     values.orderedAt.getTime(),
+    customerCode,
+    productCode,
     values.quantity,
-    values.unit?.toUpperCase(),
     values.unitPriceCents,
-    cells.Cliente.trim().toUpperCase(),
-    cells.Produto.trim().toUpperCase(),
-    normalizeText(cells.Descrição),
-    normalizeText(cells.Vendedor),
-    cells.Un.trim().toUpperCase(),
-    normalizeText(cells.Status),
+    status,
+    seller,
   ]);
+}
+
+/** Adds the key and tells whether it was new. */
+function firstSeen(seen: Set<string>, key: string): boolean {
+  if (seen.has(key)) return false;
+  seen.add(key);
+  return true;
 }
 
 function median(values: readonly number[]): number {
@@ -319,6 +331,7 @@ function planRow(
     status,
     customerCode: customer.code,
     productCode: product.code,
+    sellerName: legacySellerName(row.cells.Vendedor),
     corrections: [customer.correction, product.correction].filter(
       (item) => item !== undefined,
     ),
@@ -409,7 +422,8 @@ export function planOrders(
   const matchers = buildMatchers(context);
   const issues: LoadIssue[] = [];
   const candidates: Candidate[] = [];
-  const seen = new Set<string>();
+  const seenText = new Set<string>();
+  const seenStored = new Set<string>();
 
   for (const row of rows) {
     if (isBlank(row)) {
@@ -420,16 +434,14 @@ export function planOrders(
       issues.push(discarded(row.rowNumber, "total_row"));
       continue;
     }
-    const values = readValues(row.cells);
-    const key = duplicateKey(row, values);
-    if (seen.has(key)) {
+    if (!firstSeen(seenText, row.rawLine)) {
       issues.push(discarded(row.rowNumber, "exact_duplicate"));
       continue;
     }
-    seen.add(key);
-
-    const planned = planRow(row, values, matchers);
+    const planned = planRow(row, readValues(row.cells), matchers);
     if ("treatment" in planned) issues.push(planned);
+    else if (!firstSeen(seenStored, storedKey(planned)))
+      issues.push(discarded(row.rowNumber, "exact_duplicate"));
     else candidates.push(planned);
   }
 
@@ -437,7 +449,8 @@ export function planOrders(
   const medianByProduct = medianQuantities(survivors);
 
   const lines = survivors.map((candidate): LegacyOrderLine => {
-    const { row, values, status, customerCode, productCode } = candidate;
+    const { row, values, status, customerCode, productCode, sellerName } =
+      candidate;
     issues.push(...candidate.corrections);
 
     const quantity = checkedQuantity(
@@ -458,7 +471,6 @@ export function planOrders(
     }
 
     const sellerCode = matchers.sellerOf(customerCode);
-    const sellerName = legacySellerName(row.cells.Vendedor);
     if (sellerName === undefined) {
       issues.push(
         corrected(

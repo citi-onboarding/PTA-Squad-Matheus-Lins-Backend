@@ -473,6 +473,124 @@ describe("F11 / US-011 legacy orders planner", () => {
       expect(result.counts.pending).toBe(2);
     });
 
+    it("discards a copy that writes the seller with another nickname of the same seller", () => {
+      const result = plan([
+        orderRow(300, {
+          "Nº Pedido": "40600",
+          Produto: "P00017",
+          Vendedor: "Paty",
+        }),
+        orderRow(301, {
+          "Nº Pedido": "40600",
+          Produto: "P00017",
+          Vendedor: "Patrícia",
+        }),
+      ]);
+
+      expect(result.lines).toEqual([
+        expect.objectContaining({ rowNumber: 300, productCode: "P00017" }),
+      ]);
+      expect(result.issues).toEqual([
+        {
+          rowNumber: 301,
+          treatment: "DISCARDED",
+          reason: "exact_duplicate",
+        },
+      ]);
+      expect(result.counts).toEqual({
+        read: 2,
+        loaded: 1,
+        discarded: 1,
+        pending: 0,
+      });
+    });
+
+    it("discards a copy that writes the customer as a name and the product as a description, without its corrections", () => {
+      const result = plan([
+        orderRow(310, {
+          "Nº Pedido": "40610",
+          Cliente: "C0042",
+          Produto: "P00051",
+          Descrição: "Luminaria LED 18W",
+          Un: "UN",
+        }),
+        orderRow(311, {
+          "Nº Pedido": "40610",
+          Cliente: "Elétrica Boa Vista LTDA",
+          Produto: "",
+          Descrição: "luminária led 18w",
+          Un: "UN",
+        }),
+      ]);
+
+      expect(result.lines).toEqual([
+        expect.objectContaining({
+          rowNumber: 310,
+          customerCode: "C0042",
+          productCode: "P00051",
+        }),
+      ]);
+      expect(result.issues).toEqual([
+        {
+          rowNumber: 311,
+          treatment: "DISCARDED",
+          reason: "exact_duplicate",
+        },
+      ]);
+    });
+
+    it("discards a text-identical copy of an unreadable row and keeps the first one pending", () => {
+      const result = plan([
+        orderRow(320, { "Nº Pedido": "40620", Data: "31/31/2025" }),
+        orderRow(321, { "Nº Pedido": "40620", Data: "31/31/2025" }),
+      ]);
+
+      expect(result.lines).toEqual([]);
+      expect(result.issues).toEqual([
+        expect.objectContaining({
+          rowNumber: 320,
+          treatment: "PENDING",
+          reason: "unreadable_value",
+        }),
+        expect.objectContaining({
+          rowNumber: 321,
+          treatment: "DISCARDED",
+          reason: "exact_duplicate",
+        }),
+      ]);
+    });
+
+    it("keeps a real difference in conflict even when the nicknames are of the same seller", () => {
+      const result = plan([
+        orderRow(330, {
+          "Nº Pedido": "40630",
+          Produto: "P00017",
+          Vendedor: "Paty",
+          "Preço Unit.": "10.00",
+        }),
+        orderRow(331, {
+          "Nº Pedido": "40630",
+          Produto: "P00017",
+          Vendedor: "Patrícia",
+          "Preço Unit.": "12.00",
+        }),
+      ]);
+
+      expect(result.lines).toEqual([]);
+      expect(result.issues).toEqual([
+        expect.objectContaining({
+          rowNumber: 330,
+          treatment: "PENDING",
+          reason: "conflicting_duplicate",
+        }),
+        expect.objectContaining({
+          rowNumber: 331,
+          treatment: "PENDING",
+          reason: "conflicting_duplicate",
+        }),
+      ]);
+    });
+
     it("discards a blank row", () => {
       const result = plan([blankRow(14)]);
 
