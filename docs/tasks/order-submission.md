@@ -136,12 +136,9 @@ recovers ambiguous failures without creating a second ERP order (F07, US-007).
 
 ## Pending decisions for release
 
-- [ ] **ERP replay and reconciliation.** Confirm a minimum retention window and
-      stable ERP team scope before configuring `ERP_ORDER_REPLAY_WINDOW_SECONDS`.
-      Without an externally verified interval, ordinary retries after a completed
-      API request preserve the identity without dispatching. Confirm the recovery
-      procedure for interrupted `SUBMITTING` and for an already accepted order
-      whose new credit or catalog check blocks replay.
+- [ ] **ERP replay and reconciliation.** Confirm retention and team scope.
+      Agree on recovery for interrupted `SUBMITTING` and possible acceptance
+      when current price, credit, or catalog checks stop replay.
 - [ ] **Price confirmation proof.** Review the optional `priceReviewId`,
       compatibility with an unsuperseded first review for the same actor, and the
       repeated review response before portal adoption.
@@ -171,14 +168,12 @@ recovers ambiguous failures without creating a second ERP order (F07, US-007).
   can be identical. The API returns the current review with 409 until the
   client confirms its `priceReviewId`. The team needs to agree on this binding
   with the portal to preserve consent across revisions.
-- **Key retention and retry.** The original retry after `SUBMIT_ERROR` reuses
-  the same key. The implementation also reuses the exact body, but sends it
-  only within the configured replay window and subject to the current
-  authorization, catalog, and credit checks. Without a confirmed window, the
-  API keeps the key and body for reconciliation. The ERP could create a second
-  order if it had accepted the first POST and expired the key before retry.
-  Confirm retention and team scope with the ERP or agree on an authoritative
-  reconciliation procedure.
+- **Key retention and retry.** Retry reuses the original key and exact body
+  without a required setting. An explicitly configured replay window limits
+  dispatch. Fresh authorization, catalog, and credit checks still apply. A
+  known item price change stops dispatch and preserves the original identity
+  because the same POST could create the order for the first time. Confirm
+  retention and team scope with the ERP and agree on reconciliation.
 - **Definitive refusal.** After a definitive 422, the original flow returns the
   order to DRAFT. If an editable order already occupies the F05 slot for the
   same owner and customer, the refused order stays in `SUBMIT_ERROR` with
@@ -186,3 +181,30 @@ recovers ambiguous failures without creating a second ERP order (F07, US-007).
   F05. The team needs to decide how to reopen the refused order while
   preserving both records. An ambiguous outcome retains its submission
   identity independently of this draft conflict.
+
+### Official replay decision recorded on 2026-12-01
+
+The team approved Try again with the original key and exact body. For order
+70002, the same request returned HTTP 201 with the original receipt, a
+different body with the same key returned HTTP 409, and the ERP listing
+showed one order. The replay window is an optional operational limit. Key
+retention and scope remain external risks. If the ERP forgets the
+key or a retry reaches a different namespace, the same POST may create a
+second order after an earlier acceptance. The experiment did not measure
+either boundary.
+
+## Official acceptance criteria
+
+Criteria 1–5 come from the PRD. The task owner provided criteria 6 and 7
+directly. Test evidence is in
+[order-submission.integration.test.ts](../../src/app/order-submission.integration.test.ts).
+
+| #   | Criterion                                                                                | Backend conformity and evidence                                                                                                                                                                                                        |
+| --- | ---------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Submit an eligible order and show the ERP number and sent status                         | Met. AC01 and AC22 assert the response, receipt persistence, status and actor history.                                                                                                                                                 |
+| 2   | Double click or reload creates a single ERP order                                        | Met for concurrent and repeated portal submissions. AC02–AC05 verify one create, one success and one conflict for concurrent requests. ERP retention during transport retries remains an external risk.                                |
+| 3   | Retry after failure or timeout without duplication, with a manual retry after exhaustion | Met within the approved same-key contract and current preflight checks. AC06, AC07, AC09 and AC24 verify recovery without a window setting and byte-for-byte replay. Retention, key scope and reconciliation remain open.              |
+| 4   | Show the refusal reason in Portuguese and return to editing                              | Partial. AC14 verifies a definitive 422 and return to DRAFT. The editable-sibling test covers the F05 conflict that requires reconciliation.                                                                                           |
+| 5   | Show changed items and total and send only after confirmation                            | Met with the review extension. AC10–AC13 cover the pricing flow. The superseded-review and replay-price tests protect against dispatch without valid confirmation. The portal contract for superseded reviews remains a team decision. |
+| 6   | An edited order after a 422 is resubmitted with a fresh key and without 409              | Met when the refused order can be edited. AC14 and AC15 verify clearing the original identity, editing and a successful ERP create with a different key.                                                                               |
+| 7   | A customer moved outside the seller portfolio yields 403 and no ERP call                 | Met when the move is already recorded locally. AC19 asserts 403, zero ERP traffic and unchanged order. If the move is first discovered during refresh, AC19 permits ERP reads and asserts 403 with zero ERP creates.                   |

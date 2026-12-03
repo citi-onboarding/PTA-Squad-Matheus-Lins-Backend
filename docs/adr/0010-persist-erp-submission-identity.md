@@ -49,8 +49,9 @@ with draft creation when checking for that sibling.
 - The stock automatic retry budget is a transport policy. Safe deployment
   still depends on confirming that ERP retention covers that budget and that
   instances share the same ERP team namespace.
-- A later user retry requires a verified configured window and current
-  authorization and credit. A replay can either recover an existing receipt or
+- A later user retry follows the official same-key and same-body decision.
+  A configured window is optional. Current authorization, prices, and credit
+  are checked before dispatch. A replay can either recover an existing receipt or
   create for the first time. The ERP provides no price or credit reservation.
 - Interrupted SUBMITTING and refused submissions with an editable sibling
   require an agreed reconciliation procedure.

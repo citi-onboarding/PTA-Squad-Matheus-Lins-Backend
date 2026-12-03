@@ -197,24 +197,14 @@ the added persistence while any outcome is unresolved.
   supersedes it, ambiguous confirmations return the current review with 409.
   A client can submit the optional ID alongside `confirmPrices: true`. Review
   this additive contract before relying on it in the portal.
-- **User retry.** Application retries inside the original request follow the
-  confirmed same-key behavior and the ERP client's retry budget. A later
-  request may replay only within an operator-configured, externally verified
-  window measured from the start of the original submission. Without a
-  configured window, or if it expires, the route preserves `SUBMIT_ERROR`
-  and the original identity for reconciliation. No retention interval is
-  inferred from the December experiment. The service refreshes the customer's
-  portfolio, active status, and credit before a user retry and checks credit
-  against the greater of the original total and the current ERP quote. This
-  check prevents dispatch when fresh credit is insufficient and keeps the
-  original identity. Preserve the same ERP team namespace across instances and
-  configuration changes while replay is enabled. The elapsed-time check bounds
-  local dispatch. It cannot verify when the ERP receives the request. The
-  stock in-request retry budget includes up to four 60-second attempts
-  separated by up to three 300-second waits, depending on the errors. It does
-  not substitute for an ERP retention commitment. The ERP POST can either replay or create for the first
-  time, and its actual price is authoritative. Reconciliation of an already
-  accepted order when current credit or catalog blocks replay remains open.
+- **User retry.** The official December decision allows replay with the
+  original key and exact body without a required setting. A configured window
+  caps dispatch from the original acquisition time. Retention and team scope
+  remain unverified. The service checks current authorization, catalog, and
+  credit. It preserves the original identity and requires reconciliation when
+  item prices changed, since the POST could either recover a receipt or create
+  the order for the first time. The ERP can still change prices after the
+  preflight check.
 - **Definitive refusal with another editable draft.** Take the same seller and
   customer advisory lock as draft creation. If another DRAFT or CREDIT_BLOCKED
   order exists, retain both orders, record `SUBMIT_ERROR` with a definitive

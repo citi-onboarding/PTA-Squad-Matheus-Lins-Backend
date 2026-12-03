@@ -287,12 +287,9 @@ export class OrderSubmissionService {
 
   private canReplay(startedAt: Date) {
     const { now, replayWindowSeconds } = this.dependencies;
+    if (replayWindowSeconds === undefined) return true;
     const elapsed = now().getTime() - startedAt.getTime();
-    return (
-      replayWindowSeconds !== undefined &&
-      elapsed >= 0 &&
-      elapsed < replayWindowSeconds * 1000
-    );
+    return elapsed >= 0 && elapsed < replayWindowSeconds * 1000;
   }
 
   private replay({ order, lines }: SubmissionSnapshot): AcquiredSubmission {
@@ -410,6 +407,18 @@ export class OrderSubmissionService {
       return { kind: "blocked", error: creditProblem(credit) };
     }
 
+    if (replay) {
+      const prices = new Map(
+        locked.lines.map((line) => [line.productCode, line.unitPriceCents]),
+      );
+      if (
+        lines.some(
+          (line) => prices.get(line.productCode) !== line.unitPriceCents,
+        )
+      )
+        throw recoveryRequired();
+    }
+
     const request = requestFor(locked);
     const submission = replay ?? {
       fresh: true,
@@ -500,9 +509,7 @@ export class OrderSubmissionService {
         submission.payload,
         () => {
           if (
-            (!submission.fresh ||
-              (attempts > 0 &&
-                this.dependencies.replayWindowSeconds !== undefined)) &&
+            (!submission.fresh || attempts > 0) &&
             !this.canReplay(submission.startedAt)
           )
             throw recoveryRequired();

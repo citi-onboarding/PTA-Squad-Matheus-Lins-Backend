@@ -36,7 +36,8 @@ receipt validation and ERP payload mapping into a separate module.
 ## Impact
 
 Adds `POST /orders/:id/submit`, its generated OpenAPI contract, and an additive
-migration. ERP replay requires stable team scope and a verified retention policy.
+migration. Approved retries reuse the original key and bytes. ERP retention
+and key scope remain external risks.
 The application rollback can leave the additive columns in place to retain
 unresolved submissions. ERP keys and payloads are excluded from diagnostic
 errors and user-facing responses.
@@ -77,8 +78,8 @@ uses integration tests and is independent of the unchanged shared-code gate.
 ## Usage
 
 Use the authenticated submit route. Follow the latest price review when
-presented. Set `ERP_ORDER_REPLAY_WINDOW_SECONDS` only after verifying the ERP
-retention and team namespace.
+presented. The replay window is an optional operational limit. A known item
+price change stops replay and preserves the original identity for reconciliation.
 
 ## Implementation notes
 

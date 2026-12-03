@@ -77,8 +77,7 @@ openApiRegistry.registerPath({
   },
   responses: {
     200: {
-      description:
-        "ERP acceptance for this order, including an already sent order",
+      description: "ERP acceptance confirmed for this submission",
       content: { "application/json": { schema: submittedOrderSchema } },
     },
     400: problem("Invalid order ID or submission body"),

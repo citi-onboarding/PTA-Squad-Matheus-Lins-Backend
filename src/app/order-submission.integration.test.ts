@@ -511,7 +511,7 @@ describe("F07 / US-007 submission acquisition and persistence", () => {
     const replies = await Promise.all([first, second]);
     expect(
       replies.filter((reply) => reply.status >= 200 && reply.status < 300),
-    ).not.toHaveLength(0);
+    ).toHaveLength(1);
     for (const reply of replies) {
       if (reply.status === 409) expectProblem(reply, 409);
       else expectSent(reply);
@@ -709,9 +709,9 @@ describe("F07 / RN-07 ambiguous submission outcomes", () => {
       }),
     ]);
 
-    erp.priceCents = NEW_PRICE;
     erp.onCreate = (_attempt, accept) => accept();
-    expectSent(await submit(order.id, manager, independentApp));
+    const retryApp = submissionApp(independentDatabase, { replayWindow: null });
+    expectSent(await submit(order.id, manager, retryApp));
     expectIdenticalCreates(5);
     expect(erp.orders.size).toBe(1);
     const accepted = await stored(order.id);
@@ -965,37 +965,50 @@ describe("F07 / RN-07 ambiguous submission outcomes", () => {
     expect((await stored(order.id)).submissionKey).toBe(replacement?.key);
   });
 
-  it.each(["unconfigured", "expired"] as const)(
-    "preserves the identity when a user retry window is %s",
-    async (condition) => {
-      const order = await draft();
-      erp.onCreate = (_attempt, accept) => {
-        accept();
-        return erpProblem(503, "Resposta temporariamente indisponível.", {
-          "Retry-After": "0",
-        });
-      };
-      expectProblem(await submit(order.id), 502, "SUBMIT_ERROR");
-      const failed = await stored(order.id);
-      const callCount = erp.calls.length;
-      const retryApp =
-        condition === "unconfigured"
-          ? submissionApp(independentDatabase, { replayWindow: null })
-          : submissionApp(independentDatabase, {
-              now: new Date(NOW.getTime() + 601_000),
-            });
+  it("preserves submission identity when a retry detects a changed price before creation", async () => {
+    const order = await draft();
+    erp.onCreate = () =>
+      erpProblem(503, "Resposta temporariamente indisponível.", {
+        "Retry-After": "0",
+      });
+    expectProblem(await submit(order.id), 502, "SUBMIT_ERROR");
+    expectIdenticalCreates(4);
+    expect(erp.orders.size).toBe(0);
+    const failed = await stored(order.id);
 
-      expectProblem(
-        await submit(order.id, manager, retryApp),
-        409,
-        "SUBMIT_ERROR",
-      );
-      expect(erp.calls).toHaveLength(callCount);
-      expectIdenticalCreates(4);
-      expect(erp.orders.size).toBe(1);
-      expect(await stored(order.id)).toEqual(failed);
-    },
-  );
+    erp.priceCents = NEW_PRICE;
+    erp.onCreate = (_attempt, accept) => accept();
+    expectProblem(await submit(order.id, manager, independentApp), 409);
+    expectIdenticalCreates(4);
+    expect(erp.orders.size).toBe(0);
+    expect(await stored(order.id)).toEqual(failed);
+  });
+
+  it("preserves the identity when an explicitly configured retry window expires", async () => {
+    const order = await draft();
+    erp.onCreate = (_attempt, accept) => {
+      accept();
+      return erpProblem(503, "Resposta temporariamente indisponível.", {
+        "Retry-After": "0",
+      });
+    };
+    expectProblem(await submit(order.id), 502, "SUBMIT_ERROR");
+    const failed = await stored(order.id);
+    const callCount = erp.calls.length;
+    const retryApp = submissionApp(independentDatabase, {
+      now: new Date(NOW.getTime() + 601_000),
+    });
+
+    expectProblem(
+      await submit(order.id, manager, retryApp),
+      409,
+      "SUBMIT_ERROR",
+    );
+    expect(erp.calls).toHaveLength(callCount);
+    expectIdenticalCreates(4);
+    expect(erp.orders.size).toBe(1);
+    expect(await stored(order.id)).toEqual(failed);
+  });
 
   it("rechecks credit before a user retry and preserves the original identity when credit blocks it", async () => {
     const order = await draft();

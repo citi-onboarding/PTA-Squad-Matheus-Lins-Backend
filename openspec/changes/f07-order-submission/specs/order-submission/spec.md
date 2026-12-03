@@ -233,14 +233,19 @@ and then clear the old submission key and body. A later submission MUST start wi
 - **WHEN** the ERP definitively refuses an order and another editable draft already exists for the same owner and customer
 - **THEN** the portal reports the refusal, preserves both orders and the original submission identity, and rejects an ordinary retry of the refused submission
 
-#### Scenario: User retry without a verified replay interval
+#### Scenario: User retry without a configured window
 
-- **WHEN** an authorized user retries after an ambiguous outcome and a verified replay interval is missing or has expired
-- **THEN** the portal sends no creation request and preserves the unresolved identity
+- **WHEN** an authorized user retries after an ambiguous outcome and current checks pass
+- **THEN** the portal reuses the original key and exact body without requiring a replay window setting
+
+#### Scenario: User retry detects a changed item price
+
+- **WHEN** current prices differ from the stored item prices and the retry POST could create the order for the first time
+- **THEN** the portal preserves the original submission identity and requires reconciliation before dispatch
 
 #### Scenario: User retry encounters an updated credit block
 
-- **WHEN** a user retries within the allowed interval but the current customer's credit is insufficient
+- **WHEN** a user retries but the current customer's credit is insufficient
 - **THEN** the portal reports the credit block, keeps the order in `SUBMIT_ERROR`, and sends no creation request with any key
 
 ### Requirement: Enforce submission conflicts and expose credit block details
