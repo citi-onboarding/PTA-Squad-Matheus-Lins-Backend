@@ -36,7 +36,8 @@ Load the 15,359 lines of the legacy orders sheet into the portal, cleaned, linke
   - `history-load.repository.ts` writes the lines in one transaction: it inserts new lines, updates changed ones, and deletes lines no longer produced, compared by order number and product (D5). It also replaces the `ORDERS` issues and records a `legacy-orders` `SyncRun`.
   - `history-load.service.ts` plans the orders after the receivables of the same run; the receivable totals per order come from that plan. `history-load.output.ts` prints the sales total in reais.
 - **Database:** one additive migration, `20261202235000_legacy_order_lines`, with the table `LegacyOrderLine` (unique order number and product), the enum `LegacyOrderStatus`, and the value `ORDERS` of `HistoryLoadFile`.
-- **Credit from ERP receivables only:** `src/shared/customer-credit.ts` exports `creditReceivableFilter` (`source = ERP`, status OPEN or OVERDUE). The three queries that feed credit use it: `customers.repository.ts` (customer list and record), `orders.repository.ts` (`GET /orders/:id`), and `erp-sync.repository.ts` (credit check). `calculateCustomerCredit` is unchanged.
+- **Credit from ERP receivables only:** `src/shared/customer-credit.ts` exports `creditReceivableFilter` (`source = ERP`, status OPEN or OVERDUE). The queries that feed credit use it: `customers.repository.ts` (customer list and record), `orders.repository.ts` (`unpaidReceivables`, read by `GET /orders/:id` and by the credit check of `POST /orders/:id/submit` from F07), and `erp-sync.repository.ts` (credit check). `calculateCustomerCredit` is unchanged.
+- **Update with `main` after `f07-order-submission` (2026-12-03):** F07 reads the submission credit through `unpaidReceivables`, which filtered by status only. It now uses `creditReceivableFilter`, and two HTTP tests on `POST /orders/:id/submit` cover receivables of both sources.
 - **Duplicate rule revised on 2026-12-03:** the first real-data run sent 36 lines to pending as conflicts that differed only in how they were written. Copies are now compared by the values to store (rule 8 of D3), after a spec update and a new Red, Green, Refactor cycle.
 
 ## Resulting behavior
@@ -49,7 +50,7 @@ Load the 15,359 lines of the legacy orders sheet into the portal, cleaned, linke
 - A copy of an earlier line is discarded as `exact_duplicate`, also when it writes the customer, the product, or the seller in another way. Lines with the same order and product but different values all stay pending as `conflicting_duplicate`.
 - A quantity above 10 times the product's median is corrected only when the order's spreadsheet receivables confirm the corrected value; it is recorded as `quantity_corrected`.
 - Cancelled lines are stored and kept out of the sales total.
-- `GET /customers`, `GET /customers/:code`, `GET /orders/:id`, and the order credit check count only unpaid ERP receivables. For example, with a limit of R$ 50.000,00, R$ 10.000,00 open in the ERP, and R$ 20.000,00 open in the spreadsheets, the available credit is R$ 40.000,00 everywhere. An order of R$ 35.000,00 is allowed, and one of R$ 45.000,00 is blocked with `CREDIT_LIMIT_EXCEEDED` and an excess of R$ 5.000,00.
+- `GET /customers`, `GET /customers/:code`, `GET /orders/:id`, the order credit check, and the credit check of `POST /orders/:id/submit` count only unpaid ERP receivables. For example, with a limit of R$ 50.000,00, R$ 10.000,00 open in the ERP, and R$ 20.000,00 open in the spreadsheets, the available credit is R$ 40.000,00 everywhere. An order of R$ 35.000,00 is allowed, and one of R$ 45.000,00 is blocked with `CREDIT_LIMIT_EXCEEDED` and an excess of R$ 5.000,00.
 
 ## Impact
 

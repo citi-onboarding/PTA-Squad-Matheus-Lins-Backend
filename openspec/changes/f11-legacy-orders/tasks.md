@@ -109,3 +109,10 @@
 - [x] 7a.3 Green: add `products` to the preflight entities; pass the original values in the planner
 - [x] 7a.4 Refactor without changing behavior; the suites stay green
 - [x] 7a.5 Add the rollback note and the new validations to `docs/changes/f11-legacy-orders.md`; rerun `pnpm format:check`, `pnpm verify`, `pnpm test:coverage`, `pnpm test:integration`, and `pnpm build` (no new migration, so `pnpm test:container` and the real-data check are not repeated); then tick 7.4
+
+## 7b. Update with main after f07-order-submission (2026-12-03)
+
+- [x] 7b.1 Merge `main`. `f07-order-submission` added `unpaidReceivables` in `orders.repository.ts`, read by `GET /orders/:id` and by the credit check of `POST /orders/:id/submit`; it now uses `creditReceivableFilter`, so the submission also counts only unpaid ERP receivables. Regenerate the Prisma client
+- [x] 7b.2 Red: developer writes HTTP tests on `POST /orders/:id/submit` with a spreadsheet receivable in the database and an ERP receivable from the ERP: an order that fits the ERP-only limit is sent; one above it gets `CREDIT_LIMIT_EXCEEDED` with the ERP-only available limit, total, and excess, and becomes CREDIT_BLOCKED. With the status-only filter both fail on `AssertionError`
+- [x] 7b.3 Green: with `creditReceivableFilter`, `src/app/order-submission.integration.test.ts` passes
+- [x] 7b.4 Rerun the gates and record them in `docs/changes/f11-legacy-orders.md`

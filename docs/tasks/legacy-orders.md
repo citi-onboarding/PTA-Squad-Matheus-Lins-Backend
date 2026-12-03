@@ -115,13 +115,16 @@ state use only ERP receivables. F11 (US-011), sprint 2, 3 story points.
   credit. Those queries are in `src/modules/customers/customers.repository.ts`,
   `src/modules/orders/orders.repository.ts`, and
   `src/modules/erp-sync/erp-sync.repository.ts`; the last one feeds
-  `checkOrderCredit` through `erp-sync.refresh.ts`.
+  `checkOrderCredit` through `erp-sync.refresh.ts`. Since F07, the credit check
+  of `POST /orders/:id/submit` reads `unpaidReceivables` of
+  `orders.repository.ts`, which uses the same filter.
 - Unit and HTTP tests with receivables of both sources; integration tests for
   the migration, the repository, and idempotency.
 - `openapi.json` keeps the same contract. It does not mention receivable
   sources today.
 - ADR: update ADR 0008 (still proposed). If it is accepted before this task
-  merges, create ADR 0011 with `supersedes: ADR-0008` instead.
+  merges, create a new ADR with `supersedes: ADR-0008` instead (ADR 0011 is
+  taken by F07, so the next number is 0012).
 - No load (customers and receivables, or orders) runs on a shared or production
   database before this task is merged.
 - The deltas modify the F04 and F06 specs, which are not archived yet. This
