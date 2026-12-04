@@ -25,20 +25,27 @@ function matches(term: string) {
 }
 
 /**
- * When the customer data was last confirmed with the ERP (F03): the later of
- * the customer's own stored time and the earlier of the last successful
- * customer and receivable syncs, which confirm even the rows they did not
- * rewrite.
+ * When the customer and its receivables were last confirmed with the ERP
+ * (F03): the later of the last refresh that stored them and the earlier of the
+ * last clean customer and receivable syncs, which confirm even the rows they
+ * did not rewrite. `syncedAt` is only the fallback before any confirmation:
+ * the customer sync moves it without confirming the receivables.
  */
-function lastUpdatedAt(syncedAt: Date, runs: LastSyncTimes): Date {
-  if (!runs.customers || !runs.receivables) return syncedAt;
-  const confirmed =
-    runs.customers < runs.receivables ? runs.customers : runs.receivables;
-  return latest(syncedAt, confirmed);
+function lastUpdatedAt(syncedAt: Date, times: LastSyncTimes): Date {
+  const synced =
+    times.customers && times.receivables
+      ? earliest(times.customers, times.receivables)
+      : null;
+  if (times.refreshedAt && synced) return latest(times.refreshedAt, synced);
+  return times.refreshedAt ?? synced ?? syncedAt;
 }
 
 function latest(first: Date, second: Date): Date {
   return first > second ? first : second;
+}
+
+function earliest(first: Date, second: Date): Date {
+  return first < second ? first : second;
 }
 
 /** A customer detail the caller may see, as `GET /customers/:code` answers it. */
@@ -99,7 +106,7 @@ export class CustomerService {
         titles,
         now,
       );
-      const runs = await snapshot.findLastSyncTimes();
+      const runs = await snapshot.findLastSyncTimes(code);
       return {
         kind: "found",
         customer,
@@ -115,19 +122,19 @@ export class CustomerService {
    * detail is read again, so it matches `GET /customers/:code`.
    */
   async refresh(code: string, principal: CustomerPrincipal, now: () => Date) {
-    const stored = await this.findDetail(code, principal, now());
-    if (stored.kind !== "found") return stored;
+    const before = await this.findDetail(code, principal, now());
+    if (before.kind !== "found") return before;
 
     const result = await this.refreshCustomer(code);
     if (result.status === "not-found") return { kind: "missing" } as const;
-    if (result.status === "unavailable")
+    // Read again after the ERP call, so the answer matches the next
+    // `GET /customers/:code`, also after a failure while a sync finished.
+    const current = await this.findDetail(code, principal, now());
+    if (result.status === "unavailable" && current.kind === "found")
       return {
         kind: "unavailable",
-        lastUpdatedAt: stored.lastUpdatedAt,
+        lastUpdatedAt: current.lastUpdatedAt,
       } as const;
-
-    // The refresh rewrote the row, so its stored time is the refresh time and
-    // this answer matches the next `GET /customers/:code` exactly.
-    return this.findDetail(code, principal, now());
+    return current;
   }
 }

@@ -53,7 +53,8 @@ specified in `customer-refresh` and adds to that contract without changing it.
 - **API:** one new route and one new response field on `GET /customers/:code`;
   `openapi.json` regenerated. Existing clients ignore the new field.
 - **Database:** no migration. The refresh writes the customer and receivables
-  with the existing F06 rule (never over newer stored ERP data).
+  with the existing F06 rule (never over newer stored ERP data) and records its
+  confirmation as a sync run of that customer.
 - **Security:** same session and portfolio rules as the customer detail; the ERP
   key stays in the API (RN-14); a seller cannot spend ERP calls on another
   portfolio's customer.

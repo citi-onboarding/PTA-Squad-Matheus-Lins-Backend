@@ -19,7 +19,7 @@ const cents = z.number().int().openapi({ description: "Integer cents (BRL)." });
 
 const lastUpdatedAt = z.iso.datetime().openapi({
   description:
-    "When the customer data was last confirmed with the ERP: the later of the customer's last refresh or sync write and the earlier of the last successful customer and receivable syncs (F03, US-003).",
+    "When the customer and its receivables were last confirmed with the ERP: the later of the customer's last refresh and the earlier of the last clean customer and receivable syncs (successful, no rejected record). A sync that writes only the customer does not advance it; before any confirmation it is when the customer was last stored (F03, US-003).",
 });
 
 const customerItem = z
@@ -77,7 +77,7 @@ const customerProblem = z
   })
   .openapi("CustomerProblem");
 
-const customerRefreshUnavailable = customerProblem
+export const customerRefreshUnavailable = customerProblem
   .extend({ lastUpdatedAt })
   .openapi("CustomerRefreshUnavailable");
 

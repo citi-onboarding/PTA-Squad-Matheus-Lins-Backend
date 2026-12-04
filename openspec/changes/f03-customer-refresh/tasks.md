@@ -29,3 +29,12 @@
 - [x] 5.2 Check the route manually against the local API and the ERP
 - [x] 5.3 Write `docs/changes/f03-customer-refresh.md`, decide the ADR, and update the changes index
 - [x] 5.4 Review with `citi-review-change` and fix findings spec-first
+
+## 6. Review fixes (lastUpdatedAt confirmation and the 503)
+
+- [x] 6.1 Update the spec and design: confirmation from clean runs and recorded refreshes, the 503 read after the failure, and its validation (D3, D4, D5)
+- [x] 6.2 Red: regression tests in `src/app/customer-refresh.test.ts` for the customer-only sync, the run with rejected records, the sync that finishes while the refresh waits, the refresh time from the recorded confirmation, and the 503 contract
+- [x] 6.3 Red: integration tests in `src/app/customer-refresh.integration.test.ts`, through the real refresher, for the recorded confirmation row, the customer-only write, the older ERP version, and the clean-run rule
+- [x] 6.4 Green: record the confirmation in the refresh transaction, read it with the clean runs, re-read the detail after `unavailable`, and parse the 503 extension with its schema
+- [x] 6.5 Refactor, then run `pnpm format:check`, `pnpm verify`, `pnpm test:coverage`, `pnpm test:integration`, and `pnpm build`
+- [x] 6.6 Update `docs/changes/f03-customer-refresh.md`, review with `citi-review-change`, and update the pull request

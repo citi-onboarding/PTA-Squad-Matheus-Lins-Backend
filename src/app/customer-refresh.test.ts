@@ -49,14 +49,40 @@ const refreshPath = (code: string) =>
   `/customers/${encodeURIComponent(code)}/refresh`;
 const detailPath = (code: string) => `/customers/${encodeURIComponent(code)}`;
 
+interface RunRow {
+  type: "ERP_SYNC" | "HISTORY_LOAD";
+  entity: string;
+  result: "SUCCESS" | "FAILURE";
+  itemsRejected: number;
+  finishedAt: Date;
+}
+
+const cleanRun = (entity: string, finishedAt: Date): RunRow => ({
+  type: "ERP_SYNC",
+  entity,
+  result: "SUCCESS",
+  itemsRejected: 0,
+  finishedAt,
+});
+
+/** The run a refresh that stored the customer records (design D5). */
+const refreshRun = (code: string, finishedAt: Date) =>
+  cleanRun(`customer-refresh:${code}`, finishedAt);
+
+/** The database clock that stamps `syncedAt`, unlike the app clock. */
+const databaseClock = new Date("2026-11-30T15:00:07.000Z");
+
 function setup({
   syncedAt,
   runs = {},
+  syncRuns = [],
 }: {
   /** Overrides every customer's `syncedAt`. */
   syncedAt?: Date;
-  /** `finishedAt` of the last successful run per entity; absent means none. */
+  /** `finishedAt` of the last clean run per entity; absent means none. */
   runs?: Partial<Record<SyncEntity, Date>>;
+  /** Further sync runs, such as refreshes or runs with rejected records. */
+  syncRuns?: RunRow[];
 } = {}) {
   const sessions = new Map<string, StoredSession>();
   for (const [actor, claims] of Object.entries(actors)) {
@@ -96,6 +122,12 @@ function setup({
   const titles: ReceivableRow[] = Object.values(receivables).map((title) => ({
     ...title,
   }));
+  const runRows: RunRow[] = [
+    ...Object.entries(runs).map(([entity, finishedAt]) =>
+      cleanRun(entity, finishedAt),
+    ),
+    ...syncRuns,
+  ];
 
   const delegates = {
     customer: {
@@ -132,10 +164,17 @@ function setup({
         );
       },
     },
+    // Answers like PostgreSQL: every field of `where` must match, latest first.
     syncRun: {
-      findFirst: ({ where }: { where: { entity: SyncEntity } }) => {
-        const finishedAt = runs[where.entity];
-        return Promise.resolve(finishedAt ? { finishedAt } : null);
+      findFirst: ({ where }: { where: Partial<RunRow> }) => {
+        const [run] = runRows
+          .filter((row) =>
+            Object.entries(where).every(
+              ([field, value]) => row[field as keyof RunRow] === value,
+            ),
+          )
+          .sort((a, b) => b.finishedAt.getTime() - a.finishedAt.getTime());
+        return Promise.resolve(run ? { finishedAt: run.finishedAt } : null);
       },
     },
   };
@@ -146,13 +185,18 @@ function setup({
   } as unknown as Database;
 
   const refreshCustomer = vi.fn<RefreshCustomer>();
-  /** Makes the fake refresh store `change` and answer `refreshed`. */
+  /**
+   * Makes the fake refresh store `change` and answer `refreshed`, as the F06
+   * refresher does: the database stamps `syncedAt` with its own clock, and the
+   * refresh records its confirmation at the app time (design D5).
+   */
   function erpAnswers(change: (row: CustomerRow) => void = () => undefined) {
     refreshCustomer.mockImplementation((code) => {
       const row = rows.find((candidate) => candidate.code === code);
       if (!row) return Promise.resolve({ status: "not-found" });
       change(row);
-      row.syncedAt = evaluationTime();
+      row.syncedAt = databaseClock;
+      runRows.push(refreshRun(code, evaluationTime()));
       return Promise.resolve({
         status: "refreshed",
         customerStatus: row.status as "ACTIVE",
@@ -183,6 +227,7 @@ function setup({
     erpAnswers,
     rows,
     titles,
+    runRows,
   };
 }
 
@@ -363,6 +408,55 @@ describe("F03 / US-003 / RN-15 refresh failures keep the stored data", () => {
     expect(response.body).not.toHaveProperty("availableLimitCents");
     expect({ rows, titles }).toEqual(before);
   });
+
+  it("reads lastUpdatedAt after the failure, so a sync that finished meanwhile counts", async () => {
+    const { refresh, get, refreshCustomer, runRows } = setup();
+    refreshCustomer.mockImplementation(() => {
+      runRows.push(
+        cleanRun("customers", new Date("2026-12-02T12:00:00.000Z")),
+        cleanRun("receivables", new Date("2026-12-02T12:00:00.000Z")),
+      );
+      return Promise.resolve({ status: "unavailable" });
+    });
+
+    const response = await refresh(customers.own.code).expect(503);
+    expect(response.body.lastUpdatedAt).toBe("2026-12-02T12:00:00.000Z");
+    const detail = await get(customers.own.code).expect(200);
+    expect(detail.body.lastUpdatedAt).toBe(response.body.lastUpdatedAt);
+  });
+
+  it("answers 403 when the customer left the portfolio while the refresh failed", async () => {
+    const { refresh, refreshCustomer, rows } = setup();
+    refreshCustomer.mockImplementation((code) => {
+      const row = rows.find((candidate) => candidate.code === code);
+      if (row) row.sellerCode = "V02";
+      return Promise.resolve({ status: "unavailable" });
+    });
+
+    const response = await refresh(customers.own.code)
+      .expect(403)
+      .expect("Content-Type", /application\/problem\+json/);
+    expect(response.body).not.toHaveProperty("lastUpdatedAt");
+  });
+
+  it("answers the 503 with exactly the fields of its published contract", async () => {
+    const { refresh, refreshCustomer } = setup();
+    refreshCustomer.mockResolvedValue({ status: "unavailable" });
+
+    const response = await refresh(customers.own.code).expect(503);
+    expect(Object.keys(response.body).sort()).toEqual([
+      "detail",
+      "instance",
+      "lastUpdatedAt",
+      "requestId",
+      "status",
+      "title",
+      "type",
+    ]);
+    expect(response.body.lastUpdatedAt).toMatch(
+      /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/,
+    );
+  });
 });
 
 describe("F03 / US-003 lastUpdatedAt on the customer detail", () => {
@@ -379,13 +473,17 @@ describe("F03 / US-003 lastUpdatedAt on the customer detail", () => {
     expect(response.body.lastUpdatedAt).toBe("2026-12-02T12:00:00.000Z");
   });
 
-  it("uses the customer row when it was refreshed after the last sync", async () => {
+  it("uses the refresh when the customer was refreshed after the last sync", async () => {
     const { get } = setup({
-      syncedAt: new Date("2026-12-02T13:30:00.000Z"),
+      syncedAt: new Date("2026-11-25T10:00:00.000Z"),
       runs: {
         customers: new Date("2026-12-02T12:00:00.000Z"),
         receivables: new Date("2026-12-02T12:00:00.000Z"),
       },
+      syncRuns: [
+        refreshRun(customers.own.code, new Date("2026-12-02T13:30:00.000Z")),
+        refreshRun(customers.other.code, new Date("2026-12-02T14:00:00.000Z")),
+      ],
     });
 
     const response = await get(customers.own.code).expect(200);
@@ -405,7 +503,37 @@ describe("F03 / US-003 lastUpdatedAt on the customer detail", () => {
     expect(response.body.lastUpdatedAt).toBe("2026-12-01T09:00:00.000Z");
   });
 
-  it("uses the customer row when no sync has succeeded", async () => {
+  it("is not advanced by a sync that stored only the customer record", async () => {
+    const { get } = setup({
+      syncedAt: new Date("2026-12-02T14:00:00.000Z"),
+      runs: {
+        customers: new Date("2026-12-02T14:00:00.000Z"),
+        receivables: new Date("2026-12-02T12:00:00.000Z"),
+      },
+    });
+
+    const response = await get(customers.own.code).expect(200);
+    expect(response.body.lastUpdatedAt).toBe("2026-12-02T12:00:00.000Z");
+  });
+
+  it("does not count a sync that rejected records", async () => {
+    const { get } = setup({
+      syncedAt: new Date("2026-11-25T10:00:00.000Z"),
+      runs: { customers: new Date("2026-12-02T12:00:00.000Z") },
+      syncRuns: [
+        cleanRun("receivables", new Date("2026-12-02T11:00:00.000Z")),
+        {
+          ...cleanRun("receivables", new Date("2026-12-02T13:00:00.000Z")),
+          itemsRejected: 1,
+        },
+      ],
+    });
+
+    const response = await get(customers.own.code).expect(200);
+    expect(response.body.lastUpdatedAt).toBe("2026-12-02T11:00:00.000Z");
+  });
+
+  it("uses the customer row when nothing was confirmed yet", async () => {
     const { get } = setup({
       syncedAt: new Date("2026-11-25T10:00:00.000Z"),
     });

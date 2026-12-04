@@ -1,4 +1,5 @@
 import type { CreditReceivable } from "../../shared/customer-credit.js";
+import { customerRefreshRunEntity } from "../../shared/customer-refresh.js";
 import type { Database } from "../../shared/database/create-database.js";
 import type { CustomerStatus } from "../../shared/database/generated/enums.js";
 
@@ -20,10 +21,15 @@ export interface CustomerDetails extends CustomerSummary {
   syncedAt: Date;
 }
 
-/** End of the last successful ERP sync run per entity, or null (F03). */
+/**
+ * When the customer data was confirmed with the ERP, or null (F03): the end of
+ * the last clean sync run per entity (successful, nothing rejected) and of the
+ * last refresh that stored this customer.
+ */
 export interface LastSyncTimes {
   customers: Date | null;
   receivables: Date | null;
+  refreshedAt: Date | null;
 }
 
 interface CustomerSnapshot {
@@ -32,7 +38,7 @@ interface CustomerSnapshot {
   listUnpaid(
     codes: string[],
   ): Promise<(CreditReceivable & { customerCode: string })[]>;
-  findLastSyncTimes(): Promise<LastSyncTimes>;
+  findLastSyncTimes(code: string): Promise<LastSyncTimes>;
 }
 
 export interface CustomerRepository {
@@ -89,21 +95,27 @@ export class PrismaCustomerRepository implements CustomerRepository {
                 status: true,
               },
             }),
-          findLastSyncTimes: async () => {
-            // Same runs as the header's sync status (ERP_SYNC, SUCCESS).
-            const lastSuccess = (entity: "customers" | "receivables") =>
+          findLastSyncTimes: async (code) => {
+            // A run that rejected records did not confirm what it skipped.
+            const lastClean = (entity: string) =>
               tx.syncRun
                 .findFirst({
-                  where: { type: "ERP_SYNC", entity, result: "SUCCESS" },
+                  where: {
+                    type: "ERP_SYNC",
+                    entity,
+                    result: "SUCCESS",
+                    itemsRejected: 0,
+                  },
                   orderBy: [{ startedAt: "desc" }, { id: "desc" }],
                   select: { finishedAt: true },
                 })
                 .then((run) => run?.finishedAt ?? null);
-            const [customers, receivables] = await Promise.all([
-              lastSuccess("customers"),
-              lastSuccess("receivables"),
+            const [customers, receivables, refreshedAt] = await Promise.all([
+              lastClean("customers"),
+              lastClean("receivables"),
+              lastClean(customerRefreshRunEntity(code)),
             ]);
-            return { customers, receivables };
+            return { customers, receivables, refreshedAt };
           },
         }),
       { isolationLevel: "RepeatableRead" },

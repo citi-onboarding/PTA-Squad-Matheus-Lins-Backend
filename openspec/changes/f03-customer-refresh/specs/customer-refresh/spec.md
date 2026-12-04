@@ -16,11 +16,17 @@ portfolio, and 403 for other roles and for sellers without a seller code. For an
 authorized, stored customer it SHALL read the customer record and the customer's
 receivables from the ERP, store them without replacing newer stored ERP data,
 and answer 200 with the same fields as `GET /customers/:code`, recalculated from
-the stored data, with `lastUpdatedAt` equal to the time the refresh stored the
-customer, which is the time of the refresh. When the ERP returns an older
-version than the stored one, the stored data is kept and `lastUpdatedAt` keeps
-the time that data was stored. Errors
-SHALL use RFC 9457 Problem Details.
+the stored data. A refresh that stores the customer together with its
+receivables confirms both at the time of the refresh, so `lastUpdatedAt` is the
+refresh time. When the ERP returns an older customer version than the stored
+one, the stored customer is kept, the refresh confirms nothing, and
+`lastUpdatedAt` keeps its previous value. Errors SHALL use RFC 9457 Problem
+Details.
+
+#### Scenario: ERP returns an older customer version
+
+- **WHEN** the stored customer has a newer ERP update time than the one the ERP returns and the refresh is requested
+- **THEN** the response is 200 with the stored customer and the `lastUpdatedAt` it had before the refresh
 
 #### Scenario: Seller refreshes a customer of their portfolio
 
@@ -83,8 +89,12 @@ SHALL use RFC 9457 Problem Details.
 
 When the ERP does not answer, answers with data that cannot be trusted, or
 reports that its usage limit is reached (RN-15), the refresh SHALL answer 503
-Problem Details carrying `lastUpdatedAt` of the stored customer data, as a UTC
-ISO 8601 date-time, and MUST NOT change the stored customer or receivables.
+Problem Details carrying `lastUpdatedAt` as a UTC ISO 8601 date-time, and MUST
+NOT change the stored customer or receivables. That `lastUpdatedAt` SHALL be
+read after the failed ERP call, with the rule of the customer detail, so it is
+the value `GET /customers/:code` answers at that moment, also when a
+synchronization finished while the refresh was waiting for the ERP. The 503
+body SHALL match the published contract of the route.
 
 #### Scenario: ERP does not answer
 
@@ -97,6 +107,12 @@ ISO 8601 date-time, and MUST NOT change the stored customer or receivables.
 - **WHEN** an authorized caller requests the refresh and the ERP reports that its usage limit is reached
 - **THEN** the response is the same 503 Problem Details with `lastUpdatedAt`
 
+#### Scenario: Synchronization finished while the refresh waited
+
+- **WHEN** an authorized caller requests the refresh, a customer and receivable synchronization finishes cleanly at 2026-12-02T12:00:00Z while the ERP call is pending, and the ERP then cannot be reached
+- **THEN** the response is 503 Problem Details with `lastUpdatedAt` 2026-12-02T12:00:00.000Z
+- **AND** a following `GET /customers/:code` returns the same `lastUpdatedAt`
+
 #### Scenario: Untrusted ERP data
 
 - **WHEN** an authorized caller requests the refresh and the ERP returns a receivable that fails validation
@@ -105,28 +121,46 @@ ISO 8601 date-time, and MUST NOT change the stored customer or receivables.
 ### Requirement: Customer detail reports when its data was last confirmed
 
 `GET /customers/:code` and a successful refresh SHALL return `lastUpdatedAt` as a
-UTC ISO 8601 date-time. It SHALL be the latest of: the time the customer was last
-stored from the ERP, and the time both the customer and the receivable
-synchronizations last succeeded (the earlier of those two). When neither
-synchronization has ever succeeded, it SHALL be the time the customer was last
-stored.
+UTC ISO 8601 date-time: the time both the customer record and its receivables
+were last confirmed with the ERP. It SHALL be the latest of:
+
+- the last refresh of this customer that stored the customer together with its
+  receivables;
+- the earlier of the last clean customer synchronization and the last clean
+  receivable synchronization, where a clean synchronization succeeded and
+  rejected no record.
+
+A synchronization that stores only the customer record MUST NOT advance it, and
+a synchronization that rejected any record MUST NOT count as a confirmation.
+When there is no such refresh and no clean synchronization of both entities, it
+SHALL be the time the customer was last stored.
 
 #### Scenario: Synchronization newer than the customer row
 
-- **WHEN** the customer was last stored on 2026-11-25T10:00:00Z and the customer and receivable synchronizations last succeeded at 2026-12-02T12:00:00Z and 2026-12-02T12:01:00Z
+- **WHEN** the customer was last stored on 2026-11-25T10:00:00Z and the customer and receivable synchronizations last succeeded cleanly at 2026-12-02T12:00:00Z and 2026-12-02T12:01:00Z
 - **THEN** `GET /customers/:code` returns `lastUpdatedAt` 2026-12-02T12:00:00.000Z
 
 #### Scenario: Customer refreshed after the last synchronization
 
-- **WHEN** the customer was refreshed at 2026-12-02T13:30:00Z and both synchronizations last succeeded at 2026-12-02T12:00:00Z
+- **WHEN** the customer was refreshed at 2026-12-02T13:30:00Z and both synchronizations last succeeded cleanly at 2026-12-02T12:00:00Z
 - **THEN** `GET /customers/:code` returns `lastUpdatedAt` 2026-12-02T13:30:00.000Z
 
 #### Scenario: Receivable synchronization behind
 
-- **WHEN** the customer synchronization last succeeded at 2026-12-02T12:00:00Z, the receivable synchronization last succeeded at 2026-12-01T09:00:00Z, and the customer was last stored on 2026-11-25T10:00:00Z
+- **WHEN** the customer synchronization last succeeded cleanly at 2026-12-02T12:00:00Z, the receivable synchronization last succeeded cleanly at 2026-12-01T09:00:00Z, and the customer was last stored on 2026-11-25T10:00:00Z
 - **THEN** `GET /customers/:code` returns `lastUpdatedAt` 2026-12-01T09:00:00.000Z
 
-#### Scenario: No successful synchronization yet
+#### Scenario: Customer-only synchronization does not advance the time
 
-- **WHEN** no customer or receivable synchronization has succeeded and the customer was last stored on 2026-11-25T10:00:00Z
+- **WHEN** the customer synchronization stored the customer at 2026-12-02T14:00:00Z and succeeded cleanly at 2026-12-02T14:00:00Z, while the receivable synchronization last succeeded cleanly at 2026-12-02T12:00:00Z
+- **THEN** `GET /customers/:code` returns `lastUpdatedAt` 2026-12-02T12:00:00.000Z
+
+#### Scenario: Synchronization with rejected records does not confirm
+
+- **WHEN** the customer synchronization last succeeded cleanly at 2026-12-02T12:00:00Z, the receivable synchronization succeeded at 2026-12-02T13:00:00Z with one rejected record, and the previous clean receivable synchronization finished at 2026-12-02T11:00:00Z
+- **THEN** `GET /customers/:code` returns `lastUpdatedAt` 2026-12-02T11:00:00.000Z
+
+#### Scenario: No confirmation yet
+
+- **WHEN** the customer was never refreshed, no clean customer or receivable synchronization exists, and the customer was last stored on 2026-11-25T10:00:00Z
 - **THEN** `GET /customers/:code` returns `lastUpdatedAt` 2026-11-25T10:00:00.000Z

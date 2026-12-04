@@ -253,7 +253,7 @@
               "lastUpdatedAt": {
                 "type": "string",
                 "format": "date-time",
-                "description": "When the customer data was last confirmed with the ERP: the later of the customer's last refresh or sync write and the earlier of the last successful customer and receivable syncs (F03, US-003)."
+                "description": "When the customer and its receivables were last confirmed with the ERP: the later of the customer's last refresh and the earlier of the last clean customer and receivable syncs (successful, no rejected record). A sync that writes only the customer does not advance it; before any confirmation it is when the customer was last stored (F03, US-003)."
               }
             },
             "required": [
@@ -310,7 +310,7 @@
               "lastUpdatedAt": {
                 "type": "string",
                 "format": "date-time",
-                "description": "When the customer data was last confirmed with the ERP: the later of the customer's last refresh or sync write and the earlier of the last successful customer and receivable syncs (F03, US-003)."
+                "description": "When the customer and its receivables were last confirmed with the ERP: the later of the customer's last refresh and the earlier of the last clean customer and receivable syncs (successful, no rejected record). A sync that writes only the customer does not advance it; before any confirmation it is when the customer was last stored (F03, US-003)."
               }
             },
             "required": [

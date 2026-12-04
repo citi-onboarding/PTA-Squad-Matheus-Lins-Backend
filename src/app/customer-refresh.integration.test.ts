@@ -34,6 +34,10 @@ const ERP_UPDATED_AT = "2026-11-30T08:00:00-03:00";
 
 type ErpMode = "answers" | "down" | "daily-limit" | "invalid-receivable";
 
+/** The app clock of every request; a refresh confirms data at this time. */
+const APP_NOW = evaluationTime().toISOString();
+const REFRESH_ENTITY = `customer-refresh:${CODE}`;
+
 let postgres: TestPostgres | undefined;
 let database: PrismaClient;
 let erpMode: ErpMode = "answers";
@@ -119,6 +123,11 @@ const detail = () =>
   request(app)
     .get(`/customers/${CODE}`)
     .set("Authorization", "Bearer f03-integration-seller");
+
+/** How many refresh confirmations of the customer are recorded (design D5). */
+function refreshConfirmations() {
+  return database.syncRun.count({ where: { entity: REFRESH_ENTITY } });
+}
 
 async function storedState() {
   return {
@@ -208,12 +217,15 @@ async function run(
   result: "SUCCESS" | "FAILURE",
   finishedAt: string,
   type: "ERP_SYNC" | "HISTORY_LOAD" = "ERP_SYNC",
+  itemsRejected = 0,
 ) {
   await database.syncRun.create({
     data: {
       type,
       entity,
       result,
+      itemsRead: 10,
+      itemsRejected,
       startedAt: new Date(new Date(finishedAt).getTime() - 60_000),
       finishedAt: new Date(finishedAt),
     },
@@ -236,6 +248,21 @@ describe("F03 / US-003 lastUpdatedAt against PostgreSQL", () => {
     expect(response.body.lastUpdatedAt).toBe("2026-12-02T11:30:00.000Z");
   });
 
+  it("skips a successful sync that rejected records", async () => {
+    await run("customers", "SUCCESS", "2026-12-02T12:00:00.000Z");
+    await run("receivables", "SUCCESS", "2026-12-02T11:00:00.000Z");
+    await run(
+      "receivables",
+      "SUCCESS",
+      "2026-12-02T13:00:00.000Z",
+      "ERP_SYNC",
+      1,
+    );
+
+    const response = await detail().expect(200);
+    expect(response.body.lastUpdatedAt).toBe("2026-12-02T11:00:00.000Z");
+  });
+
   it("uses the stored customer time without a successful sync", async () => {
     const response = await detail().expect(200);
     expect(response.body.lastUpdatedAt).toBe(STORED_SYNCED_AT.toISOString());
@@ -244,8 +271,6 @@ describe("F03 / US-003 lastUpdatedAt against PostgreSQL", () => {
 
 describe("F03 / US-003 / RN-15 refresh against PostgreSQL", () => {
   it("stores the ERP customer and receivables and answers the recalculated detail", async () => {
-    const startedAt = Date.now();
-
     const response = await refresh().expect(200);
     expect(response.body).toMatchObject({
       code: CODE,
@@ -253,11 +278,31 @@ describe("F03 / US-003 / RN-15 refresh against PostgreSQL", () => {
       availableLimitCents: 700_000,
       overdueAmountCents: 300_000,
     });
-    // The database stamps the refreshed row with the real clock, while the
-    // app clock is fixed in the past, so the refresh time is the real one.
-    const refreshedAt = new Date(response.body.lastUpdatedAt).getTime();
-    expect(refreshedAt).toBeGreaterThanOrEqual(startedAt - 1_000);
-    expect(refreshedAt).toBeLessThanOrEqual(Date.now());
+    // The refresh confirms the data at the app time, not at the database
+    // clock that stamps `syncedAt` (design D5).
+    expect(response.body.lastUpdatedAt).toBe(APP_NOW);
+    expect(
+      await database.syncRun.findMany({
+        where: { entity: REFRESH_ENTITY },
+        select: {
+          type: true,
+          result: true,
+          itemsRead: true,
+          itemsRejected: true,
+          startedAt: true,
+          finishedAt: true,
+        },
+      }),
+    ).toEqual([
+      {
+        type: "ERP_SYNC",
+        result: "SUCCESS",
+        itemsRead: 2,
+        itemsRejected: 0,
+        startedAt: new Date(APP_NOW),
+        finishedAt: new Date(APP_NOW),
+      },
+    ]);
 
     const stored = await storedState();
     expect(stored.customer.status).toBe("BLOCKED");
@@ -265,6 +310,33 @@ describe("F03 / US-003 / RN-15 refresh against PostgreSQL", () => {
     const after = await detail().expect(200);
     expect(after.body.availableLimitCents).toBe(700_000);
     expect(after.body.lastUpdatedAt).toBe(response.body.lastUpdatedAt);
+  });
+
+  it("keeps the refresh time when a later sync stores only the customer record", async () => {
+    await refresh().expect(200);
+    // A customer sync rewrites the row and moves `syncedAt` to the real clock.
+    await database.customer.update({
+      where: { code: CODE },
+      data: { city: "Olinda" },
+    });
+
+    const response = await detail().expect(200);
+    expect(response.body.city).toBe("Olinda");
+    expect(response.body.lastUpdatedAt).toBe(APP_NOW);
+  });
+
+  it("confirms nothing when the ERP returns an older customer version", async () => {
+    const newerErpUpdate = new Date("2026-12-01T09:00:00.000Z");
+    await database.customer.update({
+      where: { code: CODE },
+      data: { erpUpdatedAt: newerErpUpdate },
+    });
+    await database.$executeRaw`UPDATE "Customer" SET "syncedAt" = ${STORED_SYNCED_AT} WHERE code = ${CODE}`;
+
+    const response = await refresh().expect(200);
+    expect(response.body.status).toBe("ACTIVE");
+    expect(response.body.lastUpdatedAt).toBe(STORED_SYNCED_AT.toISOString());
+    expect(await refreshConfirmations()).toBe(0);
   });
 
   it.each([
@@ -282,6 +354,7 @@ describe("F03 / US-003 / RN-15 refresh against PostgreSQL", () => {
         .expect("Content-Type", /application\/problem\+json/);
       expect(response.body.lastUpdatedAt).toBe(STORED_SYNCED_AT.toISOString());
       expect(await storedState()).toEqual(before);
+      expect(await refreshConfirmations()).toBe(0);
     },
   );
 });

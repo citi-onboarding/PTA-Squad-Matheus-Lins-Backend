@@ -18,21 +18,26 @@ the behavior.
   scheduler from `ERP_BASE_URL` and `ERP_API_KEY` (ADR 0003).
 - `Customer.syncedAt` is `@updatedAt`: every write by the sync or the refresh
   sets it. The hourly sync is incremental and only writes customers that
-  changed, so for an unchanged customer `syncedAt` can be days old.
-- `SyncRun` records each synchronization run per entity with its result and
-  `finishedAt`.
+  changed, so for an unchanged customer `syncedAt` can be days old. The customer
+  sync also sets it without touching the receivables, so `syncedAt` alone says
+  nothing about the receivables.
+- `SyncRun` records each synchronization run per entity with its result,
+  `itemsRead`, `itemsRejected`, and `finishedAt`. A run is `SUCCESS` when at
+  most 10% of its records were rejected, so a successful run may still have
+  skipped records.
 
 ## Goals / Non-Goals
 
 **Goals:**
 
-- Reuse the F06 refresher unchanged, injected from `src/app`.
+- Reuse the F06 refresher, injected from `src/app`; its only change is to
+  record the confirmation of a refresh that stored the customer (D5).
 - Answer 403 and 404 before any ERP call.
 - One `lastUpdatedAt` rule shared by the detail and the 503.
 
 **Non-Goals:**
 
-- No change to the refresher, the ERP client, the sync, or its status route.
+- No change to the ERP client, the sync, or its status route.
 - No new table, column, or migration.
 
 ## Decisions
@@ -60,41 +65,81 @@ The service first reads the stored customer: 404 when it is missing, 403 when
 the portfolio rule denies it. Only then does it call the refresher. After
 `refreshed` it re-reads the detail through the same snapshot as
 `GET /customers/:code`, so both answers are built by the same code.
-`not-found` from the ERP becomes 404 and `unavailable` becomes 503.
+`not-found` from the ERP becomes 404 and `unavailable` becomes 503. After
+`unavailable` it also re-reads the detail (D4); if that read is no longer
+`found` (the customer left the portfolio or is gone meanwhile), its 403 or 404
+is answered instead.
 
 - Alternative: return the refresher's own result. Rejected: it carries only the
   status and the available limit, not the detail fields the record needs.
 
-### D3. `lastUpdatedAt` = max(customer `syncedAt`, min(last successful customers run, last successful receivables run))
+### D3. `lastUpdatedAt` = max(last refresh confirmation, min(last clean customers run, last clean receivables run))
 
-The snapshot gains one read: the `finishedAt` of the last successful run for
-`customers` and for `receivables`. A successful run confirms every customer
-(or receivable) as of its end, even the unchanged ones it did not write, so the
-data is confirmed as of the earlier of the two. A refresh writes the customer
-row, so after it `syncedAt` is the refresh time and wins. The write applies
-when the ERP version is the same or newer than the stored one
-(`erpUpdatedAt <=`), the normal case; when the ERP returns an older version, the
-write is skipped and `syncedAt` keeps the time of the stored data, which is the
-honest time for what is shown.
+`lastUpdatedAt` is the time both the customer and its receivables were last
+confirmed with the ERP. The snapshot reads three times:
 
-Two clocks are involved: `syncedAt` is stamped by the database client
-(Prisma `@updatedAt`) with the real clock, while the app's injected `now()`
-is used elsewhere. The refresh time therefore comes from the database write,
-and the next `GET` returns the same value. Without any
-successful run the customer's `syncedAt` is used. The customers repository reads
-`SyncRun` directly (a table, not a module), so no module is imported.
+- the last refresh confirmation of this customer (D5);
+- the `finishedAt` of the last clean `customers` run and of the last clean
+  `receivables` run, where clean means `ERP_SYNC`, `SUCCESS`, and
+  `itemsRejected = 0`. A clean run confirms every row of its entity as of its
+  end, even the unchanged rows it did not write, so both entities are confirmed
+  as of the earlier of the two. A run that rejected records is skipped, and the
+  previous clean run counts.
 
-- Alternative: `syncedAt` alone. Rejected by the task owner: it understates the
-  freshness of unchanged customers and disagrees with the header time.
-- Alternative: a new `refreshedAt` column. Rejected: needs a migration and
-  `syncedAt` already moves on every write.
+The answer is the latest of the refresh confirmation and that earlier run time.
+Only when neither exists does it fall back to the customer's `syncedAt`.
+
+`syncedAt` is no longer a source otherwise: the customer sync moves it without
+confirming the receivables, so a customer-only sync made the receivables look
+newer than they were. The customers repository reads `SyncRun` directly (a
+table, not a module), so no module is imported.
+
+- Alternative: max(`syncedAt`, min(runs)), the first version. Rejected after
+  review: a customer-only sync advanced `syncedAt` while the receivables stayed
+  stale, and a `SUCCESS` run with rejected records confirmed data it skipped.
+- Alternative: min(`syncedAt`, receivables' `syncedAt`). Rejected: a receivable
+  the ERP added is not stored yet, so no stored time can tell it is missing.
 
 ### D4. 503 carries `lastUpdatedAt` as a Problem Details extension
 
 `HttpProblem` already supports extensions. The 503 body is
 `{ type, title: "Service Unavailable", status: 503, detail, instance, requestId,
-lastUpdatedAt }`, read in the same snapshot after the failed refresh. The OpenAPI
-problem schema for this route adds `lastUpdatedAt`.
+lastUpdatedAt }`. `lastUpdatedAt` comes from a new detail read after the failed
+refresh, with the D3 rule, so it equals what `GET /customers/:code` answers at
+that moment, even when a sync finished while the refresh waited for the ERP. The
+route builds the extension with the OpenAPI schema of this answer
+(`CustomerRefreshUnavailable`, `lastUpdatedAt` only) and parses it before
+sending, as the 200 answer is parsed with the detail schema; a value that does
+not match becomes a logged 500.
+
+### D5. A refresh records its confirmation as a sync run of that customer
+
+When the refresh stores the customer and its receivables, the same transaction
+inserts a `SyncRun` with `type: ERP_SYNC`, `entity: customer-refresh:<code>`,
+`result: SUCCESS`, `itemsRead` (customer plus receivables), `itemsRejected: 0`,
+and `startedAt` = `finishedAt` = the refresher's injected `now()`. The entity
+name is built by one function in `src/shared/customer-refresh.ts`, which both the
+erp-sync writer and the customers reader import.
+
+The row is written only when the customer write applied (the ERP version is the
+same or newer than the stored one, `erpUpdatedAt <=`). When the ERP returns an
+older version, the stored customer is kept and nothing is confirmed, so
+`lastUpdatedAt` keeps its previous value. A refresh that reads untrusted data
+returns `unavailable` before writing, so it records nothing either.
+
+The confirmation uses the app clock (`now()`) instead of Prisma's `@updatedAt`,
+so tests are deterministic and the refresh time no longer depends on the
+database client's clock.
+
+The sync status route, its running-run check, and the stale-run cleanup filter
+by the entities `customers`, `products`, and `receivables` or by
+`result: RUNNING`, so a `SUCCESS` row of a `customer-refresh:<code>` entity
+changes none of them. Every refresh, including the one the credit guard runs
+before an order (F06), confirms the customer, which is true of both.
+
+- Alternative: a `Customer.refreshedAt` column. Rejected: needs a migration for
+  a value the run log already models (an ERP read with its end time).
+- Alternative: keep using `syncedAt`. Rejected (D3): the customer sync moves it.
 
 ## Risks / Trade-offs
 
@@ -108,6 +153,15 @@ problem schema for this route adds `lastUpdatedAt`.
 - [`lastUpdatedAt` from the sync runs is a confirmation time, not the time the
   row changed] → that is the meaning the record needs ("data as of"); documented
   in the OpenAPI description.
+- [The incremental sync moves its cursor past a rejected record, so a later
+  clean run does not re-read it] → the record is read again when it changes in
+  the ERP or when the customer is refreshed; the clean-run rule confirms what
+  the runs read, not a record the sync skipped earlier.
+- [Before the first clean run of both entities and the first refresh,
+  `lastUpdatedAt` falls back to `syncedAt`, which the customer sync moves] →
+  this happens only before the initial load completes; any refresh replaces it.
+- [One `SyncRun` row per refresh and per order credit check] → about 120
+  customers and a few refreshes per order; no index is needed at this volume.
 
 ## Migration Plan
 

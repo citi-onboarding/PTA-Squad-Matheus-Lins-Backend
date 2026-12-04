@@ -9,6 +9,7 @@ import { requireRole } from "../../shared/http/require-role.js";
 import {
   customerCodeParamsSchema,
   customerDetailSchema,
+  customerRefreshUnavailable,
   customerSearchQuerySchema,
   customerSearchResultSchema,
 } from "./customers.schemas.js";
@@ -101,7 +102,10 @@ export function createCustomersRouter({
         "Service Unavailable",
         "The ERP could not be reached; the stored customer data is shown.",
         "about:blank",
-        { lastUpdatedAt: result.lastUpdatedAt.toISOString() },
+        validatedResponse(
+          customerRefreshUnavailable.pick({ lastUpdatedAt: true }),
+          { lastUpdatedAt: result.lastUpdatedAt.toISOString() },
+        ),
       );
 
     response.json(detailResponse(result));
