@@ -4,6 +4,7 @@ import type { Database } from "../../shared/database/create-database.js";
 import type { Prisma } from "../../shared/database/generated/client.js";
 import type {
   CustomerStatus,
+  OrderSource,
   OrderStatus,
 } from "../../shared/database/generated/enums.js";
 import { subtotalOf } from "./order-draft.rules.js";
@@ -39,12 +40,22 @@ export interface OrderLineView extends DraftLine {
   subtotalCents: number;
 }
 
+/** Who created the order, and where it came from (F09). */
+export interface OrderTrackingFacts {
+  customerName: string;
+  source: OrderSource;
+  erpOrderNumber: number | null;
+  createdAt: Date;
+  createdBy: { id: number; name: string };
+}
+
 /** Everything the order detail needs, read at one point in time. */
 export interface OrderView {
   order: OrderHeader;
   customer: CustomerForOrder;
   lines: OrderLineView[];
   unpaidReceivables: CreditReceivable[];
+  tracking: OrderTrackingFacts;
 }
 
 /** One locked order being edited inside a transaction. */
@@ -200,9 +211,14 @@ export class PrismaOrderRepository implements OrderRepository {
       where: { id: orderId },
       select: {
         ...headerFields,
+        source: true,
+        erpOrderNumber: true,
+        createdAt: true,
+        seller: { select: { id: true, name: true } },
         customer: {
           select: {
             ...customerFields,
+            legalName: true,
             receivables: unpaidReceivables,
           },
         },
@@ -218,13 +234,28 @@ export class PrismaOrderRepository implements OrderRepository {
     });
     if (!order) return null;
 
-    const { customer, items, ...header } = order;
-    const { receivables, ...customerFieldsRead } = customer;
+    const {
+      customer,
+      items,
+      source,
+      erpOrderNumber,
+      createdAt,
+      seller,
+      ...header
+    } = order;
+    const { receivables, legalName, ...customerFieldsRead } = customer;
     return {
       order: header,
       customer: customerFieldsRead,
       lines: items.map(({ product, ...line }) => ({ ...line, ...product })),
       unpaidReceivables: receivables,
+      tracking: {
+        customerName: legalName,
+        source,
+        erpOrderNumber,
+        createdAt,
+        createdBy: seller,
+      },
     };
   }
 
