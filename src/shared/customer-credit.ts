@@ -11,6 +11,15 @@ export const creditReceivableFilter = {
   status: { in: ["OPEN", "OVERDUE"] },
 } satisfies Prisma.ReceivableWhereInput;
 
+/**
+ * The overdue receivables: the credit rule narrowed to status OVERDUE (F14,
+ * US-014, ADR 0008).
+ */
+export const overdueReceivableFilter = {
+  ...creditReceivableFilter,
+  status: "OVERDUE",
+} satisfies Prisma.ReceivableWhereInput;
+
 export interface CreditReceivable {
   number: number;
   installment: string;
@@ -36,12 +45,16 @@ function civilDay(date: Date): number {
   return midnight.getTime() / 86_400_000;
 }
 
+/** Days between the due date and `now`, in Recife civil dates, never negative. */
+export function daysOverdue(dueAt: Date, now: Date): number {
+  return Math.max(0, civilDay(now) - civilDay(dueAt));
+}
+
 export function calculateCustomerCredit(
   creditLimitCents: number,
   titles: readonly CreditReceivable[],
   now: Date,
 ) {
-  const today = civilDay(now);
   let openAmountCents = 0;
   let overdueAmountCents = 0;
   const overdueReceivables: (Omit<CreditReceivable, "status"> & {
@@ -57,7 +70,7 @@ export function calculateCustomerCredit(
         installment,
         amountCents,
         dueAt,
-        daysOverdue: Math.max(0, today - civilDay(dueAt)),
+        daysOverdue: daysOverdue(dueAt, now),
       });
     }
   }
