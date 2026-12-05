@@ -2,6 +2,7 @@ import { Role } from "../../shared/database/generated/enums.js";
 import { openApiRegistry } from "../../shared/http/openapi.js";
 import { z } from "../../shared/http/openapi-zod.js";
 import { problemResponse } from "../../shared/http/problem.schemas.js";
+import { publicUserFields } from "./user-profile.schemas.js";
 
 const editableFields = {
   name: z
@@ -50,10 +51,7 @@ export const adminUserParamsSchema = z.object({
 
 export const adminUserSchema = z
   .strictObject({
-    id: z.number().int(),
-    name: z.string(),
-    email: z.string(),
-    role: z.enum(Role),
+    ...publicUserFields,
     sellerCode: z.string().nullable(),
   })
   .openapi("PublicAdminUser");

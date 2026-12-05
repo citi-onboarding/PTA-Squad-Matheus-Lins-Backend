@@ -5,7 +5,7 @@ import type {
 
 export const SYNC_HISTORY_PAGE_SIZE = 50;
 
-const publicErrors = new Set([
+const safeFailureMessages = new Set([
   "rate limited",
   "stale run",
   "skipped: customers sync failed",
@@ -14,6 +14,8 @@ const publicErrors = new Set([
   "erp error: malformed",
 ]);
 
+const safeHttpError = /^erp error: http [45][0-9]{2}$/;
+
 function safeRunError({
   error,
   itemsRead,
@@ -21,11 +23,10 @@ function safeRunError({
 }: SyncHistoryRun): string | null {
   if (error === null) return null;
   const rejectionSummary = `too many rejected records: ${String(itemsRejected)}/${String(itemsRead)}`;
-  const httpError = /^erp error: http [45][0-9]{2}$/.exec(error)?.[0];
   if (
-    publicErrors.has(error) ||
+    safeFailureMessages.has(error) ||
     error === rejectionSummary ||
-    error === httpError
+    safeHttpError.test(error)
   )
     return error;
   return "Synchronization failed.";

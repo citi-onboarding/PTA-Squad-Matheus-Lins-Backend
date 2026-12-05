@@ -4,7 +4,8 @@ import type { Role } from "../../shared/database/generated/enums.js";
 import { lockUserRow } from "./auth.repository.js";
 import type { AuthUser } from "./auth.repository.js";
 
-type PublicAccount = Omit<AuthUser, "passwordHash">;
+import { adminUserSelect } from "./user-projection.js";
+import type { PublicAdminUser } from "./user-projection.js";
 
 interface AccountChanges {
   name?: string;
@@ -21,25 +22,18 @@ interface UpdatePlan {
 type SellerCodeExists = (code: string) => Promise<boolean>;
 
 export interface AdminUsersRepository {
-  list(): Promise<PublicAccount[]>;
+  list(): Promise<PublicAdminUser[]>;
   sellerCodeExists: SellerCodeExists;
-  create(account: Omit<AuthUser, "id">): Promise<PublicAccount | null>;
-  update(
+  create(account: Omit<AuthUser, "id">): Promise<PublicAdminUser | null>;
+  /** Evaluate current state and apply the plan while holding the user lock. */
+  updateUnderLock(
     id: number,
-    plan: (
-      current: AuthUser,
-      sellerCodeExists: SellerCodeExists,
-    ) => Promise<UpdatePlan>,
-  ): Promise<PublicAccount | null>;
+    planUpdate: (context: {
+      current: AuthUser;
+      sellerCodeExists: SellerCodeExists;
+    }) => Promise<UpdatePlan>,
+  ): Promise<PublicAdminUser | null>;
 }
-
-const publicFields = {
-  id: true,
-  name: true,
-  email: true,
-  role: true,
-  sellerCode: true,
-} as const;
 
 function sellerExists(client: Prisma.TransactionClient): SellerCodeExists {
   return async (sellerCode) =>
@@ -56,7 +50,7 @@ export function createPrismaAdminUsersRepository(
     list: () =>
       database.user.findMany({
         orderBy: [{ name: "asc" }, { id: "asc" }],
-        select: publicFields,
+        select: adminUserSelect,
       }),
     sellerCodeExists: sellerExists(database),
     async create(data) {
@@ -67,7 +61,7 @@ export function createPrismaAdminUsersRepository(
       if (duplicate) return null;
 
       try {
-        return await database.user.create({ data, select: publicFields });
+        return await database.user.create({ data, select: adminUserSelect });
       } catch (error) {
         if (
           error instanceof Prisma.PrismaClientKnownRequestError &&
@@ -77,19 +71,22 @@ export function createPrismaAdminUsersRepository(
         throw error;
       }
     },
-    update: (id, plan) =>
+    updateUnderLock: (id, planUpdate) =>
       database.$transaction(
         async (tx) => {
           if (!(await lockUserRow(tx, id))) return null;
           const current = await tx.user.findUniqueOrThrow({
             where: { id },
-            select: { ...publicFields, passwordHash: true },
+            select: { ...adminUserSelect, passwordHash: true },
           });
-          const { changes, revokedAt } = await plan(current, sellerExists(tx));
+          const { changes, revokedAt } = await planUpdate({
+            current,
+            sellerCodeExists: sellerExists(tx),
+          });
           const updated = await tx.user.update({
             where: { id },
             data: changes,
-            select: publicFields,
+            select: adminUserSelect,
           });
           if (revokedAt) {
             await tx.session.updateMany({

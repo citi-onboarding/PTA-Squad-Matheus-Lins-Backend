@@ -44,6 +44,19 @@ async function resolveSellerCode(
   return code;
 }
 
+async function replacementPasswordHash(
+  replacement: string | undefined,
+  currentHash: string,
+): Promise<string | undefined> {
+  if (replacement === undefined) return undefined;
+  if (await verifyPassword(replacement, currentHash))
+    throw new AdminUserError(
+      "invalid",
+      "The replacement password must differ from the current password.",
+    );
+  return hashPassword(replacement);
+}
+
 export class AdminUsersService {
   constructor(
     private readonly repository: AdminUsersRepository,
@@ -77,9 +90,9 @@ export class AdminUsersService {
   }
 
   async update(administratorId: number, id: number, input: UpdateAdminUser) {
-    const account = await this.repository.update(
+    const account = await this.repository.updateUnderLock(
       id,
-      async (current, exists) => {
+      async ({ current, sellerCodeExists }) => {
         const role = input.role ?? current.role;
         if (administratorId === id && role !== "ADMIN")
           throw new AdminUserError(
@@ -91,30 +104,23 @@ export class AdminUsersService {
           role,
           input.sellerCode,
           current.sellerCode,
-          exists,
+          sellerCodeExists,
         );
-        const password = input.password;
-        if (
-          password !== undefined &&
-          (await verifyPassword(password, current.passwordHash))
-        )
-          throw new AdminUserError(
-            "invalid",
-            "The replacement password must differ from the current password.",
-          );
+        const passwordHash = await replacementPasswordHash(
+          input.password,
+          current.passwordHash,
+        );
 
         const revoke =
           role !== current.role ||
           sellerCode !== current.sellerCode ||
-          password !== undefined;
+          passwordHash !== undefined;
         return {
           changes: {
             ...(input.name === undefined ? {} : { name: input.name }),
             role,
             sellerCode,
-            ...(password === undefined
-              ? {}
-              : { passwordHash: await hashPassword(password) }),
+            ...(passwordHash === undefined ? {} : { passwordHash }),
           },
           ...(revoke ? { revokedAt: this.now() } : {}),
         };

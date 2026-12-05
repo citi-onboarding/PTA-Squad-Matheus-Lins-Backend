@@ -1,18 +1,12 @@
-import type { Role } from "../../shared/database/generated/enums.js";
 import type { AuthenticatedUser } from "../../shared/http/require-auth.js";
 import type { AuthRepository } from "./auth.repository.js";
 import { hashPassword, verifyPassword } from "./password.js";
 import { createSessionToken, hashSessionToken } from "./session-token.js";
+import { toPublicUser } from "./user-projection.js";
+import type { PublicUser } from "./user-projection.js";
 
 /** A session ends after 8 hours without any authenticated request. */
 export const SESSION_IDLE_TIMEOUT_MS = 8 * 60 * 60 * 1000;
-
-export interface PublicUser {
-  id: number;
-  name: string;
-  email: string;
-  role: Role;
-}
 
 export interface LoginResult {
   token: string;
@@ -22,10 +16,6 @@ export interface LoginResult {
 interface AuthServiceDependencies {
   repository: AuthRepository;
   now?: () => Date;
-}
-
-function toPublicUser({ id, name, email, role }: PublicUser): PublicUser {
-  return { id, name, email, role };
 }
 
 export class AuthService {
