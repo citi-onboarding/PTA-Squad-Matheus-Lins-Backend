@@ -25,7 +25,7 @@
 
 ## 5. Consolidation
 
-- [ ] 5.1 Verify actual coverage and the target on an independently reviewed private sample. Report aggregate evidence and limitations without logging customer data.
+- [x] 5.1 Verify actual coverage and the target on an independently reviewed private sample. Report aggregate evidence and limitations without logging customer data.
 - [x] 5.2 Run Python unit and integration tests, `pnpm format:check`, `pnpm verify`, `pnpm test:coverage`, `pnpm build` and strict OpenSpec validation. Use citi-verify-scope for any additional applicable gates.
 - [x] 5.3 Record actual evidence in [docs/changes](../../../docs/changes/f26-churn-features.md), evaluate the ADR and update the change index.
 - [ ] 5.4 Prepare and open the PR with green CI through the authorized Git workflow.

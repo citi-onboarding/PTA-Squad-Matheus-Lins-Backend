@@ -50,6 +50,8 @@ ADR evaluation: Not applicable for a new ADR. The offline batch follows ADR 0001
 
 After the two review corrections, the full Python suite reported `87 passed in 4.04s` on fresh disposable PostgreSQL with all seven migrations. The credential regression checked that the synthetic query password is present in the subprocess environment and absent from its arguments and failure diagnostics. The original sample with consistent statuses produced identical CSV bytes before and after the corrections. Backend format, verify, coverage, and build were rerun successfully, including 595 unit tests, three architecture tests, and 15 strict OpenSpec items.
 
+Real loaded history (2026-12-05, disposable copy with the F11 load of the three legacy files, aggregates only; details in the [GREEN evidence](../../openspec/changes/f26-churn-features/green-evidence.md#real-loaded-history)): with order and payment coverage from 2025-01-01 to 2026-09-30, validation month 2026-05, and 90 days, the export produced 1,648 rows for 120 customers with no repeated customer-month. An independent SQL recalculation of the target and recency of every row found 0 differences. Training covers 2025-01-31 to 2025-12-31 and validation 2026-05-31 and 2026-06-30. Two runs gave byte-identical files. On the validation months the 60-day baseline has precision 0.594 and recall 0.826.
+
 ## Related artifacts
 
 - [DocuData task transcription](../tasks/f26-churn-features.md)
@@ -63,7 +65,7 @@ Use the pinned Python environment, an authorized read-only portal connection, ve
 
 ## Implementation notes
 
-- The loaded production-like history remains unverified. The authorized aggregate-only probe could not access the configured local database or its required tables. Acceptance on the real snapshot requires confirming continuous order coverage and payment visibility, including settlements on older titles.
+- The loaded history was checked on a disposable copy: invoiced orders cover every month from January 2025 to September 2026 and payments every month from February 2025. With that coverage, the 12-month windows and payment metrics start in December 2025, so they are null in most training rows, and the 12-month value change is always null.
 - The legacy order source ends on September 30, 2026. With a complete horizon of 90 days, June 2026 is the latest possible monthly reference. Portal submissions and ERP titles do not establish invoiced orders after the legacy cutoff.
 - The snapshot supplies final order states and the current versions of titles. A later correction or ERP overwrite can remove or change a historical fact. Filtering by event dates prevents future events from entering calculated features under the observed snapshot, but cannot recover point-in-time source versions.
-- Official checklist items 1–7 were verified with synthetic evidence. Item 8 has its change summary, with PR and remote CI pending. Item 9 awaits merge, explicit archive confirmation and the shipped/index updates.
+- Official checklist items 1–7 were verified with synthetic evidence and on the loaded history. Item 8 has its change summary, with PR and remote CI pending. Item 9 awaits merge, explicit archive confirmation and the shipped/index updates.

@@ -42,3 +42,15 @@ The reader preserves all order item statuses. The calculation validates all item
 ### Final verification after review corrections
 
 The Refactor review retained the production implementation and tightened the credential regression to verify that the synthetic password reaches the subprocess through its environment. Final Python verification reported `87 passed in 4.04s` against disposable PostgreSQL with the seven migrations. Backend format, verify, coverage and build all passed. Strict OpenSpec validation reported `15 passed, 0 failed (15 items)` during verify.
+
+## Real loaded history
+
+Run on 2026-12-05 against a disposable copy of a portal database with a successful ERP sync, after the F11 load of the three legacy files (`legacy-customers` loaded 125, `legacy-receivables` loaded 7,955, `legacy-orders` loaded 15,325 lines). Only aggregates are recorded.
+
+- Coverage: invoiced orders exist in every month from January 2025 to September 2026 (order dates 2025-01-02 to 2026-09-30). Spreadsheet titles were issued from 2025-01-02 to 2026-09-30 and ERP titles from 2026-10-01. Payments exist in every month from February 2025, the first due month. No order has items with different statuses.
+- Command: `--order-coverage-start 2025-01-01 --order-coverage-end 2026-09-30 --payment-coverage-start 2025-01-01 --payment-coverage-end 2026-09-30 --validation-month 2026-05 --target-days 90`. Exit 0.
+- AC1: 1,648 rows for 120 customers, no repeated customer-month, every dictionary column present. Nulls follow the coverage rule: the 12-month windows and the 12-month payment metrics are null before December 2025, and the 12-month value change is null in every row (24 months of coverage needed).
+- AC2: the target and the recency of all 1,648 rows were recalculated independently in SQL from `LegacyOrderLine` (distinct invoiced orders, Recife dates, days R+1 to R+90). 0 differences.
+- AC3: training references from 2025-01-31 to 2025-12-31 (1,408 rows, target rate 5.2%); validation references 2026-05-31 and 2026-06-30 (240 rows, target rate 9.6%). January to April 2026 are left out.
+- AC4: two separate runs produced byte-identical CSV files.
+- Baseline on the validation months: the "more than 60 days without buying" rule flags 32 rows, 19 of them churn, out of 23 churn rows (precision 0.594, recall 0.826). Sprint 3 compares the model against these values.
