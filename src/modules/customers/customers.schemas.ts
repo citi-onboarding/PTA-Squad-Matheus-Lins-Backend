@@ -1,4 +1,7 @@
-import { CustomerStatus } from "../../shared/database/generated/enums.js";
+import {
+  ChurnBand,
+  CustomerStatus,
+} from "../../shared/database/generated/enums.js";
 import { openApiRegistry } from "../../shared/http/openapi.js";
 import { z } from "../../shared/http/openapi-zod.js";
 
@@ -54,6 +57,17 @@ export const customerDetailSchema = customerItem
     openAmountCents: cents,
     overdueAmountCents: cents,
     overdueReceivables: z.array(overdueReceivable),
+    churnRisk: z
+      .object({
+        band: z.enum(ChurnBand),
+        mainReason: z.string(),
+        calculatedAt: z.iso.datetime(),
+      })
+      .nullable()
+      .openapi("CustomerChurnRisk", {
+        description:
+          "Latest churn-model result of the customer, or null when none exists (US-004).",
+      }),
   })
   .openapi("CustomerDetail");
 

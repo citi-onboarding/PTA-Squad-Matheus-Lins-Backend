@@ -109,6 +109,223 @@
           "password"
         ]
       },
+      "ChurnRiskList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChurnRiskItem"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "ChurnRiskItem": {
+        "type": "object",
+        "properties": {
+          "customerCode": {
+            "type": "string"
+          },
+          "customerName": {
+            "type": "string"
+          },
+          "segment": {
+            "type": "string"
+          },
+          "seller": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "name": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Name of the seller user with this code, or null."
+              }
+            },
+            "required": [
+              "code",
+              "name"
+            ]
+          },
+          "band": {
+            "type": "string",
+            "enum": [
+              "HIGH",
+              "MEDIUM",
+              "LOW"
+            ]
+          },
+          "probability": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "mainReason": {
+            "type": "string"
+          },
+          "calculatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lastPurchaseAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "Latest receivable issue date, or null."
+          },
+          "revenueLast12MonthsCents": {
+            "type": "integer",
+            "description": "Integer cents (BRL) of the receivables issued in the 12 months before the request."
+          },
+          "lastContact": {
+            "$ref": "#/components/schemas/ChurnLastContact"
+          }
+        },
+        "required": [
+          "customerCode",
+          "customerName",
+          "segment",
+          "seller",
+          "band",
+          "probability",
+          "mainReason",
+          "calculatedAt",
+          "lastPurchaseAt",
+          "revenueLast12MonthsCents",
+          "lastContact"
+        ]
+      },
+      "ChurnLastContact": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "contactedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "user": {
+            "$ref": "#/components/schemas/ChurnContactUser"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "contactedAt",
+          "user",
+          "note"
+        ],
+        "description": "Most recent contact the user may see: a seller sees only their own."
+      },
+      "ChurnContactUser": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "ChurnProblem": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "instance": {
+            "type": "string"
+          },
+          "requestId": {
+            "type": "string"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "path",
+                "message"
+              ]
+            }
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "status",
+          "detail",
+          "instance",
+          "requestId"
+        ]
+      },
+      "ChurnContact": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "customerCode": {
+            "type": "string"
+          },
+          "contactedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "user": {
+            "$ref": "#/components/schemas/ChurnContactUser"
+          }
+        },
+        "required": [
+          "id",
+          "customerCode",
+          "contactedAt",
+          "note",
+          "user"
+        ]
+      },
       "CustomerSearchResult": {
         "type": "object",
         "properties": {
@@ -249,6 +466,9 @@
                 "items": {
                   "$ref": "#/components/schemas/CustomerOverdueReceivable"
                 }
+              },
+              "churnRisk": {
+                "$ref": "#/components/schemas/CustomerChurnRisk"
               }
             },
             "required": [
@@ -257,7 +477,8 @@
               "creditLimitCents",
               "openAmountCents",
               "overdueAmountCents",
-              "overdueReceivables"
+              "overdueReceivables",
+              "churnRisk"
             ]
           }
         ]
@@ -292,6 +513,35 @@
           "dueAt",
           "daysOverdue"
         ]
+      },
+      "CustomerChurnRisk": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "band": {
+            "type": "string",
+            "enum": [
+              "HIGH",
+              "MEDIUM",
+              "LOW"
+            ]
+          },
+          "mainReason": {
+            "type": "string"
+          },
+          "calculatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "band",
+          "mainReason",
+          "calculatedAt"
+        ],
+        "description": "Latest churn-model result of the customer, or null when none exists (US-004)."
       },
       "OrderDetail": {
         "type": "object",
@@ -1047,6 +1297,217 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/churn-risks": {
+      "get": {
+        "tags": [
+          "churn-risks"
+        ],
+        "summary": "List the customers at risk the user may see: latest result per active customer, highest probability first",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "HIGH",
+                "MEDIUM",
+                "LOW"
+              ],
+              "description": "One band of the latest result. Omit to list HIGH and MEDIUM customers."
+            },
+            "required": false,
+            "description": "One band of the latest result. Omit to list HIGH and MEDIUM customers.",
+            "name": "band",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Exact seller code of the customer, trimmed."
+            },
+            "required": false,
+            "description": "Exact seller code of the customer, trimmed.",
+            "name": "sellerCode",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Exact segment of the customer, trimmed."
+            },
+            "required": false,
+            "description": "Exact segment of the customer, trimmed.",
+            "name": "segment",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The customers at risk, possibly none",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChurnRiskList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "An invalid band, or a blank seller code or segment",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChurnProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, malformed, unknown, revoked, or expired session",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChurnProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Administrator, or seller without a seller code",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChurnProblem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected error occurred",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChurnProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/churn-risks/{customerCode}/contacts": {
+      "post": {
+        "tags": [
+          "churn-risks"
+        ],
+        "summary": "Record a contact with a customer, at the server time",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "\\S",
+              "description": "Exact ERP customer code."
+            },
+            "required": true,
+            "description": "Exact ERP customer code.",
+            "name": "customerCode",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "note": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 500,
+                    "description": "Optional note, trimmed, up to 500 characters; blank is stored as null."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The recorded contact",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChurnContact"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The note is not text or has more than 500 characters",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChurnProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, malformed, unknown, revoked, or expired session",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChurnProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Administrator, or seller without a seller code",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChurnProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown customer, or outside the seller's portfolio",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChurnProblem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected error occurred",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChurnProblem"
                 }
               }
             }
