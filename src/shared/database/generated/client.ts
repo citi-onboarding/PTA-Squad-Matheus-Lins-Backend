@@ -101,3 +101,9 @@ export type OrderItem = Prisma.OrderItemModel
  * 
  */
 export type OrderStatusHistory = Prisma.OrderStatusHistoryModel
+/**
+ * Model Contract
+ * A supply contract the manager confirmed (F21, US-021). The notice deadline
+ * (RN-11) and the notice state are calculated on read, never stored.
+ */
+export type Contract = Prisma.ContractModel
