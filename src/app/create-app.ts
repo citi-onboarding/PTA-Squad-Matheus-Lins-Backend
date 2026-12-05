@@ -11,6 +11,10 @@ import { pinoHttp } from "pino-http";
 import swaggerUi from "swagger-ui-express";
 import { z } from "zod";
 
+import { createPrismaAdminUsersRepository } from "../modules/auth/admin-users.repository.js";
+import type { AdminUsersRepository } from "../modules/auth/admin-users.repository.js";
+import { createAdminUsersRouter } from "../modules/auth/admin-users.routes.js";
+import { AdminUsersService } from "../modules/auth/admin-users.service.js";
 import { createPrismaAuthRepository } from "../modules/auth/auth.repository.js";
 import type { AuthRepository } from "../modules/auth/auth.repository.js";
 import { createAuthRouter } from "../modules/auth/auth.routes.js";
@@ -29,7 +33,11 @@ import type { OrderRepository } from "../modules/orders/orders.repository.js";
 import { createOrdersRouter } from "../modules/orders/orders.routes.js";
 import { OrderDraftService } from "../modules/orders/orders.service.js";
 import { PrismaErpSyncRepository } from "../modules/erp-sync/erp-sync.repository.js";
-import { createErpSyncRouter } from "../modules/erp-sync/erp-sync.routes.js";
+import type { SyncHistoryRepository } from "../modules/erp-sync/erp-sync.repository.js";
+import {
+  createErpSyncHistoryRouter,
+  createErpSyncRouter,
+} from "../modules/erp-sync/erp-sync.routes.js";
 import type { SyncStatusRepository } from "../modules/erp-sync/erp-sync.status.js";
 import { PrismaProductRepository } from "../modules/products/products.repository.js";
 import type { ProductRepository } from "../modules/products/products.repository.js";
@@ -46,15 +54,27 @@ import { requireAuth } from "../shared/http/require-auth.js";
 import { createLogger } from "../shared/logging/logger.js";
 import { createAppCustomerRefresher } from "./order-credit-check.js";
 
-const customerRequestIdSchema = z.uuid();
+const privateRequestIdSchema = z.uuid();
+
+function privateRequestPath(path: string): string | undefined {
+  if (/^\/customers(?:\/|$)/i.test(path))
+    return /^\/customers\/?$/i.test(path) ? "/customers" : "/customers/:code";
+  if (/^\/users(?:\/|$)/i.test(path))
+    return /^\/users\/?$/i.test(path) ? "/users" : "/users/:id";
+  if (/^\/sync\/runs\/?$/i.test(path)) return "/sync/runs";
+  if (/^\/auth\/login\/?$/i.test(path)) return "/auth/login";
+  return undefined;
+}
 
 interface CreateAppOptions {
   database: Database;
   environment: Environment;
   /** Overrides the Prisma repository, for tests without a database. */
   authRepository?: AuthRepository;
+  adminUsersRepository?: AdminUsersRepository;
   /** Overrides the Prisma repository behind `GET /sync/status`, for tests. */
   syncStatusRepository?: SyncStatusRepository;
+  syncHistoryRepository?: SyncHistoryRepository;
   /** Overrides the Prisma repository behind `GET /products`, for tests. */
   productRepository?: ProductRepository;
   /** Overrides the Prisma repository behind the customer routes, for tests. */
@@ -73,7 +93,9 @@ export function createApp({
   database,
   environment,
   authRepository = createPrismaAuthRepository(database),
+  adminUsersRepository = createPrismaAdminUsersRepository(database),
   syncStatusRepository = new PrismaErpSyncRepository(database),
+  syncHistoryRepository = new PrismaErpSyncRepository(database),
   productRepository = new PrismaProductRepository(database),
   customerRepository = new PrismaCustomerRepository(database),
   orderRepository = new PrismaOrderRepository(database),
@@ -84,12 +106,13 @@ export function createApp({
   const app = express();
   const logger = createLogger(environment, logDestination);
   const openApiDocument = createOpenApiDocument();
+  const clock = now ?? (() => new Date());
   const authService = new AuthService({
     repository: authRepository,
     ...(now && { now }),
   });
   const authenticated = requireAuth((token) => authService.authenticate(token));
-  const customerLogs = new WeakMap<
+  const privateLogs = new WeakMap<
     IncomingMessage,
     { path: string; requestId: string }
   >();
@@ -100,14 +123,13 @@ export function createApp({
   app.set("trust proxy", environment.TRUST_PROXY);
   app.use(helmet());
   app.use((request, _response, next) => {
-    if (/^\/customers(?:\/|$)/i.test(request.path)) {
-      const requestId = customerRequestIdSchema.safeParse(
+    const path = privateRequestPath(request.path);
+    if (path) {
+      const requestId = privateRequestIdSchema.safeParse(
         request.headers["x-request-id"],
       );
-      customerLogs.set(request, {
-        path: /^\/customers\/?$/i.test(request.path)
-          ? "/customers"
-          : "/customers/:code",
+      privateLogs.set(request, {
+        path,
         requestId: requestId.success ? requestId.data : randomUUID(),
       });
     }
@@ -118,7 +140,7 @@ export function createApp({
       logger,
       genReqId: (request, response) => {
         const requestId =
-          customerLogs.get(request)?.requestId ??
+          privateLogs.get(request)?.requestId ??
           request.headers["x-request-id"]?.toString() ??
           randomUUID();
         response.setHeader("x-request-id", requestId);
@@ -133,7 +155,7 @@ export function createApp({
         }) => ({
           id: request.id,
           method: request.method,
-          url: customerLogs.get(request.raw)?.path ?? request.url,
+          url: privateLogs.get(request.raw)?.path ?? request.url,
         }),
         res: (response: ServerResponse) => ({
           statusCode: response.statusCode,
@@ -145,7 +167,7 @@ export function createApp({
         _error,
         value: { res: ServerResponse; err: Error; responseTime: number },
       ) =>
-        customerLogs.has(request)
+        privateLogs.has(request)
           ? { res: response, responseTime: value.responseTime }
           : value,
     }),
@@ -190,11 +212,19 @@ export function createApp({
     createAuthRouter({ service: authService, requireAuth: authenticated }),
   );
   app.use(
+    "/users",
+    createAdminUsersRouter(
+      new AdminUsersService(adminUsersRepository, clock),
+      authenticated,
+    ),
+  );
+  app.use(
     "/sync",
     createErpSyncRouter({
       repository: syncStatusRepository,
       requireAuth: authenticated,
     }),
+    createErpSyncHistoryRouter(syncHistoryRepository, authenticated),
   );
 
   app.use(
@@ -212,7 +242,6 @@ export function createApp({
       now: now ?? (() => new Date()),
     }),
   );
-  const clock = now ?? (() => new Date());
   const erp = createErpClient({
     baseUrl: environment.ERP_BASE_URL,
     apiKey: environment.ERP_API_KEY,
@@ -239,8 +268,9 @@ export function createApp({
   app.use(notFoundHandler);
   app.use(
     createProblemHandler((request) => {
-      const customerLog = customerLogs.get(request);
-      return customerLog && `urn:uuid:${customerLog.requestId}`;
+      const privateLog = privateLogs.get(request);
+      if (privateLog?.path === "/auth/login") return privateLog.path;
+      return privateLog && `urn:uuid:${privateLog.requestId}`;
     }),
   );
 

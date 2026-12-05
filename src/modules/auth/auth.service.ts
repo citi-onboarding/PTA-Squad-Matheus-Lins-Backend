@@ -1,6 +1,6 @@
 import type { Role } from "../../shared/database/generated/enums.js";
 import type { AuthenticatedUser } from "../../shared/http/require-auth.js";
-import type { AuthRepository, AuthUser } from "./auth.repository.js";
+import type { AuthRepository } from "./auth.repository.js";
 import { hashPassword, verifyPassword } from "./password.js";
 import { createSessionToken, hashSessionToken } from "./session-token.js";
 
@@ -24,7 +24,7 @@ interface AuthServiceDependencies {
   now?: () => Date;
 }
 
-function toPublicUser({ id, name, email, role }: AuthUser): PublicUser {
+function toPublicUser({ id, name, email, role }: PublicUser): PublicUser {
   return { id, name, email, role };
 }
 
@@ -51,12 +51,14 @@ export class AuthService {
     if (!(await verifyPassword(password, user.passwordHash))) return null;
 
     const token = createSessionToken();
-    await this.repository.createSession({
+    const sessionUser = await this.repository.createSession({
       userId: user.id,
       tokenHash: hashSessionToken(token),
+      verifiedPasswordHash: user.passwordHash,
       now: this.now(),
     });
-    return { token, user: toPublicUser(user) };
+    if (sessionUser === null) return null;
+    return { token, user: toPublicUser(sessionUser ?? user) };
   }
 
   async logout(token: string): Promise<void> {

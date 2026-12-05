@@ -1,4 +1,5 @@
 import type { Database } from "../../shared/database/create-database.js";
+import type { Prisma } from "../../shared/database/generated/client.js";
 import type { Role } from "../../shared/database/generated/enums.js";
 
 export interface AuthUser {
@@ -20,13 +21,19 @@ export interface StoredSession {
 export interface NewSession {
   userId: number;
   tokenHash: string;
+  verifiedPasswordHash: string;
   now: Date;
 }
+
+type SessionUser = Pick<AuthUser, "id" | "name" | "email" | "role">;
 
 export interface AuthRepository {
   findUserByEmail(email: string): Promise<AuthUser | null>;
   findUserById(id: number): Promise<AuthUser | null>;
-  createSession(session: NewSession): Promise<void>;
+  /** Null means stale credentials, and void supports adapters with no profile projection. */
+  createSession(
+    session: NewSession,
+  ): Promise<SessionUser | null> | Promise<void>;
   findSessionByTokenHash(tokenHash: string): Promise<StoredSession | null>;
   touchSession(sessionId: number, now: Date): Promise<void>;
   revokeSession(tokenHash: string, now: Date): Promise<void>;
@@ -41,7 +48,18 @@ const userFields = {
   passwordHash: true,
 } as const;
 
-export function createPrismaAuthRepository(database: Database): AuthRepository {
+/** Serialize administrative updates and session issuance for the same user. */
+export async function lockUserRow(
+  tx: Prisma.TransactionClient,
+  userId: number,
+): Promise<boolean> {
+  const rows = await tx.$queryRaw<{ id: number }[]>`
+    SELECT id FROM "User" WHERE id = ${userId} FOR UPDATE
+  `;
+  return rows.length > 0;
+}
+
+export function createPrismaAuthRepository(database: Database) {
   return {
     findUserByEmail: (email) =>
       database.user.findFirst({
@@ -50,11 +68,23 @@ export function createPrismaAuthRepository(database: Database): AuthRepository {
       }),
     findUserById: (id) =>
       database.user.findUnique({ where: { id }, select: userFields }),
-    async createSession({ userId, tokenHash, now }) {
-      await database.session.create({
-        data: { userId, tokenHash, createdAt: now, lastSeenAt: now },
-      });
-    },
+    createSession: ({ userId, tokenHash, verifiedPasswordHash, now }) =>
+      database.$transaction(
+        async (tx) => {
+          if (!(await lockUserRow(tx, userId))) return null;
+          const user = await tx.user.findUniqueOrThrow({
+            where: { id: userId },
+            select: userFields,
+          });
+          if (user.passwordHash !== verifiedPasswordHash) return null;
+          await tx.session.create({
+            data: { userId, tokenHash, createdAt: now, lastSeenAt: now },
+          });
+          const { id, name, email, role } = user;
+          return { id, name, email, role };
+        },
+        { isolationLevel: "ReadCommitted" },
+      ),
     findSessionByTokenHash: (tokenHash) =>
       database.session.findUnique({
         where: { tokenHash },
@@ -77,5 +107,5 @@ export function createPrismaAuthRepository(database: Database): AuthRepository {
         data: { revokedAt: now },
       });
     },
-  };
+  } satisfies AuthRepository;
 }
