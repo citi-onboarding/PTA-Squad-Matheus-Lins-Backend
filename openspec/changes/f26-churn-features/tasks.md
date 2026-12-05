@@ -65,3 +65,10 @@ Give separate eligible customers next invoiced purchases on August 28, 29 and 30
 - [x] 9.1 Add and run RED regressions for mixed order statuses and fixture credential handling.
 - [x] 9.2 Obtain explicit Green approval, apply the minimal fixes, and rerun the regressions.
 - [x] 9.3 Obtain explicit Refactor approval, review both fixes, rerun the applicable gates, and update the change summary and validation evidence.
+
+## 6. ERP receivables as purchases (decision of 2026-12-02)
+
+- [x] 6.1 Specify the purchase source boundary, the ERP order grouping, and the coverage limit from the last clean receivable sync.
+- [x] 6.2 Red: unit scenarios for the ERP order grouping, the source boundary, the day-90 target with an ERP purchase, the missing first installment and the coverage limit; a PostgreSQL scenario for the extended coverage.
+- [x] 6.3 Green: read the ERP receivable fields and the last clean receivable sync, derive ERP purchases, and replace the fixed September limit of the command.
+- [x] 6.4 Refactor, rerun the Python suite and the backend gates, run the export on the loaded history, and update `ml/README.md` and `docs/changes/f26-churn-features.md`.

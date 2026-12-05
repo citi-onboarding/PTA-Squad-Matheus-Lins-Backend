@@ -32,7 +32,16 @@ def read_snapshot(database_url: str):
                        ("issuedAt" AT TIME ZONE 'UTC' AT TIME ZONE 'America/Recife')::date AS issued_at,
                        ("dueAt" AT TIME ZONE 'UTC' AT TIME ZONE 'America/Recife')::date AS due_at,
                        ("paidAt" AT TIME ZONE 'UTC' AT TIME ZONE 'America/Recife')::date AS paid_at,
-                       source
+                       source, "erpOrderNumber" AS erp_order_number, installment,
+                       "amountCents" AS amount_cents
                 FROM public."Receivable"
             """)
-            return orders, cursor.fetchall()
+            titles = cursor.fetchall()
+            # A run that rejected records did not store every receivable it read.
+            cursor.execute("""
+                SELECT max(("startedAt" AT TIME ZONE 'UTC' AT TIME ZONE 'America/Recife')::date) AS started
+                FROM public."SyncRun"
+                WHERE type = 'ERP_SYNC' AND entity = 'receivables'
+                  AND result = 'SUCCESS' AND "itemsRejected" = 0
+            """)
+            return orders, titles, cursor.fetchone()["started"]

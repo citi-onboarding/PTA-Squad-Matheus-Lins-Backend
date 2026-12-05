@@ -54,3 +54,13 @@ Run on 2026-12-05 against a disposable copy of a portal database with a successf
 - AC3: training references from 2025-01-31 to 2025-12-31 (1,408 rows, target rate 5.2%); validation references 2026-05-31 and 2026-06-30 (240 rows, target rate 9.6%). January to April 2026 are left out.
 - AC4: two separate runs produced byte-identical CSV files.
 - Baseline on the validation months: the "more than 60 days without buying" rule flags 32 rows, 19 of them churn, out of 23 churn rows (precision 0.594, recall 0.826). Sprint 3 compares the model against these values.
+
+## ERP receivables as purchases on the loaded history
+
+Task 6.3. `python -m pytest -q` in `ml/`: `96 passed, 4 skipped` (the PostgreSQL scenarios need `psql` and run in CI). Then, on a new disposable copy with the F11 load (same counts as above) and the clean receivable sync started 2026-12-01 21:25 in Recife:
+
+- `--order-coverage-end 2026-11-30 --payment-coverage-end 2026-11-30`, other parameters unchanged: exit 0, 1,888 rows for 120 customers, no repeated customer-month; two runs byte-identical.
+- `--order-coverage-end 2026-12-01`: exit 1, `Order coverage cannot extend beyond 2026-11-30 …`, no file.
+- Independent SQL purchases: 4,640 legacy orders with only invoiced items before 2026-10-01 and 281 ERP orders (customer + ERP order number, receivables issued from 2026-10-01). The target, recency, and 3-month count and value of all 1,888 rows: 0 differences.
+- Training 2025-01-31 to 2025-12-31 (1,408 rows, target rate 5.2%); validation 2026-05-31 to 2026-08-31 (480 rows, target rate 9.0%).
+- Baseline on validation: 67 flagged, 37 of them churn, out of 43 churn rows (precision 0.552, recall 0.860).

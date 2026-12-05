@@ -9,7 +9,7 @@ from tempfile import NamedTemporaryFile
 
 from psycopg2 import Error as DatabaseError
 
-from churn_features import DAY, ERP_CUTOFF, export_dataset
+from churn_features import export_dataset, order_coverage_limit
 from churn_features.postgres import read_snapshot
 
 
@@ -36,16 +36,24 @@ def main() -> int:
     options = vars(parser.parse_args())
     output = options.pop("output")
 
-    if options["order_coverage_end"] > ERP_CUTOFF - DAY:
-        parser.error("Order coverage cannot extend beyond 2026-09-30 with the portal's legacy order source.")
     database_url = os.environ.get("DATABASE_URL")
     if not database_url:
         parser.error("Set DATABASE_URL to the authorized portal database connection URI.")
 
     try:
-        orders, titles = read_snapshot(database_url)
+        orders, titles, clean_receivable_sync = read_snapshot(database_url)
     except (DatabaseError, ValueError):
         print("Unable to read the authorized portal PostgreSQL snapshot.", file=sys.stderr)
+        return 1
+
+    limit = order_coverage_limit(clean_receivable_sync)
+    if options["order_coverage_end"] > limit:
+        print(
+            f"Order coverage cannot extend beyond {limit.isoformat()}: legacy orders end on "
+            "2026-09-30 and ERP receivables are complete only up to the day before the last "
+            "clean receivable sync.",
+            file=sys.stderr,
+        )
         return 1
 
     try:

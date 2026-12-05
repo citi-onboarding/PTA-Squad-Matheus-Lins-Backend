@@ -78,14 +78,16 @@ The following parameters illustrate a run **only if** an authorized snapshot has
 
 ```sh
 .venv/bin/python -m churn_features \
-  --order-coverage-start 2025-01-01 --order-coverage-end 2026-09-30 \
-  --payment-coverage-start 2025-01-01 --payment-coverage-end 2026-09-30 \
+  --order-coverage-start 2025-01-01 --order-coverage-end 2026-11-30 \
+  --payment-coverage-start 2025-01-01 --payment-coverage-end 2026-11-30 \
   --validation-month 2026-05 --target-days 90 --output data/raw/churn-features.csv
 ```
 
 - Coverage dates are inclusive and must come from reviewed source data. Review successful loads and syncs, event-date ranges, pending records and completeness of settlements on older titles. A maximum event date or a successful sync alone cannot establish complete coverage.
 - `--validation-month` is the first validation month in `YYYY-MM`. All train labels end strictly before its first day. The intervening months are omitted. Full future order coverage is required for every label. The command rejects a split with no eligible rows on either side.
-- `--target-days` defaults to 90 and applies equally to all customers. For the illustrated cutoff, June 2026 is the last labelable month at 90 days. Portal submission and ERP receivables cannot establish later invoiced-order coverage.
+- Purchases come from the legacy orders up to 2026-09-30 and from ERP receivables issued from 2026-10-01 (decision of 2026-12-02: an order is invoiced when the ERP issues its receivables). One ERP purchase exists per customer and ERP order number, dated on the issue of installment 1 and valued at the sum of its installments. The ERP reuses order numbers across customers, and ERP numbers are never matched with legacy order numbers. An ERP order without installment 1, with installments issued on different dates, or whose installment count differs from the total written in them stops the export. Spreadsheet receivables and portal orders never create purchases.
+- `--order-coverage-end` cannot pass the day before the last successful receivable sync without rejected records started (Recife date), nor 2026-09-30 without such a sync after it. The command reads that sync and rejects a later end.
+- `--target-days` defaults to 90 and applies equally to all customers. With the clean receivable sync of 2026-12-01, August 2026 is the last labelable month at 90 days; September closes once a clean sync starts after 2026-12-29.
 - `--output` names the CSV. Export uses UTF-8 and LF, ISO reference dates, integer cents and flags, six decimal places for ratios and averages, and an empty field for null. Column order is fixed. Rows sort by reference date and customer code. Identical snapshot contents and parameters produce identical bytes.
 
 ### Feature dictionary

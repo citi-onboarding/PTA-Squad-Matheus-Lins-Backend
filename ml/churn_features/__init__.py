@@ -36,6 +36,9 @@ class Receivable(TypedDict):
     due_at: date
     paid_at: date | None
     source: str
+    erp_order_number: int | None
+    installment: str
+    amount_cents: int
 
 
 def shift_month(month: date, offset: int) -> date:
@@ -79,6 +82,45 @@ def purchases_by_customer(lines: Iterable[OrderLine], start: date, end: date):
     for orders in customers.values():
         orders.sort()
     return sorted(customers.items())
+
+
+def erp_purchases_by_customer(titles: list[Receivable], start: date, end: date):
+    """One purchase per customer and ERP order, issued from the ERP cutoff (RN-17, RN-18)."""
+    unique: dict[int, Receivable] = {}
+    for title in titles:
+        if title["source"] == "ERP" and title["issued_at"] >= ERP_CUTOFF:
+            unique.setdefault(title["number"], title)
+
+    # ERP order numbers repeat across customers, and never match legacy order numbers.
+    groups: dict[tuple[str, int | None], list[Receivable]] = defaultdict(list)
+    for title in unique.values():
+        groups[(title["customer_code"], title["erp_order_number"])].append(title)
+
+    customers: dict[str, list[tuple[date, int]]] = defaultdict(list)
+    for (customer, _), installments in groups.items():
+        parts = [title["installment"].split("/") for title in installments]
+        totals = {part[1] for part in parts if len(part) == 2}
+        consistent = (
+            all(len(part) == 2 for part in parts)
+            and ["1"] == [part[0] for part in parts if part[0] == "1"]
+            and len({title["issued_at"] for title in installments}) == 1
+            and totals == {str(len(installments))}
+        )
+        if not consistent:
+            raise ValueError("Inconsistent installments in an ERP order.")
+        day = installments[0]["issued_at"]
+        if start <= day <= end:
+            customers[customer].append((day, sum(title["amount_cents"] for title in installments)))
+    return customers
+
+
+def order_coverage_limit(clean_receivable_sync_started: date | None) -> date:
+    """Last day with complete invoiced purchases: the legacy orders end on September 30, 2026,
+    and ERP receivables are complete up to the day before the last clean receivable sync started."""
+    legacy_end = ERP_CUTOFF - DAY
+    if clean_receivable_sync_started is None:
+        return legacy_end
+    return max(legacy_end, clean_receivable_sync_started - DAY)
 
 
 def divide(numerator: int, denominator: int) -> str:
@@ -163,9 +205,17 @@ def export_dataset(
         raise ValueError("Coverage dates must be in ascending order.")
 
     horizon = timedelta(days=target_days)
-    customers = purchases_by_customer(orders, order_coverage_start, order_coverage_end)
     # Process ERP versions first so discarded versions cannot affect the result.
     titles = sorted(receivables, key=lambda title: title["source"] != "ERP")
+    # Legacy orders up to September 30, ERP receivables from October 1: October counts once.
+    purchases = dict(purchases_by_customer(
+        orders, order_coverage_start, min(order_coverage_end, ERP_CUTOFF - DAY),
+    ))
+    for customer, erp_orders in erp_purchases_by_customer(
+        titles, max(order_coverage_start, ERP_CUTOFF), order_coverage_end,
+    ).items():
+        purchases[customer] = sorted([*purchases.get(customer, []), *erp_orders])
+    customers = sorted(purchases.items())
     buffer = StringIO(newline="")
     writer = csv.writer(buffer, lineterminator="\n")
     writer.writerow(COLUMNS)
