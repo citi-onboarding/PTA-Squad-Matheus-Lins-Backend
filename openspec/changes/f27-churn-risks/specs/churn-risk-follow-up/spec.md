@@ -234,8 +234,9 @@ finance SHALL see contacts recorded by anyone.
 
 `GET /customers/{code}` SHALL carry `churnRisk` with the band, main reason, and
 calculation time of the customer's latest risk result, or null when the
-customer has no result (US-004). Every other field and error of the customer
-detail SHALL stay as it is.
+customer has no result (US-004). `POST /customers/{code}/refresh` (F03) answers
+the same detail, so it SHALL carry the same `churnRisk`. Every other field and
+error of the customer detail SHALL stay as it is.
 
 #### Scenario: Customer with results
 
@@ -246,6 +247,11 @@ detail SHALL stay as it is.
 
 - **WHEN** a customer has no risk result and an authorized user reads its detail
 - **THEN** `churnRisk` is null
+
+#### Scenario: Refreshed customer detail
+
+- **WHEN** a customer has a `HIGH` result and an authorized user refreshes it from the ERP
+- **THEN** the refreshed detail carries the same `churnRisk` as `GET /customers/{code}`
 
 ### Requirement: Sample risk data exists only in local environments
 

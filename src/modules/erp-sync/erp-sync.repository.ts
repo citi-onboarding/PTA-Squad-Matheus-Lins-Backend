@@ -1,4 +1,5 @@
 import { creditReceivableFilter } from "../../shared/customer-credit.js";
+import { customerRefreshRunEntity } from "../../shared/customer-refresh.js";
 import type { CreditReceivable } from "../../shared/customer-credit.js";
 import type { Database } from "../../shared/database/create-database.js";
 import type { Prisma } from "../../shared/database/generated/client.js";
@@ -187,10 +188,26 @@ export class PrismaErpSyncRepository implements ErpSyncRepository {
   saveCustomerWithReceivables(
     customer: CustomerRecord,
     receivables: ReceivableRecord[],
+    confirmedAt: Date,
   ): Promise<StoredCustomerCredit> {
     return this.database.$transaction(async (tx) => {
-      for (const write of customerWrites(tx, [customer])) await write;
+      let customerStored = false;
+      for (const write of customerWrites(tx, [customer]))
+        if ((await write).count > 0) customerStored = true;
       for (const write of receivableWrites(tx, receivables)) await write;
+      // An older ERP customer version is not stored, so nothing is confirmed.
+      if (customerStored)
+        await tx.syncRun.create({
+          data: {
+            type: "ERP_SYNC",
+            entity: customerRefreshRunEntity(customer.code),
+            result: "SUCCESS",
+            startedAt: confirmedAt,
+            finishedAt: confirmedAt,
+            itemsRead: 1 + receivables.length,
+            itemsRejected: 0,
+          },
+        });
       const stored = await tx.customer.findUniqueOrThrow({
         where: { code: customer.code },
         select: { status: true, creditLimitCents: true },

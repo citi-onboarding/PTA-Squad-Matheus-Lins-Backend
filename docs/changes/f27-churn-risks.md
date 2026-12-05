@@ -36,7 +36,10 @@ the manager app (#27) can be built on local sample data before the model exists.
   - `buildSampleChurnRisks`, `assertSampleAllowed`, and `seedChurnSample`, with
     `scripts/seed-churn-sample.ts` (`pnpm db:seed:churn`).
 - `customers`: the repository reads the latest `ChurnRisk` and
-  `GET /customers/{code}` adds `churnRisk`.
+  `GET /customers/{code}` adds `churnRisk`; after merging `main`, the F03
+  refresh answer `POST /customers/{code}/refresh` shares that detail.
+- `ml/README.md`: section "Churn results written to the portal (F27 contract)"
+  for the scoring job (#25).
 - `openapi.json` regenerated: new schemas `ChurnRiskList`, `ChurnRiskItem`,
   `ChurnLastContact`, `ChurnContact`, `ChurnContactUser`, `ChurnProblem`, and
   `CustomerChurnRisk` on `CustomerDetail`.
@@ -83,9 +86,12 @@ the manager app (#27) can be built on local sample data before the model exists.
 - **Security**: authorization stays in the API (RN-08); 404 instead of 403 on the
   contact route keeps sellers from probing other portfolios. Notes are never
   logged; request logs are unchanged.
-- **Compatibility**: the open F26 change (`feat/f26-churn-features`) touches no
-  schema; this change leaves `ml/README.md` untouched because F26 rewrites its
-  churn section.
+- **Compatibility**: F26 (`f26-churn-features`, merged into `main`) touches no
+  schema. After it rewrote the churn section of `ml/README.md`, this change
+  added the section "Churn results written to the portal (F27 contract)".
+  F03 (`f03-customer-refresh`, merged into `main`) answers the refresh with the
+  same customer detail, so `POST /customers/{code}/refresh` carries `churnRisk`
+  as well.
 
 ## Validations executed
 
@@ -134,6 +140,12 @@ items)`; `openapi:check` and `skills:check` clean. A first run failed only on
   0 rows); then `sample churn results in place: 208` twice for 104 active
   customers, 208 rows after both runs; latest bands 35 `HIGH`, 35 `MEDIUM`,
   34 `LOW`.
+
+- After merging `main` (F03, F26) on 2026-12-05: `pnpm verify`
+  `Tests 712 passed (712)`, `openspec validate` `Totals: 18 passed, 0 failed (18
+items)`; `pnpm test:coverage` `Tests 712 passed (712)`; `pnpm build` clean;
+  `pnpm test:integration` `Test Files 16 passed (16)`, `Tests 232 passed (232)`;
+  `pnpm format:check` clean. No migration changed in the merge.
 
 ## Related artifacts
 

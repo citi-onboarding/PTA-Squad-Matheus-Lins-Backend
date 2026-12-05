@@ -85,7 +85,7 @@ on local sample data while #25 trains the model.
 - PRD v1.1: US-004 (band on the customer detail), US-026, US-027, RN-08, RN-18, RN-20.
 - Meeting 2026-12-02: the seller calls preferably within the same business week and records it in the portal (weekends allowed); a seller sees only their own records, the manager and Sérgio see all.
 - ADR 0001 (churn model writes results to the portal database), ADR 0008 (shared portfolio rule).
-- `ml/README.md` § Churn model, contract with the API.
+- `ml/README.md` § Churn results written to the portal (F27 contract).
 - Unblocks #25 (writing), #26, and #27.
 
 ## Pending decisions

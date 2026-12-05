@@ -31,3 +31,9 @@
 - [x] 5.1 Run `pnpm format:check` on changed files, `pnpm verify`, `pnpm test:coverage`, `pnpm test:integration`, `pnpm build`, and `pnpm test:container` (new migration)
 - [x] 5.2 Write `docs/changes/f27-churn-risks.md` from the template, ADR 0012 for the table contract, and update both indexes; leave `ml/README.md` to the open F26 change, which rewrites its churn section
 - [x] 5.3 Review the change with `citi-review-change` and against the task text and acceptance criteria
+
+## 6. Update with main
+
+- [x] 6.1 Merge `main` (F03 customer refresh, F26 churn features): the shared customer detail of `GET /customers/{code}` and `POST /customers/{code}/refresh` carries `churnRisk`; the F03 refresh test covers it
+- [x] 6.2 Add the `ChurnRisk` write contract to `ml/README.md`, whose churn section F26 rewrote
+- [x] 6.3 Regenerate `openapi.json` and rerun the documented gates

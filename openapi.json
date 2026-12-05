@@ -467,6 +467,11 @@
                   "$ref": "#/components/schemas/CustomerOverdueReceivable"
                 }
               },
+              "lastUpdatedAt": {
+                "type": "string",
+                "format": "date-time",
+                "description": "When the customer and its receivables were last confirmed with the ERP: the later of the customer's last refresh and the earlier of the last clean customer and receivable syncs (successful, no rejected record). A sync that writes only the customer does not advance it; before any confirmation it is when the customer was last stored (F03, US-003)."
+              },
               "churnRisk": {
                 "$ref": "#/components/schemas/CustomerChurnRisk"
               }
@@ -478,6 +483,7 @@
               "openAmountCents",
               "overdueAmountCents",
               "overdueReceivables",
+              "lastUpdatedAt",
               "churnRisk"
             ]
           }
@@ -542,6 +548,26 @@
           "calculatedAt"
         ],
         "description": "Latest churn-model result of the customer, or null when none exists (US-004)."
+      },
+      "CustomerRefreshUnavailable": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/CustomerProblem"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "lastUpdatedAt": {
+                "type": "string",
+                "format": "date-time",
+                "description": "When the customer and its receivables were last confirmed with the ERP: the later of the customer's last refresh and the earlier of the last clean customer and receivable syncs (successful, no rejected record). A sync that writes only the customer does not advance it; before any confirmation it is when the customer was last stored (F03, US-003)."
+              }
+            },
+            "required": [
+              "lastUpdatedAt"
+            ]
+          }
+        ]
       },
       "OrderDetail": {
         "type": "object",
@@ -1674,6 +1700,105 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/CustomerProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/customers/{code}/refresh": {
+      "post": {
+        "tags": [
+          "customers"
+        ],
+        "summary": "Refresh a customer and its receivables from the ERP",
+        "description": "Re-reads the customer record and receivables from the ERP, stores them, and returns the recalculated detail (F03, US-003, RN-01, RN-15). Not stored codes and other portfolios are answered without calling the ERP.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "\\S",
+              "description": "Exact ERP customer code."
+            },
+            "required": true,
+            "description": "Exact ERP customer code.",
+            "name": "code",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The refreshed customer detail",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The customer code is blank",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, malformed, unknown, revoked, or expired session",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The session cannot access the requested portfolio",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The customer is not stored or the ERP does not have it",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerProblem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected error occurred",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerProblem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The ERP did not answer, returned untrusted data, or reached its usage limit; the stored data is unchanged",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerRefreshUnavailable"
                 }
               }
             }
