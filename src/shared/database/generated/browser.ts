@@ -77,3 +77,14 @@ export type OrderItem = Prisma.OrderItemModel
  * 
  */
 export type OrderStatusHistory = Prisma.OrderStatusHistoryModel
+/**
+ * Model ChurnRisk
+ * One churn-model result per customer and calculation time (F27, RN-18, RN-20).
+ * The model in `ml/` writes these rows; the API only reads them (ADR 0001).
+ */
+export type ChurnRisk = Prisma.ChurnRiskModel
+/**
+ * Model ChurnContact
+ * An append-only record that a user contacted a customer at risk (F27, US-027).
+ */
+export type ChurnContact = Prisma.ChurnContactModel

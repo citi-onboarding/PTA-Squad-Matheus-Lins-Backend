@@ -63,7 +63,7 @@ export function createCustomersRouter({
       throw new HttpProblem(404, "Not Found", "The customer was not found.");
     if (result.kind === "forbidden") throw forbidden();
 
-    const { customer, credit } = result;
+    const { customer, credit, churnRisk } = result;
     response.json(
       validatedResponse(customerDetailSchema, {
         ...customer,
@@ -73,6 +73,10 @@ export function createCustomersRouter({
           ...title,
           dueAt: title.dueAt.toISOString(),
         })),
+        churnRisk: churnRisk && {
+          ...churnRisk,
+          calculatedAt: churnRisk.calculatedAt.toISOString(),
+        },
       }),
     );
   });

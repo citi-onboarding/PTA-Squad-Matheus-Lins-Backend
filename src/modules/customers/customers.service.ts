@@ -71,7 +71,8 @@ export class CustomerService {
         titles,
         now,
       );
-      return { kind: "found", customer, credit } as const;
+      const churnRisk = await snapshot.findLatestChurnRisk(code);
+      return { kind: "found", customer, credit, churnRisk } as const;
     });
   }
 }
