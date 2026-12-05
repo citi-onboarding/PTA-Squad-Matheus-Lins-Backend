@@ -41,7 +41,28 @@ def title(number, issued, due, paid, source="SPREADSHEET", status="PAID"):
         "paid_at": date.fromisoformat(paid) if paid else None,
         "source": source,
         "status": status,
+        "erp_order_number": number,
+        "installment": "1/1",
+        "amount_cents": 100,
     }
+
+
+def erp_title(number, order_number, installment, issued, cents=100, customer="SYN-A"):
+    """An unpaid ERP receivable: one installment of an ERP order."""
+    return title(number, issued, "2027-01-31", None, "ERP", status="OPEN") | {
+        "customer_code": customer,
+        "erp_order_number": order_number,
+        "installment": installment,
+        "amount_cents": cents,
+    }
+
+
+# Synthetic continuous coverage through January 2027, so October 2026 is labelled.
+ERP_COVERAGE = {
+    "validation_month": date(2026, 10, 1),
+    "order_coverage_end": date(2027, 1, 29),
+    "payment_coverage_end": date(2026, 10, 31),
+}
 
 
 def generate(export, orders, titles=(), **overrides):
@@ -288,3 +309,85 @@ def test_consistent_multi_item_orders_preserve_day_90_label(export, history, sta
         order("2026-08-29", 79231, product="SYN-P-Y", status=status),
     ]
     assert reference(parse(generate(export, orders)))["churn_target"] == target
+
+
+def test_ac1_erp_order_with_installments_is_one_purchase(export, history):
+    titles = [
+        erp_title(101, 900, "1/3", "2026-10-05", 100),
+        erp_title(102, 900, "2/3", "2026-10-05", 200),
+        erp_title(103, 900, "3/3", "2026-10-05", 300),
+    ]
+    october = reference(parse(generate(export, history, titles, **ERP_COVERAGE)), day="2026-10-31")
+    assert october["purchase_count_3m"] == "1"
+    assert october["purchase_value_cents_3m"] == "600"
+    assert october["recency_days"] == "26"
+
+
+def test_ac1_same_erp_order_number_for_two_customers(export, history):
+    titles = [
+        erp_title(101, 900, "1/1", "2026-10-05", customer="SYN-A"),
+        erp_title(102, 900, "1/1", "2026-10-20", customer="SYN-B"),
+    ]
+    rows = parse(generate(export, history, titles, **ERP_COVERAGE))
+    assert reference(rows, "SYN-A", "2026-10-31")["recency_days"] == "26"
+    assert reference(rows, "SYN-B", "2026-10-31")["recency_days"] == "11"
+    assert reference(rows, "SYN-B", "2026-10-31")["purchase_count_3m"] == "1"
+
+
+def test_ac1_erp_order_number_is_not_matched_with_a_legacy_order(export, history):
+    orders = [*history, order("2026-04-10", 900, 500)]
+    titles = [erp_title(101, 900, "1/1", "2026-10-05", 700)]
+    october = reference(parse(generate(export, orders, titles, **ERP_COVERAGE)), day="2026-10-31")
+    assert october["purchase_count_12m"] == "5"
+    assert october["purchase_value_cents_12m"] == "2200"
+
+
+def test_ac1_purchase_source_boundary(export, history):
+    orders = [*history, order("2026-10-02", 950, 999)]
+    titles = [
+        erp_title(101, 901, "1/1", "2026-09-30", 999),
+        title(102, "2026-10-10", "2026-11-10", None, status="OPEN"),
+    ]
+    october = reference(parse(generate(export, orders, titles, **ERP_COVERAGE)), day="2026-10-31")
+    assert october["purchase_count_3m"] == "0"
+    assert october["recency_days"] == "153"
+
+
+@pytest.mark.parametrize(("issued", "expected"), [("2026-11-29", "0"), ("2026-11-30", "1")])
+def test_ac2_erp_purchase_on_day_90_and_91_after_august(export, history, issued, expected):
+    titles = [erp_title(101, 900, "1/1", issued)]
+    rows = parse(generate(
+        export, history, titles,
+        order_coverage_end=date(2026, 11, 30), validation_month=date(2026, 8, 1),
+    ))
+    assert reference(rows, day="2026-08-31")["churn_target"] == expected
+
+
+@pytest.mark.parametrize("installments", [
+    [("2/2", "2026-10-05")],
+    [("1/2", "2026-10-05"), ("2/2", "2026-10-06")],
+    [("1/2", "2026-10-05")],
+], ids=["no-first-installment", "different-issue-dates", "installment-count-open"])
+def test_ac1_inconsistent_erp_order_stops_safely(export, history, installments):
+    titles = [
+        erp_title(101 + index, 77777, installment, issued)
+        for index, (installment, issued) in enumerate(installments)
+    ]
+    with pytest.raises(ValueError, match="(?i)erp order") as error:
+        generate(export, history, titles, **ERP_COVERAGE)
+    assert all(marker not in str(error.value) for marker in ("SYN-A", "77777", "101", "102"))
+
+
+@pytest.mark.parametrize(("clean_sync_started", "limit"), [
+    (date(2026, 12, 1), date(2026, 11, 30)),
+    (date(2026, 9, 15), date(2026, 9, 30)),
+    (None, date(2026, 9, 30)),
+])
+def test_ac2_order_coverage_ends_before_the_last_clean_receivable_sync(clean_sync_started, limit):
+    import churn_features
+
+    assert hasattr(churn_features, "order_coverage_limit"), (
+        "F26 has no coverage limit from the last clean receivable sync"
+    )
+    assert churn_features.order_coverage_limit(clean_sync_started) == limit
+

@@ -91,14 +91,14 @@ def portal_reader():
              '2026-06-01 02:59', 'PAID', 'SPREADSHEET', '2026-10-02'),
             (2, 'SYN-A', null, '2', 100, '2026-05-01 03:00', '2026-05-29 03:00',
              '2026-06-01 03:00', 'PAID', 'SPREADSHEET', '2026-10-02'),
-            (3, 'SYN-A', 7002, '1', 100, '2026-10-01 03:00', '2026-10-01 03:00',
+            (3, 'SYN-A', 7002, '1/1', 100, '2026-10-01 03:00', '2026-10-01 03:00',
              '2026-10-02 03:00', 'PAID', 'SPREADSHEET', '2026-10-02'),
-            (4, 'SYN-A', 7001, '1', 200, '2026-06-01 03:00', '2026-06-01 03:00',
+            (4, 'SYN-A', 7001, '1/1', 200, '2026-06-01 03:00', '2026-06-01 03:00',
              null, 'OPEN', 'ERP', '2026-10-02');
         INSERT INTO "Receivable"
             (number, "customerCode", "erpOrderNumber", installment, "amountCents", "issuedAt", "dueAt",
              "paidAt", status, source, "syncedAt")
-        VALUES (3, 'SYN-A', 7002, '1', 100, '2026-10-01 03:00', '2026-10-01 03:00',
+        VALUES (3, 'SYN-A', 7002, '1/1', 100, '2026-10-01 03:00', '2026-10-01 03:00',
                 '2026-10-03 03:00', 'PAID', 'ERP', '2026-10-03')
         ON CONFLICT (number) DO UPDATE SET source = EXCLUDED.source, "paidAt" = EXCLUDED."paidAt";
         CREATE ROLE f26_churn_reader LOGIN PASSWORD 'synthetic-read-only';
@@ -219,3 +219,41 @@ def test_conflicting_order_items_on_day_90_reject_postgres_export(portal_reader,
     assert "conflict" in result.stderr.lower() and "status" in result.stderr.lower()
     assert "SYN-A" not in result.stderr and "SYN-P-MIXED" not in result.stderr
     assert not output.exists()
+
+
+def test_erp_purchases_extend_coverage_to_the_last_clean_receivable_sync(portal_reader, tmp_path):
+    from contextlib import closing
+
+    from psycopg2 import connect
+
+    output = tmp_path / "extended.csv"
+    rejected = tmp_path / "beyond-sync.csv"
+    with closing(connect(os.environ["F26_TEST_DATABASE_URL"])) as connection:
+        with connection, connection.cursor() as cursor:
+            # Clean run started 2026-12-01 21:25 in Recife; a later run rejected records.
+            cursor.execute("""
+                INSERT INTO "SyncRun"
+                    (type, entity, "startedAt", "finishedAt", result, "itemsRead", "itemsRejected")
+                VALUES
+                    ('ERP_SYNC', 'receivables', '2026-12-02 00:25', '2026-12-02 00:26', 'SUCCESS', 1, 0),
+                    ('ERP_SYNC', 'receivables', '2026-12-10 12:00', '2026-12-10 12:01', 'SUCCESS', 1, 1);
+            """)
+        try:
+            accepted = run_export(portal_reader, output, coverage_end="2026-11-30")
+            beyond = run_export(portal_reader, rejected, coverage_end="2026-12-01")
+        finally:
+            with connection, connection.cursor() as cursor:
+                cursor.execute("""DELETE FROM "SyncRun" WHERE entity = 'receivables';""")
+
+    assert accepted.returncode == 0, accepted.stderr
+    with output.open(encoding="utf-8", newline="") as csv_file:
+        rows = list(csv.DictReader(csv_file))
+    assert max(row["reference_date"] for row in rows) == "2026-08-31"
+    july = {row["customer_code"]: row for row in rows if row["reference_date"] == "2026-07-31"}
+    # The ERP order 7002 issued on 2026-10-01 is SYN-A's purchase inside August-October.
+    assert july["SYN-A"]["churn_target"] == "0"
+
+    assert beyond.returncode != 0
+    assert "coverage" in beyond.stderr.lower()
+    assert not rejected.exists()
+

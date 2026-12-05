@@ -54,9 +54,50 @@ The dataset SHALL use one receivable per number under RN-17 and RN-09. Delay met
 - **WHEN** future orders and payments are added to the same historical snapshot inputs
 - **THEN** the purchase and payment variables and baseline for the earlier reference remain identical
 
+### Requirement: AC1 Invoiced purchases across the source boundary
+
+Invoiced purchases SHALL come from the legacy orders for Recife dates up to 2026-09-30 and from ERP receivables issued from 2026-10-01, so October is never counted twice (RN-17, RN-18, decision of 2026-12-02: an invoiced order is the ERP issue of its receivables). Spreadsheet receivables SHALL never create purchases. One ERP purchase SHALL exist per customer and ERP order number, whatever its number of installments, dated on the issue date of installment 1 and valued at the sum of its installments. ERP order numbers SHALL never be matched with legacy order numbers. An ERP order SHALL be consistent: it has installment 1, all its installments have the same issue date, and the number of its installments equals the total written in them (`k/n`). An inconsistent ERP order SHALL stop the export with a diagnostic without identifiers. Order coverage after 2026-09-30 SHALL end before the Recife date on which the last successful receivable synchronization without rejected records started, and the command SHALL reject a later coverage end.
+
+#### Scenario: ERP order with several installments
+
+- **WHEN** an ERP order of a customer has installments 1/3, 2/3 and 3/3 issued on 2026-10-05
+- **THEN** it contributes one purchase dated 2026-10-05 whose value is the sum of the three installments
+
+#### Scenario: Same ERP order number for two customers
+
+- **WHEN** two customers have ERP receivables with the same ERP order number
+- **THEN** each customer gets one purchase
+
+#### Scenario: ERP order number equal to a legacy order number
+
+- **WHEN** a customer has a legacy order in April 2026 and an ERP order in October 2026 with the same number
+- **THEN** both count as separate purchases
+
+#### Scenario: Source boundary for purchases
+
+- **WHEN** a legacy order line is dated 2026-10-02, an ERP receivable is issued on 2026-09-30, and a spreadsheet receivable is issued in October 2026
+- **THEN** none of them creates a purchase
+
+#### Scenario: ERP purchase inside the target window
+
+- **WHEN** a customer's last legacy purchase is before 2026-08-31 and their next purchase is an ERP order issued on day 90 or day 91 after 2026-08-31
+- **THEN** the August target is 0 on day 90 and 1 on day 91
+
+#### Scenario: Inconsistent ERP order
+
+- **WHEN** an ERP order has only installment 2/2, or installments 1/2 and 2/2 issued on different dates, or only installment 1/2
+- **THEN** the export stops with a diagnostic that omits customer, order and title identifiers, and emits no dataset
+
+#### Scenario: Coverage limited by the last clean receivable synchronization
+
+- **WHEN** the last successful receivable synchronization without rejected records started on 2026-12-01 in Recife
+- **THEN** an order coverage end of 2026-11-30 is accepted and August 2026 is the last reference month at 90 days
+- **AND** an order coverage end of 2026-12-01 is rejected without a dataset
+- **AND** without such a synchronization, an order coverage end after 2026-09-30 is rejected
+
 ### Requirement: AC2 Observed churn target
 
-For customers with an invoiced purchase through reference date R, the target SHALL be 1 if no invoiced order occurs on days R+1 through R+H inclusive and 0 otherwise. H SHALL be configurable as a positive number of days, default 90, and apply uniformly across segments. A reference SHALL enter the dataset only when its entire target window is covered by the invoiced-order source.
+For customers with an invoiced purchase through reference date R, the target SHALL be 1 if no invoiced order occurs on days R+1 through R+H inclusive and 0 otherwise. H SHALL be configurable as a positive number of days, default 90, and apply uniformly across segments. A reference SHALL enter the dataset only when its entire target window is covered by the invoiced-purchase sources.
 
 #### Scenario: Boundary days and segments
 
