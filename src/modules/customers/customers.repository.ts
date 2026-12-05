@@ -2,7 +2,10 @@ import { creditReceivableFilter } from "../../shared/customer-credit.js";
 import type { CreditReceivable } from "../../shared/customer-credit.js";
 import { customerRefreshRunEntity } from "../../shared/customer-refresh.js";
 import type { Database } from "../../shared/database/create-database.js";
-import type { CustomerStatus } from "../../shared/database/generated/enums.js";
+import type {
+  ChurnBand,
+  CustomerStatus,
+} from "../../shared/database/generated/enums.js";
 
 export interface CustomerSummary {
   code: string;
@@ -33,6 +36,13 @@ export interface LastSyncTimes {
   refreshedAt: Date | null;
 }
 
+/** The latest churn-model result shown on the customer detail (F27, US-004). */
+export interface CustomerChurnRisk {
+  band: ChurnBand;
+  mainReason: string;
+  calculatedAt: Date;
+}
+
 interface CustomerSnapshot {
   list(sellerCode: string | null): Promise<CustomerSummary[]>;
   findByCode(code: string): Promise<CustomerDetails | null>;
@@ -40,6 +50,7 @@ interface CustomerSnapshot {
     codes: string[],
   ): Promise<(CreditReceivable & { customerCode: string })[]>;
   findLastSyncTimes(code: string): Promise<LastSyncTimes>;
+  findLatestChurnRisk(code: string): Promise<CustomerChurnRisk | null>;
 }
 
 export interface CustomerRepository {
@@ -118,6 +129,12 @@ export class PrismaCustomerRepository implements CustomerRepository {
             ]);
             return { customers, receivables, refreshedAt };
           },
+          findLatestChurnRisk: (code) =>
+            tx.churnRisk.findFirst({
+              where: { customerCode: code },
+              orderBy: { calculatedAt: "desc" },
+              select: { band: true, mainReason: true, calculatedAt: true },
+            }),
         }),
       { isolationLevel: "RepeatableRead" },
     );

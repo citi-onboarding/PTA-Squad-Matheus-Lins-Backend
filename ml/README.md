@@ -112,3 +112,13 @@ Covered purchase windows with no orders yield zero for count and amount. Incompl
 ### F26 tests
 
 Run `python -m pytest` from `ml/` with the installed environment. The F26 integration tests also require Node.js 22, the repository's pnpm dependencies, and `psql`. Set `F26_TEST_DATABASE_URL` to an empty disposable database named `f26_churn_test` using a role that can apply migrations and create the synthetic reader role. Start with a fresh disposable instance for each integration run. The fixture applies the repository migrations, inserts synthetic data and exercises the CLI with a select-only role. CI supplies this database and runs the full Python suite alongside the existing backend gates.
+
+## Churn results written to the portal (F27 contract)
+
+The scoring job (#25) writes its results to the `ChurnRisk` table of the portal database; the API only reads it (ADR 0012, RN-18, RN-20).
+
+- One row per customer and calculation time: `customerCode` (an existing `Customer.code`), `calculatedAt`, `probability` (0 to 1), `band` (`HIGH`, `MEDIUM`, or `LOW`), `mainReason` (plain-language Portuguese, never blank), and `modelVersion`. `createdAt` is filled by the database.
+- Each run appends rows with a new `calculatedAt`; never update or delete earlier rows. The API serves only the latest row of each customer.
+- The database rejects a repeated `(customerCode, calculatedAt)`, a probability outside 0 to 1, a blank reason, and an unknown customer.
+- `modelVersion = "local-sample"` is reserved for the local sample data of `pnpm db:seed:churn`.
+- Changing these columns or rules needs a new migration and a new ADR.

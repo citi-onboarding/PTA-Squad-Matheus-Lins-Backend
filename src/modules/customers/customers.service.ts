@@ -107,11 +107,13 @@ export class CustomerService {
         now,
       );
       const runs = await snapshot.findLastSyncTimes(code);
+      const churnRisk = await snapshot.findLatestChurnRisk(code);
       return {
         kind: "found",
         customer,
         credit,
         lastUpdatedAt: lastUpdatedAt(customer.syncedAt, runs),
+        churnRisk,
       } as const;
     });
   }

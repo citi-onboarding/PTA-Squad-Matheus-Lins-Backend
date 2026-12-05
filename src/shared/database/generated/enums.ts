@@ -116,3 +116,12 @@ export const LegacyOrderStatus = {
 } as const
 
 export type LegacyOrderStatus = (typeof LegacyOrderStatus)[keyof typeof LegacyOrderStatus]
+
+
+export const ChurnBand = {
+  HIGH: 'HIGH',
+  MEDIUM: 'MEDIUM',
+  LOW: 'LOW'
+} as const
+
+export type ChurnBand = (typeof ChurnBand)[keyof typeof ChurnBand]

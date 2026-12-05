@@ -48,6 +48,7 @@ function detailResponse({
   customer,
   credit,
   lastUpdatedAt,
+  churnRisk,
 }: CustomerDetailFound) {
   return validatedResponse(customerDetailSchema, {
     ...customer,
@@ -58,6 +59,10 @@ function detailResponse({
       dueAt: title.dueAt.toISOString(),
     })),
     lastUpdatedAt: lastUpdatedAt.toISOString(),
+    churnRisk: churnRisk && {
+      ...churnRisk,
+      calculatedAt: churnRisk.calculatedAt.toISOString(),
+    },
   });
 }
 

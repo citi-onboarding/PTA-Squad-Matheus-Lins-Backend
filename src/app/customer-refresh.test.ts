@@ -177,6 +177,15 @@ function setup({
         return Promise.resolve(run ? { finishedAt: run.finishedAt } : null);
       },
     },
+    // The refreshed detail carries the latest churn result too (F27, US-004).
+    churnRisk: {
+      findFirst: () =>
+        Promise.resolve({
+          band: "HIGH",
+          mainReason: "Sem compras há mais de 60 dias",
+          calculatedAt: new Date("2026-11-30T09:00:00.000Z"),
+        }),
+    },
   };
   const database = {
     ...delegates,
@@ -260,6 +269,11 @@ describe("F03 / US-003 / RN-01 / RN-08 refresh one customer from the ERP", () =>
         },
       ],
       lastUpdatedAt: "2026-11-30T15:00:00.000Z",
+      churnRisk: {
+        band: "HIGH",
+        mainReason: "Sem compras há mais de 60 dias",
+        calculatedAt: "2026-11-30T09:00:00.000Z",
+      },
     });
     expect(refreshCustomer).toHaveBeenCalledExactlyOnceWith(customers.own.code);
   });

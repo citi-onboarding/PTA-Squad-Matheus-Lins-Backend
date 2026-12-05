@@ -15,6 +15,10 @@ import { createPrismaAuthRepository } from "../modules/auth/auth.repository.js";
 import type { AuthRepository } from "../modules/auth/auth.repository.js";
 import { createAuthRouter } from "../modules/auth/auth.routes.js";
 import { AuthService } from "../modules/auth/auth.service.js";
+import { PrismaChurnRiskRepository } from "../modules/churn-risks/churn-risks.repository.js";
+import type { ChurnRiskRepository } from "../modules/churn-risks/churn-risks.repository.js";
+import { createChurnRisksRouter } from "../modules/churn-risks/churn-risks.routes.js";
+import { ChurnRiskService } from "../modules/churn-risks/churn-risks.service.js";
 import { PrismaCustomerRepository } from "../modules/customers/customers.repository.js";
 import type { CustomerRepository } from "../modules/customers/customers.repository.js";
 import { createCustomersRouter } from "../modules/customers/customers.routes.js";
@@ -69,6 +73,8 @@ interface CreateAppOptions {
   refreshCustomer?: RefreshCustomer;
   /** Overrides the Prisma repository behind the order listing and history, for tests. */
   orderTrackingRepository?: OrderTrackingRepository;
+  /** Overrides the Prisma repository behind the churn-risk routes, for tests. */
+  churnRiskRepository?: ChurnRiskRepository;
   /** Overrides the clock used for session expiry and credit evaluation, for tests. */
   now?: () => Date;
   /** Overrides the log destination, for tests that inspect log output. */
@@ -86,6 +92,7 @@ export function createApp({
   erp,
   refreshCustomer,
   orderTrackingRepository = new PrismaOrderTrackingRepository(database),
+  churnRiskRepository = new PrismaChurnRiskRepository(database),
   now,
   logDestination,
 }: CreateAppOptions): Express {
@@ -250,6 +257,15 @@ export function createApp({
       service: new OrderDraftService(orderRepository),
       submission,
       tracking: new OrderTrackingService(orderTrackingRepository),
+      requireAuth: authenticated,
+      now: clock,
+    }),
+  );
+
+  app.use(
+    "/churn-risks",
+    createChurnRisksRouter({
+      service: new ChurnRiskService(churnRiskRepository),
       requireAuth: authenticated,
       now: clock,
     }),

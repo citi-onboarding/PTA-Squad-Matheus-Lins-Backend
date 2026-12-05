@@ -128,9 +128,37 @@ function setup({
       );
     },
   );
+  // Churn results of CLI-Á02 only, out of order on purpose (F27, US-004).
+  const churnResults = [
+    {
+      customerCode: customers.other.code,
+      calculatedAt: new Date("2026-11-24T09:00:00.000Z"),
+      band: "MEDIUM",
+      mainReason: "Queda de 40% nas compras",
+    },
+    {
+      customerCode: customers.other.code,
+      calculatedAt: new Date("2026-12-01T09:00:00.000Z"),
+      band: "HIGH",
+      mainReason: "Sem compras há 75 dias",
+    },
+  ];
+  const latestChurn = vi.fn(({ where }: { where: { customerCode: string } }) =>
+    Promise.resolve(
+      churnResults
+        .filter(({ customerCode }) => customerCode === where.customerCode)
+        .sort((a, b) => b.calculatedAt.getTime() - a.calculatedAt.getTime())
+        .map(({ band, mainReason, calculatedAt }) => ({
+          band,
+          mainReason,
+          calculatedAt,
+        }))[0] ?? null,
+    ),
+  );
   const delegates = {
     customer: { findMany: listed, findUnique: found },
     receivable: { findMany: titles },
+    churnRisk: { findFirst: latestChurn },
     // No successful sync run: `lastUpdatedAt` is the customer's `syncedAt` (F03).
     syncRun: { findFirst: () => Promise.resolve(null) },
   };
@@ -318,7 +346,26 @@ describe("F04 / US-004 / RN-01 / RN-08 / RN-13 customer detail", () => {
         },
       ],
       lastUpdatedAt: "2026-11-30T12:00:00.000Z",
+      churnRisk: null,
     });
+  });
+
+  it("carries the latest churn risk band, reason, and calculation time (F27, US-004)", async () => {
+    const response = await setup()
+      .get(customerPath(customers.other.code), "manager")
+      .expect(200);
+    expect(response.body.churnRisk).toEqual({
+      band: "HIGH",
+      mainReason: "Sem compras há 75 dias",
+      calculatedAt: "2026-12-01T09:00:00.000Z",
+    });
+  });
+
+  it("carries a null churn risk when the customer has no result (F27, US-004)", async () => {
+    const response = await setup()
+      .get(customerPath(customers.own.code))
+      .expect(200);
+    expect(response.body).toHaveProperty("churnRisk", null);
   });
 
   it.each([customers.blocked, customers.inactive])(
@@ -433,12 +480,19 @@ describe("F04 / US-004 customer review regressions", () => {
     const list = vi.fn().mockResolvedValue([customer]);
     const findByCode = vi.fn().mockResolvedValue(customer);
     const listUnpaid = vi.fn().mockResolvedValue([]);
+    const findLatestChurnRisk = vi.fn().mockResolvedValue(null);
     const findLastSyncTimes = vi
       .fn()
       .mockResolvedValue({ customers: null, receivables: null });
     const customerRepository: CustomerRepository = {
       readSnapshot: (read) =>
-        read({ list, findByCode, listUnpaid, findLastSyncTimes }),
+        read({
+          list,
+          findByCode,
+          listUnpaid,
+          findLastSyncTimes,
+          findLatestChurnRisk,
+        }),
     };
     const { get, listed, found, titles } = setup({ customerRepository });
 
