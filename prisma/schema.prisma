@@ -84,8 +84,8 @@ model Session {
 }
 
 model Customer {
-  id               Int            @id @default(autoincrement())
-  code             String         @unique
+  id               Int                     @id @default(autoincrement())
+  code             String                  @unique
   legalName        String
   cnpj             String
   city             String
@@ -96,73 +96,168 @@ model Customer {
   registeredAt     DateTime
   status           CustomerStatus
   erpUpdatedAt     DateTime
-  syncedAt         DateTime       @updatedAt
+  syncedAt         DateTime                @updatedAt
   receivables      Receivable[]
   orders           Order[]
+  legacyMappings   LegacyCustomerMapping[]
+  legacyOrderLines LegacyOrderLine[]
 
   @@index([sellerCode])
 }
 
 model Product {
-  id             Int         @id @default(autoincrement())
-  code           String      @unique
-  description    String
-  category       String
-  unit           String
-  listPriceCents Int
-  active         Boolean
-  erpUpdatedAt   DateTime
-  syncedAt       DateTime    @updatedAt
-  orderItems     OrderItem[]
+  id               Int               @id @default(autoincrement())
+  code             String            @unique
+  description      String
+  category         String
+  unit             String
+  listPriceCents   Int
+  active           Boolean
+  erpUpdatedAt     DateTime
+  syncedAt         DateTime          @updatedAt
+  orderItems       OrderItem[]
+  legacyOrderLines LegacyOrderLine[]
 }
 
 model Receivable {
-  id             Int              @id @default(autoincrement())
-  number         Int              @unique
-  customerCode   String
-  customer       Customer         @relation(fields: [customerCode], references: [code])
-  erpOrderNumber Int?
-  installment    String
-  amountCents    Int
-  issuedAt       DateTime
-  dueAt          DateTime
-  paidAt         DateTime?
-  status         ReceivableStatus
-  source         ReceivableSource @default(ERP)
-  erpUpdatedAt   DateTime?
-  syncedAt       DateTime         @updatedAt
+  id                Int              @id @default(autoincrement())
+  number            Int              @unique
+  customerCode      String
+  customer          Customer         @relation(fields: [customerCode], references: [code])
+  erpOrderNumber    Int?
+  installment       String
+  amountCents       Int
+  issuedAt          DateTime
+  dueAt             DateTime
+  paidAt            DateTime?
+  status            ReceivableStatus
+  source            ReceivableSource @default(ERP)
+  erpUpdatedAt      DateTime?
+  syncedAt          DateTime         @updatedAt
+  /// Order number of the legacy spreadsheets, only for receivables issued up to 2026-09-30.
+  legacyOrderNumber Int?
+  /// Original `titulos.csv` line of a spreadsheet receivable (RN-16).
+  legacyRowText     String?
 
   @@index([customerCode])
 }
 
 model SyncRun {
-  id            Int           @id @default(autoincrement())
-  type          SyncRunType
-  entity        String
-  startedAt     DateTime      @default(now())
-  finishedAt    DateTime?
-  result        SyncRunResult @default(RUNNING)
-  itemsRead     Int           @default(0)
-  itemsRejected Int           @default(0)
-  cursorAt      DateTime?
-  error         String?
+  id             Int           @id @default(autoincrement())
+  type           SyncRunType
+  entity         String
+  startedAt      DateTime      @default(now())
+  finishedAt     DateTime?
+  result         SyncRunResult @default(RUNNING)
+  itemsRead      Int           @default(0)
+  itemsRejected  Int           @default(0)
+  cursorAt       DateTime?
+  error          String?
+  /// History-load counts per file; null for ERP sync runs.
+  itemsLoaded    Int?
+  itemsDiscarded Int?
+  itemsPending   Int?
+}
+
+enum HistoryLoadFile {
+  CUSTOMERS
+  RECEIVABLES
+  ORDERS
+}
+
+enum IssueTreatment {
+  DISCARDED
+  CORRECTED
+  PENDING
+}
+
+enum CustomerMatchMethod {
+  EXACT_CODE
+  COMPANY_NAME
+}
+
+/// One discarded, corrected, or pending row of the last history load (RN-16).
+model HistoryLoadIssue {
+  id             Int             @id @default(autoincrement())
+  file           HistoryLoadFile
+  rowNumber      Int
+  treatment      IssueTreatment
+  reason         String
+  originalValue  String?
+  correctedValue String?
+  updatedAt      DateTime        @updatedAt
+
+  @@unique([file, rowNumber, reason])
+}
+
+/// A legacy customer-register row and the ERP customer it matches.
+model LegacyCustomerMapping {
+  id           Int                 @id @default(autoincrement())
+  rowNumber    Int                 @unique
+  legacyCode   String?
+  legacyName   String?
+  customerCode String
+  customer     Customer            @relation(fields: [customerCode], references: [code], onDelete: Restrict)
+  method       CustomerMatchMethod
+  updatedAt    DateTime            @updatedAt
+
+  @@index([customerCode])
+}
+
+enum LegacyOrderStatus {
+  INVOICED
+  CANCELLED
+}
+
+/// One line of the legacy orders sheet (PRD 7.1), separate from portal orders (F11, US-011).
+model LegacyOrderLine {
+  id               Int               @id @default(autoincrement())
+  orderNumber      Int
+  /// Spreadsheet row of the line, as a person sees it.
+  rowNumber        Int
+  orderedAt        DateTime
+  customerCode     String
+  customer         Customer          @relation(fields: [customerCode], references: [code], onDelete: Restrict)
+  /// ERP seller of the customer at load time (RN-09).
+  sellerCode       String
+  /// Seller nickname of the spreadsheet translated to the ERP seller name; null when unknown.
+  legacySellerName String?
+  productCode      String
+  product          Product           @relation(fields: [productCode], references: [code], onDelete: Restrict)
+  quantity         Int
+  unitPriceCents   Int
+  /// Quantity × unit price; the spreadsheet `Total` column is empty.
+  totalCents       Int
+  status           LegacyOrderStatus
+  /// Cell texts of the original row, in column order (RN-16).
+  rowText          String
+  updatedAt        DateTime          @updatedAt
+
+  @@unique([orderNumber, productCode])
+  @@index([customerCode])
+  @@index([orderedAt])
 }
 
 model Order {
-  id             Int                  @id @default(autoincrement())
-  customerCode   String
-  customer       Customer             @relation(fields: [customerCode], references: [code], onDelete: Restrict)
-  sellerUserId   Int
-  seller         User                 @relation(fields: [sellerUserId], references: [id], onDelete: Restrict)
-  status         OrderStatus          @default(DRAFT)
-  source         OrderSource          @default(PORTAL)
-  totalCents     Int                  @default(0)
-  erpOrderNumber Int?                 @unique
-  submissionKey  String?              @unique
-  createdAt      DateTime             @default(now())
-  updatedAt      DateTime             @updatedAt
-  items          OrderItem[]
-  history        OrderStatusHistory[]
+  id                  Int                  @id @default(autoincrement())
+  customerCode        String
+  customer            Customer             @relation(fields: [customerCode], references: [code], onDelete: Restrict)
+  sellerUserId        Int
+  seller              User                 @relation(fields: [sellerUserId], references: [id], onDelete: Restrict)
+  status              OrderStatus          @default(DRAFT)
+  source              OrderSource          @default(PORTAL)
+  totalCents          Int                  @default(0)
+  erpOrderNumber      Int?                 @unique
+  submissionKey       String?              @unique
+  submissionPayload   String?
+  submissionStartedAt DateTime?
+  submissionRefused   Boolean              @default(false)
+  draftRevision       Int                  @default(0)
+  priceReview         Json?
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+  items               OrderItem[]
+  history             OrderStatusHistory[]
 
   @@index([customerCode])
   @@index([sellerUserId])

@@ -30,12 +30,18 @@ export type SyncRunAvgAggregateOutputType = {
   id: number | null
   itemsRead: number | null
   itemsRejected: number | null
+  itemsLoaded: number | null
+  itemsDiscarded: number | null
+  itemsPending: number | null
 }
 
 export type SyncRunSumAggregateOutputType = {
   id: number | null
   itemsRead: number | null
   itemsRejected: number | null
+  itemsLoaded: number | null
+  itemsDiscarded: number | null
+  itemsPending: number | null
 }
 
 export type SyncRunMinAggregateOutputType = {
@@ -49,6 +55,9 @@ export type SyncRunMinAggregateOutputType = {
   itemsRejected: number | null
   cursorAt: Date | null
   error: string | null
+  itemsLoaded: number | null
+  itemsDiscarded: number | null
+  itemsPending: number | null
 }
 
 export type SyncRunMaxAggregateOutputType = {
@@ -62,6 +71,9 @@ export type SyncRunMaxAggregateOutputType = {
   itemsRejected: number | null
   cursorAt: Date | null
   error: string | null
+  itemsLoaded: number | null
+  itemsDiscarded: number | null
+  itemsPending: number | null
 }
 
 export type SyncRunCountAggregateOutputType = {
@@ -75,6 +87,9 @@ export type SyncRunCountAggregateOutputType = {
   itemsRejected: number
   cursorAt: number
   error: number
+  itemsLoaded: number
+  itemsDiscarded: number
+  itemsPending: number
   _all: number
 }
 
@@ -83,12 +98,18 @@ export type SyncRunAvgAggregateInputType = {
   id?: true
   itemsRead?: true
   itemsRejected?: true
+  itemsLoaded?: true
+  itemsDiscarded?: true
+  itemsPending?: true
 }
 
 export type SyncRunSumAggregateInputType = {
   id?: true
   itemsRead?: true
   itemsRejected?: true
+  itemsLoaded?: true
+  itemsDiscarded?: true
+  itemsPending?: true
 }
 
 export type SyncRunMinAggregateInputType = {
@@ -102,6 +123,9 @@ export type SyncRunMinAggregateInputType = {
   itemsRejected?: true
   cursorAt?: true
   error?: true
+  itemsLoaded?: true
+  itemsDiscarded?: true
+  itemsPending?: true
 }
 
 export type SyncRunMaxAggregateInputType = {
@@ -115,6 +139,9 @@ export type SyncRunMaxAggregateInputType = {
   itemsRejected?: true
   cursorAt?: true
   error?: true
+  itemsLoaded?: true
+  itemsDiscarded?: true
+  itemsPending?: true
 }
 
 export type SyncRunCountAggregateInputType = {
@@ -128,6 +155,9 @@ export type SyncRunCountAggregateInputType = {
   itemsRejected?: true
   cursorAt?: true
   error?: true
+  itemsLoaded?: true
+  itemsDiscarded?: true
+  itemsPending?: true
   _all?: true
 }
 
@@ -228,6 +258,9 @@ export type SyncRunGroupByOutputType = {
   itemsRejected: number
   cursorAt: Date | null
   error: string | null
+  itemsLoaded: number | null
+  itemsDiscarded: number | null
+  itemsPending: number | null
   _count: SyncRunCountAggregateOutputType | null
   _avg: SyncRunAvgAggregateOutputType | null
   _sum: SyncRunSumAggregateOutputType | null
@@ -264,6 +297,9 @@ export type SyncRunWhereInput = {
   itemsRejected?: Prisma.IntFilter<"SyncRun"> | number
   cursorAt?: Prisma.DateTimeNullableFilter<"SyncRun"> | Date | string | null
   error?: Prisma.StringNullableFilter<"SyncRun"> | string | null
+  itemsLoaded?: Prisma.IntNullableFilter<"SyncRun"> | number | null
+  itemsDiscarded?: Prisma.IntNullableFilter<"SyncRun"> | number | null
+  itemsPending?: Prisma.IntNullableFilter<"SyncRun"> | number | null
 }
 
 export type SyncRunOrderByWithRelationInput = {
@@ -277,6 +313,9 @@ export type SyncRunOrderByWithRelationInput = {
   itemsRejected?: Prisma.SortOrder
   cursorAt?: Prisma.SortOrderInput | Prisma.SortOrder
   error?: Prisma.SortOrderInput | Prisma.SortOrder
+  itemsLoaded?: Prisma.SortOrderInput | Prisma.SortOrder
+  itemsDiscarded?: Prisma.SortOrderInput | Prisma.SortOrder
+  itemsPending?: Prisma.SortOrderInput | Prisma.SortOrder
 }
 
 export type SyncRunWhereUniqueInput = Prisma.AtLeast<{
@@ -293,6 +332,9 @@ export type SyncRunWhereUniqueInput = Prisma.AtLeast<{
   itemsRejected?: Prisma.IntFilter<"SyncRun"> | number
   cursorAt?: Prisma.DateTimeNullableFilter<"SyncRun"> | Date | string | null
   error?: Prisma.StringNullableFilter<"SyncRun"> | string | null
+  itemsLoaded?: Prisma.IntNullableFilter<"SyncRun"> | number | null
+  itemsDiscarded?: Prisma.IntNullableFilter<"SyncRun"> | number | null
+  itemsPending?: Prisma.IntNullableFilter<"SyncRun"> | number | null
 }, "id">
 
 export type SyncRunOrderByWithAggregationInput = {
@@ -306,6 +348,9 @@ export type SyncRunOrderByWithAggregationInput = {
   itemsRejected?: Prisma.SortOrder
   cursorAt?: Prisma.SortOrderInput | Prisma.SortOrder
   error?: Prisma.SortOrderInput | Prisma.SortOrder
+  itemsLoaded?: Prisma.SortOrderInput | Prisma.SortOrder
+  itemsDiscarded?: Prisma.SortOrderInput | Prisma.SortOrder
+  itemsPending?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.SyncRunCountOrderByAggregateInput
   _avg?: Prisma.SyncRunAvgOrderByAggregateInput
   _max?: Prisma.SyncRunMaxOrderByAggregateInput
@@ -327,6 +372,9 @@ export type SyncRunScalarWhereWithAggregatesInput = {
   itemsRejected?: Prisma.IntWithAggregatesFilter<"SyncRun"> | number
   cursorAt?: Prisma.DateTimeNullableWithAggregatesFilter<"SyncRun"> | Date | string | null
   error?: Prisma.StringNullableWithAggregatesFilter<"SyncRun"> | string | null
+  itemsLoaded?: Prisma.IntNullableWithAggregatesFilter<"SyncRun"> | number | null
+  itemsDiscarded?: Prisma.IntNullableWithAggregatesFilter<"SyncRun"> | number | null
+  itemsPending?: Prisma.IntNullableWithAggregatesFilter<"SyncRun"> | number | null
 }
 
 export type SyncRunCreateInput = {
@@ -339,6 +387,9 @@ export type SyncRunCreateInput = {
   itemsRejected?: number
   cursorAt?: Date | string | null
   error?: string | null
+  itemsLoaded?: number | null
+  itemsDiscarded?: number | null
+  itemsPending?: number | null
 }
 
 export type SyncRunUncheckedCreateInput = {
@@ -352,6 +403,9 @@ export type SyncRunUncheckedCreateInput = {
   itemsRejected?: number
   cursorAt?: Date | string | null
   error?: string | null
+  itemsLoaded?: number | null
+  itemsDiscarded?: number | null
+  itemsPending?: number | null
 }
 
 export type SyncRunUpdateInput = {
@@ -364,6 +418,9 @@ export type SyncRunUpdateInput = {
   itemsRejected?: Prisma.IntFieldUpdateOperationsInput | number
   cursorAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  itemsLoaded?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  itemsDiscarded?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  itemsPending?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
 }
 
 export type SyncRunUncheckedUpdateInput = {
@@ -377,6 +434,9 @@ export type SyncRunUncheckedUpdateInput = {
   itemsRejected?: Prisma.IntFieldUpdateOperationsInput | number
   cursorAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  itemsLoaded?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  itemsDiscarded?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  itemsPending?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
 }
 
 export type SyncRunCreateManyInput = {
@@ -390,6 +450,9 @@ export type SyncRunCreateManyInput = {
   itemsRejected?: number
   cursorAt?: Date | string | null
   error?: string | null
+  itemsLoaded?: number | null
+  itemsDiscarded?: number | null
+  itemsPending?: number | null
 }
 
 export type SyncRunUpdateManyMutationInput = {
@@ -402,6 +465,9 @@ export type SyncRunUpdateManyMutationInput = {
   itemsRejected?: Prisma.IntFieldUpdateOperationsInput | number
   cursorAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  itemsLoaded?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  itemsDiscarded?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  itemsPending?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
 }
 
 export type SyncRunUncheckedUpdateManyInput = {
@@ -415,6 +481,9 @@ export type SyncRunUncheckedUpdateManyInput = {
   itemsRejected?: Prisma.IntFieldUpdateOperationsInput | number
   cursorAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  itemsLoaded?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  itemsDiscarded?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  itemsPending?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
 }
 
 export type SyncRunCountOrderByAggregateInput = {
@@ -428,12 +497,18 @@ export type SyncRunCountOrderByAggregateInput = {
   itemsRejected?: Prisma.SortOrder
   cursorAt?: Prisma.SortOrder
   error?: Prisma.SortOrder
+  itemsLoaded?: Prisma.SortOrder
+  itemsDiscarded?: Prisma.SortOrder
+  itemsPending?: Prisma.SortOrder
 }
 
 export type SyncRunAvgOrderByAggregateInput = {
   id?: Prisma.SortOrder
   itemsRead?: Prisma.SortOrder
   itemsRejected?: Prisma.SortOrder
+  itemsLoaded?: Prisma.SortOrder
+  itemsDiscarded?: Prisma.SortOrder
+  itemsPending?: Prisma.SortOrder
 }
 
 export type SyncRunMaxOrderByAggregateInput = {
@@ -447,6 +522,9 @@ export type SyncRunMaxOrderByAggregateInput = {
   itemsRejected?: Prisma.SortOrder
   cursorAt?: Prisma.SortOrder
   error?: Prisma.SortOrder
+  itemsLoaded?: Prisma.SortOrder
+  itemsDiscarded?: Prisma.SortOrder
+  itemsPending?: Prisma.SortOrder
 }
 
 export type SyncRunMinOrderByAggregateInput = {
@@ -460,12 +538,18 @@ export type SyncRunMinOrderByAggregateInput = {
   itemsRejected?: Prisma.SortOrder
   cursorAt?: Prisma.SortOrder
   error?: Prisma.SortOrder
+  itemsLoaded?: Prisma.SortOrder
+  itemsDiscarded?: Prisma.SortOrder
+  itemsPending?: Prisma.SortOrder
 }
 
 export type SyncRunSumOrderByAggregateInput = {
   id?: Prisma.SortOrder
   itemsRead?: Prisma.SortOrder
   itemsRejected?: Prisma.SortOrder
+  itemsLoaded?: Prisma.SortOrder
+  itemsDiscarded?: Prisma.SortOrder
+  itemsPending?: Prisma.SortOrder
 }
 
 export type EnumSyncRunTypeFieldUpdateOperationsInput = {
@@ -489,6 +573,9 @@ export type SyncRunSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   itemsRejected?: boolean
   cursorAt?: boolean
   error?: boolean
+  itemsLoaded?: boolean
+  itemsDiscarded?: boolean
+  itemsPending?: boolean
 }, ExtArgs["result"]["syncRun"]>
 
 export type SyncRunSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -502,6 +589,9 @@ export type SyncRunSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   itemsRejected?: boolean
   cursorAt?: boolean
   error?: boolean
+  itemsLoaded?: boolean
+  itemsDiscarded?: boolean
+  itemsPending?: boolean
 }, ExtArgs["result"]["syncRun"]>
 
 export type SyncRunSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -515,6 +605,9 @@ export type SyncRunSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   itemsRejected?: boolean
   cursorAt?: boolean
   error?: boolean
+  itemsLoaded?: boolean
+  itemsDiscarded?: boolean
+  itemsPending?: boolean
 }, ExtArgs["result"]["syncRun"]>
 
 export type SyncRunSelectScalar = {
@@ -528,9 +621,12 @@ export type SyncRunSelectScalar = {
   itemsRejected?: boolean
   cursorAt?: boolean
   error?: boolean
+  itemsLoaded?: boolean
+  itemsDiscarded?: boolean
+  itemsPending?: boolean
 }
 
-export type SyncRunOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "type" | "entity" | "startedAt" | "finishedAt" | "result" | "itemsRead" | "itemsRejected" | "cursorAt" | "error", ExtArgs["result"]["syncRun"]>
+export type SyncRunOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "type" | "entity" | "startedAt" | "finishedAt" | "result" | "itemsRead" | "itemsRejected" | "cursorAt" | "error" | "itemsLoaded" | "itemsDiscarded" | "itemsPending", ExtArgs["result"]["syncRun"]>
 
 export type $SyncRunPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "SyncRun"
@@ -546,6 +642,12 @@ export type $SyncRunPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     itemsRejected: number
     cursorAt: Date | null
     error: string | null
+    /**
+     * History-load counts per file; null for ERP sync runs.
+     */
+    itemsLoaded: number | null
+    itemsDiscarded: number | null
+    itemsPending: number | null
   }, ExtArgs["result"]["syncRun"]>
   composites: {}
 }
@@ -979,6 +1081,9 @@ export interface SyncRunFieldRefs {
   readonly itemsRejected: Prisma.FieldRef<"SyncRun", 'Int'>
   readonly cursorAt: Prisma.FieldRef<"SyncRun", 'DateTime'>
   readonly error: Prisma.FieldRef<"SyncRun", 'String'>
+  readonly itemsLoaded: Prisma.FieldRef<"SyncRun", 'Int'>
+  readonly itemsDiscarded: Prisma.FieldRef<"SyncRun", 'Int'>
+  readonly itemsPending: Prisma.FieldRef<"SyncRun", 'Int'>
 }
     
 

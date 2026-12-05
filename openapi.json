@@ -363,6 +363,45 @@
             "type": "string",
             "format": "date-time",
             "description": "Auto-save time."
+          },
+          "customerName": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "PORTAL",
+              "PDF"
+            ]
+          },
+          "erpOrderNumber": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "createdBy": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ]
+          },
+          "canEdit": {
+            "type": "boolean",
+            "description": "Whether the role, creator, and portfolio let this user edit or submit the order; reading never grants it. Status rules still apply: only DRAFT or CREDIT_BLOCKED orders change."
           }
         },
         "required": [
@@ -373,7 +412,13 @@
           "totalCents",
           "availableLimitCents",
           "excessCents",
-          "updatedAt"
+          "updatedAt",
+          "customerName",
+          "source",
+          "erpOrderNumber",
+          "createdAt",
+          "createdBy",
+          "canEdit"
         ]
       },
       "OrderItem": {
@@ -483,6 +528,333 @@
         },
         "required": [
           "quantity"
+        ]
+      },
+      "SubmittedOrder": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "exclusiveMinimum": 0
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "SENT_TO_ERP"
+            ]
+          },
+          "erpOrderNumber": {
+            "type": "integer",
+            "exclusiveMinimum": 0
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "erpOrderNumber"
+        ]
+      },
+      "OrderSubmissionProblem": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "instance": {
+            "type": "string"
+          },
+          "requestId": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "totalCents": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "changes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "productCode": {
+                  "type": "string"
+                },
+                "oldUnitPriceCents": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "newUnitPriceCents": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "productCode",
+                "oldUnitPriceCents",
+                "newUnitPriceCents"
+              ]
+            }
+          },
+          "priceReviewId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "availableLimitCents": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "ERP_UNAVAILABLE",
+              "CUSTOMER_NOT_ACTIVE",
+              "CREDIT_LIMIT_EXCEEDED"
+            ]
+          },
+          "excessCents": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "status",
+          "detail",
+          "instance",
+          "requestId"
+        ]
+      },
+      "SubmitOrderBody": {
+        "type": "object",
+        "properties": {
+          "confirmPrices": {
+            "type": "boolean",
+            "default": false
+          },
+          "priceReviewId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Identifies the exact price review being confirmed."
+          }
+        },
+        "additionalProperties": false
+      },
+      "OrderList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderSummary"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "OrderSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "customerCode": {
+            "type": "string"
+          },
+          "customerName": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "totalCents": {
+            "type": "integer",
+            "description": "Integer cents (BRL)."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "CREDIT_BLOCKED",
+              "SUBMITTING",
+              "SENT_TO_ERP",
+              "SUBMIT_ERROR",
+              "AWAITING_FINANCE",
+              "APPROVED",
+              "REJECTED"
+            ]
+          },
+          "erpOrderNumber": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "PORTAL",
+              "PDF"
+            ]
+          },
+          "createdBy": {
+            "$ref": "#/components/schemas/OrderPerson"
+          }
+        },
+        "required": [
+          "id",
+          "customerCode",
+          "customerName",
+          "createdAt",
+          "totalCents",
+          "status",
+          "erpOrderNumber",
+          "source",
+          "createdBy"
+        ]
+      },
+      "OrderPerson": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "OrderTrackingProblem": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "instance": {
+            "type": "string"
+          },
+          "requestId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "status",
+          "detail",
+          "instance",
+          "requestId"
+        ]
+      },
+      "OrderHistory": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderHistoryEntry"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "OrderHistoryEntry": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "DRAFT",
+              "CREDIT_BLOCKED",
+              "SUBMITTING",
+              "SENT_TO_ERP",
+              "SUBMIT_ERROR",
+              "AWAITING_FINANCE",
+              "APPROVED",
+              "REJECTED",
+              null
+            ]
+          },
+          "to": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "CREDIT_BLOCKED",
+              "SUBMITTING",
+              "SENT_TO_ERP",
+              "SUBMIT_ERROR",
+              "AWAITING_FINANCE",
+              "APPROVED",
+              "REJECTED"
+            ]
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "user": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OrderPerson"
+              },
+              {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              }
+            ]
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "at",
+          "user",
+          "note"
         ]
       },
       "SyncStatus": {
@@ -1035,7 +1407,7 @@
             }
           },
           "403": {
-            "description": "The role or owner cannot act on this order or customer",
+            "description": "The role, owner, or portfolio cannot read or act on this order or customer",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1060,6 +1432,101 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/OrderProblem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "orders"
+        ],
+        "summary": "List the user's visible orders, newest first: a seller's own and portfolio orders, a manager's own orders",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100,
+              "description": "Part of the customer's legal name or code, case-insensitive; 1 to 100 characters after trimming."
+            },
+            "required": false,
+            "description": "Part of the customer's legal name or code, case-insensitive; 1 to 100 characters after trimming.",
+            "name": "q",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "DRAFT",
+                "CREDIT_BLOCKED",
+                "SUBMITTING",
+                "SENT_TO_ERP",
+                "SUBMIT_ERROR"
+              ],
+              "description": "One of the five order statuses the portal shows."
+            },
+            "required": false,
+            "description": "One of the five order statuses the portal shows.",
+            "name": "status",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Exact customer code."
+            },
+            "required": false,
+            "description": "Exact customer code.",
+            "name": "customerCode",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The orders, possibly none",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid status, or q empty or longer than 100 characters",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderTrackingProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, unknown, revoked, or expired session",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderTrackingProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Finance and administrators cannot list orders",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderTrackingProblem"
                 }
               }
             }
@@ -1123,7 +1590,7 @@
             }
           },
           "403": {
-            "description": "The role or owner cannot act on this order or customer",
+            "description": "The role, owner, or portfolio cannot read or act on this order or customer",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1210,7 +1677,7 @@
             }
           },
           "403": {
-            "description": "The role or owner cannot act on this order or customer",
+            "description": "The role, owner, or portfolio cannot read or act on this order or customer",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1328,7 +1795,7 @@
             }
           },
           "403": {
-            "description": "The role or owner cannot act on this order or customer",
+            "description": "The role, owner, or portfolio cannot read or act on this order or customer",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1435,7 +1902,7 @@
             }
           },
           "403": {
-            "description": "The role or owner cannot act on this order or customer",
+            "description": "The role, owner, or portfolio cannot read or act on this order or customer",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1470,6 +1937,202 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/OrderProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/orders/{id}/submit": {
+      "post": {
+        "tags": [
+          "orders"
+        ],
+        "summary": "Submit a sales order or recover a previous ERP submission",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 2147483647,
+              "description": "Order id."
+            },
+            "required": true,
+            "description": "Order id.",
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmitOrderBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "ERP acceptance confirmed for this submission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubmittedOrder"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid order ID or submission body",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderSubmissionProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, unknown, revoked, or expired session",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderSubmissionProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The role, ownership, or portfolio does not permit submission",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderSubmissionProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The order does not exist",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderSubmissionProblem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Price review required, order is not submittable, or replay requires reconciliation",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderSubmissionProblem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Credit, customer, or ERP availability block, invalid draft items, or confirmed ERP refusal",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderSubmissionProblem"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "ERP creation failed or acceptance is uncertain",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderSubmissionProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/orders/{id}/history": {
+      "get": {
+        "tags": [
+          "orders"
+        ],
+        "summary": "Read an order's status changes, oldest first",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "description": "Order id."
+            },
+            "required": true,
+            "description": "Order id.",
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Every status change with from, to, time, user, and note",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderHistory"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid id",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderTrackingProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, unknown, revoked, or expired session",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderTrackingProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "A seller who did not create the order and whose portfolio does not hold its customer, or an administrator",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderTrackingProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The order does not exist",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderTrackingProblem"
                 }
               }
             }

@@ -57,6 +57,9 @@ export const ModelName = {
   Product: 'Product',
   Receivable: 'Receivable',
   SyncRun: 'SyncRun',
+  HistoryLoadIssue: 'HistoryLoadIssue',
+  LegacyCustomerMapping: 'LegacyCustomerMapping',
+  LegacyOrderLine: 'LegacyOrderLine',
   Order: 'Order',
   OrderItem: 'OrderItem',
   OrderStatusHistory: 'OrderStatusHistory'
@@ -150,7 +153,9 @@ export const ReceivableScalarFieldEnum = {
   status: 'status',
   source: 'source',
   erpUpdatedAt: 'erpUpdatedAt',
-  syncedAt: 'syncedAt'
+  syncedAt: 'syncedAt',
+  legacyOrderNumber: 'legacyOrderNumber',
+  legacyRowText: 'legacyRowText'
 } as const
 
 export type ReceivableScalarFieldEnum = (typeof ReceivableScalarFieldEnum)[keyof typeof ReceivableScalarFieldEnum]
@@ -166,10 +171,60 @@ export const SyncRunScalarFieldEnum = {
   itemsRead: 'itemsRead',
   itemsRejected: 'itemsRejected',
   cursorAt: 'cursorAt',
-  error: 'error'
+  error: 'error',
+  itemsLoaded: 'itemsLoaded',
+  itemsDiscarded: 'itemsDiscarded',
+  itemsPending: 'itemsPending'
 } as const
 
 export type SyncRunScalarFieldEnum = (typeof SyncRunScalarFieldEnum)[keyof typeof SyncRunScalarFieldEnum]
+
+
+export const HistoryLoadIssueScalarFieldEnum = {
+  id: 'id',
+  file: 'file',
+  rowNumber: 'rowNumber',
+  treatment: 'treatment',
+  reason: 'reason',
+  originalValue: 'originalValue',
+  correctedValue: 'correctedValue',
+  updatedAt: 'updatedAt'
+} as const
+
+export type HistoryLoadIssueScalarFieldEnum = (typeof HistoryLoadIssueScalarFieldEnum)[keyof typeof HistoryLoadIssueScalarFieldEnum]
+
+
+export const LegacyCustomerMappingScalarFieldEnum = {
+  id: 'id',
+  rowNumber: 'rowNumber',
+  legacyCode: 'legacyCode',
+  legacyName: 'legacyName',
+  customerCode: 'customerCode',
+  method: 'method',
+  updatedAt: 'updatedAt'
+} as const
+
+export type LegacyCustomerMappingScalarFieldEnum = (typeof LegacyCustomerMappingScalarFieldEnum)[keyof typeof LegacyCustomerMappingScalarFieldEnum]
+
+
+export const LegacyOrderLineScalarFieldEnum = {
+  id: 'id',
+  orderNumber: 'orderNumber',
+  rowNumber: 'rowNumber',
+  orderedAt: 'orderedAt',
+  customerCode: 'customerCode',
+  sellerCode: 'sellerCode',
+  legacySellerName: 'legacySellerName',
+  productCode: 'productCode',
+  quantity: 'quantity',
+  unitPriceCents: 'unitPriceCents',
+  totalCents: 'totalCents',
+  status: 'status',
+  rowText: 'rowText',
+  updatedAt: 'updatedAt'
+} as const
+
+export type LegacyOrderLineScalarFieldEnum = (typeof LegacyOrderLineScalarFieldEnum)[keyof typeof LegacyOrderLineScalarFieldEnum]
 
 
 export const OrderScalarFieldEnum = {
@@ -181,6 +236,11 @@ export const OrderScalarFieldEnum = {
   totalCents: 'totalCents',
   erpOrderNumber: 'erpOrderNumber',
   submissionKey: 'submissionKey',
+  submissionPayload: 'submissionPayload',
+  submissionStartedAt: 'submissionStartedAt',
+  submissionRefused: 'submissionRefused',
+  draftRevision: 'draftRevision',
+  priceReview: 'priceReview',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -221,6 +281,14 @@ export const SortOrder = {
 export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
 
 
+export const NullableJsonNullValueInput = {
+  DbNull: DbNull,
+  JsonNull: JsonNull
+} as const
+
+export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
+
+
 export const QueryMode = {
   default: 'default',
   insensitive: 'insensitive'
@@ -235,4 +303,13 @@ export const NullsOrder = {
 } as const
 
 export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
+
+
+export const JsonNullValueFilter = {
+  DbNull: DbNull,
+  JsonNull: JsonNull,
+  AnyNull: AnyNull
+} as const
+
+export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
 

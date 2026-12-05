@@ -639,3 +639,151 @@ describe("F06 / US-006 receivables of one customer", () => {
     expect(requestedUrl(fakeFetch, 0).searchParams.has("cliente")).toBe(false);
   });
 });
+
+describe("F07 / US-007 ERP submission transport", () => {
+  const body =
+    '{ "cliente":"C0001", "itens":[{"produto":"P00001","quantidade":2}], "referenciaPortal":"12" }';
+  const receipt = {
+    numero: 70002,
+    status: "RECEBIDO",
+    cliente: "C0001",
+    itens: [
+      {
+        produto: "P00001",
+        descricao: "Product P00001",
+        quantidade: 2,
+        precoUnitarioCentavos: 12_345,
+        subtotalCentavos: 24_690,
+      },
+    ],
+    valorTotalCentavos: 24_690,
+    referenciaPortal: "12",
+    criadoEm: "2026-11-10T09:00:00-03:00",
+  };
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("reads one product by its encoded code and validates its identity", async () => {
+    const fakeFetch = createFakeFetch()
+      .mockResolvedValueOnce(jsonResponse(product("P00002")))
+      .mockResolvedValueOnce(jsonResponse(product("P/01")));
+    const client = createErpClient({ baseUrl, apiKey, fetch: fakeFetch });
+
+    const result = await settle(client.getProduct("P/01"));
+
+    expect(result.value).toEqual(product("P/01"));
+    expect(fakeFetch).toHaveBeenCalledTimes(2);
+    expect(requestedUrl(fakeFetch, 0).pathname).toBe("/v1/produtos/P%2F01");
+    expect(
+      new Headers(requestedInit(fakeFetch, 0)?.headers).get("X-Api-Key"),
+    ).toBe(apiKey);
+  });
+
+  it("returns no product on a 404 and does not retry", async () => {
+    const fakeFetch = createFakeFetch().mockResolvedValueOnce(
+      problemResponse(404),
+    );
+    const client = createErpClient({ baseUrl, apiKey, fetch: fakeFetch });
+
+    await expect(client.getProduct("P00001")).resolves.toBeNull();
+    expect(fakeFetch).toHaveBeenCalledTimes(1);
+  });
+
+  it("reuses the exact bytes, the same key, and the pre-dispatch guard after timeout", async () => {
+    const beforeAttempt = vi.fn<() => void>();
+    const fakeFetch = createFakeFetch()
+      .mockImplementationOnce(() => {
+        expect(beforeAttempt).toHaveBeenCalledTimes(1);
+        return Promise.reject(new DOMException("timeout", "TimeoutError"));
+      })
+      .mockImplementationOnce(() => {
+        expect(beforeAttempt).toHaveBeenCalledTimes(2);
+        return Promise.resolve(jsonResponse(receipt, 201));
+      });
+    const client = createErpClient({ baseUrl, apiKey, fetch: fakeFetch });
+
+    const result = await settle(
+      client.createOrder("key-f07", body, beforeAttempt),
+    );
+
+    expect(result.value).toEqual(receipt);
+    expect(fakeFetch).toHaveBeenCalledTimes(2);
+    for (const index of [0, 1]) {
+      const init = requestedInit(fakeFetch, index);
+      const headers = new Headers(init?.headers);
+      expect(requestedUrl(fakeFetch, index).pathname).toBe("/v1/pedidos");
+      expect(init?.method).toBe("POST");
+      expect(init?.body).toBe(body);
+      expect(headers.get("X-Api-Key")).toBe(apiKey);
+      expect(headers.get("Idempotency-Key")).toBe("key-f07");
+      expect(headers.get("Content-Type")).toBe("application/json");
+    }
+  });
+
+  it("rejects a persisted payload with a portal price before dispatch", async () => {
+    const fakeFetch = createFakeFetch();
+    const client = createErpClient({ baseUrl, apiKey, fetch: fakeFetch });
+
+    await expect(
+      client.createOrder(
+        "key-f07",
+        body.replace('"quantidade":2', '"quantidade":2,"preco":1'),
+      ),
+    ).rejects.toMatchObject({ name: "ErpRequestError", kind: "malformed" });
+    expect(fakeFetch).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    {
+      expectedName: "ErpOrderRefusedError",
+      earlierError: false,
+      validProblem: true,
+    },
+    { expectedName: "ErpRequestError", earlierError: true, validProblem: true },
+    {
+      expectedName: "ErpRequestError",
+      earlierError: false,
+      validProblem: false,
+    },
+  ])(
+    "classifies an HTTP 422 as $expectedName when earlierError=$earlierError and validProblem=$validProblem",
+    async ({ expectedName, earlierError, validProblem }) => {
+      const fakeFetch = createFakeFetch();
+      if (earlierError)
+        fakeFetch.mockRejectedValueOnce(
+          new DOMException("timeout", "TimeoutError"),
+        );
+      fakeFetch.mockResolvedValueOnce(
+        validProblem
+          ? problemResponse(422)
+          : new Response("<html>gateway error</html>", { status: 422 }),
+      );
+      const client = createErpClient({ baseUrl, apiKey, fetch: fakeFetch });
+
+      const { error } = await settle(client.createOrder("key-f07", body));
+
+      expect(error).toMatchObject({ name: expectedName, status: 422 });
+      expect(fakeFetch).toHaveBeenCalledTimes(earlierError ? 2 : 1);
+    },
+  );
+
+  it("retries an invalid 201 receipt and returns only a validated one", async () => {
+    const fakeFetch = createFakeFetch()
+      .mockResolvedValueOnce(
+        jsonResponse({ ...receipt, valorTotalCentavos: "invalid" }, 201),
+      )
+      .mockResolvedValueOnce(jsonResponse(receipt, 201));
+    const client = createErpClient({ baseUrl, apiKey, fetch: fakeFetch });
+
+    const result = await settle(client.createOrder("key-f07", body));
+
+    expect(result.value).toEqual(receipt);
+    expect(fakeFetch).toHaveBeenCalledTimes(2);
+  });
+});

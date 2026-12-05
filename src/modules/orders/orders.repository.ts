@@ -1,7 +1,10 @@
+import { creditReceivableFilter } from "../../shared/customer-credit.js";
 import type { CreditReceivable } from "../../shared/customer-credit.js";
 import type { Database } from "../../shared/database/create-database.js";
+import type { Prisma } from "../../shared/database/generated/client.js";
 import type {
   CustomerStatus,
+  OrderSource,
   OrderStatus,
 } from "../../shared/database/generated/enums.js";
 import { subtotalOf } from "./order-draft.rules.js";
@@ -37,12 +40,22 @@ export interface OrderLineView extends DraftLine {
   subtotalCents: number;
 }
 
+/** Who created the order, and where it came from (F09). */
+export interface OrderTrackingFacts {
+  customerName: string;
+  source: OrderSource;
+  erpOrderNumber: number | null;
+  createdAt: Date;
+  createdBy: { id: number; name: string };
+}
+
 /** Everything the order detail needs, read at one point in time. */
 export interface OrderView {
   order: OrderHeader;
   customer: CustomerForOrder;
   lines: OrderLineView[];
   unpaidReceivables: CreditReceivable[];
+  tracking: OrderTrackingFacts;
 }
 
 /** One locked order being edited inside a transaction. */
@@ -96,11 +109,63 @@ const headerFields = {
   updatedAt: true,
 } as const;
 
-const lineFields = {
+export const lineFields = {
   productCode: true,
   quantity: true,
   unitPriceCents: true,
 } as const;
+
+export const unpaidReceivables = {
+  where: creditReceivableFilter,
+  select: {
+    number: true,
+    installment: true,
+    amountCents: true,
+    dueAt: true,
+    status: true,
+  },
+} satisfies Prisma.ReceivableFindManyArgs;
+
+export interface DraftOwner {
+  sellerUserId: number;
+  customerCode: string;
+}
+
+/** Serialize operations that can introduce an editable draft for this owner. */
+export async function lockDraftOwner(
+  tx: Prisma.TransactionClient,
+  { sellerUserId, customerCode }: DraftOwner,
+): Promise<void> {
+  await tx.$queryRaw`SELECT pg_advisory_xact_lock(${sellerUserId}::int4, hashtext(${customerCode}))::text AS locked`;
+}
+
+export function findEditableDraft(
+  tx: Prisma.TransactionClient,
+  owner: DraftOwner,
+  exceptOrderId?: number,
+): Promise<{ id: number } | null> {
+  return tx.order.findFirst({
+    // A CREDIT_BLOCKED order is also a draft in progress.
+    where: {
+      ...owner,
+      status: { in: ["DRAFT", "CREDIT_BLOCKED"] },
+      ...(exceptOrderId === undefined ? {} : { id: { not: exceptOrderId } }),
+    },
+    orderBy: { id: "asc" },
+    select: { id: true },
+  });
+}
+
+/** Share the same row lock between F05 edits and F07 state transitions. */
+export async function lockOrderRow(
+  tx: Prisma.TransactionClient,
+  orderId: number,
+): Promise<boolean> {
+  const locked = await tx.$queryRaw<
+    { id: number }[]
+  >`SELECT id FROM "Order" WHERE id = ${orderId} FOR UPDATE`;
+  return locked.length > 0;
+}
 
 export class PrismaOrderRepository implements OrderRepository {
   constructor(private readonly database: Database) {}
@@ -122,19 +187,9 @@ export class PrismaOrderRepository implements OrderRepository {
     at: Date;
   }): Promise<{ orderId: number; created: boolean }> {
     return this.database.$transaction(async (tx) => {
-      // Serializes creations per user and customer until the transaction ends.
-      await tx.$queryRaw`SELECT pg_advisory_xact_lock(${userId}::int4, hashtext(${customerCode}))::text AS locked`;
-      const existing = await tx.order.findFirst({
-        // A CREDIT_BLOCKED order is also a draft in progress: reusing it keeps
-        // one draft per user and customer.
-        where: {
-          customerCode,
-          sellerUserId: userId,
-          status: { in: ["DRAFT", "CREDIT_BLOCKED"] },
-        },
-        orderBy: { id: "asc" },
-        select: { id: true },
-      });
+      const owner = { sellerUserId: userId, customerCode };
+      await lockDraftOwner(tx, owner);
+      const existing = await findEditableDraft(tx, owner);
       if (existing) return { orderId: existing.id, created: false };
 
       const order = await tx.order.create({
@@ -156,19 +211,15 @@ export class PrismaOrderRepository implements OrderRepository {
       where: { id: orderId },
       select: {
         ...headerFields,
+        source: true,
+        erpOrderNumber: true,
+        createdAt: true,
+        seller: { select: { id: true, name: true } },
         customer: {
           select: {
             ...customerFields,
-            receivables: {
-              where: { status: { in: ["OPEN", "OVERDUE"] } },
-              select: {
-                number: true,
-                installment: true,
-                amountCents: true,
-                dueAt: true,
-                status: true,
-              },
-            },
+            legalName: true,
+            receivables: unpaidReceivables,
           },
         },
         items: {
@@ -183,13 +234,28 @@ export class PrismaOrderRepository implements OrderRepository {
     });
     if (!order) return null;
 
-    const { customer, items, ...header } = order;
-    const { receivables, ...customerFieldsRead } = customer;
+    const {
+      customer,
+      items,
+      source,
+      erpOrderNumber,
+      createdAt,
+      seller,
+      ...header
+    } = order;
+    const { receivables, legalName, ...customerFieldsRead } = customer;
     return {
       order: header,
       customer: customerFieldsRead,
       lines: items.map(({ product, ...line }) => ({ ...line, ...product })),
       unpaidReceivables: receivables,
+      tracking: {
+        customerName: legalName,
+        source,
+        erpOrderNumber,
+        createdAt,
+        createdBy: seller,
+      },
     };
   }
 
@@ -198,11 +264,7 @@ export class PrismaOrderRepository implements OrderRepository {
     edit: (snapshot: OrderEditSnapshot) => Promise<T>,
   ): Promise<T | null> {
     return this.database.$transaction(async (tx) => {
-      // Locks the order row, so concurrent edits never miscount the total.
-      const locked = await tx.$queryRaw<
-        { id: number }[]
-      >`SELECT id FROM "Order" WHERE id = ${orderId} FOR UPDATE`;
-      if (locked.length === 0) return null;
+      if (!(await lockOrderRow(tx, orderId))) return null;
 
       const order = await tx.order.findUniqueOrThrow({
         where: { id: orderId },
@@ -254,6 +316,7 @@ export class PrismaOrderRepository implements OrderRepository {
             where: { id: orderId },
             data: {
               totalCents: _sum.subtotalCents ?? 0,
+              draftRevision: { increment: 1 },
               updatedAt: at,
               ...(reopening && { status: "DRAFT" }),
             },

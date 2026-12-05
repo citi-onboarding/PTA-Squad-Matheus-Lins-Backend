@@ -1,3 +1,4 @@
+import { creditReceivableFilter } from "../../shared/customer-credit.js";
 import type { CreditReceivable } from "../../shared/customer-credit.js";
 import { customerRefreshRunEntity } from "../../shared/customer-refresh.js";
 import type { Database } from "../../shared/database/create-database.js";
@@ -84,7 +85,7 @@ export class PrismaCustomerRepository implements CustomerRepository {
             tx.receivable.findMany({
               where: {
                 customerCode: { in: codes },
-                status: { in: ["OPEN", "OVERDUE"] },
+                ...creditReceivableFilter,
               },
               select: {
                 customerCode: true,

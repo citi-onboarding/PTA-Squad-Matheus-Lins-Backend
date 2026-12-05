@@ -59,6 +59,8 @@ const fieldsByModel = {
     "source:ReceivableSource",
     "erpUpdatedAt:timestamp?",
     "syncedAt:timestamp",
+    "legacyOrderNumber:int4?",
+    "legacyRowText:text?",
   ],
   SyncRun: [
     "id:int4",
@@ -71,6 +73,25 @@ const fieldsByModel = {
     "itemsRejected:int4",
     "cursorAt:timestamp?",
     "error:text?",
+    "itemsLoaded:int4?",
+    "itemsDiscarded:int4?",
+    "itemsPending:int4?",
+  ],
+  LegacyOrderLine: [
+    "id:int4",
+    "orderNumber:int4",
+    "rowNumber:int4",
+    "orderedAt:timestamp",
+    "customerCode:text",
+    "sellerCode:text",
+    "legacySellerName:text?",
+    "productCode:text",
+    "quantity:int4",
+    "unitPriceCents:int4",
+    "totalCents:int4",
+    "status:LegacyOrderStatus",
+    "rowText:text",
+    "updatedAt:timestamp",
   ],
 };
 
@@ -81,6 +102,8 @@ const valuesByEnum = {
   ReceivableSource: ["ERP", "SPREADSHEET"],
   SyncRunType: ["ERP_SYNC", "HISTORY_LOAD"],
   SyncRunResult: ["RUNNING", "SUCCESS", "FAILURE"],
+  HistoryLoadFile: ["CUSTOMERS", "RECEIVABLES", "ORDERS"],
+  LegacyOrderStatus: ["INVOICED", "CANCELLED"],
 };
 
 const erpUpdatedAt = new Date("2026-11-24T12:00:00Z");

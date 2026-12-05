@@ -82,3 +82,37 @@ export const OrderSource = {
 } as const
 
 export type OrderSource = (typeof OrderSource)[keyof typeof OrderSource]
+
+
+export const HistoryLoadFile = {
+  CUSTOMERS: 'CUSTOMERS',
+  RECEIVABLES: 'RECEIVABLES',
+  ORDERS: 'ORDERS'
+} as const
+
+export type HistoryLoadFile = (typeof HistoryLoadFile)[keyof typeof HistoryLoadFile]
+
+
+export const IssueTreatment = {
+  DISCARDED: 'DISCARDED',
+  CORRECTED: 'CORRECTED',
+  PENDING: 'PENDING'
+} as const
+
+export type IssueTreatment = (typeof IssueTreatment)[keyof typeof IssueTreatment]
+
+
+export const CustomerMatchMethod = {
+  EXACT_CODE: 'EXACT_CODE',
+  COMPANY_NAME: 'COMPANY_NAME'
+} as const
+
+export type CustomerMatchMethod = (typeof CustomerMatchMethod)[keyof typeof CustomerMatchMethod]
+
+
+export const LegacyOrderStatus = {
+  INVOICED: 'INVOICED',
+  CANCELLED: 'CANCELLED'
+} as const
+
+export type LegacyOrderStatus = (typeof LegacyOrderStatus)[keyof typeof LegacyOrderStatus]

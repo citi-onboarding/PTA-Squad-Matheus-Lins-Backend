@@ -3,6 +3,15 @@ import type { ErrorRequestHandler, Request, RequestHandler } from "express";
 
 import { HttpProblem } from "../../shared/http/problem.js";
 import { unauthorized } from "../../shared/http/require-auth.js";
+import { requireRole } from "../../shared/http/require-role.js";
+import {
+  submittedOrderSchema,
+  submissionProblemSchema,
+  submitOrderBodySchema,
+  submitOrderParamsSchema,
+} from "./order-submission.schemas.js";
+import { OrderSubmissionError } from "./order-submission.service.js";
+import type { OrderSubmissionService } from "./order-submission.service.js";
 import {
   addOrderItemBodySchema,
   changeOrderItemBodySchema,
@@ -11,6 +20,16 @@ import {
   orderItemParamsSchema,
   orderParamsSchema,
 } from "./orders.schemas.js";
+import {
+  orderHistorySchema,
+  orderListQuerySchema,
+  orderListSchema,
+} from "./order-tracking.schemas.js";
+import type {
+  OrderHistoryEntry,
+  OrderSummary,
+} from "./order-tracking.repository.js";
+import type { OrderTrackingService } from "./order-tracking.service.js";
 import { OrderRuleError } from "./orders.service.js";
 import type {
   OrderDetail,
@@ -20,6 +39,8 @@ import type {
 
 export interface OrdersRouterDependencies {
   service: OrderDraftService;
+  submission: OrderSubmissionService;
+  tracking: OrderTrackingService;
   requireAuth: RequestHandler;
   now: () => Date;
 }
@@ -45,8 +66,30 @@ function body(order: OrderDetail) {
   const result = orderDetailSchema.safeParse({
     ...order,
     updatedAt: order.updatedAt.toISOString(),
+    createdAt: order.createdAt.toISOString(),
   });
   if (!result.success) throw new Error("Invalid order response.");
+  return result.data;
+}
+
+/** Serializes the order listing through its contract (500 on a mismatch). */
+function listBody(orders: OrderSummary[]) {
+  const result = orderListSchema.safeParse({
+    items: orders.map((order) => ({
+      ...order,
+      createdAt: order.createdAt.toISOString(),
+    })),
+  });
+  if (!result.success) throw new Error("Invalid order list response.");
+  return result.data;
+}
+
+/** Serializes the status history through its contract (500 on a mismatch). */
+function historyBody(entries: OrderHistoryEntry[]) {
+  const result = orderHistorySchema.safeParse({
+    items: entries.map((entry) => ({ ...entry, at: entry.at.toISOString() })),
+  });
+  if (!result.success) throw new Error("Invalid order history response.");
   return result.data;
 }
 
@@ -65,13 +108,81 @@ const orderProblems: ErrorRequestHandler = (
   next(new HttpProblem(status, title, error.message));
 };
 
+const submissionExtensions = submissionProblemSchema.pick({
+  code: true,
+  reason: true,
+  totalCents: true,
+  changes: true,
+  priceReviewId: true,
+  availableLimitCents: true,
+  excessCents: true,
+});
+
+const submissionTitles = {
+  403: "Forbidden",
+  404: "Not Found",
+  409: "Conflict",
+  422: "Unprocessable Content",
+  502: "Bad Gateway",
+};
+
+const submissionProblems: ErrorRequestHandler = (
+  error,
+  _request,
+  _response,
+  next,
+) => {
+  if (!(error instanceof OrderSubmissionError)) {
+    next(error);
+    return;
+  }
+  const extensions = submissionExtensions.safeParse({
+    code: error.code,
+    ...error.data,
+  });
+  if (!extensions.success) {
+    next(new Error("Invalid order submission problem."));
+    return;
+  }
+  next(
+    new HttpProblem(
+      error.status,
+      submissionTitles[error.status],
+      error.message,
+      "about:blank",
+      extensions.data,
+    ),
+  );
+};
+
 export function createOrdersRouter({
   service,
+  submission,
+  tracking,
   requireAuth,
   now,
 }: OrdersRouterDependencies): Router {
   const router = Router();
   router.use(requireAuth);
+
+  // F09: finance and admins cannot list (US-010 is out of scope).
+  router.get(
+    "/",
+    requireRole("SELLER", "MANAGER"),
+    async (request, response) => {
+      const filters = orderListQuerySchema.parse(request.query);
+      response.json(
+        listBody(await tracking.listOrders(principal(request), filters)),
+      );
+    },
+  );
+
+  router.get("/:id/history", async (request, response) => {
+    const { id } = orderParamsSchema.parse(request.params);
+    response.json(
+      historyBody(await tracking.readHistory(principal(request), id)),
+    );
+  });
 
   router.post("/", async (request, response) => {
     const { customerCode } = createOrderBodySchema.parse(request.body);
@@ -87,6 +198,21 @@ export function createOrdersRouter({
     const { id } = orderParamsSchema.parse(request.params);
     response.json(body(await service.getOrder(principal(request), id, now())));
   });
+
+  router.post(
+    "/:id/submit",
+    requireRole("SELLER", "MANAGER"),
+    async (request, response) => {
+      const { id } = submitOrderParamsSchema.parse(request.params);
+      const input = submitOrderBodySchema.parse(request.body ?? {});
+      const result = submittedOrderSchema.safeParse(
+        await submission.submit(principal(request), id, input),
+      );
+      if (!result.success)
+        throw new Error("Invalid order submission response.");
+      response.json(result.data);
+    },
+  );
 
   router.post("/:id/items", async (request, response) => {
     const { id } = orderParamsSchema.parse(request.params);
@@ -120,6 +246,7 @@ export function createOrdersRouter({
     );
   });
 
+  router.use(submissionProblems);
   router.use(orderProblems);
   return router;
 }

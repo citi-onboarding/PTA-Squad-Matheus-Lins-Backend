@@ -1,4 +1,7 @@
-import { OrderStatus } from "../../shared/database/generated/enums.js";
+import {
+  OrderSource,
+  OrderStatus,
+} from "../../shared/database/generated/enums.js";
 import { openApiRegistry } from "../../shared/http/openapi.js";
 import { z } from "../../shared/http/openapi-zod.js";
 import { MAX_LINE_QUANTITY } from "./order-draft.rules.js";
@@ -53,6 +56,15 @@ export const orderDetailSchema = z
     availableLimitCents: cents,
     excessCents: cents,
     updatedAt: z.iso.datetime().openapi({ description: "Auto-save time." }),
+    customerName: z.string(),
+    source: z.enum(OrderSource),
+    erpOrderNumber: z.number().int().nullable(),
+    createdAt: z.iso.datetime(),
+    createdBy: z.object({ id: z.number().int(), name: z.string() }),
+    canEdit: z.boolean().openapi({
+      description:
+        "Whether the role, creator, and portfolio let this user edit or submit the order; reading never grants it. Status rules still apply: only DRAFT or CREDIT_BLOCKED orders change.",
+    }),
   })
   .openapi("OrderDetail");
 
@@ -79,7 +91,9 @@ const detail = (description: string) => ({
 const security = [{ bearerAuth: [] }];
 const common = {
   401: problem("Missing, unknown, revoked, or expired session"),
-  403: problem("The role or owner cannot act on this order or customer"),
+  403: problem(
+    "The role, owner, or portfolio cannot read or act on this order or customer",
+  ),
   404: problem("The order, customer, product, or item does not exist"),
 };
 const editErrors = {

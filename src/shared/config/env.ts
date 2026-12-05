@@ -13,6 +13,12 @@ const envSchema = z.object({
   DATABASE_URL: z.url().startsWith("postgresql://"),
   ERP_BASE_URL: z.url(),
   ERP_API_KEY: z.string().min(1),
+  // Set only with an externally verified minimum ERP key retention.
+  ERP_ORDER_REPLAY_WINDOW_SECONDS: z.coerce
+    .number()
+    .int()
+    .positive()
+    .optional(),
   /** Reverse proxies in front of the API, passed to Express `trust proxy`. */
   TRUST_PROXY: z.coerce.number().int().min(0).default(0),
   /** Minutes between ERP synchronizations after a success (F02). */

@@ -76,8 +76,8 @@ async function readFromErp(
 /**
  * Builds `refreshCustomerFromErp(code)`, which re-reads one customer and its
  * receivables from the ERP, stores them with the sync mappers (never over newer
- * stored ERP data), and recalculates the available limit over every unpaid
- * receivable, legacy ones included (F06, US-006, RN-01). Nothing is decided on
+ * stored ERP data), and recalculates the available limit over the unpaid ERP
+ * receivables only (F06, US-006, F11, RN-01, RN-09). Nothing is decided on
  * old or incomplete data.
  */
 export function createCustomerRefresher({

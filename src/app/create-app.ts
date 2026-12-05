@@ -19,11 +19,15 @@ import { PrismaCustomerRepository } from "../modules/customers/customers.reposit
 import type { CustomerRepository } from "../modules/customers/customers.repository.js";
 import { createCustomersRouter } from "../modules/customers/customers.routes.js";
 import { CustomerService } from "../modules/customers/customers.service.js";
+import { PrismaOrderSubmissionRepository } from "../modules/orders/order-submission.repository.js";
+import { OrderSubmissionService } from "../modules/orders/order-submission.service.js";
+import { PrismaOrderTrackingRepository } from "../modules/orders/order-tracking.repository.js";
+import type { OrderTrackingRepository } from "../modules/orders/order-tracking.repository.js";
+import { OrderTrackingService } from "../modules/orders/order-tracking.service.js";
 import { PrismaOrderRepository } from "../modules/orders/orders.repository.js";
 import type { OrderRepository } from "../modules/orders/orders.repository.js";
 import { createOrdersRouter } from "../modules/orders/orders.routes.js";
 import { OrderDraftService } from "../modules/orders/orders.service.js";
-import { createCustomerRefresher } from "../modules/erp-sync/erp-sync.refresh.js";
 import { PrismaErpSyncRepository } from "../modules/erp-sync/erp-sync.repository.js";
 import { createErpSyncRouter } from "../modules/erp-sync/erp-sync.routes.js";
 import type { SyncStatusRepository } from "../modules/erp-sync/erp-sync.status.js";
@@ -42,6 +46,7 @@ import {
 } from "../shared/http/problem.js";
 import { requireAuth } from "../shared/http/require-auth.js";
 import { createLogger } from "../shared/logging/logger.js";
+import { createAppCustomerRefresher } from "./order-credit-check.js";
 
 const customerRequestIdSchema = z.uuid();
 
@@ -62,6 +67,8 @@ interface CreateAppOptions {
   erp?: Pick<ErpClient, "getCustomer" | "listReceivables">;
   /** Overrides the whole customer refresh (F03), for tests without a database. */
   refreshCustomer?: RefreshCustomer;
+  /** Overrides the Prisma repository behind the order listing and history, for tests. */
+  orderTrackingRepository?: OrderTrackingRepository;
   /** Overrides the clock used for session expiry and credit evaluation, for tests. */
   now?: () => Date;
   /** Overrides the log destination, for tests that inspect log output. */
@@ -78,6 +85,7 @@ export function createApp({
   orderRepository = new PrismaOrderRepository(database),
   erp,
   refreshCustomer,
+  orderTrackingRepository = new PrismaOrderTrackingRepository(database),
   now,
   logDestination,
 }: CreateAppOptions): Express {
@@ -204,36 +212,46 @@ export function createApp({
       requireAuth: authenticated,
     }),
   );
+  const clock = now ?? (() => new Date());
+  // Building the ERP client sends no request; one client serves the customer
+  // refresh (F03) and the order submission (F07).
+  const erpClient = createErpClient({
+    baseUrl: environment.ERP_BASE_URL,
+    apiKey: environment.ERP_API_KEY,
+    fetch,
+  });
   // The customers module receives the erp-sync refresher by injection, so
   // neither module imports the other (F03, as F06 in order-credit-check.ts).
-  // Building the ERP client sends no request.
   const customerRefresh =
     refreshCustomer ??
-    createCustomerRefresher({
-      erp:
-        erp ??
-        createErpClient({
-          baseUrl: environment.ERP_BASE_URL,
-          apiKey: environment.ERP_API_KEY,
-          fetch,
-        }),
-      repository: new PrismaErpSyncRepository(database),
-      now: now ?? (() => new Date()),
-    });
+    createAppCustomerRefresher({ database, erp: erp ?? erpClient, now: clock });
   app.use(
     "/customers",
     createCustomersRouter({
       service: new CustomerService(customerRepository, customerRefresh),
       requireAuth: authenticated,
-      now: now ?? (() => new Date()),
+      now: clock,
     }),
   );
+  const submission = new OrderSubmissionService({
+    repository: new PrismaOrderSubmissionRepository(database),
+    erp: erpClient,
+    refreshCustomer: createAppCustomerRefresher({
+      database,
+      erp: erpClient,
+      now: clock,
+    }),
+    now: clock,
+    replayWindowSeconds: environment.ERP_ORDER_REPLAY_WINDOW_SECONDS,
+  });
   app.use(
     "/orders",
     createOrdersRouter({
       service: new OrderDraftService(orderRepository),
+      submission,
+      tracking: new OrderTrackingService(orderTrackingRepository),
       requireAuth: authenticated,
-      now: now ?? (() => new Date()),
+      now: clock,
     }),
   );
 

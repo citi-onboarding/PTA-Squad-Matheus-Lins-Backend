@@ -48,6 +48,21 @@ export type Receivable = Prisma.ReceivableModel
  */
 export type SyncRun = Prisma.SyncRunModel
 /**
+ * Model HistoryLoadIssue
+ * One discarded, corrected, or pending row of the last history load (RN-16).
+ */
+export type HistoryLoadIssue = Prisma.HistoryLoadIssueModel
+/**
+ * Model LegacyCustomerMapping
+ * A legacy customer-register row and the ERP customer it matches.
+ */
+export type LegacyCustomerMapping = Prisma.LegacyCustomerMappingModel
+/**
+ * Model LegacyOrderLine
+ * One line of the legacy orders sheet (PRD 7.1), separate from portal orders (F11, US-011).
+ */
+export type LegacyOrderLine = Prisma.LegacyOrderLineModel
+/**
  * Model Order
  * 
  */

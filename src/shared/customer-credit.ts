@@ -1,4 +1,15 @@
+import type { Prisma } from "./database/generated/client.js";
 import type { ReceivableStatus } from "./database/generated/enums.js";
+
+/**
+ * The receivables that count for credit: unpaid ones from the ERP only.
+ * Receivables loaded from the legacy spreadsheets never count (F11, US-011,
+ * RN-01, RN-09).
+ */
+export const creditReceivableFilter = {
+  source: "ERP",
+  status: { in: ["OPEN", "OVERDUE"] },
+} satisfies Prisma.ReceivableWhereInput;
 
 export interface CreditReceivable {
   number: number;
