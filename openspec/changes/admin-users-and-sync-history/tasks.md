@@ -1,0 +1,33 @@
+## 1. SDD
+
+- [x] 1.1 Consolidate the official task template for F01 / US-001 and Sprint 3 task #28 using Eduardo Feliciano's initial technical direction, and record the approval status and ERP-only interpretation.
+- [x] 1.2 Add the proposal, design, and deltas for user accounts, authentication, and ERP data synchronization. Record database and contract compatibility and the Consolidation ADR decision.
+- [x] 1.3 Run strict OpenSpec validation for this change and the full repository.
+
+## 2. Red
+
+- [ ] 2.1 Explain the intended test changes in Brazilian Portuguese, then obtain explicit confirmation to start Red per `AGENTS.md`.
+- [ ] 2.2 Developer writes HTTP tests at the `createApp` boundary for all four admin routes. Cover accepted ADMIN sessions, 401 without a valid session, and 403 for SELLER, MANAGER, and FINANCE. For user endpoints, cover safe response fields and logs, listing order and emptiness, valid provisioning and normalization, duplicate emails, invalid fields and passwords, seller-code validation, unknown IDs, strict partial updates, role transitions, and self-demotion with no partial effects.
+- [ ] 2.3 Developer writes PostgreSQL integration tests for canonical and mixed-case email collisions, concurrent equivalent email creates, scrypt-only storage, seller login and portfolio isolation, persisted changes and omissions, and concurrent account updates that preserve account invariants.
+- [ ] 2.4 Developer writes PostgreSQL integration tests for role and portfolio changes revoking every target session, unrelated sessions remaining valid, profile-only and no-op assignments retaining sessions, explicit password replacement including self-edit, rejection of reusing the current password, old and new login behavior, and rollback of account changes if revocation fails. Cover both write orderings of overlapping login and password replacement with controlled synchronization.
+- [ ] 2.5 Developer writes history HTTP tests for the response schema, query bounds and defaults, empty pages, running and completed outcomes, safe known and unknown errors, absence of ERP calls or mutation, and the existing `GET /sync/status` behavior for each signed-in role and unauthenticated callers.
+- [ ] 2.6 Developer writes PostgreSQL integration tests for the 50-record boundary, stable ties in `startedAt`, exclusion of `HISTORY_LOAD` from records and totals, and the consistent run counts and timestamps in the paginated response.
+- [ ] 2.7 Run the narrowest test or filtered integration file first, then the related new cases. Record commands and expected behavioral failures separately from passing compatibility cases.
+
+## 3. Green
+
+- [ ] 3.1 Explain the minimal planned implementation in Brazilian Portuguese, then obtain explicit confirmation to start Green.
+- [ ] 3.2 Implement the administrative account contracts and existing auth integration, including canonical email writes and conflict translation, portfolio validation, protected logs and responses, and Prisma transactions coordinating account updates and session issuance.
+- [ ] 3.3 Implement the ERP history read projection, authorization, pagination, and error mapping alongside the existing status route. Register the schemas and regenerate `openapi.json` with `pnpm openapi:generate`.
+- [ ] 3.4 Run the same targeted commands used in Red and record the actual passing output.
+
+## 4. Refactor
+
+- [ ] 4.1 Explain the intended behavior-preserving improvements in Brazilian Portuguese, then obtain explicit confirmation to start Refactor.
+- [ ] 4.2 Refine code and tests where the exercised scenarios expose duplication or unclear boundaries. Rerun the related tests and record their actual output.
+
+## 5. Consolidation
+
+- [ ] 5.1 Run `pnpm format:check`, `pnpm verify` (including typecheck, lint, tests, architecture, strict OpenSpec validation, OpenAPI and skills checks), `pnpm test:coverage`, `pnpm test:integration`, and `pnpm build`. Record results and reconsider container checks if the implementation changes runtime delivery, migrations, health checks, or Docker behavior.
+- [ ] 5.2 Prepare the templated change summary and the ADR for security-sensitive session revocation using the real implementation and verification evidence. Record the actual approval status and update both indexes.
+- [ ] 5.3 Review and prepare the pull request evidence. Follow the repository's explicit confirmation checkpoint before any archive operation.
