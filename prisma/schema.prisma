@@ -70,6 +70,7 @@ model User {
   orders        Order[]
   orderChanges  OrderStatusHistory[]
   churnContacts ChurnContact[]
+  contracts     Contract[]
 }
 
 model Session {
@@ -104,6 +105,7 @@ model Customer {
   legacyOrderLines LegacyOrderLine[]
   churnRisks       ChurnRisk[]
   churnContacts    ChurnContact[]
+  contracts        Contract[]
 
   @@index([sellerCode])
 }
@@ -330,4 +332,27 @@ model ChurnContact {
 
   @@index([customerCode, contactedAt])
   @@index([userId])
+}
+
+/// A supply contract the manager confirmed (F21, US-021). The notice deadline
+/// (RN-11) and the notice state are calculated on read, never stored.
+model Contract {
+  id                        Int      @id @default(autoincrement())
+  number                    String   @unique
+  customerCode              String
+  customer                  Customer @relation(fields: [customerCode], references: [code], onDelete: Restrict)
+  startDate                 DateTime @db.Date
+  endDate                   DateTime @db.Date
+  noticeDays                Int
+  autoRenewal               Boolean
+  paymentTermDays           Int[]
+  minimumMonthlyVolumeCents Int
+  hasAmendment              Boolean
+  /// Triage document id; no foreign key until the Document table exists.
+  documentId                Int?
+  createdByUserId           Int
+  createdBy                 User     @relation(fields: [createdByUserId], references: [id], onDelete: Restrict)
+  createdAt                 DateTime @default(now())
+
+  @@index([customerCode])
 }
