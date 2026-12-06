@@ -19,10 +19,18 @@ import { PrismaChurnRiskRepository } from "../modules/churn-risks/churn-risks.re
 import type { ChurnRiskRepository } from "../modules/churn-risks/churn-risks.repository.js";
 import { createChurnRisksRouter } from "../modules/churn-risks/churn-risks.routes.js";
 import { ChurnRiskService } from "../modules/churn-risks/churn-risks.service.js";
+import { PrismaContractRepository } from "../modules/contracts/contracts.repository.js";
+import type { ContractRepository } from "../modules/contracts/contracts.repository.js";
+import { createContractsRouter } from "../modules/contracts/contracts.routes.js";
+import { ContractService } from "../modules/contracts/contracts.service.js";
 import { PrismaCustomerRepository } from "../modules/customers/customers.repository.js";
 import type { CustomerRepository } from "../modules/customers/customers.repository.js";
 import { createCustomersRouter } from "../modules/customers/customers.routes.js";
 import { CustomerService } from "../modules/customers/customers.service.js";
+import { PrismaDashboardRepository } from "../modules/dashboard/dashboard.repository.js";
+import type { DashboardRepository } from "../modules/dashboard/dashboard.repository.js";
+import { createDashboardRouter } from "../modules/dashboard/dashboard.routes.js";
+import { DashboardService } from "../modules/dashboard/dashboard.service.js";
 import { PrismaOrderSubmissionRepository } from "../modules/orders/order-submission.repository.js";
 import { OrderSubmissionService } from "../modules/orders/order-submission.service.js";
 import { PrismaOrderTrackingRepository } from "../modules/orders/order-tracking.repository.js";
@@ -59,6 +67,14 @@ import { createAppCustomerRefresher } from "./order-credit-check.js";
 
 const customerRequestIdSchema = z.uuid();
 
+/**
+ * Dashboard requests are logged without their query string: `sellerCode` is
+ * the seller's name (F14, US-014).
+ */
+function loggedUrl(url: string | undefined): string | undefined {
+  return url && /^\/dashboard(?:[/?]|$)/i.test(url) ? url.split("?")[0] : url;
+}
+
 interface CreateAppOptions {
   database: Database;
   environment: Environment;
@@ -80,6 +96,10 @@ interface CreateAppOptions {
   orderTrackingRepository?: OrderTrackingRepository;
   /** Overrides the Prisma repository behind the churn-risk routes, for tests. */
   churnRiskRepository?: ChurnRiskRepository;
+  /** Overrides the Prisma repository behind the contract routes, for tests. */
+  contractRepository?: ContractRepository;
+  /** Overrides the Prisma repository behind the dashboard routes, for tests. */
+  dashboardRepository?: DashboardRepository;
   /** Overrides the Prisma repository behind the document routes, for tests. */
   documentRepository?: DocumentRepository;
   /** Overrides the `fetch` the AI adapter uses, for recorded responses in tests. */
@@ -104,6 +124,8 @@ export function createApp({
   refreshCustomer,
   orderTrackingRepository = new PrismaOrderTrackingRepository(database),
   churnRiskRepository = new PrismaChurnRiskRepository(database),
+  contractRepository = new PrismaContractRepository(database),
+  dashboardRepository = new PrismaDashboardRepository(database),
   documentRepository = new PrismaDocumentRepository(database),
   aiFetch = fetch,
   scheduleAgentRun,
@@ -162,7 +184,7 @@ export function createApp({
         }) => ({
           id: request.id,
           method: request.method,
-          url: customerLogs.get(request.raw)?.path ?? request.url,
+          url: customerLogs.get(request.raw)?.path ?? loggedUrl(request.url),
         }),
         res: (response: ServerResponse) => ({
           statusCode: response.statusCode,
@@ -275,11 +297,27 @@ export function createApp({
       now: clock,
     }),
   );
+  app.use(
+    "/contracts",
+    createContractsRouter({
+      service: new ContractService(contractRepository),
+      requireAuth: authenticated,
+      now: clock,
+    }),
+  );
 
   app.use(
     "/churn-risks",
     createChurnRisksRouter({
       service: new ChurnRiskService(churnRiskRepository),
+      requireAuth: authenticated,
+      now: clock,
+    }),
+  );
+  app.use(
+    "/dashboard",
+    createDashboardRouter({
+      service: new DashboardService(dashboardRepository),
       requireAuth: authenticated,
       now: clock,
     }),
@@ -292,9 +330,14 @@ export function createApp({
         repository: documentRepository,
         agent: createAiAgent({
           apiKey: environment.ANTHROPIC_API_KEY,
-          model: environment.ANTHROPIC_MODEL ?? DEFAULT_AI_MODEL,
+          model: environment.AI_MODEL ?? DEFAULT_AI_MODEL,
           fetch: aiFetch,
           now: clock,
+          budget: {
+            limitMicroUsd: Math.round(environment.AI_BUDGET_USD * 1_000_000),
+            spentMicroUsd: () =>
+              documentRepository.totalEstimatedCostMicroUsd(),
+          },
         }),
         now: clock,
         // In the API process, after the answer (design D6). The run records its

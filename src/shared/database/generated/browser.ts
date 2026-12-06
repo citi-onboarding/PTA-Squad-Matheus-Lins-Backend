@@ -103,3 +103,9 @@ export type ChurnRisk = Prisma.ChurnRiskModel
  * An append-only record that a user contacted a customer at risk (F27, US-027).
  */
 export type ChurnContact = Prisma.ChurnContactModel
+/**
+ * Model Contract
+ * A supply contract the manager confirmed (F21, US-021). The notice deadline
+ * (RN-11) and the notice state are calculated on read, never stored.
+ */
+export type Contract = Prisma.ContractModel
