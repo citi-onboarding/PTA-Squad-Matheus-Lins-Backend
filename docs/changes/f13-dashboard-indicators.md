@@ -4,7 +4,7 @@ date: 2026-12-04
 status: in-progress
 owners: [Flávio Norberto Marques de Santana]
 tags: [F13, US-013, F14, US-014, RN-01, RN-08, RN-13, RN-17, dashboard]
-related_adrs: [ADR-0012, ADR-0008, ADR-0010]
+related_adrs: [ADR-0013, ADR-0008, ADR-0010]
 openspec_change: openspec/changes/f13-dashboard-indicators/
 ---
 
@@ -118,7 +118,7 @@ against `main`.
 - [Specification](../../openspec/changes/f13-dashboard-indicators/specs/sales-dashboard/spec.md)
 - [Design](../../openspec/changes/f13-dashboard-indicators/design.md)
 - [Tasks](../../openspec/changes/f13-dashboard-indicators/tasks.md)
-- [ADR 0012, Proposed](../adr/0012-revenue-from-issued-receivables.md), revenue definition
+- [ADR 0013, Proposed](../adr/0013-revenue-from-issued-receivables.md), revenue definition
 - [ADR 0008](../adr/0008-shared-credit-and-portfolio-rules.md), reused overdue rule
 - [ADR 0010](../adr/0010-history-load-module.md), history load and the 2026-10-01 cut
 
@@ -160,7 +160,7 @@ Amounts are integer cents; the clients format them as reais (RN-13).
   contract shared by F13, F15, and the churn variables, chosen among real
   alternatives (no date cut, orders, due or payment date, private cut date).
   It is recorded in
-  [ADR 0012](../adr/0012-revenue-from-issued-receivables.md), proposed for the
+  [ADR 0013](../adr/0013-revenue-from-issued-receivables.md), proposed for the
   manager's acceptance. The other decisions reached no trigger: the overdue
   rule reuses ADR 0008, logging the path without the query repeats the
   existing `/customers` pattern, `sellerName` repeating `sellerCode` follows

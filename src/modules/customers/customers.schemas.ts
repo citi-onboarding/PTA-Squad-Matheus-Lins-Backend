@@ -1,4 +1,7 @@
-import { CustomerStatus } from "../../shared/database/generated/enums.js";
+import {
+  ChurnBand,
+  CustomerStatus,
+} from "../../shared/database/generated/enums.js";
 import { openApiRegistry } from "../../shared/http/openapi.js";
 import { z } from "../../shared/http/openapi-zod.js";
 
@@ -16,6 +19,11 @@ export const customerCodeParamsSchema = z.object({
 });
 
 const cents = z.number().int().openapi({ description: "Integer cents (BRL)." });
+
+const lastUpdatedAt = z.iso.datetime().openapi({
+  description:
+    "When the customer and its receivables were last confirmed with the ERP: the later of the customer's last refresh and the earlier of the last clean customer and receivable syncs (successful, no rejected record). A sync that writes only the customer does not advance it; before any confirmation it is when the customer was last stored (F03, US-003).",
+});
 
 const customerItem = z
   .object({
@@ -54,6 +62,18 @@ export const customerDetailSchema = customerItem
     openAmountCents: cents,
     overdueAmountCents: cents,
     overdueReceivables: z.array(overdueReceivable),
+    lastUpdatedAt,
+    churnRisk: z
+      .object({
+        band: z.enum(ChurnBand),
+        mainReason: z.string(),
+        calculatedAt: z.iso.datetime(),
+      })
+      .nullable()
+      .openapi("CustomerChurnRisk", {
+        description:
+          "Latest churn-model result of the customer, or null when none exists (US-004).",
+      }),
   })
   .openapi("CustomerDetail");
 
@@ -70,6 +90,10 @@ const customerProblem = z
       .optional(),
   })
   .openapi("CustomerProblem");
+
+export const customerRefreshUnavailable = customerProblem
+  .extend({ lastUpdatedAt })
+  .openapi("CustomerRefreshUnavailable");
 
 function problem(description: string) {
   return {
@@ -116,6 +140,33 @@ openApiRegistry.registerPath({
     },
     400: problem("The customer code is blank"),
     404: problem("The customer code does not exist"),
+    ...errors,
+  },
+});
+
+openApiRegistry.registerPath({
+  method: "post",
+  path: "/customers/{code}/refresh",
+  tags: ["customers"],
+  summary: "Refresh a customer and its receivables from the ERP",
+  description:
+    "Re-reads the customer record and receivables from the ERP, stores them, and returns the recalculated detail (F03, US-003, RN-01, RN-15). Not stored codes and other portfolios are answered without calling the ERP.",
+  security,
+  request: { params: customerCodeParamsSchema },
+  responses: {
+    200: {
+      description: "The refreshed customer detail",
+      content: { "application/json": { schema: customerDetailSchema } },
+    },
+    400: problem("The customer code is blank"),
+    404: problem("The customer is not stored or the ERP does not have it"),
+    503: {
+      description:
+        "The ERP did not answer, returned untrusted data, or reached its usage limit; the stored data is unchanged",
+      content: {
+        "application/problem+json": { schema: customerRefreshUnavailable },
+      },
+    },
     ...errors,
   },
 });

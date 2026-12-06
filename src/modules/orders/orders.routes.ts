@@ -20,6 +20,16 @@ import {
   orderItemParamsSchema,
   orderParamsSchema,
 } from "./orders.schemas.js";
+import {
+  orderHistorySchema,
+  orderListQuerySchema,
+  orderListSchema,
+} from "./order-tracking.schemas.js";
+import type {
+  OrderHistoryEntry,
+  OrderSummary,
+} from "./order-tracking.repository.js";
+import type { OrderTrackingService } from "./order-tracking.service.js";
 import { OrderRuleError } from "./orders.service.js";
 import type {
   OrderDetail,
@@ -30,6 +40,7 @@ import type {
 export interface OrdersRouterDependencies {
   service: OrderDraftService;
   submission: OrderSubmissionService;
+  tracking: OrderTrackingService;
   requireAuth: RequestHandler;
   now: () => Date;
 }
@@ -55,8 +66,30 @@ function body(order: OrderDetail) {
   const result = orderDetailSchema.safeParse({
     ...order,
     updatedAt: order.updatedAt.toISOString(),
+    createdAt: order.createdAt.toISOString(),
   });
   if (!result.success) throw new Error("Invalid order response.");
+  return result.data;
+}
+
+/** Serializes the order listing through its contract (500 on a mismatch). */
+function listBody(orders: OrderSummary[]) {
+  const result = orderListSchema.safeParse({
+    items: orders.map((order) => ({
+      ...order,
+      createdAt: order.createdAt.toISOString(),
+    })),
+  });
+  if (!result.success) throw new Error("Invalid order list response.");
+  return result.data;
+}
+
+/** Serializes the status history through its contract (500 on a mismatch). */
+function historyBody(entries: OrderHistoryEntry[]) {
+  const result = orderHistorySchema.safeParse({
+    items: entries.map((entry) => ({ ...entry, at: entry.at.toISOString() })),
+  });
+  if (!result.success) throw new Error("Invalid order history response.");
   return result.data;
 }
 
@@ -125,11 +158,31 @@ const submissionProblems: ErrorRequestHandler = (
 export function createOrdersRouter({
   service,
   submission,
+  tracking,
   requireAuth,
   now,
 }: OrdersRouterDependencies): Router {
   const router = Router();
   router.use(requireAuth);
+
+  // F09: finance and admins cannot list (US-010 is out of scope).
+  router.get(
+    "/",
+    requireRole("SELLER", "MANAGER"),
+    async (request, response) => {
+      const filters = orderListQuerySchema.parse(request.query);
+      response.json(
+        listBody(await tracking.listOrders(principal(request), filters)),
+      );
+    },
+  );
+
+  router.get("/:id/history", async (request, response) => {
+    const { id } = orderParamsSchema.parse(request.params);
+    response.json(
+      historyBody(await tracking.readHistory(principal(request), id)),
+    );
+  });
 
   router.post("/", async (request, response) => {
     const { customerCode } = createOrderBodySchema.parse(request.body);

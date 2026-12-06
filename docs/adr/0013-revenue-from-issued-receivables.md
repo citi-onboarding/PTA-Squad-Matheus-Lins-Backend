@@ -1,5 +1,5 @@
 ---
-title: ADR-0012
+title: ADR-0013
 status: proposed
 date: 2026-12-04
 owners: [Flávio Norberto Marques de Santana]
@@ -8,7 +8,7 @@ supersedes: null
 superseded_by: null
 ---
 
-# 0012: Revenue counts the receivables issued in the period, from the spreadsheets before 2026-10-01 and the ERP from then on
+# 0013: Revenue counts the receivables issued in the period, from the spreadsheets before 2026-10-01 and the ERP from then on
 
 ## Context
 

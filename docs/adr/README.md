@@ -23,7 +23,8 @@ Skip it for routine implementation details, formatting choices, or a local and r
 
 | Number                                            | Title                                                                                                                 | Status   | Superseded by |
 | ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | -------- | ------------- |
-| [0012](0012-revenue-from-issued-receivables.md)   | Revenue counts the receivables issued in the period, from the spreadsheets before 2026-10-01 and the ERP from then on | Proposed | —             |
+| [0013](0013-revenue-from-issued-receivables.md)   | Revenue counts the receivables issued in the period, from the spreadsheets before 2026-10-01 and the ERP from then on | Proposed | —             |
+| [0012](0012-churn-risk-table-contract.md)         | The ChurnRisk table is the write contract between the churn model and the API                                         | Proposed | —             |
 | [0011](0011-persist-erp-submission-identity.md)   | Persist ERP submission identity before dispatch                                                                       | Accepted | —             |
 | [0010](0010-history-load-module.md)               | The history load is a backend module that reads the spreadsheets with exceljs and records every row                   | Accepted | —             |
 | [0009](0009-newest-erp-data-wins.md)              | Stored ERP data is only replaced by ERP data at least as new                                                          | Proposed | —             |
