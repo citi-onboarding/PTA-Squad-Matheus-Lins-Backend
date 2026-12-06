@@ -15,6 +15,10 @@ import { createPrismaAuthRepository } from "../modules/auth/auth.repository.js";
 import type { AuthRepository } from "../modules/auth/auth.repository.js";
 import { createAuthRouter } from "../modules/auth/auth.routes.js";
 import { AuthService } from "../modules/auth/auth.service.js";
+import { PrismaChurnRiskRepository } from "../modules/churn-risks/churn-risks.repository.js";
+import type { ChurnRiskRepository } from "../modules/churn-risks/churn-risks.repository.js";
+import { createChurnRisksRouter } from "../modules/churn-risks/churn-risks.routes.js";
+import { ChurnRiskService } from "../modules/churn-risks/churn-risks.service.js";
 import { PrismaCustomerRepository } from "../modules/customers/customers.repository.js";
 import type { CustomerRepository } from "../modules/customers/customers.repository.js";
 import { createCustomersRouter } from "../modules/customers/customers.routes.js";
@@ -40,8 +44,10 @@ import type { ProductRepository } from "../modules/products/products.repository.
 import { createProductsRouter } from "../modules/products/products.routes.js";
 import { DEFAULT_AI_MODEL, createAiAgent } from "../shared/ai/ai-agent.js";
 import type { Environment } from "../shared/config/env.js";
+import type { RefreshCustomer } from "../shared/customer-refresh.js";
 import type { Database } from "../shared/database/create-database.js";
 import { createErpClient } from "../shared/erp/erp-client.js";
+import type { ErpClient } from "../shared/erp/erp-client.js";
 import { createOpenApiDocument } from "../shared/http/openapi.js";
 import {
   createProblemHandler,
@@ -66,8 +72,14 @@ interface CreateAppOptions {
   customerRepository?: CustomerRepository;
   /** Overrides the Prisma repository behind the order routes, for tests. */
   orderRepository?: OrderRepository;
+  /** Overrides the ERP client behind the customer refresh, for tests. */
+  erp?: Pick<ErpClient, "getCustomer" | "listReceivables">;
+  /** Overrides the whole customer refresh (F03), for tests without a database. */
+  refreshCustomer?: RefreshCustomer;
   /** Overrides the Prisma repository behind the order listing and history, for tests. */
   orderTrackingRepository?: OrderTrackingRepository;
+  /** Overrides the Prisma repository behind the churn-risk routes, for tests. */
+  churnRiskRepository?: ChurnRiskRepository;
   /** Overrides the Prisma repository behind the document routes, for tests. */
   documentRepository?: DocumentRepository;
   /** Overrides the `fetch` the AI adapter uses, for recorded responses in tests. */
@@ -88,7 +100,10 @@ export function createApp({
   productRepository = new PrismaProductRepository(database),
   customerRepository = new PrismaCustomerRepository(database),
   orderRepository = new PrismaOrderRepository(database),
+  erp,
+  refreshCustomer,
   orderTrackingRepository = new PrismaOrderTrackingRepository(database),
+  churnRiskRepository = new PrismaChurnRiskRepository(database),
   documentRepository = new PrismaDocumentRepository(database),
   aiFetch = fetch,
   scheduleAgentRun,
@@ -218,24 +233,35 @@ export function createApp({
       requireAuth: authenticated,
     }),
   );
-  app.use(
-    "/customers",
-    createCustomersRouter({
-      service: new CustomerService(customerRepository),
-      requireAuth: authenticated,
-      now: now ?? (() => new Date()),
-    }),
-  );
   const clock = now ?? (() => new Date());
-  const erp = createErpClient({
+  // Building the ERP client sends no request; one client serves the customer
+  // refresh (F03) and the order submission (F07).
+  const erpClient = createErpClient({
     baseUrl: environment.ERP_BASE_URL,
     apiKey: environment.ERP_API_KEY,
     fetch,
   });
+  // The customers module receives the erp-sync refresher by injection, so
+  // neither module imports the other (F03, as F06 in order-credit-check.ts).
+  const customerRefresh =
+    refreshCustomer ??
+    createAppCustomerRefresher({ database, erp: erp ?? erpClient, now: clock });
+  app.use(
+    "/customers",
+    createCustomersRouter({
+      service: new CustomerService(customerRepository, customerRefresh),
+      requireAuth: authenticated,
+      now: clock,
+    }),
+  );
   const submission = new OrderSubmissionService({
     repository: new PrismaOrderSubmissionRepository(database),
-    erp,
-    refreshCustomer: createAppCustomerRefresher({ database, erp, now: clock }),
+    erp: erpClient,
+    refreshCustomer: createAppCustomerRefresher({
+      database,
+      erp: erpClient,
+      now: clock,
+    }),
     now: clock,
     replayWindowSeconds: environment.ERP_ORDER_REPLAY_WINDOW_SECONDS,
   });
@@ -245,6 +271,15 @@ export function createApp({
       service: new OrderDraftService(orderRepository),
       submission,
       tracking: new OrderTrackingService(orderTrackingRepository),
+      requireAuth: authenticated,
+      now: clock,
+    }),
+  );
+
+  app.use(
+    "/churn-risks",
+    createChurnRisksRouter({
+      service: new ChurnRiskService(churnRiskRepository),
       requireAuth: authenticated,
       now: clock,
     }),

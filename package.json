@@ -36,6 +36,7 @@
     "db:migrate": "prisma migrate dev",
     "db:migrate:deploy": "prisma migrate deploy",
     "db:seed": "prisma db seed",
+    "db:seed:churn": "node --import tsx scripts/seed-churn-sample.ts",
     "db:studio": "prisma studio",
     "init:project": "node scripts/initialize-project.mjs",
     "gen:module": "node scripts/generate-module.mjs",

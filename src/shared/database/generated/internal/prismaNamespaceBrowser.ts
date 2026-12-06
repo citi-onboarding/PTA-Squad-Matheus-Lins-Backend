@@ -65,7 +65,9 @@ export const ModelName = {
   OrderStatusHistory: 'OrderStatusHistory',
   Document: 'Document',
   AgentRun: 'AgentRun',
-  AgentStep: 'AgentStep'
+  AgentStep: 'AgentStep',
+  ChurnRisk: 'ChurnRisk',
+  ChurnContact: 'ChurnContact'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -321,6 +323,31 @@ export const AgentStepScalarFieldEnum = {
 } as const
 
 export type AgentStepScalarFieldEnum = (typeof AgentStepScalarFieldEnum)[keyof typeof AgentStepScalarFieldEnum]
+
+
+export const ChurnRiskScalarFieldEnum = {
+  id: 'id',
+  customerCode: 'customerCode',
+  calculatedAt: 'calculatedAt',
+  probability: 'probability',
+  band: 'band',
+  mainReason: 'mainReason',
+  modelVersion: 'modelVersion',
+  createdAt: 'createdAt'
+} as const
+
+export type ChurnRiskScalarFieldEnum = (typeof ChurnRiskScalarFieldEnum)[keyof typeof ChurnRiskScalarFieldEnum]
+
+
+export const ChurnContactScalarFieldEnum = {
+  id: 'id',
+  customerCode: 'customerCode',
+  userId: 'userId',
+  contactedAt: 'contactedAt',
+  note: 'note'
+} as const
+
+export type ChurnContactScalarFieldEnum = (typeof ChurnContactScalarFieldEnum)[keyof typeof ChurnContactScalarFieldEnum]
 
 
 export const SortOrder = {

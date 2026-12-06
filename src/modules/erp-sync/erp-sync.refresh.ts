@@ -17,11 +17,14 @@ import type { StoredCustomerCredit } from "./erp-sync.repository.js";
 export interface CustomerRefreshRepository {
   /**
    * Stores the customer and its receivables, never over newer stored ERP
-   * data, and reads back the stored state in the same transaction.
+   * data, and reads back the stored state in the same transaction. When the
+   * customer is stored, it also records that both were confirmed with the ERP
+   * at `confirmedAt` (F03).
    */
   saveCustomerWithReceivables(
     customer: CustomerRecord,
     receivables: ReceivableRecord[],
+    confirmedAt: Date,
   ): Promise<StoredCustomerCredit>;
 }
 
@@ -89,6 +92,7 @@ export function createCustomerRefresher({
     const stored = await repository.saveCustomerWithReceivables(
       toCustomer(read.customer),
       read.receivables.map(toReceivable),
+      now(),
     );
 
     const { availableLimitCents } = calculateCustomerCredit(

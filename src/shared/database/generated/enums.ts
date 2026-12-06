@@ -147,3 +147,12 @@ export const AgentStepKind = {
 } as const
 
 export type AgentStepKind = (typeof AgentStepKind)[keyof typeof AgentStepKind]
+
+
+export const ChurnBand = {
+  HIGH: 'HIGH',
+  MEDIUM: 'MEDIUM',
+  LOW: 'LOW'
+} as const
+
+export type ChurnBand = (typeof ChurnBand)[keyof typeof ChurnBand]

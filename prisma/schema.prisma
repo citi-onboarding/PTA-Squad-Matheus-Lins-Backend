@@ -71,6 +71,7 @@ model User {
   orderChanges       OrderStatusHistory[]
   uploadedDocuments  Document[]           @relation("DocumentUploader")
   confirmedDocuments Document[]           @relation("DocumentConfirmer")
+  churnContacts      ChurnContact[]
 }
 
 model Session {
@@ -104,6 +105,8 @@ model Customer {
   legacyMappings   LegacyCustomerMapping[]
   legacyOrderLines LegacyOrderLine[]
   documents        Document[]
+  churnRisks       ChurnRisk[]
+  churnContacts    ChurnContact[]
 
   @@index([sellerCode])
 }
@@ -370,4 +373,43 @@ model AgentStep {
   at            DateTime
 
   @@unique([runId, position])
+}
+
+enum ChurnBand {
+  HIGH
+  MEDIUM
+  LOW
+}
+
+/// One churn-model result per customer and calculation time (F27, RN-18, RN-20).
+/// The model in `ml/` writes these rows; the API only reads them (ADR 0001).
+model ChurnRisk {
+  id           Int       @id @default(autoincrement())
+  customerCode String
+  customer     Customer  @relation(fields: [customerCode], references: [code], onDelete: Restrict)
+  calculatedAt DateTime
+  /// Between 0 and 1, enforced by a database check.
+  probability  Float
+  band         ChurnBand
+  /// Plain-language reason in Portuguese, never blank (database check).
+  mainReason   String
+  modelVersion String
+  createdAt    DateTime  @default(now())
+
+  @@unique([customerCode, calculatedAt])
+}
+
+/// An append-only record that a user contacted a customer at risk (F27, US-027).
+model ChurnContact {
+  id           Int      @id @default(autoincrement())
+  customerCode String
+  customer     Customer @relation(fields: [customerCode], references: [code], onDelete: Restrict)
+  userId       Int
+  user         User     @relation(fields: [userId], references: [id], onDelete: Restrict)
+  contactedAt  DateTime @default(now())
+  /// At most 500 characters, enforced by a database check.
+  note         String?
+
+  @@index([customerCode, contactedAt])
+  @@index([userId])
 }
