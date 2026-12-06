@@ -28,12 +28,17 @@ import { PrismaOrderRepository } from "../modules/orders/orders.repository.js";
 import type { OrderRepository } from "../modules/orders/orders.repository.js";
 import { createOrdersRouter } from "../modules/orders/orders.routes.js";
 import { OrderDraftService } from "../modules/orders/orders.service.js";
+import { PrismaDocumentRepository } from "../modules/documents/documents.repository.js";
+import type { DocumentRepository } from "../modules/documents/documents.repository.js";
+import { createDocumentsRouter } from "../modules/documents/documents.routes.js";
+import { DocumentService } from "../modules/documents/documents.service.js";
 import { PrismaErpSyncRepository } from "../modules/erp-sync/erp-sync.repository.js";
 import { createErpSyncRouter } from "../modules/erp-sync/erp-sync.routes.js";
 import type { SyncStatusRepository } from "../modules/erp-sync/erp-sync.status.js";
 import { PrismaProductRepository } from "../modules/products/products.repository.js";
 import type { ProductRepository } from "../modules/products/products.repository.js";
 import { createProductsRouter } from "../modules/products/products.routes.js";
+import { DEFAULT_AI_MODEL, createAiAgent } from "../shared/ai/ai-agent.js";
 import type { Environment } from "../shared/config/env.js";
 import type { Database } from "../shared/database/create-database.js";
 import { createErpClient } from "../shared/erp/erp-client.js";
@@ -63,6 +68,12 @@ interface CreateAppOptions {
   orderRepository?: OrderRepository;
   /** Overrides the Prisma repository behind the order listing and history, for tests. */
   orderTrackingRepository?: OrderTrackingRepository;
+  /** Overrides the Prisma repository behind the document routes, for tests. */
+  documentRepository?: DocumentRepository;
+  /** Overrides the `fetch` the AI adapter uses, for recorded responses in tests. */
+  aiFetch?: typeof fetch;
+  /** Overrides how an agent run starts after an upload, so tests can await it. */
+  scheduleAgentRun?: (run: () => Promise<void>) => void;
   /** Overrides the clock used for session expiry and credit evaluation, for tests. */
   now?: () => Date;
   /** Overrides the log destination, for tests that inspect log output. */
@@ -78,6 +89,9 @@ export function createApp({
   customerRepository = new PrismaCustomerRepository(database),
   orderRepository = new PrismaOrderRepository(database),
   orderTrackingRepository = new PrismaOrderTrackingRepository(database),
+  documentRepository = new PrismaDocumentRepository(database),
+  aiFetch = fetch,
+  scheduleAgentRun,
   now,
   logDestination,
 }: CreateAppOptions): Express {
@@ -233,6 +247,35 @@ export function createApp({
       tracking: new OrderTrackingService(orderTrackingRepository),
       requireAuth: authenticated,
       now: clock,
+    }),
+  );
+
+  app.use(
+    "/documents",
+    createDocumentsRouter({
+      service: new DocumentService({
+        repository: documentRepository,
+        agent: createAiAgent({
+          apiKey: environment.ANTHROPIC_API_KEY,
+          model: environment.ANTHROPIC_MODEL ?? DEFAULT_AI_MODEL,
+          fetch: aiFetch,
+          now: clock,
+        }),
+        now: clock,
+        // In the API process, after the answer (design D6). The run records its
+        // own failures; this only catches a database failure while recording.
+        schedule:
+          scheduleAgentRun ??
+          ((run) => {
+            void run().catch(() => {
+              logger.error(
+                { event: "agent-run-unrecorded" },
+                "Agent run failed",
+              );
+            });
+          }),
+      }),
+      requireAuth: authenticated,
     }),
   );
 

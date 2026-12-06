@@ -116,3 +116,34 @@ export const LegacyOrderStatus = {
 } as const
 
 export type LegacyOrderStatus = (typeof LegacyOrderStatus)[keyof typeof LegacyOrderStatus]
+
+
+export const DocumentStatus = {
+  RECEIVED: 'RECEIVED',
+  PROCESSING: 'PROCESSING',
+  DONE: 'DONE',
+  UNREADABLE: 'UNREADABLE',
+  FAILED: 'FAILED'
+} as const
+
+export type DocumentStatus = (typeof DocumentStatus)[keyof typeof DocumentStatus]
+
+
+export const DocumentType = {
+  ORDER: 'ORDER',
+  CONTRACT: 'CONTRACT',
+  OTHER: 'OTHER'
+} as const
+
+export type DocumentType = (typeof DocumentType)[keyof typeof DocumentType]
+
+
+export const AgentStepKind = {
+  READ: 'READ',
+  TOOL_CALL: 'TOOL_CALL',
+  TOOL_REFUSED: 'TOOL_REFUSED',
+  CONCLUSION: 'CONCLUSION',
+  NOTE: 'NOTE'
+} as const
+
+export type AgentStepKind = (typeof AgentStepKind)[keyof typeof AgentStepKind]

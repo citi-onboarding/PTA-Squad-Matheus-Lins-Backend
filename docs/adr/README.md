@@ -23,6 +23,7 @@ Skip it for routine implementation details, formatting choices, or a local and r
 
 | Number                                            | Title                                                                                               | Status   | Superseded by |
 | ------------------------------------------------- | --------------------------------------------------------------------------------------------------- | -------- | ------------- |
+| [0013](0013-ai-agent-direct-tool-use.md)          | The triage agent runs its own tool-use loop on Claude Haiku 5.5, inside the API                     | Proposed | —             |
 | [0011](0011-persist-erp-submission-identity.md)   | Persist ERP submission identity before dispatch                                                     | Accepted | —             |
 | [0010](0010-history-load-module.md)               | The history load is a backend module that reads the spreadsheets with exceljs and records every row | Accepted | —             |
 | [0009](0009-newest-erp-data-wins.md)              | Stored ERP data is only replaced by ERP data at least as new                                        | Proposed | —             |

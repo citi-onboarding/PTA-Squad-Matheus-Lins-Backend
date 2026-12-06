@@ -77,3 +77,18 @@ export type OrderItem = Prisma.OrderItemModel
  * 
  */
 export type OrderStatusHistory = Prisma.OrderStatusHistoryModel
+/**
+ * Model Document
+ * A PDF received for triage (F23, US-018). Never deleted (PRD 7.3).
+ */
+export type Document = Prisma.DocumentModel
+/**
+ * Model AgentRun
+ * One execution of the triage agent for a document (US-023).
+ */
+export type AgentRun = Prisma.AgentRunModel
+/**
+ * Model AgentStep
+ * What the agent read, called, was refused, noted, or concluded, in order.
+ */
+export type AgentStep = Prisma.AgentStepModel
