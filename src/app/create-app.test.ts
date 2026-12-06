@@ -20,6 +20,7 @@ const environment: Environment = {
   SYNC_INTERVAL_MINUTES: 60,
   SYNC_RETRY_MINUTES: 10,
   SYNC_ENABLED: false,
+  AI_BUDGET_USD: 1,
   corsOrigins: ["http://localhost:5173"],
 };
 

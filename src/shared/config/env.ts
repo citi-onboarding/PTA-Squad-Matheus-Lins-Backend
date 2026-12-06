@@ -1,5 +1,11 @@
 import { z } from "zod";
 
+import { AI_MODELS } from "../ai/ai-agent.js";
+
+/** An empty value, as in .env.example, means unset. */
+const emptyAsUnset = (value: unknown) =>
+  typeof value === "string" && value.trim() === "" ? undefined : value;
+
 const envSchema = z.object({
   NODE_ENV: z
     .enum(["development", "test", "production"])
@@ -19,6 +25,18 @@ const envSchema = z.object({
     .int()
     .positive()
     .optional(),
+  /** Optional: without it the API starts and agent runs end FAILED (F23, RN-14). */
+  ANTHROPIC_API_KEY: z.preprocess(emptyAsUnset, z.string().trim().optional()),
+  /** Optional; the adapter defaults to claude-haiku-5-5 (ADR 0014). */
+  AI_MODEL: z.preprocess(emptyAsUnset, z.enum(AI_MODELS).optional()),
+  /**
+   * US$ the agent runs of this environment may cost in all (F23, PM limits of
+   * 2026-12-04): 1 locally per person, 5 in the published environment.
+   */
+  AI_BUDGET_USD: z.preprocess(
+    emptyAsUnset,
+    z.coerce.number().nonnegative().default(1),
+  ),
   /** Reverse proxies in front of the API, passed to Express `trust proxy`. */
   TRUST_PROXY: z.coerce.number().int().min(0).default(0),
   /** Minutes between ERP synchronizations after a success (F02). */
