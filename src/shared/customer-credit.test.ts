@@ -7,6 +7,7 @@ import {
   evaluationTime,
   receivables,
 } from "../../tests/support/customer-fixtures.js";
+import { daysOverdue, overdueReceivableFilter } from "./customer-credit.js";
 
 interface Receivable {
   number: number;
@@ -143,5 +144,23 @@ describe("F04 / US-004 / RN-01 / RN-13 customer credit", () => {
     expect(result?.overdueReceivables.map(({ number }) => number)).toEqual([
       9005, 9001, 9004,
     ]);
+  });
+});
+
+describe("F14 / US-014 / ADR 0008 shared overdue rule", () => {
+  it("narrows the credit rule to overdue ERP receivables", () => {
+    expect(overdueReceivableFilter).toEqual({
+      source: "ERP",
+      status: "OVERDUE",
+    });
+  });
+
+  it.each([
+    ["2026-11-10T03:00:00.000Z", "2026-11-20T15:00:00.000Z", 10],
+    ["2026-11-20T03:00:00.000Z", "2026-11-21T02:59:59.000Z", 0],
+    ["2026-11-20T03:00:00.000Z", "2026-11-21T03:00:00.000Z", 1],
+    ["2026-11-25T03:00:00.000Z", "2026-11-20T15:00:00.000Z", 0],
+  ])("counts Recife civil days from %s to %s", (due, now, days) => {
+    expect(daysOverdue(new Date(due), new Date(now))).toBe(days);
   });
 });

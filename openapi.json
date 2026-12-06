@@ -814,6 +814,201 @@
           }
         ]
       },
+      "WeeklyRevenue": {
+        "type": "object",
+        "properties": {
+          "weekStart": {
+            "type": "string",
+            "format": "date",
+            "description": "The Monday."
+          },
+          "weekEnd": {
+            "type": "string",
+            "format": "date",
+            "description": "The Sunday."
+          },
+          "totalCents": {
+            "type": "integer",
+            "description": "Integer cents (BRL)."
+          },
+          "previousTotalCents": {
+            "type": "integer",
+            "description": "Integer cents (BRL)."
+          },
+          "variationCents": {
+            "type": "integer",
+            "description": "Integer cents (BRL)."
+          },
+          "variationPercent": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Variation over the previous week in percent, one decimal place; null when the previous week had no revenue."
+          },
+          "bySeller": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SellerRevenue"
+            }
+          },
+          "byState": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StateRevenue"
+            }
+          },
+          "lastSyncAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "End of the last successful ERP receivables synchronization; null when there is none."
+          }
+        },
+        "required": [
+          "weekStart",
+          "weekEnd",
+          "totalCents",
+          "previousTotalCents",
+          "variationCents",
+          "variationPercent",
+          "bySeller",
+          "byState",
+          "lastSyncAt"
+        ]
+      },
+      "SellerRevenue": {
+        "type": "object",
+        "properties": {
+          "sellerCode": {
+            "type": "string"
+          },
+          "sellerName": {
+            "type": "string",
+            "description": "Equals sellerCode: the ERP identifies a seller by name."
+          },
+          "totalCents": {
+            "type": "integer",
+            "description": "Integer cents (BRL)."
+          }
+        },
+        "required": [
+          "sellerCode",
+          "sellerName",
+          "totalCents"
+        ]
+      },
+      "StateRevenue": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "type": "string"
+          },
+          "totalCents": {
+            "type": "integer",
+            "description": "Integer cents (BRL)."
+          }
+        },
+        "required": [
+          "state",
+          "totalCents"
+        ]
+      },
+      "DashboardProblem": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "instance": {
+            "type": "string"
+          },
+          "requestId": {
+            "type": "string"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "path",
+                "message"
+              ]
+            }
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "status",
+          "detail"
+        ]
+      },
+      "OverdueCustomers": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/OverdueCustomer"
+        }
+      },
+      "OverdueCustomer": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "legalName": {
+            "type": "string"
+          },
+          "sellerCode": {
+            "type": "string"
+          },
+          "sellerName": {
+            "type": "string",
+            "description": "Equals sellerCode: the ERP identifies a seller by name."
+          },
+          "overdueCents": {
+            "type": "integer",
+            "description": "Integer cents (BRL)."
+          },
+          "maxDaysLate": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Largest number of civil days late in America/Recife, floored at zero."
+          },
+          "overdueCount": {
+            "type": "integer",
+            "exclusiveMinimum": 0
+          }
+        },
+        "required": [
+          "code",
+          "legalName",
+          "sellerCode",
+          "sellerName",
+          "overdueCents",
+          "maxDaysLate",
+          "overdueCount"
+        ]
+      },
       "OrderDetail": {
         "type": "object",
         "properties": {
@@ -2317,6 +2512,162 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/CustomerRefreshUnavailable"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/dashboard/weekly-revenue": {
+      "get": {
+        "tags": [
+          "dashboard"
+        ],
+        "summary": "Revenue of the week by seller and by state, against the previous week",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "description": "Any day of the wanted Monday-to-Sunday week in America/Recife, as YYYY-MM-DD. Omit for the current week.",
+              "example": "2026-11-30"
+            },
+            "required": false,
+            "description": "Any day of the wanted Monday-to-Sunday week in America/Recife, as YYYY-MM-DD. Omit for the current week.",
+            "name": "week",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Receivables issued in the week (RN-17)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeeklyRevenue"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The week is not a calendar date or is supplied more than once",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DashboardProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, malformed, unknown, revoked, or expired session",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DashboardProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only managers and finance can read the dashboard",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DashboardProblem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected error occurred",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DashboardProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/dashboard/overdue-customers": {
+      "get": {
+        "tags": [
+          "dashboard"
+        ],
+        "summary": "Customers with overdue ERP receivables, largest delay first",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Exact seller code of one portfolio. Omit to list every portfolio."
+            },
+            "required": false,
+            "description": "Exact seller code of one portfolio. Omit to list every portfolio.",
+            "name": "sellerCode",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Customers with overdue receivables",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OverdueCustomers"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The seller code is blank or supplied more than once",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DashboardProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, malformed, unknown, revoked, or expired session",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DashboardProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only managers and finance can read the dashboard",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DashboardProblem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected error occurred",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DashboardProblem"
                 }
               }
             }

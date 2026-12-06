@@ -27,6 +27,10 @@ import { PrismaCustomerRepository } from "../modules/customers/customers.reposit
 import type { CustomerRepository } from "../modules/customers/customers.repository.js";
 import { createCustomersRouter } from "../modules/customers/customers.routes.js";
 import { CustomerService } from "../modules/customers/customers.service.js";
+import { PrismaDashboardRepository } from "../modules/dashboard/dashboard.repository.js";
+import type { DashboardRepository } from "../modules/dashboard/dashboard.repository.js";
+import { createDashboardRouter } from "../modules/dashboard/dashboard.routes.js";
+import { DashboardService } from "../modules/dashboard/dashboard.service.js";
 import { PrismaOrderSubmissionRepository } from "../modules/orders/order-submission.repository.js";
 import { OrderSubmissionService } from "../modules/orders/order-submission.service.js";
 import { PrismaOrderTrackingRepository } from "../modules/orders/order-tracking.repository.js";
@@ -58,6 +62,14 @@ import { createAppCustomerRefresher } from "./order-credit-check.js";
 
 const customerRequestIdSchema = z.uuid();
 
+/**
+ * Dashboard requests are logged without their query string: `sellerCode` is
+ * the seller's name (F14, US-014).
+ */
+function loggedUrl(url: string | undefined): string | undefined {
+  return url && /^\/dashboard(?:[/?]|$)/i.test(url) ? url.split("?")[0] : url;
+}
+
 interface CreateAppOptions {
   database: Database;
   environment: Environment;
@@ -81,6 +93,8 @@ interface CreateAppOptions {
   churnRiskRepository?: ChurnRiskRepository;
   /** Overrides the Prisma repository behind the contract routes, for tests. */
   contractRepository?: ContractRepository;
+  /** Overrides the Prisma repository behind the dashboard routes, for tests. */
+  dashboardRepository?: DashboardRepository;
   /** Overrides the clock used for session expiry and credit evaluation, for tests. */
   now?: () => Date;
   /** Overrides the log destination, for tests that inspect log output. */
@@ -100,6 +114,7 @@ export function createApp({
   orderTrackingRepository = new PrismaOrderTrackingRepository(database),
   churnRiskRepository = new PrismaChurnRiskRepository(database),
   contractRepository = new PrismaContractRepository(database),
+  dashboardRepository = new PrismaDashboardRepository(database),
   now,
   logDestination,
 }: CreateAppOptions): Express {
@@ -155,7 +170,7 @@ export function createApp({
         }) => ({
           id: request.id,
           method: request.method,
-          url: customerLogs.get(request.raw)?.path ?? request.url,
+          url: customerLogs.get(request.raw)?.path ?? loggedUrl(request.url),
         }),
         res: (response: ServerResponse) => ({
           statusCode: response.statusCode,
@@ -281,6 +296,14 @@ export function createApp({
     "/churn-risks",
     createChurnRisksRouter({
       service: new ChurnRiskService(churnRiskRepository),
+      requireAuth: authenticated,
+      now: clock,
+    }),
+  );
+  app.use(
+    "/dashboard",
+    createDashboardRouter({
+      service: new DashboardService(dashboardRepository),
       requireAuth: authenticated,
       now: clock,
     }),
