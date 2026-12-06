@@ -63,6 +63,8 @@ export const ModelName = {
   Order: 'Order',
   OrderItem: 'OrderItem',
   OrderStatusHistory: 'OrderStatusHistory',
+  ChurnRisk: 'ChurnRisk',
+  ChurnContact: 'ChurnContact',
   Contract: 'Contract'
 } as const
 
@@ -272,6 +274,31 @@ export const OrderStatusHistoryScalarFieldEnum = {
 } as const
 
 export type OrderStatusHistoryScalarFieldEnum = (typeof OrderStatusHistoryScalarFieldEnum)[keyof typeof OrderStatusHistoryScalarFieldEnum]
+
+
+export const ChurnRiskScalarFieldEnum = {
+  id: 'id',
+  customerCode: 'customerCode',
+  calculatedAt: 'calculatedAt',
+  probability: 'probability',
+  band: 'band',
+  mainReason: 'mainReason',
+  modelVersion: 'modelVersion',
+  createdAt: 'createdAt'
+} as const
+
+export type ChurnRiskScalarFieldEnum = (typeof ChurnRiskScalarFieldEnum)[keyof typeof ChurnRiskScalarFieldEnum]
+
+
+export const ChurnContactScalarFieldEnum = {
+  id: 'id',
+  customerCode: 'customerCode',
+  userId: 'userId',
+  contactedAt: 'contactedAt',
+  note: 'note'
+} as const
+
+export type ChurnContactScalarFieldEnum = (typeof ChurnContactScalarFieldEnum)[keyof typeof ChurnContactScalarFieldEnum]
 
 
 export const ContractScalarFieldEnum = {

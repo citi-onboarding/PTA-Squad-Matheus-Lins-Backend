@@ -59,17 +59,18 @@ enum OrderSource {
 }
 
 model User {
-  id           Int                  @id @default(autoincrement())
-  name         String
-  email        String               @unique
-  passwordHash String
-  role         Role
-  sellerCode   String?
-  createdAt    DateTime             @default(now())
-  sessions     Session[]
-  orders       Order[]
-  orderChanges OrderStatusHistory[]
-  contracts    Contract[]
+  id            Int                  @id @default(autoincrement())
+  name          String
+  email         String               @unique
+  passwordHash  String
+  role          Role
+  sellerCode    String?
+  createdAt     DateTime             @default(now())
+  sessions      Session[]
+  orders        Order[]
+  orderChanges  OrderStatusHistory[]
+  churnContacts ChurnContact[]
+  contracts     Contract[]
 }
 
 model Session {
@@ -102,6 +103,8 @@ model Customer {
   orders           Order[]
   legacyMappings   LegacyCustomerMapping[]
   legacyOrderLines LegacyOrderLine[]
+  churnRisks       ChurnRisk[]
+  churnContacts    ChurnContact[]
   contracts        Contract[]
 
   @@index([sellerCode])
@@ -290,6 +293,45 @@ model OrderStatusHistory {
   at      DateTime     @default(now())
 
   @@index([orderId])
+}
+
+enum ChurnBand {
+  HIGH
+  MEDIUM
+  LOW
+}
+
+/// One churn-model result per customer and calculation time (F27, RN-18, RN-20).
+/// The model in `ml/` writes these rows; the API only reads them (ADR 0001).
+model ChurnRisk {
+  id           Int       @id @default(autoincrement())
+  customerCode String
+  customer     Customer  @relation(fields: [customerCode], references: [code], onDelete: Restrict)
+  calculatedAt DateTime
+  /// Between 0 and 1, enforced by a database check.
+  probability  Float
+  band         ChurnBand
+  /// Plain-language reason in Portuguese, never blank (database check).
+  mainReason   String
+  modelVersion String
+  createdAt    DateTime  @default(now())
+
+  @@unique([customerCode, calculatedAt])
+}
+
+/// An append-only record that a user contacted a customer at risk (F27, US-027).
+model ChurnContact {
+  id           Int      @id @default(autoincrement())
+  customerCode String
+  customer     Customer @relation(fields: [customerCode], references: [code], onDelete: Restrict)
+  userId       Int
+  user         User     @relation(fields: [userId], references: [id], onDelete: Restrict)
+  contactedAt  DateTime @default(now())
+  /// At most 500 characters, enforced by a database check.
+  note         String?
+
+  @@index([customerCode, contactedAt])
+  @@index([userId])
 }
 
 /// A supply contract the manager confirmed (F21, US-021). The notice deadline
