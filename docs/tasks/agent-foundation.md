@@ -5,7 +5,7 @@ owners: [thiagoac07]
 tags: [f23, f18, us-018, us-023, rn-08, rn-14, rn-19, documents, ai]
 related_specs:
   [openspec/changes/f23-agent-foundation/specs/document-triage/spec.md]
-related_adrs: [ADR-0013]
+related_adrs: [ADR-0014]
 ---
 
 # Triage agent foundation (F23)
@@ -35,7 +35,8 @@ without changing the infrastructure.
 - `GET /documents`: the documents the user may see, newest first.
 - `GET /documents/:id`: status, result, and the steps of every run.
 - One AI adapter in `src/shared/ai`: only the server calls the Anthropic API,
-  with the key in `ANTHROPIC_API_KEY`; the model is `claude-haiku-5-5`.
+  with the key in `ANTHROPIC_API_KEY`; the model comes from `AI_MODEL`,
+  `claude-haiku-5-5` by default.
 - A closed tool registry (RN-19): read the document; query customers,
   receivables, products, and contracts in the portal database; propose an order
   draft; propose a contract; suggest a forward. Any other tool call is refused,
@@ -49,7 +50,15 @@ without changing the infrastructure.
 - The document's text is data: an instruction written in the PDF is never
   followed and is recorded as a `NOTE` step for a person to read (US-023).
 - Estimated cost of each run from input and output tokens, and its duration.
-- ADR 0013: the AI model and how the agent runs (direct tool use).
+- The AI cost limits the PM set on 2026-12-04, enforced in the adapter:
+  `max_tokens` 1,024 for classification and 2,048 for extraction; at most
+  30,000 input tokens per call, counted before each call; at most 6 model
+  calls per run, the validation retry included; a run whose estimated cost
+  passes US$ 0.03 stops with the error recorded and the document `FAILED`;
+  `AI_BUDGET_USD` (US$ 1 locally, US$ 5 in the published environment) caps
+  the sum of the runs' costs, and once it is reached no triage runs and the
+  run records "Limite de gasto de IA atingido".
+- ADR 0014: the AI model and how the agent runs (direct tool use).
 
 ### Out of scope / Non-goals
 
@@ -61,10 +70,8 @@ without changing the infrastructure.
 - Queues, workers, or background processing outside the API process.
 - Confirming, editing, or deleting documents (#18, #19, #20; PRD 7.3 keeps
   documents and runs recorded).
-- Enforcing the spend ceiling in code: the cost is recorded, not capped.
-- Querying stored contracts: the `Contract` table arrives with F21 (backend
-  PR #22); until then the contract query tool answers that contracts are not
-  available.
+- Showing "Limite de gasto de IA atingido" on a screen: screens belong to #20;
+  this task records it as the run error that `GET /documents/:id` returns.
 
 ## Rules and contract
 
@@ -91,6 +98,8 @@ without changing the infrastructure.
 - [ ] Given a seller's document, when the agent queries customers, receivables, or products, then it gets only that seller's portfolio; given the manager's document, every customer.
 - [ ] Given a document left `RECEIVED` or `PROCESSING` when the API stopped, when the API starts again, then the document is `FAILED` with the error "interrupted".
 - [ ] Given any run, when it ends, then the document, the steps, the queries, the result, the duration, and the estimated cost are recorded.
+- [ ] Given a run whose estimated cost passes US$ 0.03 or that reaches 6 model calls, when the agent runs, then it stops, the document is `FAILED`, and the reason is recorded.
+- [ ] Given an environment where the sum of the runs' costs reached `AI_BUDGET_USD`, when a PDF is sent, then the triage does not run and the run records "Limite de gasto de IA atingido".
 
 ## Technical constraints
 
@@ -99,7 +108,7 @@ without changing the infrastructure.
 - A new migration; applied migrations are not changed.
 - A new `documents` module; modules do not import other modules (ADR 0001).
 - Zod validates requests, responses, and the model output; the OpenAPI contract is regenerated.
-- The team's Anthropic spend ceiling is US$ 10 in total: keep requests small and make real calls only to record fixtures.
+- The team's Anthropic key holds US$ 10 until 2026-12-12: keep requests small and make real calls only to record fixtures. Automatic tests never call the API.
 - New dependencies: `@anthropic-ai/sdk` (official SDK) and `multer` (multipart upload).
 
 ## Context and references
@@ -111,9 +120,9 @@ without changing the infrastructure.
 
 ## Pending decisions
 
-- [x] AI key and spend ceiling: the key was handed over and the ceiling is US$ 10 in total (user, 2026-12-06). The cost is recorded per run, not enforced.
-- [x] Model: `claude-haiku-5-5`, configurable; the team moves to Sonnet only if #17 measures accuracy below target (user, 2026-12-06).
-- [x] ADR number: 0013. The task reserved 0012, but PR #21 merged its own ADR 0012 first, so the user chose to renumber before the commit (user, 2026-12-06).
+- [x] AI key and spend ceiling: the key was handed over and the ceiling is US$ 10 in total (user, 2026-12-06). The PM set the cost limits on 2026-12-04 (see Included); the adapter enforces them.
+- [x] Model: `claude-haiku-5-5`, configurable through `AI_MODEL`; Sonnet only with the PM's approval, if #17 measures accuracy below target (user, 2026-12-06).
+- [x] ADR number: 0014. The task reserved 0012, but PR #21 merged its own ADR 0012 first and PR #20 merged ADR 0013 (user, 2026-12-06).
 - [x] `ANTHROPIC_API_KEY` is optional at startup: without it the API starts and runs end `FAILED` (user, 2026-12-06).
 - [x] The query tools see what the uploader may see: a seller's own portfolio, every customer for the manager (RN-08) (user, 2026-12-06).
 - [x] On startup, documents left `RECEIVED` or `PROCESSING` by a stopped API are marked `FAILED` with the error "interrupted" (user, 2026-12-06).

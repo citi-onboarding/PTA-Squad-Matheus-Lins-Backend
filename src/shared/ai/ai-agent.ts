@@ -5,11 +5,24 @@ import type { z } from "zod";
 import { estimateCostMicroUsd } from "./ai-pricing.js";
 import type { TokenCounts } from "./ai-pricing.js";
 
-/** Models the portal may use, priced in `ai-pricing.ts` (ADR 0013). */
+/** Models the portal may use, priced in `ai-pricing.ts` (ADR 0014). */
 export const AI_MODELS = ["claude-haiku-5-5", "claude-sonnet-5-5"] as const;
 export type AiModel = (typeof AI_MODELS)[number];
-/** The model when ANTHROPIC_MODEL is not set (ADR 0013). */
+/** The model when AI_MODEL is not set (ADR 0014). */
 export const DEFAULT_AI_MODEL: AiModel = "claude-haiku-5-5";
+
+// AI cost limits set by the PM on 2026-12-04 (F23 task, "Custo de IA").
+/** `max_tokens` per answer: classification (#17) or extraction (#18, #19). */
+export const AI_MAX_TOKENS = {
+  classification: 1024,
+  extraction: 2048,
+} as const;
+/** Input tokens per request, counted before it is sent (the cheap price band). */
+export const AI_MAX_INPUT_TOKENS = 30_000;
+/** A run stops once its estimated cost passes US$ 0.03. */
+export const AI_MAX_RUN_COST_MICRO_USD = 30_000;
+/** What the user reads when AI_BUDGET_USD is used up; no run starts. */
+export const AI_BUDGET_REACHED = "Limite de gasto de IA atingido";
 
 /** A tool the model may call; nothing else is offered or run (RN-19). */
 export interface AiTool {
@@ -57,6 +70,8 @@ export interface AiRunRequest<A> {
   document: { fileName: string; content: Buffer };
   tools: AiTool[];
   answer: z.ZodType<A>;
+  /** `max_tokens` of each answer, from `AI_MAX_TOKENS`. */
+  maxTokens: number;
 }
 
 export type AiRunOutcome<A> = {
@@ -75,6 +90,13 @@ export interface AiAgentDependencies {
   deadlineMs?: number;
   /** Model requests per run, the validation retry included (default 6). */
   maxRequests?: number;
+  /** Estimated cost a run may pass before it stops (default US$ 0.03). */
+  maxRunCostMicroUsd?: number;
+  /** The environment budget (AI_BUDGET_USD) and what the runs already cost. */
+  budget?: {
+    limitMicroUsd: number;
+    spentMicroUsd: () => Promise<number>;
+  };
 }
 
 export interface AiAgent {
@@ -99,7 +121,9 @@ export function anthropicToolOf(
 }
 
 const SUMMARY_LIMIT = 500;
-const MAX_TOKENS = 4_000;
+
+/** Micro-dollars as US$ with six decimal places. */
+const usd = (microUsd: number) => (microUsd / 1_000_000).toFixed(6);
 
 /** Short text of a tool input or output for a step record (design D9). */
 function summarize(value: unknown): string {
@@ -212,7 +236,14 @@ export function createAiAgent(dependencies: AiAgentDependencies): AiAgent {
     now = () => new Date(),
     deadlineMs = 55_000,
     maxRequests = 6,
+    maxRunCostMicroUsd = AI_MAX_RUN_COST_MICRO_USD,
+    budget,
   } = dependencies;
+
+  async function budgetReached(): Promise<boolean> {
+    if (!budget) return false;
+    return (await budget.spentMicroUsd()) >= budget.limitMicroUsd;
+  }
 
   /** A safe error text: never the key, never a stack trace. */
   function describe(error: unknown, signal: AbortSignal): string {
@@ -254,6 +285,12 @@ export function createAiAgent(dependencies: AiAgentDependencies): AiAgent {
         ok: false,
         error: "The AI is not configured (ANTHROPIC_API_KEY is not set).",
       });
+    try {
+      if (await budgetReached())
+        return finish({ ok: false, error: AI_BUDGET_REACHED });
+    } catch {
+      return finish({ ok: false, error: "The AI run failed unexpectedly." });
+    }
 
     const client = new Anthropic({
       apiKey,
@@ -268,7 +305,7 @@ export function createAiAgent(dependencies: AiAgentDependencies): AiAgent {
     const tools = new Map(request.tools.map((tool) => [tool.name, tool]));
     const params = {
       model,
-      max_tokens: MAX_TOKENS,
+      max_tokens: request.maxTokens,
       system: request.system,
       cache_control: { type: "ephemeral" },
       output_config: { effort: "low", format: zodOutputFormat(request.answer) },
@@ -290,11 +327,29 @@ export function createAiAgent(dependencies: AiAgentDependencies): AiAgent {
           throw new RunFailure(
             `The AI run reached its limit of ${String(maxRequests)} requests.`,
           );
+        const { input_tokens: inputTokens } = await client.messages.countTokens(
+          {
+            model,
+            system: params.system,
+            tools: params.tools,
+            messages,
+          },
+          { signal: deadline.signal },
+        );
+        if (inputTokens > AI_MAX_INPUT_TOKENS)
+          throw new RunFailure(
+            `The AI request would use ${String(inputTokens)} input tokens, above the limit of ${String(AI_MAX_INPUT_TOKENS)}.`,
+          );
         const message = await client.messages.create(
           { ...params, messages },
           { signal: deadline.signal },
         );
         addUsage(tokens, message.usage);
+        const costMicroUsd = estimateCostMicroUsd(model, tokens);
+        if (costMicroUsd > maxRunCostMicroUsd)
+          throw new RunFailure(
+            `The AI run passed its cost limit of US$ ${usd(maxRunCostMicroUsd)} (estimated US$ ${usd(costMicroUsd)}).`,
+          );
         if (message.stop_reason === "refusal")
           throw new RunFailure("The AI model refused the request.");
         messages.push({ role: "assistant", content: message.content });

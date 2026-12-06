@@ -114,31 +114,49 @@ describe("F23 / RN-14 Anthropic settings", () => {
   it("leaves the AI key and model unset when they are missing or empty", () => {
     for (const input of [
       validEnvironment,
-      { ...validEnvironment, ANTHROPIC_API_KEY: "", ANTHROPIC_MODEL: "" },
+      { ...validEnvironment, ANTHROPIC_API_KEY: "", AI_MODEL: "" },
       { ...validEnvironment, ANTHROPIC_API_KEY: "   " },
     ]) {
       const environment = parseEnvironment(input);
       expect(environment.ANTHROPIC_API_KEY).toBeUndefined();
-      expect(environment.ANTHROPIC_MODEL).toBeUndefined();
+      expect(environment.AI_MODEL).toBeUndefined();
     }
+  });
+
+  it("limits the AI spending to US$ 1 by default, the local budget of the task", () => {
+    expect(parseEnvironment(validEnvironment).AI_BUDGET_USD).toBe(1);
+    expect(
+      parseEnvironment({ ...validEnvironment, AI_BUDGET_USD: "" })
+        .AI_BUDGET_USD,
+    ).toBe(1);
+  });
+
+  it("reads the AI budget in US$ and rejects a negative one", () => {
+    expect(
+      parseEnvironment({ ...validEnvironment, AI_BUDGET_USD: "5" })
+        .AI_BUDGET_USD,
+    ).toBe(5);
+    expect(() =>
+      parseEnvironment({ ...validEnvironment, AI_BUDGET_USD: "-1" }),
+    ).toThrow();
   });
 
   it("reads the AI key and one of the priced models", () => {
     const environment = parseEnvironment({
       ...validEnvironment,
       ANTHROPIC_API_KEY: "test-anthropic-key",
-      ANTHROPIC_MODEL: "claude-sonnet-5-5",
+      AI_MODEL: "claude-sonnet-5-5",
     });
 
     expect(environment.ANTHROPIC_API_KEY).toBe("test-anthropic-key");
-    expect(environment.ANTHROPIC_MODEL).toBe("claude-sonnet-5-5");
+    expect(environment.AI_MODEL).toBe("claude-sonnet-5-5");
   });
 
   it("rejects a model without a price", () => {
     expect(() =>
       parseEnvironment({
         ...validEnvironment,
-        ANTHROPIC_MODEL: "claude-opus-5-5",
+        AI_MODEL: "claude-opus-5-5",
       }),
     ).toThrow();
   });

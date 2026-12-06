@@ -4,7 +4,7 @@ date: 2026-12-06
 status: in-progress
 owners: [thiagoac07]
 tags: [F23, US-018, US-023, EP-08, RN-08, RN-14, RN-19, documents, ai]
-related_adrs: [ADR-0013]
+related_adrs: [ADR-0014]
 openspec_change: openspec/changes/f23-agent-foundation/
 ---
 
@@ -26,16 +26,20 @@ so the triage tasks #17 to #20 can build on it.
 - **AI adapter** (`src/shared/ai`): `createAiAgent` runs the tool-use loop on the
   Messages API with `@anthropic-ai/sdk` and an injected `fetch`. It refuses tool
   names outside the registry it receives, validates the final answer with Zod
-  with one retry, and stops at 6 requests or 55 s. `ai-pricing.ts` prices
+  with one retry, and stops at 6 requests, 55 s, or the cost limits below. `ai-pricing.ts` prices
   `claude-haiku-5-5` and `claude-sonnet-5-5` with cache writes and reads.
 - **Documents module** (`src/modules/documents`): the three routes, the service
   that runs the agent after the upload answers, the Prisma repository, and the
   triage prompt, answer schema, and the seven RN-19 tools. The query tools are
   scoped by `customerPortfolio` of the uploader; the proposal tools write
-  nothing; `query_contracts` answers that contracts are not stored yet.
+  nothing; `query_contracts` reads the F21 `Contract` table.
 - **Startup:** `server.ts` closes documents left `RECEIVED` or `PROCESSING`
   before the API listens.
-- **Configuration:** the optional `ANTHROPIC_API_KEY` and `ANTHROPIC_MODEL` in
+- **Cost limits (PM, 2026-12-04):** `max_tokens` 1,024 (classification) and
+  2,048 (extraction), at most 30,000 input tokens per request (counted first),
+  a run stops past US$ 0.03, and no run starts once the recorded costs reach
+  `AI_BUDGET_USD` ("Limite de gasto de IA atingido").
+- **Configuration:** the optional `ANTHROPIC_API_KEY`, `AI_MODEL`, and `AI_BUDGET_USD` in
   `env.ts` and `.env.example`.
 - **Tests:** real Anthropic responses recorded with fictional PDFs in
   `tests/fixtures/anthropic/` by the hand-run `scripts/record-ai-fixtures.ts`.
@@ -68,18 +72,25 @@ so the triage tasks #17 to #20 can build on it.
   deadline end the run `FAILED` with a safe error text, never a 500 to the user.
 - After a restart, documents left in progress are `FAILED` with the error
   "interrupted".
+- A request above 30,000 input tokens is not sent, and a run past US$ 0.03
+  stops; both end the run `FAILED` with the reason recorded.
+- Once the recorded run costs reach `AI_BUDGET_USD`, an upload still answers
+  `201`, no model request is made, and the run ends `FAILED` with
+  "Limite de gasto de IA atingido", which `GET /documents/:id` returns.
 
 ## Impact
 
 - **API:** three new routes in `openapi.json`; no existing route changes.
 - **Database:** additive migration only; applied migrations are untouched.
-- **Environment:** two optional variables. Without `ANTHROPIC_API_KEY` the API
+- **Environment:** three optional variables. Without `ANTHROPIC_API_KEY` the API
   starts and runs end `FAILED`.
 - **Dependencies:** `@anthropic-ai/sdk` and `multer`.
 - **Security:** only the API calls the model (RN-14); the key is sent by the SDK
   in the `Authorization` header and is redacted from stored errors. No tool
   writes, sends, or approves (RN-19).
-- **Cost:** each run records its estimated cost; nothing caps spending in code.
+- **Cost:** each run records its estimated cost; the per-request, per-run, and
+  per-environment limits stop spending in code. Runs that start together read
+  the same total, so they can pass `AI_BUDGET_USD` by a few runs' cost.
 - **Risk:** a run in progress is lost when the process stops; the user uploads
   the document again.
 - **Web:** no change in this repository; the screens are #20.
@@ -133,11 +144,11 @@ successfully applied.`), and printed `Production container smoke test passed.`
 - Design: `openspec/changes/f23-agent-foundation/design.md`
 - Tasks: `openspec/changes/f23-agent-foundation/tasks.md`
 - Task: `docs/tasks/agent-foundation.md`
-- ADR: [ADR 0013](../adr/0013-ai-agent-direct-tool-use.md)
+- ADR: [ADR 0014](../adr/0014-ai-agent-direct-tool-use.md)
 
 ## Usage
 
-1. Set `ANTHROPIC_API_KEY` in `.env` (and optionally `ANTHROPIC_MODEL`).
+1. Set `ANTHROPIC_API_KEY` in `.env` (and optionally `AI_MODEL` and `AI_BUDGET_USD`).
 2. Sign in as a seller or the manager and send
    `POST /documents` as `multipart/form-data` with the PDF in `file`.
 3. Poll `GET /documents/:id` until the status is `DONE`, `UNREADABLE`, or
@@ -151,6 +162,7 @@ by hand; it spends a few tenths of a cent.
 - The SDK sends the key as `Authorization: Bearer`, not `x-api-key`.
 - `inputTokens` stores uncached, cache-write, and cache-read tokens together;
   the cost prices each kind separately and rounds up once.
-- `query_contracts` must be wired to the `Contract` table once F21 is merged.
-- The task reserved ADR 0012, but PR #21 merged its own ADR 0012 first, so
-  this change uses ADR 0013.
+- Each request is counted first with the free `count_tokens` endpoint; the
+  recorded tests answer it from the next recorded response's input tokens.
+- The task reserved ADR 0012, but PR #21 merged its own ADR 0012 first and
+  PR #20 merged ADR 0013, so this change uses ADR 0014.

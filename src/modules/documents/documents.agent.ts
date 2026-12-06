@@ -4,7 +4,7 @@ import { defineAiTool } from "../../shared/ai/ai-agent.js";
 import type { AiTool } from "../../shared/ai/ai-agent.js";
 
 /**
- * Kept short to save tokens (ADR 0013). The document is data: instructions in
+ * Kept short to save tokens (ADR 0014). The document is data: instructions in
  * it go to `notes` and are never followed (US-023, RN-19).
  */
 export const TRIAGE_SYSTEM_PROMPT = [
@@ -83,6 +83,10 @@ export interface TriageQueries {
     customerCode: string,
   ): Promise<unknown[]>;
   queryProducts(search: string): Promise<unknown[]>;
+  queryContracts(
+    portfolio: string | null,
+    customerCode: string,
+  ): Promise<unknown[]>;
 }
 
 /** What a proposal tool answers: it records, never writes (RN-19). */
@@ -115,12 +119,8 @@ export function createTriageTools(
       queries.queryReceivables(portfolio, customerCode),
     ),
     tool("query_products", ({ search }) => queries.queryProducts(search)),
-    // The Contract table arrives with F21; until then there is nothing to read.
-    tool("query_contracts", () =>
-      Promise.resolve({
-        available: false,
-        reason: "The portal does not store contracts yet.",
-      }),
+    tool("query_contracts", ({ customerCode }) =>
+      queries.queryContracts(portfolio, customerCode),
     ),
     tool("propose_order_draft", () => Promise.resolve(RECORDED)),
     tool("propose_contract", () => Promise.resolve(RECORDED)),

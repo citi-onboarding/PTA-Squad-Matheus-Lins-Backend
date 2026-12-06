@@ -121,8 +121,7 @@ only record what was proposed. A request for any other tool MUST be refused,
 recorded as a `TOOL_REFUSED` step with the requested name, answered to the model
 as refused, and the run SHALL continue without it. The queries MUST see only
 what the uploader may see: a seller's own portfolio, and every customer for the
-manager (RN-08). Until the portal stores contracts, the contract query SHALL
-answer that contracts are not available.
+manager (RN-08).
 
 #### Scenario: A tool outside the list is refused
 
@@ -196,6 +195,31 @@ log (RN-14).
 
 - **WHEN** the model asks for tools on every turn until the run's turn limit
 - **THEN** the run ends `FAILED` with an error saying the turn limit was reached
+
+### Requirement: AI spending is limited
+
+Each model request SHALL ask for at most 1,024 output tokens for classification
+and 2,048 for extraction, and MUST NOT be sent when its input passes 30,000
+tokens. A run SHALL make at most 6 model requests, the validation retry
+included, and SHALL stop once its estimated cost passes US$ 0.03. When the
+sum of the recorded run costs has reached `AI_BUDGET_USD`, a new run MUST NOT
+call the model and SHALL end with the error "Limite de gasto de IA atingido".
+In each case the document becomes `FAILED` with the reason recorded.
+
+#### Scenario: The input passes 30,000 tokens
+
+- **WHEN** a request of a run would send 30,001 input tokens
+- **THEN** it is not sent and the run ends `FAILED` with an error naming the input limit
+
+#### Scenario: The run passes its cost limit
+
+- **WHEN** the estimated cost of a run passes US$ 0.03 after a request
+- **THEN** no further request is made and the run ends `FAILED` with an error naming the cost limit
+
+#### Scenario: The AI budget is used up
+
+- **WHEN** a PDF is uploaded after the recorded run costs reached `AI_BUDGET_USD`
+- **THEN** the upload answers `201`, no model request is made, and the document becomes `FAILED` with the error "Limite de gasto de IA atingido"
 
 ### Requirement: Every run is recorded
 

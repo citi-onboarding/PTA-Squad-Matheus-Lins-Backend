@@ -85,20 +85,67 @@ function bodyOf(init: RequestInit | undefined): string {
 
 export interface RecordedAnthropic {
   fetch: typeof fetch;
-  /** Parsed JSON bodies of the requests the SDK sent, in order. */
+  /** Parsed JSON bodies of the message requests the SDK sent, in order. */
   requests: Record<string, unknown>[];
   /** Raw request header values, to check what was sent. */
   headers: Headers[];
+  /** Parsed JSON bodies of the token-count requests, in order. */
+  counts: Record<string, unknown>[];
 }
 
-/** Answers each request with the next recorded response, in order. */
+export interface RecordedAnthropicOptions {
+  /**
+   * What `count_tokens` answers. By default, the input tokens the next
+   * recorded response used, so the input cap sees the recorded size.
+   */
+  inputTokens?: number;
+}
+
+function urlOf(input: Parameters<typeof fetch>[0]): string {
+  if (typeof input === "string") return input;
+  return input instanceof URL ? input.href : input.url;
+}
+
+const isTokenCount = (input: Parameters<typeof fetch>[0]) =>
+  urlOf(input).includes("/v1/messages/count_tokens");
+
+function recordedInputTokens(response: RecordedResponse | undefined): number {
+  const usage = response?.body.usage as Record<string, number> | undefined;
+  return (
+    (usage?.input_tokens ?? 0) +
+    (usage?.cache_creation_input_tokens ?? 0) +
+    (usage?.cache_read_input_tokens ?? 0)
+  );
+}
+
+function jsonResponse(status: number, body: unknown): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "content-type": "application/json" },
+  });
+}
+
+/**
+ * Answers each message request with the next recorded response, in order.
+ * Token counts (free, no model call) answer without using a recorded response.
+ */
 export function recordedAnthropic(
   responses: RecordedResponse[],
+  options: RecordedAnthropicOptions = {},
 ): RecordedAnthropic {
   const queue = [...responses];
   const requests: Record<string, unknown>[] = [];
   const headers: Headers[] = [];
-  const fakeFetch: typeof fetch = (_input, init) => {
+  const counts: Record<string, unknown>[] = [];
+  const fakeFetch: typeof fetch = (input, init) => {
+    if (isTokenCount(input)) {
+      counts.push(JSON.parse(bodyOf(init)) as Record<string, unknown>);
+      return Promise.resolve(
+        jsonResponse(200, {
+          input_tokens: options.inputTokens ?? recordedInputTokens(queue[0]),
+        }),
+      );
+    }
     requests.push(JSON.parse(bodyOf(init)) as Record<string, unknown>);
     headers.push(new Headers(init?.headers));
     const next = queue.shift();
@@ -106,25 +153,24 @@ export function recordedAnthropic(
       return Promise.reject(
         new Error("No recorded response left for this test"),
       );
-    return Promise.resolve(
-      new Response(JSON.stringify(next.body), {
-        status: next.status,
-        headers: { "content-type": "application/json" },
-      }),
-    );
+    return Promise.resolve(jsonResponse(next.status, next.body));
   };
-  return { fetch: fakeFetch, requests, headers };
+  return { fetch: fakeFetch, requests, headers, counts };
 }
 
 /** Never answers until the request is aborted, to test the deadline. */
 export function silentAnthropic(): RecordedAnthropic {
   const requests: Record<string, unknown>[] = [];
-  const fakeFetch: typeof fetch = (_input, init) =>
-    new Promise((_resolve, reject) => {
-      requests.push(JSON.parse(bodyOf(init)) as Record<string, unknown>);
-      init?.signal?.addEventListener("abort", () => {
-        reject(new DOMException("The operation was aborted.", "AbortError"));
-      });
-    });
-  return { fetch: fakeFetch, requests, headers: [] };
+  const fakeFetch: typeof fetch = (input, init) =>
+    isTokenCount(input)
+      ? Promise.resolve(jsonResponse(200, { input_tokens: 1_000 }))
+      : new Promise((_resolve, reject) => {
+          requests.push(JSON.parse(bodyOf(init)) as Record<string, unknown>);
+          init?.signal?.addEventListener("abort", () => {
+            reject(
+              new DOMException("The operation was aborted.", "AbortError"),
+            );
+          });
+        });
+  return { fetch: fakeFetch, requests, headers: [], counts: [] };
 }

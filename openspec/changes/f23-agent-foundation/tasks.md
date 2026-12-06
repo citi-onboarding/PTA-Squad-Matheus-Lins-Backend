@@ -18,7 +18,7 @@
 - [x] 3.1 Implement the AI adapter in `src/shared/ai` (client with injected `fetch`, loop, registry check, validation retry, deadline, pricing)
 - [x] 3.2 Implement the documents repository, the RN-19 tools, and the startup recovery
 - [x] 3.3 Implement the service, schemas, routes, upload handling, and wiring in `createApp` and `server.ts`
-- [x] 3.4 Add `ANTHROPIC_API_KEY` and `ANTHROPIC_MODEL` to `.env.example` without values, and regenerate `openapi.json`
+- [x] 3.4 Add `ANTHROPIC_API_KEY`, `AI_MODEL`, and `AI_BUDGET_USD` to `.env.example` (the key without a value), and regenerate `openapi.json`
 - [x] 3.5 Run `pnpm test` and `pnpm test:integration` and confirm every test passes
 
 ## 4. Refactor
@@ -30,5 +30,5 @@
 
 - [x] 5.1 Run `pnpm format:check` on changed files, `pnpm verify`, `pnpm test:coverage`, `pnpm test:integration`, `pnpm test:container`, and `pnpm build`
 - [x] 5.2 Measure one real run on a fictional 3-page PDF (duration under 60 s and the recorded cost), after the user approves it
-- [x] 5.3 Write ADR 0013, `docs/changes/f23-agent-foundation.md` from the template, and update both indexes
+- [x] 5.3 Write ADR 0014, `docs/changes/f23-agent-foundation.md` from the template, and update both indexes
 - [x] 5.4 Review the change with `citi-review-change` and against the task text and acceptance criteria

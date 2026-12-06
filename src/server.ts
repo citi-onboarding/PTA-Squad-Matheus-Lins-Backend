@@ -23,7 +23,7 @@ const clock = () => new Date();
 // left in progress end FAILED ("interrupted") before requests are accepted.
 await recoverInterruptedDocuments(
   new PrismaDocumentRepository(database),
-  env.ANTHROPIC_MODEL ?? DEFAULT_AI_MODEL,
+  env.AI_MODEL ?? DEFAULT_AI_MODEL,
   clock,
 );
 // Runs the ERP sync inside the API (ADR 0006); does nothing when SYNC_ENABLED=false.

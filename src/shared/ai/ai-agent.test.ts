@@ -12,7 +12,14 @@ import {
 } from "../../../tests/support/anthropic-fixtures.js";
 import type { RecordedAnthropic } from "../../../tests/support/anthropic-fixtures.js";
 import { fictionalOrderPdf } from "../../../tests/support/fictional-pdf.js";
-import { createAiAgent, defineAiTool } from "./ai-agent.js";
+import {
+  AI_BUDGET_REACHED,
+  AI_MAX_INPUT_TOKENS,
+  AI_MAX_RUN_COST_MICRO_USD,
+  AI_MAX_TOKENS,
+  createAiAgent,
+  defineAiTool,
+} from "./ai-agent.js";
 import type { AiAgentDependencies, AiRunRequest } from "./ai-agent.js";
 
 const API_KEY = "test-anthropic-key-123";
@@ -66,6 +73,7 @@ function setup(
     document: { fileName: "pedido-4471.pdf", content: PDF },
     tools,
     answer,
+    maxTokens: AI_MAX_TOKENS.classification,
   };
   return { agent, request, customerQueries, proposals };
 }
@@ -109,7 +117,7 @@ describe("F23 / US-018 / RN-14 the AI adapter runs the tool loop", () => {
     const [first, second] = anthropic.requests;
     expect(first).toMatchObject({
       model: "claude-haiku-5-5",
-      max_tokens: 4000,
+      max_tokens: 1024,
       system: "Triage system prompt.",
       cache_control: { type: "ephemeral" },
       output_config: { effort: "low", format: { type: "json_schema" } },
@@ -327,5 +335,107 @@ describe("F23 / RN-14 AI failures end the run without throwing", () => {
       ok: false,
       error: "The AI run timed out after 20 ms.",
     });
+  });
+});
+
+describe("F23 / US-018 AI cost limits set by the PM on 2026-12-04", () => {
+  it("uses the limits of the task: 1,024 or 2,048 output tokens, 30,000 input tokens, 6 requests, US$ 0.03 per run", () => {
+    expect(AI_MAX_TOKENS).toEqual({ classification: 1024, extraction: 2048 });
+    expect(AI_MAX_INPUT_TOKENS).toBe(30_000);
+    expect(AI_MAX_RUN_COST_MICRO_USD).toBe(30_000);
+  });
+
+  it("counts the input of each request before sending it", async () => {
+    const anthropic = recordedAnthropic([toolCall, finalAnswer]);
+    const { agent, request } = setup(anthropic);
+
+    const outcome = await agent.run(request);
+
+    expect(outcome.ok).toBe(true);
+    expect(anthropic.counts).toHaveLength(2);
+    expect(anthropic.counts[1]).toMatchObject({
+      model: "claude-haiku-5-5",
+      system: "Triage system prompt.",
+      messages: anthropic.requests[1]?.messages,
+    });
+  });
+
+  it("accepts a request of exactly 30,000 input tokens", async () => {
+    const anthropic = recordedAnthropic([finalAnswer], {
+      inputTokens: 30_000,
+    });
+    const { agent, request } = setup(anthropic);
+
+    const outcome = await agent.run(request);
+
+    expect(outcome.ok).toBe(true);
+  });
+
+  it("fails without calling the model when a request would pass 30,000 input tokens", async () => {
+    const anthropic = recordedAnthropic([finalAnswer], {
+      inputTokens: 30_001,
+    });
+    const { agent, request } = setup(anthropic);
+
+    const outcome = await agent.run(request);
+
+    expect(outcome).toMatchObject({
+      ok: false,
+      error:
+        "The AI request would use 30001 input tokens, above the limit of 30000.",
+      usage: { inputTokens: 0, outputTokens: 0, estimatedCostMicroUsd: 0 },
+    });
+    expect(anthropic.requests).toHaveLength(0);
+  });
+
+  it("stops the run when its estimated cost passes the limit", async () => {
+    const anthropic = recordedAnthropic([toolCall, finalAnswer]);
+    const { agent, request } = setup(anthropic, { maxRunCostMicroUsd: 1 });
+
+    const outcome = await agent.run(request);
+
+    expect(outcome.ok).toBe(false);
+    if (outcome.ok) return;
+    expect(outcome.error).toMatch(
+      /^The AI run passed its cost limit of US\$ 0\.000001 \(estimated US\$ 0\.\d{6}\)\.$/,
+    );
+    expect(anthropic.requests).toHaveLength(1);
+    expect(outcome.usage.estimatedCostMicroUsd).toBeGreaterThan(1);
+  });
+
+  it("does not run when the environment budget is used up", async () => {
+    const anthropic = recordedAnthropic([toolCall, finalAnswer]);
+    const { agent, request } = setup(anthropic, {
+      budget: {
+        limitMicroUsd: 1_000_000,
+        spentMicroUsd: () => Promise.resolve(1_000_000),
+      },
+    });
+
+    const outcome = await agent.run(request);
+
+    expect(outcome).toMatchObject({
+      ok: false,
+      error: AI_BUDGET_REACHED,
+      steps: [],
+      usage: { inputTokens: 0, outputTokens: 0, estimatedCostMicroUsd: 0 },
+    });
+    expect(AI_BUDGET_REACHED).toBe("Limite de gasto de IA atingido");
+    expect(anthropic.requests).toHaveLength(0);
+    expect(anthropic.counts).toHaveLength(0);
+  });
+
+  it("runs while the environment budget has room", async () => {
+    const anthropic = recordedAnthropic([toolCall, finalAnswer]);
+    const { agent, request } = setup(anthropic, {
+      budget: {
+        limitMicroUsd: 1_000_000,
+        spentMicroUsd: () => Promise.resolve(999_999),
+      },
+    });
+
+    const outcome = await agent.run(request);
+
+    expect(outcome.ok).toBe(true);
   });
 });

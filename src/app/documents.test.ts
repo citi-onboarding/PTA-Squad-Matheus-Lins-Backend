@@ -176,6 +176,18 @@ class InMemoryDocumentRepository implements DocumentRepository {
     return Promise.resolve([]);
   }
 
+  queryContracts() {
+    return Promise.resolve([]);
+  }
+
+  totalEstimatedCostMicroUsd() {
+    return Promise.resolve(
+      [...this.documents.values()]
+        .flatMap((document) => document.runs)
+        .reduce((total, run) => total + run.estimatedCostMicroUsd, 0),
+    );
+  }
+
   private summary(document: StoredDocument): DocumentSummary {
     return {
       id: document.id,
@@ -195,7 +207,10 @@ class InMemoryDocumentRepository implements DocumentRepository {
 
 function setup(
   responses: RecordedResponse[] = [],
-  { withoutKey = false }: { withoutKey?: boolean } = {},
+  {
+    withoutKey = false,
+    budgetUsd = 1,
+  }: { withoutKey?: boolean; budgetUsd?: number } = {},
 ) {
   const clock = { time: new Date("2026-12-06T12:00:00.000Z") };
   const sessions = new Map<string, StoredSession>();
@@ -234,6 +249,7 @@ function setup(
     environment: {
       ...customerTestEnvironment(),
       ANTHROPIC_API_KEY: withoutKey ? undefined : API_KEY,
+      AI_BUDGET_USD: budgetUsd,
     },
     authRepository,
     documentRepository: repository,
@@ -621,6 +637,32 @@ describe("F23 / US-023 failed runs", () => {
       "The AI is not configured (ANTHROPIC_API_KEY is not set).",
     );
     expect(anthropic.requests).toEqual([]);
+  });
+
+  it('does not run once the runs reach AI_BUDGET_USD and shows "Limite de gasto de IA atingido"', async () => {
+    const { as, runScheduled, anthropic } = setup(fullOrderRun(), {
+      budgetUsd: 0.0005,
+    });
+    await as("seller").upload(fictionalOrderPdf()).expect(201);
+    await runScheduled();
+    const first = await as("seller").get("/documents/1").expect(200);
+    expect(first.body.status).toBe("DONE");
+    expect(first.body.runs[0].estimatedCostMicroUsd).toBeGreaterThanOrEqual(
+      500,
+    );
+    const requestsBefore = anthropic.requests.length;
+
+    await as("seller").upload(fictionalOrderPdf()).expect(201);
+    await runScheduled();
+
+    const second = await as("seller").get("/documents/2").expect(200);
+    expect(second.body.status).toBe("FAILED");
+    expect(second.body.runs[0]).toMatchObject({
+      error: "Limite de gasto de IA atingido",
+      result: null,
+      estimatedCostMicroUsd: 0,
+    });
+    expect(anthropic.requests).toHaveLength(requestsBefore);
   });
 
   it("ends FAILED without the key when the Anthropic API answers an error, never a 500", async () => {

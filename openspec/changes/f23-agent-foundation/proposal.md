@@ -29,7 +29,7 @@ foundation first (F23, F18, EP-08).
   internal error to the user.
 - A document left in progress when the API stops is marked failed on the next
   start.
-- ADR 0013 records the AI model (`claude-haiku-5-5`) and the direct tool-use
+- ADR 0014 records the AI model (`claude-haiku-5-5`) and the direct tool-use
   approach.
 
 **Non-goals:** classifying the document and identifying the customer (#17);
@@ -69,5 +69,5 @@ None.
   and error in the database; logs never carry the key, the PDF, or its text.
 - **Dependencies:** `@anthropic-ai/sdk` (official Anthropic SDK) and `multer`
   (multipart upload).
-- **Documentation:** ADR 0013, `docs/changes/f23-agent-foundation.md`, the task
+- **Documentation:** ADR 0014, `docs/changes/f23-agent-foundation.md`, the task
   in `docs/tasks/agent-foundation.md`, and `.env.example`.

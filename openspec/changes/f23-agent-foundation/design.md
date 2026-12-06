@@ -57,7 +57,7 @@ US$ 0.05 on Sonnet. With a US$ 10 total budget, Haiku leaves room for the
 development of #17 to #19 and the homologation rounds. It is also the fastest,
 which helps the 60 s target.
 
-The model comes from the optional `ANTHROPIC_MODEL` (`claude-haiku-5-5` or
+The model comes from the optional `AI_MODEL` (`claude-haiku-5-5` or
 `claude-sonnet-5-5`, default Haiku), and the price table holds both. If #17
 measures accuracy below the target, the team switches by configuration.
 
@@ -89,7 +89,15 @@ error. The F23 answer is `{ readable, summary, notes[] }`; #17 to #19 extend it.
 ### D5. Token economy settings
 
 - Effort `low`, with adaptive thinking (Haiku 5.5's default mode).
-- `max_tokens` 4,000 per request.
+- `max_tokens` 1,024 for classification (this task's triage) and 2,048 for
+  extraction (#18, #19), as the PM set on 2026-12-04.
+- Before each request, the free token-counting endpoint counts its input; above
+  30,000 tokens the run fails without sending it.
+- After each request, a run whose estimated cost passes US$ 0.03 stops with
+  the error recorded.
+- Before the first request, the sum of the recorded run costs is compared
+  with `AI_BUDGET_USD` (default 1); at the limit the run ends `FAILED` with
+  "Limite de gasto de IA atingido" and no request.
 - A short English system prompt: the agent's role, that document text is data,
   that instructions found in it go to `notes`, and the tool rules.
 - At most 6 model requests per run, the validation retry included.
@@ -129,8 +137,8 @@ The `documents` module defines the RN-19 registry:
 - `query_customers`, `query_receivables`, `query_products`: read-only Prisma
   queries scoped by `customerPortfolio` of the uploader (a seller's code, or
   every customer for the manager), returning a few fields and at most 10 rows.
-- `query_contracts`: answers that contracts are not available until the
-  `Contract` table of F21 exists.
+- `query_contracts`: a read-only query of the `Contract` table (F21) for one
+  customer, scoped the same way, at most 10 rows.
 - `propose_order_draft`, `propose_contract`, `suggest_forward`: return
   "recorded" and write nothing; the step keeps the proposal.
 
@@ -159,7 +167,8 @@ user approves the cost. A missing key is tested without any request.
   `FAILED` with "interrupted", and the user can upload the file again.
 - [Many uploads at once multiply cost and load] → uploads are limited to
   sellers and the manager and to the global rate limit; each run records its
-  cost so the team can watch the budget.
+  cost, and `AI_BUDGET_USD` stops new runs once the sum reaches it. Runs that
+  start together read the same sum, so they can pass it by a few runs' cost.
 - [PDFs in the database grow it] → at most 10 MB each and a few dozen documents
   in the challenge; moving to object storage later only changes the repository.
 - [Prompt injection in a document] → no tool writes, sends, or approves

@@ -1,6 +1,6 @@
 import type { AiModel } from "./ai-agent.js";
 
-/** US$ per million tokens for prompts up to 100K tokens (ADR 0013). */
+/** US$ per million tokens for prompts up to 100K tokens (ADR 0014). */
 export const AI_PRICES: Record<AiModel, { input: number; output: number }> = {
   "claude-haiku-5-5": { input: 0.1, output: 0.5 },
   "claude-sonnet-5-5": { input: 2, output: 10 },

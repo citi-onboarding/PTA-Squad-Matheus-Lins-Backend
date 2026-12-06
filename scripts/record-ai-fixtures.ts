@@ -21,7 +21,7 @@ import {
   triageToolDescriptions,
   triageToolInputs,
 } from "../src/modules/documents/documents.agent.js";
-import { anthropicToolOf } from "../src/shared/ai/ai-agent.js";
+import { AI_MAX_TOKENS, anthropicToolOf } from "../src/shared/ai/ai-agent.js";
 import {
   fictionalBlankPdf,
   fictionalInjectionPdf,
@@ -96,7 +96,7 @@ async function triage(model: string, pdf: Buffer, apiKeyValue: string) {
   for (let turn = 0; turn < 4; turn++) {
     const response = await client.messages.create({
       model,
-      max_tokens: 4000,
+      max_tokens: AI_MAX_TOKENS.classification,
       system: TRIAGE_SYSTEM_PROMPT,
       cache_control: { type: "ephemeral" },
       output_config: {

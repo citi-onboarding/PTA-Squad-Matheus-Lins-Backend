@@ -1,5 +1,5 @@
 ---
-title: ADR-0013
+title: ADR-0014
 status: proposed
 date: 2026-12-06
 owners: [thiagoac07]
@@ -8,7 +8,7 @@ supersedes: null
 superseded_by: null
 ---
 
-# 0013: The triage agent runs its own tool-use loop on Claude Haiku 5.5, inside the API
+# 0014: The triage agent runs its own tool-use loop on Claude Haiku 5.5, inside the API
 
 ## Context
 
@@ -32,9 +32,15 @@ in under 60 s.
   received; a name outside it gets an error result and a `TOOL_REFUSED` step,
   and the run goes on. The final answer is requested with structured outputs
   and validated with Zod, with one retry. A run stops after 6 requests or 55 s.
-- **Model.** `claude-haiku-5-5` by default; the optional `ANTHROPIC_MODEL`
-  accepts `claude-haiku-5-5` or `claude-sonnet-5-5`, and both are priced in
-  `ai-pricing.ts`. Effort `low`, `max_tokens` 4,000, and prompt caching on.
+- **Model.** `claude-haiku-5-5` by default; the optional `AI_MODEL` accepts
+  `claude-haiku-5-5` or `claude-sonnet-5-5` (only with the PM's approval),
+  and both are priced in `ai-pricing.ts`. Effort `low` and prompt caching on.
+- **Cost limits (PM, 2026-12-04).** `max_tokens` 1,024 for classification and
+  2,048 for extraction; each request is counted with the free token-counting
+  endpoint first and refused above 30,000 input tokens; a run stops once its
+  estimated cost passes US$ 0.03; and no run starts once the sum of the
+  recorded run costs reaches `AI_BUDGET_USD` (US$ 1 locally, US$ 5 in the
+  published environment), with the error "Limite de gasto de IA atingido".
 - **Run location.** The run starts in the API process after `POST /documents`
   answers. On startup, documents left `RECEIVED` or `PROCESSING` become
   `FAILED` with the error "interrupted".

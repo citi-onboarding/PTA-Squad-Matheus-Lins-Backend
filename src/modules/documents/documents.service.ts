@@ -1,3 +1,4 @@
+import { AI_MAX_TOKENS } from "../../shared/ai/ai-agent.js";
 import type { AiAgent } from "../../shared/ai/ai-agent.js";
 import { customerPortfolio } from "../../shared/customer-portfolio.js";
 import type { CustomerPrincipal } from "../../shared/customer-portfolio.js";
@@ -97,6 +98,7 @@ export class DocumentService {
         document: { fileName: document.fileName, content: document.content },
         tools: createTriageTools(repository, portfolioOf(document.uploader)),
         answer: triageAnswerSchema,
+        maxTokens: AI_MAX_TOKENS.classification,
       });
       const finishedAt = now();
       if (!outcome.ok) {

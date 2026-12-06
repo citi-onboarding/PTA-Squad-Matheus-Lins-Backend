@@ -115,6 +115,24 @@ beforeAll(async () => {
   await receivable(9001, "CLI-E2E-A", "OVERDUE");
   await receivable(9002, "CLI-E2E-A", "PAID");
   await receivable(9003, "CLI-E2E-B", "OPEN");
+  for (const [number, customerCode] of [
+    ["CF-E2E-010", "CLI-E2E-A"],
+    ["CF-E2E-020", "CLI-E2E-B"],
+  ] as const)
+    await db().contract.create({
+      data: {
+        number,
+        customerCode,
+        startDate: new Date("2026-01-15T00:00:00.000Z"),
+        endDate: new Date("2027-01-14T00:00:00.000Z"),
+        noticeDays: 30,
+        autoRenewal: false,
+        paymentTermDays: [30, 60],
+        minimumMonthlyVolumeCents: 6_000_000,
+        hasAmendment: false,
+        createdByUserId: users.manager,
+      },
+    });
   for (let index = 0; index < 12; index++)
     await db().product.create({
       data: {
@@ -293,6 +311,24 @@ describe("F23 / RN-08 / RN-19 the agent's queries see the uploader's portfolio",
     );
   });
 
+  it("lists the stored contracts only for a customer in the portfolio", async () => {
+    expect(await repository.queryContracts("V01", "CLI-E2E-A")).toEqual([
+      {
+        number: "CF-E2E-010",
+        customerCode: "CLI-E2E-A",
+        startDate: "2026-01-15",
+        endDate: "2027-01-14",
+        noticeDays: 30,
+        autoRenewal: false,
+        paymentTermDays: [30, 60],
+        minimumMonthlyVolumeCents: 6_000_000,
+        hasAmendment: false,
+      },
+    ]);
+    expect(await repository.queryContracts("V01", "CLI-E2E-B")).toEqual([]);
+    expect(await repository.queryContracts(null, "CLI-E2E-B")).toHaveLength(1);
+  });
+
   it("finds products by description or code, at most 10", async () => {
     const found = await repository.queryProducts("cabo flexivel");
 
@@ -357,5 +393,32 @@ describe("F23 / US-023 startup closes interrupted documents", () => {
       ]);
     }
     expect((await repository.findById(done))?.status).toBe("DONE");
+  });
+});
+
+describe("F23 / AI_BUDGET_USD what the agent runs cost", () => {
+  it("sums the estimated cost of every recorded run", async () => {
+    const before = await repository.totalEstimatedCostMicroUsd();
+    const runId = await repository.startRun({
+      documentId: await upload(users.seller, 30),
+      model: "claude-haiku-5-5",
+      startedAt: AT,
+    });
+    await repository.finishRun({
+      runId,
+      documentId: (
+        await db().agentRun.findUniqueOrThrow({ where: { id: runId } })
+      ).documentId,
+      status: "FAILED",
+      finishedAt: later(31),
+      inputTokens: 13_783,
+      outputTokens: 321,
+      estimatedCostMicroUsd: 1_539,
+      result: null,
+      error: "The AI run reached its limit of 6 requests.",
+      steps: [],
+    });
+
+    expect(await repository.totalEstimatedCostMicroUsd()).toBe(before + 1_539);
   });
 });

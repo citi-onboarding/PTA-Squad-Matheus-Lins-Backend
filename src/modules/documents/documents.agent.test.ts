@@ -18,6 +18,10 @@ function queriesSpy() {
       calls.push(["products", ...args]);
       return Promise.resolve([]);
     },
+    queryContracts: (...args) => {
+      calls.push(["contracts", ...args]);
+      return Promise.resolve([{ number: "CF-2026-010" }]);
+    },
   };
   return { queries, calls };
 }
@@ -59,16 +63,13 @@ describe("F23 / RN-19 the triage tool registry", () => {
     expect(receivables.calls).toEqual([["receivables", null, "CLI-E2E-B"]]);
   });
 
-  it("answers that contracts are not available yet", async () => {
-    const contracts = tool("query_contracts");
+  it("reads the stored contracts of a customer in the uploader's portfolio (RN-08)", async () => {
+    const contracts = tool("query_contracts", "V01");
 
     await expect(
       contracts.tool.run({ customerCode: "CLI-E2E-A" }),
-    ).resolves.toEqual({
-      available: false,
-      reason: "The portal does not store contracts yet.",
-    });
-    expect(contracts.calls).toEqual([]);
+    ).resolves.toEqual([{ number: "CF-2026-010" }]);
+    expect(contracts.calls).toEqual([["contracts", "V01", "CLI-E2E-A"]]);
   });
 
   it.each([

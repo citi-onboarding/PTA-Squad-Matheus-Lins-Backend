@@ -84,6 +84,8 @@ export interface FinishedRun {
 
 export interface DocumentRepository extends TriageQueries {
   create(document: NewDocument): Promise<number>;
+  /** What every agent run cost so far, for AI_BUDGET_USD (F23). */
+  totalEstimatedCostMicroUsd(): Promise<number>;
   /** Newest first; `uploadedByUserId` null lists every document. */
   list(uploadedByUserId: number | null): Promise<DocumentSummary[]>;
   findById(id: number): Promise<DocumentDetail | null>;
@@ -331,6 +333,44 @@ export class PrismaDocumentRepository implements DocumentRepository {
     return receivables.map((receivable) => ({
       ...receivable,
       dueAt: receivable.dueAt.toISOString(),
+    }));
+  }
+
+  async totalEstimatedCostMicroUsd(): Promise<number> {
+    const { _sum } = await this.database.agentRun.aggregate({
+      _sum: { estimatedCostMicroUsd: true },
+    });
+    return _sum.estimatedCostMicroUsd ?? 0;
+  }
+
+  async queryContracts(
+    portfolio: string | null,
+    customerCode: string,
+  ): Promise<unknown[]> {
+    const contracts = await this.database.contract.findMany({
+      where: {
+        customerCode,
+        ...(portfolio !== null && { customer: { sellerCode: portfolio } }),
+      },
+      orderBy: [{ endDate: "asc" }, { number: "asc" }],
+      take: QUERY_LIMIT,
+      select: {
+        number: true,
+        customerCode: true,
+        startDate: true,
+        endDate: true,
+        noticeDays: true,
+        autoRenewal: true,
+        paymentTermDays: true,
+        minimumMonthlyVolumeCents: true,
+        hasAmendment: true,
+      },
+    });
+    // `@db.Date` columns hold UTC midnight of the calendar date.
+    return contracts.map((contract) => ({
+      ...contract,
+      startDate: contract.startDate.toISOString().slice(0, 10),
+      endDate: contract.endDate.toISOString().slice(0, 10),
     }));
   }
 
