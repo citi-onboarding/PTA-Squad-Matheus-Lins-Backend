@@ -1,0 +1,42 @@
+{
+  "description": "A blank page: the model answers readable false.",
+  "recordedAt": "2026-12-06T03:25:01.529Z",
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "model": "claude-haiku-5-5",
+        "id": "msg_011ChjkuL7dBiAGeZh4UNP8h",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"readable\": false, \"summary\": \"O documento PDF não possui conteúdo legível; a página aparece em branco.\", \"notes\": []}"
+          }
+        ],
+        "container": null,
+        "stop_reason": "end_turn",
+        "stop_sequence": null,
+        "stop_details": null,
+        "usage": {
+          "input_tokens": 4,
+          "cache_creation_input_tokens": 3428,
+          "cache_read_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 3428,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "output_tokens": 47,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "inference_geo": "global",
+          "speed": "standard"
+        },
+        "diagnostics": null
+      }
+    }
+  ]
+}

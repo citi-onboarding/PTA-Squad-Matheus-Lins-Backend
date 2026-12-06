@@ -63,6 +63,9 @@ export const ModelName = {
   Order: 'Order',
   OrderItem: 'OrderItem',
   OrderStatusHistory: 'OrderStatusHistory',
+  Document: 'Document',
+  AgentRun: 'AgentRun',
+  AgentStep: 'AgentStep',
   ChurnRisk: 'ChurnRisk',
   ChurnContact: 'ChurnContact'
 } as const
@@ -273,6 +276,53 @@ export const OrderStatusHistoryScalarFieldEnum = {
 } as const
 
 export type OrderStatusHistoryScalarFieldEnum = (typeof OrderStatusHistoryScalarFieldEnum)[keyof typeof OrderStatusHistoryScalarFieldEnum]
+
+
+export const DocumentScalarFieldEnum = {
+  id: 'id',
+  fileName: 'fileName',
+  sizeBytes: 'sizeBytes',
+  content: 'content',
+  uploadedByUserId: 'uploadedByUserId',
+  uploadedAt: 'uploadedAt',
+  status: 'status',
+  type: 'type',
+  customerCode: 'customerCode',
+  confirmedByUserId: 'confirmedByUserId',
+  confirmedAt: 'confirmedAt'
+} as const
+
+export type DocumentScalarFieldEnum = (typeof DocumentScalarFieldEnum)[keyof typeof DocumentScalarFieldEnum]
+
+
+export const AgentRunScalarFieldEnum = {
+  id: 'id',
+  documentId: 'documentId',
+  model: 'model',
+  startedAt: 'startedAt',
+  finishedAt: 'finishedAt',
+  inputTokens: 'inputTokens',
+  outputTokens: 'outputTokens',
+  estimatedCostMicroUsd: 'estimatedCostMicroUsd',
+  result: 'result',
+  error: 'error'
+} as const
+
+export type AgentRunScalarFieldEnum = (typeof AgentRunScalarFieldEnum)[keyof typeof AgentRunScalarFieldEnum]
+
+
+export const AgentStepScalarFieldEnum = {
+  id: 'id',
+  runId: 'runId',
+  position: 'position',
+  kind: 'kind',
+  tool: 'tool',
+  inputSummary: 'inputSummary',
+  outputSummary: 'outputSummary',
+  at: 'at'
+} as const
+
+export type AgentStepScalarFieldEnum = (typeof AgentStepScalarFieldEnum)[keyof typeof AgentStepScalarFieldEnum]
 
 
 export const ChurnRiskScalarFieldEnum = {

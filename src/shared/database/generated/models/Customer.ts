@@ -288,6 +288,7 @@ export type CustomerWhereInput = {
   orders?: Prisma.OrderListRelationFilter
   legacyMappings?: Prisma.LegacyCustomerMappingListRelationFilter
   legacyOrderLines?: Prisma.LegacyOrderLineListRelationFilter
+  documents?: Prisma.DocumentListRelationFilter
   churnRisks?: Prisma.ChurnRiskListRelationFilter
   churnContacts?: Prisma.ChurnContactListRelationFilter
 }
@@ -310,6 +311,7 @@ export type CustomerOrderByWithRelationInput = {
   orders?: Prisma.OrderOrderByRelationAggregateInput
   legacyMappings?: Prisma.LegacyCustomerMappingOrderByRelationAggregateInput
   legacyOrderLines?: Prisma.LegacyOrderLineOrderByRelationAggregateInput
+  documents?: Prisma.DocumentOrderByRelationAggregateInput
   churnRisks?: Prisma.ChurnRiskOrderByRelationAggregateInput
   churnContacts?: Prisma.ChurnContactOrderByRelationAggregateInput
 }
@@ -335,6 +337,7 @@ export type CustomerWhereUniqueInput = Prisma.AtLeast<{
   orders?: Prisma.OrderListRelationFilter
   legacyMappings?: Prisma.LegacyCustomerMappingListRelationFilter
   legacyOrderLines?: Prisma.LegacyOrderLineListRelationFilter
+  documents?: Prisma.DocumentListRelationFilter
   churnRisks?: Prisma.ChurnRiskListRelationFilter
   churnContacts?: Prisma.ChurnContactListRelationFilter
 }, "id" | "code">
@@ -396,6 +399,7 @@ export type CustomerCreateInput = {
   orders?: Prisma.OrderCreateNestedManyWithoutCustomerInput
   legacyMappings?: Prisma.LegacyCustomerMappingCreateNestedManyWithoutCustomerInput
   legacyOrderLines?: Prisma.LegacyOrderLineCreateNestedManyWithoutCustomerInput
+  documents?: Prisma.DocumentCreateNestedManyWithoutCustomerInput
   churnRisks?: Prisma.ChurnRiskCreateNestedManyWithoutCustomerInput
   churnContacts?: Prisma.ChurnContactCreateNestedManyWithoutCustomerInput
 }
@@ -418,6 +422,7 @@ export type CustomerUncheckedCreateInput = {
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutCustomerInput
   legacyMappings?: Prisma.LegacyCustomerMappingUncheckedCreateNestedManyWithoutCustomerInput
   legacyOrderLines?: Prisma.LegacyOrderLineUncheckedCreateNestedManyWithoutCustomerInput
+  documents?: Prisma.DocumentUncheckedCreateNestedManyWithoutCustomerInput
   churnRisks?: Prisma.ChurnRiskUncheckedCreateNestedManyWithoutCustomerInput
   churnContacts?: Prisma.ChurnContactUncheckedCreateNestedManyWithoutCustomerInput
 }
@@ -439,6 +444,7 @@ export type CustomerUpdateInput = {
   orders?: Prisma.OrderUpdateManyWithoutCustomerNestedInput
   legacyMappings?: Prisma.LegacyCustomerMappingUpdateManyWithoutCustomerNestedInput
   legacyOrderLines?: Prisma.LegacyOrderLineUpdateManyWithoutCustomerNestedInput
+  documents?: Prisma.DocumentUpdateManyWithoutCustomerNestedInput
   churnRisks?: Prisma.ChurnRiskUpdateManyWithoutCustomerNestedInput
   churnContacts?: Prisma.ChurnContactUpdateManyWithoutCustomerNestedInput
 }
@@ -461,6 +467,7 @@ export type CustomerUncheckedUpdateInput = {
   orders?: Prisma.OrderUncheckedUpdateManyWithoutCustomerNestedInput
   legacyMappings?: Prisma.LegacyCustomerMappingUncheckedUpdateManyWithoutCustomerNestedInput
   legacyOrderLines?: Prisma.LegacyOrderLineUncheckedUpdateManyWithoutCustomerNestedInput
+  documents?: Prisma.DocumentUncheckedUpdateManyWithoutCustomerNestedInput
   churnRisks?: Prisma.ChurnRiskUncheckedUpdateManyWithoutCustomerNestedInput
   churnContacts?: Prisma.ChurnContactUncheckedUpdateManyWithoutCustomerNestedInput
 }
@@ -575,6 +582,11 @@ export type CustomerScalarRelationFilter = {
   isNot?: Prisma.CustomerWhereInput
 }
 
+export type CustomerNullableScalarRelationFilter = {
+  is?: Prisma.CustomerWhereInput | null
+  isNot?: Prisma.CustomerWhereInput | null
+}
+
 export type EnumCustomerStatusFieldUpdateOperationsInput = {
   set?: $Enums.CustomerStatus
 }
@@ -635,6 +647,22 @@ export type CustomerUpdateOneRequiredWithoutOrdersNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.CustomerUpdateToOneWithWhereWithoutOrdersInput, Prisma.CustomerUpdateWithoutOrdersInput>, Prisma.CustomerUncheckedUpdateWithoutOrdersInput>
 }
 
+export type CustomerCreateNestedOneWithoutDocumentsInput = {
+  create?: Prisma.XOR<Prisma.CustomerCreateWithoutDocumentsInput, Prisma.CustomerUncheckedCreateWithoutDocumentsInput>
+  connectOrCreate?: Prisma.CustomerCreateOrConnectWithoutDocumentsInput
+  connect?: Prisma.CustomerWhereUniqueInput
+}
+
+export type CustomerUpdateOneWithoutDocumentsNestedInput = {
+  create?: Prisma.XOR<Prisma.CustomerCreateWithoutDocumentsInput, Prisma.CustomerUncheckedCreateWithoutDocumentsInput>
+  connectOrCreate?: Prisma.CustomerCreateOrConnectWithoutDocumentsInput
+  upsert?: Prisma.CustomerUpsertWithoutDocumentsInput
+  disconnect?: Prisma.CustomerWhereInput | boolean
+  delete?: Prisma.CustomerWhereInput | boolean
+  connect?: Prisma.CustomerWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CustomerUpdateToOneWithWhereWithoutDocumentsInput, Prisma.CustomerUpdateWithoutDocumentsInput>, Prisma.CustomerUncheckedUpdateWithoutDocumentsInput>
+}
+
 export type CustomerCreateNestedOneWithoutChurnRisksInput = {
   create?: Prisma.XOR<Prisma.CustomerCreateWithoutChurnRisksInput, Prisma.CustomerUncheckedCreateWithoutChurnRisksInput>
   connectOrCreate?: Prisma.CustomerCreateOrConnectWithoutChurnRisksInput
@@ -679,6 +707,7 @@ export type CustomerCreateWithoutReceivablesInput = {
   orders?: Prisma.OrderCreateNestedManyWithoutCustomerInput
   legacyMappings?: Prisma.LegacyCustomerMappingCreateNestedManyWithoutCustomerInput
   legacyOrderLines?: Prisma.LegacyOrderLineCreateNestedManyWithoutCustomerInput
+  documents?: Prisma.DocumentCreateNestedManyWithoutCustomerInput
   churnRisks?: Prisma.ChurnRiskCreateNestedManyWithoutCustomerInput
   churnContacts?: Prisma.ChurnContactCreateNestedManyWithoutCustomerInput
 }
@@ -700,6 +729,7 @@ export type CustomerUncheckedCreateWithoutReceivablesInput = {
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutCustomerInput
   legacyMappings?: Prisma.LegacyCustomerMappingUncheckedCreateNestedManyWithoutCustomerInput
   legacyOrderLines?: Prisma.LegacyOrderLineUncheckedCreateNestedManyWithoutCustomerInput
+  documents?: Prisma.DocumentUncheckedCreateNestedManyWithoutCustomerInput
   churnRisks?: Prisma.ChurnRiskUncheckedCreateNestedManyWithoutCustomerInput
   churnContacts?: Prisma.ChurnContactUncheckedCreateNestedManyWithoutCustomerInput
 }
@@ -736,6 +766,7 @@ export type CustomerUpdateWithoutReceivablesInput = {
   orders?: Prisma.OrderUpdateManyWithoutCustomerNestedInput
   legacyMappings?: Prisma.LegacyCustomerMappingUpdateManyWithoutCustomerNestedInput
   legacyOrderLines?: Prisma.LegacyOrderLineUpdateManyWithoutCustomerNestedInput
+  documents?: Prisma.DocumentUpdateManyWithoutCustomerNestedInput
   churnRisks?: Prisma.ChurnRiskUpdateManyWithoutCustomerNestedInput
   churnContacts?: Prisma.ChurnContactUpdateManyWithoutCustomerNestedInput
 }
@@ -757,6 +788,7 @@ export type CustomerUncheckedUpdateWithoutReceivablesInput = {
   orders?: Prisma.OrderUncheckedUpdateManyWithoutCustomerNestedInput
   legacyMappings?: Prisma.LegacyCustomerMappingUncheckedUpdateManyWithoutCustomerNestedInput
   legacyOrderLines?: Prisma.LegacyOrderLineUncheckedUpdateManyWithoutCustomerNestedInput
+  documents?: Prisma.DocumentUncheckedUpdateManyWithoutCustomerNestedInput
   churnRisks?: Prisma.ChurnRiskUncheckedUpdateManyWithoutCustomerNestedInput
   churnContacts?: Prisma.ChurnContactUncheckedUpdateManyWithoutCustomerNestedInput
 }
@@ -777,6 +809,7 @@ export type CustomerCreateWithoutLegacyMappingsInput = {
   receivables?: Prisma.ReceivableCreateNestedManyWithoutCustomerInput
   orders?: Prisma.OrderCreateNestedManyWithoutCustomerInput
   legacyOrderLines?: Prisma.LegacyOrderLineCreateNestedManyWithoutCustomerInput
+  documents?: Prisma.DocumentCreateNestedManyWithoutCustomerInput
   churnRisks?: Prisma.ChurnRiskCreateNestedManyWithoutCustomerInput
   churnContacts?: Prisma.ChurnContactCreateNestedManyWithoutCustomerInput
 }
@@ -798,6 +831,7 @@ export type CustomerUncheckedCreateWithoutLegacyMappingsInput = {
   receivables?: Prisma.ReceivableUncheckedCreateNestedManyWithoutCustomerInput
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutCustomerInput
   legacyOrderLines?: Prisma.LegacyOrderLineUncheckedCreateNestedManyWithoutCustomerInput
+  documents?: Prisma.DocumentUncheckedCreateNestedManyWithoutCustomerInput
   churnRisks?: Prisma.ChurnRiskUncheckedCreateNestedManyWithoutCustomerInput
   churnContacts?: Prisma.ChurnContactUncheckedCreateNestedManyWithoutCustomerInput
 }
@@ -834,6 +868,7 @@ export type CustomerUpdateWithoutLegacyMappingsInput = {
   receivables?: Prisma.ReceivableUpdateManyWithoutCustomerNestedInput
   orders?: Prisma.OrderUpdateManyWithoutCustomerNestedInput
   legacyOrderLines?: Prisma.LegacyOrderLineUpdateManyWithoutCustomerNestedInput
+  documents?: Prisma.DocumentUpdateManyWithoutCustomerNestedInput
   churnRisks?: Prisma.ChurnRiskUpdateManyWithoutCustomerNestedInput
   churnContacts?: Prisma.ChurnContactUpdateManyWithoutCustomerNestedInput
 }
@@ -855,6 +890,7 @@ export type CustomerUncheckedUpdateWithoutLegacyMappingsInput = {
   receivables?: Prisma.ReceivableUncheckedUpdateManyWithoutCustomerNestedInput
   orders?: Prisma.OrderUncheckedUpdateManyWithoutCustomerNestedInput
   legacyOrderLines?: Prisma.LegacyOrderLineUncheckedUpdateManyWithoutCustomerNestedInput
+  documents?: Prisma.DocumentUncheckedUpdateManyWithoutCustomerNestedInput
   churnRisks?: Prisma.ChurnRiskUncheckedUpdateManyWithoutCustomerNestedInput
   churnContacts?: Prisma.ChurnContactUncheckedUpdateManyWithoutCustomerNestedInput
 }
@@ -875,6 +911,7 @@ export type CustomerCreateWithoutLegacyOrderLinesInput = {
   receivables?: Prisma.ReceivableCreateNestedManyWithoutCustomerInput
   orders?: Prisma.OrderCreateNestedManyWithoutCustomerInput
   legacyMappings?: Prisma.LegacyCustomerMappingCreateNestedManyWithoutCustomerInput
+  documents?: Prisma.DocumentCreateNestedManyWithoutCustomerInput
   churnRisks?: Prisma.ChurnRiskCreateNestedManyWithoutCustomerInput
   churnContacts?: Prisma.ChurnContactCreateNestedManyWithoutCustomerInput
 }
@@ -896,6 +933,7 @@ export type CustomerUncheckedCreateWithoutLegacyOrderLinesInput = {
   receivables?: Prisma.ReceivableUncheckedCreateNestedManyWithoutCustomerInput
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutCustomerInput
   legacyMappings?: Prisma.LegacyCustomerMappingUncheckedCreateNestedManyWithoutCustomerInput
+  documents?: Prisma.DocumentUncheckedCreateNestedManyWithoutCustomerInput
   churnRisks?: Prisma.ChurnRiskUncheckedCreateNestedManyWithoutCustomerInput
   churnContacts?: Prisma.ChurnContactUncheckedCreateNestedManyWithoutCustomerInput
 }
@@ -932,6 +970,7 @@ export type CustomerUpdateWithoutLegacyOrderLinesInput = {
   receivables?: Prisma.ReceivableUpdateManyWithoutCustomerNestedInput
   orders?: Prisma.OrderUpdateManyWithoutCustomerNestedInput
   legacyMappings?: Prisma.LegacyCustomerMappingUpdateManyWithoutCustomerNestedInput
+  documents?: Prisma.DocumentUpdateManyWithoutCustomerNestedInput
   churnRisks?: Prisma.ChurnRiskUpdateManyWithoutCustomerNestedInput
   churnContacts?: Prisma.ChurnContactUpdateManyWithoutCustomerNestedInput
 }
@@ -953,6 +992,7 @@ export type CustomerUncheckedUpdateWithoutLegacyOrderLinesInput = {
   receivables?: Prisma.ReceivableUncheckedUpdateManyWithoutCustomerNestedInput
   orders?: Prisma.OrderUncheckedUpdateManyWithoutCustomerNestedInput
   legacyMappings?: Prisma.LegacyCustomerMappingUncheckedUpdateManyWithoutCustomerNestedInput
+  documents?: Prisma.DocumentUncheckedUpdateManyWithoutCustomerNestedInput
   churnRisks?: Prisma.ChurnRiskUncheckedUpdateManyWithoutCustomerNestedInput
   churnContacts?: Prisma.ChurnContactUncheckedUpdateManyWithoutCustomerNestedInput
 }
@@ -973,6 +1013,7 @@ export type CustomerCreateWithoutOrdersInput = {
   receivables?: Prisma.ReceivableCreateNestedManyWithoutCustomerInput
   legacyMappings?: Prisma.LegacyCustomerMappingCreateNestedManyWithoutCustomerInput
   legacyOrderLines?: Prisma.LegacyOrderLineCreateNestedManyWithoutCustomerInput
+  documents?: Prisma.DocumentCreateNestedManyWithoutCustomerInput
   churnRisks?: Prisma.ChurnRiskCreateNestedManyWithoutCustomerInput
   churnContacts?: Prisma.ChurnContactCreateNestedManyWithoutCustomerInput
 }
@@ -994,6 +1035,7 @@ export type CustomerUncheckedCreateWithoutOrdersInput = {
   receivables?: Prisma.ReceivableUncheckedCreateNestedManyWithoutCustomerInput
   legacyMappings?: Prisma.LegacyCustomerMappingUncheckedCreateNestedManyWithoutCustomerInput
   legacyOrderLines?: Prisma.LegacyOrderLineUncheckedCreateNestedManyWithoutCustomerInput
+  documents?: Prisma.DocumentUncheckedCreateNestedManyWithoutCustomerInput
   churnRisks?: Prisma.ChurnRiskUncheckedCreateNestedManyWithoutCustomerInput
   churnContacts?: Prisma.ChurnContactUncheckedCreateNestedManyWithoutCustomerInput
 }
@@ -1030,6 +1072,7 @@ export type CustomerUpdateWithoutOrdersInput = {
   receivables?: Prisma.ReceivableUpdateManyWithoutCustomerNestedInput
   legacyMappings?: Prisma.LegacyCustomerMappingUpdateManyWithoutCustomerNestedInput
   legacyOrderLines?: Prisma.LegacyOrderLineUpdateManyWithoutCustomerNestedInput
+  documents?: Prisma.DocumentUpdateManyWithoutCustomerNestedInput
   churnRisks?: Prisma.ChurnRiskUpdateManyWithoutCustomerNestedInput
   churnContacts?: Prisma.ChurnContactUpdateManyWithoutCustomerNestedInput
 }
@@ -1049,6 +1092,109 @@ export type CustomerUncheckedUpdateWithoutOrdersInput = {
   erpUpdatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   syncedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   receivables?: Prisma.ReceivableUncheckedUpdateManyWithoutCustomerNestedInput
+  legacyMappings?: Prisma.LegacyCustomerMappingUncheckedUpdateManyWithoutCustomerNestedInput
+  legacyOrderLines?: Prisma.LegacyOrderLineUncheckedUpdateManyWithoutCustomerNestedInput
+  documents?: Prisma.DocumentUncheckedUpdateManyWithoutCustomerNestedInput
+  churnRisks?: Prisma.ChurnRiskUncheckedUpdateManyWithoutCustomerNestedInput
+  churnContacts?: Prisma.ChurnContactUncheckedUpdateManyWithoutCustomerNestedInput
+}
+
+export type CustomerCreateWithoutDocumentsInput = {
+  code: string
+  legalName: string
+  cnpj: string
+  city: string
+  state: string
+  segment: string
+  creditLimitCents: number
+  sellerCode: string
+  registeredAt: Date | string
+  status: $Enums.CustomerStatus
+  erpUpdatedAt: Date | string
+  syncedAt?: Date | string
+  receivables?: Prisma.ReceivableCreateNestedManyWithoutCustomerInput
+  orders?: Prisma.OrderCreateNestedManyWithoutCustomerInput
+  legacyMappings?: Prisma.LegacyCustomerMappingCreateNestedManyWithoutCustomerInput
+  legacyOrderLines?: Prisma.LegacyOrderLineCreateNestedManyWithoutCustomerInput
+  churnRisks?: Prisma.ChurnRiskCreateNestedManyWithoutCustomerInput
+  churnContacts?: Prisma.ChurnContactCreateNestedManyWithoutCustomerInput
+}
+
+export type CustomerUncheckedCreateWithoutDocumentsInput = {
+  id?: number
+  code: string
+  legalName: string
+  cnpj: string
+  city: string
+  state: string
+  segment: string
+  creditLimitCents: number
+  sellerCode: string
+  registeredAt: Date | string
+  status: $Enums.CustomerStatus
+  erpUpdatedAt: Date | string
+  syncedAt?: Date | string
+  receivables?: Prisma.ReceivableUncheckedCreateNestedManyWithoutCustomerInput
+  orders?: Prisma.OrderUncheckedCreateNestedManyWithoutCustomerInput
+  legacyMappings?: Prisma.LegacyCustomerMappingUncheckedCreateNestedManyWithoutCustomerInput
+  legacyOrderLines?: Prisma.LegacyOrderLineUncheckedCreateNestedManyWithoutCustomerInput
+  churnRisks?: Prisma.ChurnRiskUncheckedCreateNestedManyWithoutCustomerInput
+  churnContacts?: Prisma.ChurnContactUncheckedCreateNestedManyWithoutCustomerInput
+}
+
+export type CustomerCreateOrConnectWithoutDocumentsInput = {
+  where: Prisma.CustomerWhereUniqueInput
+  create: Prisma.XOR<Prisma.CustomerCreateWithoutDocumentsInput, Prisma.CustomerUncheckedCreateWithoutDocumentsInput>
+}
+
+export type CustomerUpsertWithoutDocumentsInput = {
+  update: Prisma.XOR<Prisma.CustomerUpdateWithoutDocumentsInput, Prisma.CustomerUncheckedUpdateWithoutDocumentsInput>
+  create: Prisma.XOR<Prisma.CustomerCreateWithoutDocumentsInput, Prisma.CustomerUncheckedCreateWithoutDocumentsInput>
+  where?: Prisma.CustomerWhereInput
+}
+
+export type CustomerUpdateToOneWithWhereWithoutDocumentsInput = {
+  where?: Prisma.CustomerWhereInput
+  data: Prisma.XOR<Prisma.CustomerUpdateWithoutDocumentsInput, Prisma.CustomerUncheckedUpdateWithoutDocumentsInput>
+}
+
+export type CustomerUpdateWithoutDocumentsInput = {
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  legalName?: Prisma.StringFieldUpdateOperationsInput | string
+  cnpj?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
+  state?: Prisma.StringFieldUpdateOperationsInput | string
+  segment?: Prisma.StringFieldUpdateOperationsInput | string
+  creditLimitCents?: Prisma.IntFieldUpdateOperationsInput | number
+  sellerCode?: Prisma.StringFieldUpdateOperationsInput | string
+  registeredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumCustomerStatusFieldUpdateOperationsInput | $Enums.CustomerStatus
+  erpUpdatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  syncedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  receivables?: Prisma.ReceivableUpdateManyWithoutCustomerNestedInput
+  orders?: Prisma.OrderUpdateManyWithoutCustomerNestedInput
+  legacyMappings?: Prisma.LegacyCustomerMappingUpdateManyWithoutCustomerNestedInput
+  legacyOrderLines?: Prisma.LegacyOrderLineUpdateManyWithoutCustomerNestedInput
+  churnRisks?: Prisma.ChurnRiskUpdateManyWithoutCustomerNestedInput
+  churnContacts?: Prisma.ChurnContactUpdateManyWithoutCustomerNestedInput
+}
+
+export type CustomerUncheckedUpdateWithoutDocumentsInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  legalName?: Prisma.StringFieldUpdateOperationsInput | string
+  cnpj?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
+  state?: Prisma.StringFieldUpdateOperationsInput | string
+  segment?: Prisma.StringFieldUpdateOperationsInput | string
+  creditLimitCents?: Prisma.IntFieldUpdateOperationsInput | number
+  sellerCode?: Prisma.StringFieldUpdateOperationsInput | string
+  registeredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumCustomerStatusFieldUpdateOperationsInput | $Enums.CustomerStatus
+  erpUpdatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  syncedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  receivables?: Prisma.ReceivableUncheckedUpdateManyWithoutCustomerNestedInput
+  orders?: Prisma.OrderUncheckedUpdateManyWithoutCustomerNestedInput
   legacyMappings?: Prisma.LegacyCustomerMappingUncheckedUpdateManyWithoutCustomerNestedInput
   legacyOrderLines?: Prisma.LegacyOrderLineUncheckedUpdateManyWithoutCustomerNestedInput
   churnRisks?: Prisma.ChurnRiskUncheckedUpdateManyWithoutCustomerNestedInput
@@ -1072,6 +1218,7 @@ export type CustomerCreateWithoutChurnRisksInput = {
   orders?: Prisma.OrderCreateNestedManyWithoutCustomerInput
   legacyMappings?: Prisma.LegacyCustomerMappingCreateNestedManyWithoutCustomerInput
   legacyOrderLines?: Prisma.LegacyOrderLineCreateNestedManyWithoutCustomerInput
+  documents?: Prisma.DocumentCreateNestedManyWithoutCustomerInput
   churnContacts?: Prisma.ChurnContactCreateNestedManyWithoutCustomerInput
 }
 
@@ -1093,6 +1240,7 @@ export type CustomerUncheckedCreateWithoutChurnRisksInput = {
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutCustomerInput
   legacyMappings?: Prisma.LegacyCustomerMappingUncheckedCreateNestedManyWithoutCustomerInput
   legacyOrderLines?: Prisma.LegacyOrderLineUncheckedCreateNestedManyWithoutCustomerInput
+  documents?: Prisma.DocumentUncheckedCreateNestedManyWithoutCustomerInput
   churnContacts?: Prisma.ChurnContactUncheckedCreateNestedManyWithoutCustomerInput
 }
 
@@ -1129,6 +1277,7 @@ export type CustomerUpdateWithoutChurnRisksInput = {
   orders?: Prisma.OrderUpdateManyWithoutCustomerNestedInput
   legacyMappings?: Prisma.LegacyCustomerMappingUpdateManyWithoutCustomerNestedInput
   legacyOrderLines?: Prisma.LegacyOrderLineUpdateManyWithoutCustomerNestedInput
+  documents?: Prisma.DocumentUpdateManyWithoutCustomerNestedInput
   churnContacts?: Prisma.ChurnContactUpdateManyWithoutCustomerNestedInput
 }
 
@@ -1150,6 +1299,7 @@ export type CustomerUncheckedUpdateWithoutChurnRisksInput = {
   orders?: Prisma.OrderUncheckedUpdateManyWithoutCustomerNestedInput
   legacyMappings?: Prisma.LegacyCustomerMappingUncheckedUpdateManyWithoutCustomerNestedInput
   legacyOrderLines?: Prisma.LegacyOrderLineUncheckedUpdateManyWithoutCustomerNestedInput
+  documents?: Prisma.DocumentUncheckedUpdateManyWithoutCustomerNestedInput
   churnContacts?: Prisma.ChurnContactUncheckedUpdateManyWithoutCustomerNestedInput
 }
 
@@ -1170,6 +1320,7 @@ export type CustomerCreateWithoutChurnContactsInput = {
   orders?: Prisma.OrderCreateNestedManyWithoutCustomerInput
   legacyMappings?: Prisma.LegacyCustomerMappingCreateNestedManyWithoutCustomerInput
   legacyOrderLines?: Prisma.LegacyOrderLineCreateNestedManyWithoutCustomerInput
+  documents?: Prisma.DocumentCreateNestedManyWithoutCustomerInput
   churnRisks?: Prisma.ChurnRiskCreateNestedManyWithoutCustomerInput
 }
 
@@ -1191,6 +1342,7 @@ export type CustomerUncheckedCreateWithoutChurnContactsInput = {
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutCustomerInput
   legacyMappings?: Prisma.LegacyCustomerMappingUncheckedCreateNestedManyWithoutCustomerInput
   legacyOrderLines?: Prisma.LegacyOrderLineUncheckedCreateNestedManyWithoutCustomerInput
+  documents?: Prisma.DocumentUncheckedCreateNestedManyWithoutCustomerInput
   churnRisks?: Prisma.ChurnRiskUncheckedCreateNestedManyWithoutCustomerInput
 }
 
@@ -1227,6 +1379,7 @@ export type CustomerUpdateWithoutChurnContactsInput = {
   orders?: Prisma.OrderUpdateManyWithoutCustomerNestedInput
   legacyMappings?: Prisma.LegacyCustomerMappingUpdateManyWithoutCustomerNestedInput
   legacyOrderLines?: Prisma.LegacyOrderLineUpdateManyWithoutCustomerNestedInput
+  documents?: Prisma.DocumentUpdateManyWithoutCustomerNestedInput
   churnRisks?: Prisma.ChurnRiskUpdateManyWithoutCustomerNestedInput
 }
 
@@ -1248,6 +1401,7 @@ export type CustomerUncheckedUpdateWithoutChurnContactsInput = {
   orders?: Prisma.OrderUncheckedUpdateManyWithoutCustomerNestedInput
   legacyMappings?: Prisma.LegacyCustomerMappingUncheckedUpdateManyWithoutCustomerNestedInput
   legacyOrderLines?: Prisma.LegacyOrderLineUncheckedUpdateManyWithoutCustomerNestedInput
+  documents?: Prisma.DocumentUncheckedUpdateManyWithoutCustomerNestedInput
   churnRisks?: Prisma.ChurnRiskUncheckedUpdateManyWithoutCustomerNestedInput
 }
 
@@ -1261,6 +1415,7 @@ export type CustomerCountOutputType = {
   orders: number
   legacyMappings: number
   legacyOrderLines: number
+  documents: number
   churnRisks: number
   churnContacts: number
 }
@@ -1270,6 +1425,7 @@ export type CustomerCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensio
   orders?: boolean | CustomerCountOutputTypeCountOrdersArgs
   legacyMappings?: boolean | CustomerCountOutputTypeCountLegacyMappingsArgs
   legacyOrderLines?: boolean | CustomerCountOutputTypeCountLegacyOrderLinesArgs
+  documents?: boolean | CustomerCountOutputTypeCountDocumentsArgs
   churnRisks?: boolean | CustomerCountOutputTypeCountChurnRisksArgs
   churnContacts?: boolean | CustomerCountOutputTypeCountChurnContactsArgs
 }
@@ -1315,6 +1471,13 @@ export type CustomerCountOutputTypeCountLegacyOrderLinesArgs<ExtArgs extends run
 /**
  * CustomerCountOutputType without action
  */
+export type CustomerCountOutputTypeCountDocumentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.DocumentWhereInput
+}
+
+/**
+ * CustomerCountOutputType without action
+ */
 export type CustomerCountOutputTypeCountChurnRisksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.ChurnRiskWhereInput
 }
@@ -1345,6 +1508,7 @@ export type CustomerSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   orders?: boolean | Prisma.Customer$ordersArgs<ExtArgs>
   legacyMappings?: boolean | Prisma.Customer$legacyMappingsArgs<ExtArgs>
   legacyOrderLines?: boolean | Prisma.Customer$legacyOrderLinesArgs<ExtArgs>
+  documents?: boolean | Prisma.Customer$documentsArgs<ExtArgs>
   churnRisks?: boolean | Prisma.Customer$churnRisksArgs<ExtArgs>
   churnContacts?: boolean | Prisma.Customer$churnContactsArgs<ExtArgs>
   _count?: boolean | Prisma.CustomerCountOutputTypeDefaultArgs<ExtArgs>
@@ -1404,6 +1568,7 @@ export type CustomerInclude<ExtArgs extends runtime.Types.Extensions.InternalArg
   orders?: boolean | Prisma.Customer$ordersArgs<ExtArgs>
   legacyMappings?: boolean | Prisma.Customer$legacyMappingsArgs<ExtArgs>
   legacyOrderLines?: boolean | Prisma.Customer$legacyOrderLinesArgs<ExtArgs>
+  documents?: boolean | Prisma.Customer$documentsArgs<ExtArgs>
   churnRisks?: boolean | Prisma.Customer$churnRisksArgs<ExtArgs>
   churnContacts?: boolean | Prisma.Customer$churnContactsArgs<ExtArgs>
   _count?: boolean | Prisma.CustomerCountOutputTypeDefaultArgs<ExtArgs>
@@ -1418,6 +1583,7 @@ export type $CustomerPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     orders: Prisma.$OrderPayload<ExtArgs>[]
     legacyMappings: Prisma.$LegacyCustomerMappingPayload<ExtArgs>[]
     legacyOrderLines: Prisma.$LegacyOrderLinePayload<ExtArgs>[]
+    documents: Prisma.$DocumentPayload<ExtArgs>[]
     churnRisks: Prisma.$ChurnRiskPayload<ExtArgs>[]
     churnContacts: Prisma.$ChurnContactPayload<ExtArgs>[]
   }
@@ -1833,6 +1999,7 @@ export interface Prisma__CustomerClient<T, Null = never, ExtArgs extends runtime
   orders<T extends Prisma.Customer$ordersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Customer$ordersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrderPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   legacyMappings<T extends Prisma.Customer$legacyMappingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Customer$legacyMappingsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LegacyCustomerMappingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   legacyOrderLines<T extends Prisma.Customer$legacyOrderLinesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Customer$legacyOrderLinesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LegacyOrderLinePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  documents<T extends Prisma.Customer$documentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Customer$documentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DocumentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   churnRisks<T extends Prisma.Customer$churnRisksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Customer$churnRisksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ChurnRiskPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   churnContacts<T extends Prisma.Customer$churnContactsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Customer$churnContactsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ChurnContactPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
@@ -2363,6 +2530,30 @@ export type Customer$legacyOrderLinesArgs<ExtArgs extends runtime.Types.Extensio
   take?: number
   skip?: number
   distinct?: Prisma.LegacyOrderLineScalarFieldEnum | Prisma.LegacyOrderLineScalarFieldEnum[]
+}
+
+/**
+ * Customer.documents
+ */
+export type Customer$documentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Document
+   */
+  select?: Prisma.DocumentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Document
+   */
+  omit?: Prisma.DocumentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DocumentInclude<ExtArgs> | null
+  where?: Prisma.DocumentWhereInput
+  orderBy?: Prisma.DocumentOrderByWithRelationInput | Prisma.DocumentOrderByWithRelationInput[]
+  cursor?: Prisma.DocumentWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.DocumentScalarFieldEnum | Prisma.DocumentScalarFieldEnum[]
 }
 
 /**

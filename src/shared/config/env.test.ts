@@ -109,3 +109,37 @@ describe("parseEnvironment", () => {
     ).toThrow("CORS_ORIGINS must contain at least one origin.");
   });
 });
+
+describe("F23 / RN-14 Anthropic settings", () => {
+  it("leaves the AI key and model unset when they are missing or empty", () => {
+    for (const input of [
+      validEnvironment,
+      { ...validEnvironment, ANTHROPIC_API_KEY: "", ANTHROPIC_MODEL: "" },
+      { ...validEnvironment, ANTHROPIC_API_KEY: "   " },
+    ]) {
+      const environment = parseEnvironment(input);
+      expect(environment.ANTHROPIC_API_KEY).toBeUndefined();
+      expect(environment.ANTHROPIC_MODEL).toBeUndefined();
+    }
+  });
+
+  it("reads the AI key and one of the priced models", () => {
+    const environment = parseEnvironment({
+      ...validEnvironment,
+      ANTHROPIC_API_KEY: "test-anthropic-key",
+      ANTHROPIC_MODEL: "claude-sonnet-5-5",
+    });
+
+    expect(environment.ANTHROPIC_API_KEY).toBe("test-anthropic-key");
+    expect(environment.ANTHROPIC_MODEL).toBe("claude-sonnet-5-5");
+  });
+
+  it("rejects a model without a price", () => {
+    expect(() =>
+      parseEnvironment({
+        ...validEnvironment,
+        ANTHROPIC_MODEL: "claude-opus-5-5",
+      }),
+    ).toThrow();
+  });
+});

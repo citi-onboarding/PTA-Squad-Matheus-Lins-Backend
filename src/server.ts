@@ -3,9 +3,12 @@ import "dotenv/config";
 import { createServer } from "node:http";
 
 import { createApp } from "./app/create-app.js";
+import { PrismaDocumentRepository } from "./modules/documents/documents.repository.js";
+import { recoverInterruptedDocuments } from "./modules/documents/documents.service.js";
 import { PrismaErpSyncRepository } from "./modules/erp-sync/erp-sync.repository.js";
 import { ErpSyncScheduler } from "./modules/erp-sync/erp-sync.scheduler.js";
 import { ErpSyncService } from "./modules/erp-sync/erp-sync.service.js";
+import { DEFAULT_AI_MODEL } from "./shared/ai/ai-agent.js";
 import { env } from "./shared/config/env.js";
 import { createDatabase } from "./shared/database/create-database.js";
 import { createErpClient } from "./shared/erp/erp-client.js";
@@ -16,6 +19,13 @@ const logger = createLogger(env);
 const app = createApp({ database, environment: env });
 const server = createServer(app);
 const clock = () => new Date();
+// Agent runs live in this process (F23, design D6): documents a stopped API
+// left in progress end FAILED ("interrupted") before requests are accepted.
+await recoverInterruptedDocuments(
+  new PrismaDocumentRepository(database),
+  env.ANTHROPIC_MODEL ?? DEFAULT_AI_MODEL,
+  clock,
+);
 // Runs the ERP sync inside the API (ADR 0006); does nothing when SYNC_ENABLED=false.
 const scheduler = new ErpSyncScheduler({
   service: new ErpSyncService({

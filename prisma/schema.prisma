@@ -59,17 +59,19 @@ enum OrderSource {
 }
 
 model User {
-  id            Int                  @id @default(autoincrement())
-  name          String
-  email         String               @unique
-  passwordHash  String
-  role          Role
-  sellerCode    String?
-  createdAt     DateTime             @default(now())
-  sessions      Session[]
-  orders        Order[]
-  orderChanges  OrderStatusHistory[]
-  churnContacts ChurnContact[]
+  id                 Int                  @id @default(autoincrement())
+  name               String
+  email              String               @unique
+  passwordHash       String
+  role               Role
+  sellerCode         String?
+  createdAt          DateTime             @default(now())
+  sessions           Session[]
+  orders             Order[]
+  orderChanges       OrderStatusHistory[]
+  uploadedDocuments  Document[]           @relation("DocumentUploader")
+  confirmedDocuments Document[]           @relation("DocumentConfirmer")
+  churnContacts      ChurnContact[]
 }
 
 model Session {
@@ -102,6 +104,7 @@ model Customer {
   orders           Order[]
   legacyMappings   LegacyCustomerMapping[]
   legacyOrderLines LegacyOrderLine[]
+  documents        Document[]
   churnRisks       ChurnRisk[]
   churnContacts    ChurnContact[]
 
@@ -291,6 +294,85 @@ model OrderStatusHistory {
   at      DateTime     @default(now())
 
   @@index([orderId])
+}
+
+enum DocumentStatus {
+  RECEIVED
+  PROCESSING
+  DONE
+  UNREADABLE
+  FAILED
+}
+
+enum DocumentType {
+  ORDER
+  CONTRACT
+  OTHER
+}
+
+enum AgentStepKind {
+  READ
+  TOOL_CALL
+  TOOL_REFUSED
+  CONCLUSION
+  NOTE
+}
+
+/// A PDF received for triage (F23, US-018). Never deleted (PRD 7.3).
+model Document {
+  id                Int            @id @default(autoincrement())
+  fileName          String
+  sizeBytes         Int
+  /// The PDF itself; never returned by the listing or the detail.
+  content           Bytes
+  uploadedByUserId  Int
+  uploadedBy        User           @relation("DocumentUploader", fields: [uploadedByUserId], references: [id])
+  uploadedAt        DateTime
+  status            DocumentStatus @default(RECEIVED)
+  type              DocumentType?
+  customerCode      String?
+  customer          Customer?      @relation(fields: [customerCode], references: [code])
+  confirmedByUserId Int?
+  confirmedBy       User?          @relation("DocumentConfirmer", fields: [confirmedByUserId], references: [id])
+  confirmedAt       DateTime?
+  runs              AgentRun[]
+
+  @@index([uploadedByUserId, uploadedAt])
+  @@index([status])
+}
+
+/// One execution of the triage agent for a document (US-023).
+model AgentRun {
+  id                    Int         @id @default(autoincrement())
+  documentId            Int
+  document              Document    @relation(fields: [documentId], references: [id])
+  model                 String
+  startedAt             DateTime
+  finishedAt            DateTime?
+  inputTokens           Int         @default(0)
+  outputTokens          Int         @default(0)
+  estimatedCostMicroUsd Int         @default(0)
+  /// The validated answer; null when the run failed.
+  result                Json?
+  error                 String?
+  steps                 AgentStep[]
+
+  @@index([documentId])
+}
+
+/// What the agent read, called, was refused, noted, or concluded, in order.
+model AgentStep {
+  id            Int           @id @default(autoincrement())
+  runId         Int
+  run           AgentRun      @relation(fields: [runId], references: [id])
+  position      Int
+  kind          AgentStepKind
+  tool          String?
+  inputSummary  String
+  outputSummary String
+  at            DateTime
+
+  @@unique([runId, position])
 }
 
 enum ChurnBand {

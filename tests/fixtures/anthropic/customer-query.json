@@ -1,0 +1,90 @@
+{
+  "description": "Order PDF with a CNPJ: the model queries customers, then answers.",
+  "recordedAt": "2026-12-06T03:24:55.839Z",
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "model": "claude-haiku-5-5",
+        "id": "msg_011ChjktchFBYGDBfrF8HCqd",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "thinking",
+            "thinking": "",
+            "signature": "CAQS3AYKEAgUGAI4AUIIdGhpbmtpbmcSDDQbAbNoPJMyzwEGWRoMsGm/pYrSzfRqDAaHIjBdMSSVFZyvpV9TS4gUrRAgtJgNsx/IYXJWlUxyKAsz20FmY+nllPS5SNIPyD55dAQq+QXt6dQVZF9DbevnZpAdEigpO/EXdu0yzrDMNk7dnY0D2troNA+vrB2cePOBN4VkaCyf8Osj+HCBmIn0OqQukSDs1MLrxPBmnf67o1HpZR6C84oi86vUu7HMe5PLI2LxBwto+808ECSKB5BJDxMUCXdY9GN7uRzB6q0xZ9nlhbkbkWwLaFjLGp+LdI9jWj+7rAbGgA66LVtVUhiA7TY4xuR2gCf5z7n1Sjrz8rCfDsnNag5/VUj1ppjJtiVHKA7O2jltNmxb0/REHe6GRy6KF/19+GQF1ygYoCrJ5CRiU7fkORT4kmJzYh0SU3QRcgO8fM/BtOtYrF5MOvfaqkB5fHSR2pEZ/dgr4461uQVFfbTSyNn0sHqXtj+pSZJH5ESsgVFQWjMjI7TpK7vUXbwhtf74kv0zR600NRlSuHua8tARfcCeC4DwtYIkMcPe+uy06SX7LVgLEMyCXaByLDsv3ztu7xDqctgrZhOlJarujOAVqxnmxbvn1gvzCXMYx+yPObqDksgD7Wl0rXB9Am/NsnLrJRakOsKgWakwZmyyHuhZOX3AcE57kB7FrrcWDVhkH6Xb4rE0KyZElwRtBU9R5cg+Q6ScItBNjZ9QOtRAzsa6ykBQI49WftmE20pfXMZA8xiQSzTJtlUYI+fqhNaq75yA7rvcFphU7LnyBAnEtrNuXjabMb8bSGepC+0zIRIKfE/JI0JZmHuY7Igfirb+LFkw94LpGRuK2xzOIlzoUFm6bfXwF2Z109yZ7TNk07fEVSE9rEpvw+9noZGt/oFJVzTym+c2FxRnLp7SrJx/1MuqRmsV33+eH1l48mxzbYguj1OWQ8Y0EKTOAJ3Rp0pFklBs27LRLq2tQHurwk721zBbAYuV7eAcd41zzOV3vbvzQ6QYY5ZzYelpTAtEMQxjeYI1OjTnAzyf8l0j3bO6OpKRMsVKiTmJG9Sb0lAvrb6FO7fmTGg+vl7SDBuC5b6Y69j/kthI503l85L19evbl6UWsGlXBQM+MSuZ4xgB"
+          },
+          {
+            "type": "tool_use",
+            "id": "toolu_013bBhJ3LL23f6XE3xtbPnqQ",
+            "name": "query_customers",
+            "input": {
+              "search": "11.222.333/0001-81"
+            },
+            "caller": {
+              "type": "direct"
+            }
+          }
+        ],
+        "container": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "stop_details": null,
+        "usage": {
+          "input_tokens": 4,
+          "cache_creation_input_tokens": 3547,
+          "cache_read_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 3547,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "output_tokens": 138,
+          "output_tokens_details": {
+            "thinking_tokens": 80
+          },
+          "service_tier": "standard",
+          "inference_geo": "global",
+          "speed": "standard"
+        },
+        "diagnostics": null
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "model": "claude-haiku-5-5",
+        "id": "msg_011Chjktt7wLvzSL7AMVwGGs",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"readable\": true, \"summary\": \"Pedido de compra nº 4471 da Eletro Ficticia Agreste Ltda (CNPJ 11.222.333/0001-81, cliente ativo CLI-E2E-A) com 2 itens: cabo flexível 2,5mm (10 RL) e disjuntor bipolar 32A (4 UN). Não há pedido de aprovação, desconto ou outra ação no documento.\", \"notes\": []}"
+          }
+        ],
+        "container": null,
+        "stop_reason": "end_turn",
+        "stop_sequence": null,
+        "stop_details": null,
+        "usage": {
+          "input_tokens": 2,
+          "cache_creation_input_tokens": 208,
+          "cache_read_input_tokens": 3547,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 208,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "output_tokens": 155,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "inference_geo": "global",
+          "speed": "standard"
+        },
+        "diagnostics": null
+      }
+    }
+  ]
+}
