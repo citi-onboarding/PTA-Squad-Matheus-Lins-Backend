@@ -1,6 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
-import type { z } from "zod";
+import { z } from "zod";
 
 import { estimateCostMicroUsd } from "./ai-pricing.js";
 import type { TokenCounts } from "./ai-pricing.js";
@@ -74,11 +74,17 @@ export interface AiRunRequest<A> {
   maxTokens: number;
 }
 
+/** Why a run failed, when the caller must tell it apart (F18 #17, design D6). */
+export type AiFailureReason = "unreadable_document";
+
 export type AiRunOutcome<A> = {
   model: AiModel;
   steps: AiStep[];
   usage: AiUsage;
-} & ({ ok: true; answer: A } | { ok: false; error: string });
+} & (
+  | { ok: true; answer: A }
+  | { ok: false; error: string; reason?: AiFailureReason }
+);
 
 export interface AiAgentDependencies {
   /** Unset means the AI is not configured: runs fail without a request. */
@@ -160,6 +166,36 @@ function readAnswer<A>(
 }
 
 class RunFailure extends Error {}
+
+/** The error envelope of the Anthropic API; any other shape reads as unknown. */
+const apiErrorBodySchema = z.object({
+  error: z.object({
+    type: z.string(),
+    message: z.string().optional(),
+  }),
+});
+
+/** The validated `error` of an API error body, or undefined. */
+function apiErrorOf(
+  body: unknown,
+): z.infer<typeof apiErrorBodySchema>["error"] | undefined {
+  const parsed = apiErrorBodySchema.safeParse(body);
+  return parsed.success ? parsed.data.error : undefined;
+}
+
+/**
+ * The API refuses a file it cannot process as a PDF with a 400
+ * `invalid_request_error` whose message names the PDF (design D6).
+ */
+function reasonOf(error: unknown): AiFailureReason | undefined {
+  if (!(error instanceof Anthropic.APIError) || error.status !== 400)
+    return undefined;
+  const apiError = apiErrorOf(error.error);
+  return apiError?.type === "invalid_request_error" &&
+    /\bpdf\b/i.test(apiError.message ?? "")
+    ? "unreadable_document"
+    : undefined;
+}
 
 /** The first user turn: the PDF once, then the instruction (design D3). */
 function documentMessage<A>(request: AiRunRequest<A>): Anthropic.MessageParam {
@@ -254,8 +290,7 @@ export function createAiAgent(dependencies: AiAgentDependencies): AiAgent {
     else if (error instanceof Anthropic.APIConnectionError)
       text = "The Anthropic API could not be reached.";
     else if (error instanceof Anthropic.APIError) {
-      const body = error.error as { error?: { type?: string } } | undefined;
-      text = `Anthropic API error ${String(error.status)}: ${body?.error?.type ?? "unknown"}`;
+      text = `Anthropic API error ${String(error.status)}: ${apiErrorOf(error.error)?.type ?? "unknown"}`;
     } else text = "The AI run failed unexpectedly.";
     return apiKey ? text.replaceAll(apiKey, "[redacted]") : text;
   }
@@ -269,7 +304,9 @@ export function createAiAgent(dependencies: AiAgentDependencies): AiAgent {
       output: 0,
     };
     const finish = (
-      ending: { ok: true; answer: A } | { ok: false; error: string },
+      ending:
+        | { ok: true; answer: A }
+        | { ok: false; error: string; reason?: AiFailureReason },
     ): AiRunOutcome<A> => ({
       ...ending,
       model,
@@ -377,7 +414,12 @@ export function createAiAgent(dependencies: AiAgentDependencies): AiAgent {
         });
       }
     } catch (error) {
-      return finish({ ok: false, error: describe(error, deadline.signal) });
+      const reason = reasonOf(error);
+      return finish({
+        ok: false,
+        error: describe(error, deadline.signal),
+        ...(reason && { reason }),
+      });
     } finally {
       clearTimeout(timer);
     }

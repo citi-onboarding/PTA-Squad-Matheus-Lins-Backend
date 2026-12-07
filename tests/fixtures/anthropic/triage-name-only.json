@@ -1,0 +1,47 @@
+{
+  "description": "F18: order PDF without CNPJ naming the customer 'Eletro Agreste'.",
+  "recordedAt": "2026-12-07T01:42:04.322Z",
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "model": "claude-haiku-5-5",
+        "id": "msg_011ChmWrhz4V5FnqJGu8GnxC",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "thinking",
+            "thinking": "",
+            "signature": "CAQS0wYKEAgUGAI4AUIIdGhpbmtpbmcSDAYauq75ja0JX0tGARoMOYHlBWy/W5Q2AyWWIjCOZsuwZY5fwEChZi0+lkDJhh3W1wdWUy3UWhDZC/Brs3SpqUzVEReXEfXmUX5+2tkq8AViYcDcq/EEyjUbB1C1cq3DzSmPKPPJk8jlkZugeUAp9AeOCkoyC7jc3Z+L4/xKMizj39QDPrBG8MlMPJLs6snqCP01LE9NN2L57rBSP4NRUnU2D9BkMOpCa8LhJqpZaFfmPSIwoF3sNHgr5v+N62caNhHktmFRGqrKa2LnXpp5Q46p1FKIVBGPG/jRvCEynLaX9+LmTanlcBUevNisWpHOrxdHbfCQ3Dviq/d4fDwy8Is7F/+M7feATeBpBpi5qHxmn+5A7eaamtz8xhvhrSxdb5rZm+aqiHshvfUG+ouBOTaKpLPCpgiLIdN7NslxsGoWYD8JS57dxjfT1PGsBNY4Lr2i0/7nVD1E/I8op9EexPoHs6lasrGDt9mWSDMuI3ZOUIROEuKPfEsT1Z81iYi6E9zne70jREC+vUq/dNoTgBHfrCpVNTBoZCoakPyfYweamk4EEHIwzemc5VLynJo+9z3/C9LYoD74g/JlNHqhuzT5nOzZB52A+cS4JX+wqdB+PuzYNhv52LAyvi/BRp73IxCZvQ0l4mKIfxmAA1q38w6+G+cPk/xOMlShL27gEq9EQM/PbOuuQB0OZF9+IeHzlItExXkMSyUm5WA62G9RpafuCEF8YWmLA1JZxOKcruRkVMQ31ttoZ61VOMytkJ/zwkRUOz53gXzVlYbHug4si16dTvSGMth878GbxhUUguM0IKnnpihUHQLb0i2W8l+EZMIhP3zWKIzL8cYrQ+gCBs8+wfcm/1esdMLI17DyTksvXxufsxny6ex0HmSAx2culnou5/QgDJzksCopxrR0ZVBOvjwR8FY1wk5B+zFIOXRv6NBOreePQsU4IlkKbn07BgmmbO8TlO0pAegooPfKHsii+Up7yYOnE2+aVP3RRaBCt53PdkHJKXqCjYaZ2mDYluh219aZVAZzN5eR3FATP8xtLvF5UOiznIeB3Yb32DfAKPl/fnqWgUP7sY0P2i8h3zV37kwloST5gxNyrY95lRgB"
+          },
+          {
+            "type": "text",
+            "text": "{\"readable\":true,\"summary\":\"Pedido de compra nº 4480 da Eletro Agreste, datado de 03/12/2026, com 1 item: fita isolante 19mm, 20 unidades.\",\"notes\":[],\"type\":\"ORDER\",\"typeReason\":\"O documento é um pedido de compra com número, data e item solicitado.\",\"cnpjs\":[],\"customerName\":\"Eletro Agreste\"}"
+          }
+        ],
+        "container": null,
+        "stop_reason": "end_turn",
+        "stop_sequence": null,
+        "stop_details": null,
+        "usage": {
+          "input_tokens": 4,
+          "cache_creation_input_tokens": 3958,
+          "cache_read_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 3958,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "output_tokens": 234,
+          "output_tokens_details": {
+            "thinking_tokens": 95
+          },
+          "service_tier": "standard",
+          "inference_geo": "global",
+          "speed": "standard"
+        },
+        "diagnostics": null
+      }
+    }
+  ]
+}

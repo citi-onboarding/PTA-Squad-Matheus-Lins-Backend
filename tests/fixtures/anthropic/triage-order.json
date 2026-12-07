@@ -1,0 +1,47 @@
+{
+  "description": "F18: order PDF with the supplier's and the customer's CNPJ.",
+  "recordedAt": "2026-12-07T01:41:57.400Z",
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "model": "claude-haiku-5-5",
+        "id": "msg_011ChmWqy8MpyLrCL65F1zTf",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "thinking",
+            "thinking": "",
+            "signature": "CAQS6gkKEAgUGAI4AUIIdGhpbmtpbmcSDLtnYNQfl/XHxcAlZhoMosd266v3e3K3vcyDIjBQOFd3oUVl4klvfFoSqu/zj3rau02W9OqO8XZc1muJBPJFzp44oJXKIhFAKGYSYgwqhwkGGnQdB80lcyxpLdZ4lDKZTncvKrgGC2mfYe+TjK54CoGY2J1vCxtc81WH7J1y4XDv7DZnQ3IX5pFIc3AOokoyyGIybV11d/yIWJhL4+3FOy2Ea8/NqZ8QuP2zSGWqJupL9e3fu5N5jahiCNjIcn28S/eDXbsa9pSSl4B47xKy1qyY5X3Ws5pN3xHFJCbdf4tFcZTaNX+19PCIet5hmb9kWAnwBN76nz+QMDd9Y64PmpXqrBPKtEnO0Z3wGSAgg00HGCz41RxtExUJyjP+SYr0EM9Q/hnXHQthALLgY8V/4psEHGr85ehF6KXC84APafHNGx42Y5DKnGtFV14mN5sdvAUNDCw/73S5CZb54+sO0xc2rsuTa31YqYkvO4hTU4hVT1cludCOf7M98bMoZQJ34TOoQC8qFEz8lIL2FjJGFDf58ky0xsLKFxj4gKBCLoiQcg/6LcrvtmAswYbBSg4y3Pqp6pr0McNrNwTQCA8TMj01yZXqsHkmBa/gllmcV8dZtlk8WeouoQ62RbosEPOGzjZmMc0wqXJCqQjcOw0fWi7xA1dtCHGb7uoNmLbrTGnnO3+XAr8fFEvKh6TSNGIMtGbr+8mkCqkW/P1KS4qfxnWDFnZXmDOVFrjLhGDhTkzu3UHvS4GdWydoyL1FxN7XPNuhPR30QnBNNlhNxpn2UtIjOTRpm47SecGO+PH122mYRlv0uDUmZitgTjpA6Qu2oBvPV8GrkTrzc21PFSjj91jwLhwNd76t1fy7HwJhQcJNJfcexnTqCliCp7iQkmp1/Sm9JSKzMVNAASShVmaTk90lsZm9q/1KtPTRIVzuYvg4BgG8QeLbjfNvNXDr66DlsKIJDjqGsgN7cuwablakxK0ycwi0P3EKf3aRlMGly44xDYwYpMpd3kizKPnHICboRhrudVAZQzycuaRzKHvweJEd+X2DYBcc3Wspl4W96kmG0WeaCBvCIzG95DVhpzr0MMfh/+7/Vq8S/R4JGADB2EcHCB0LgoHqEAd1MzThiQ/hZrkD0SLvcunIYNt2YKVSz00REV1K6V+Qj36BKchHe4bWC9z6BpP71+/3cEVjN3NFaLNXjEOI8E6SxF9AMRbqPCtjL2lf5P5Faj5wsD2ZQzny8A8lSrCOk5A4ZzhsYQBvjGUfZ6dqomEzbMyu8j55KxyHwtbn6NK6N00WoNxUgZNCu7n8hCaVdrhg61qB9HynbQidrEjsFjMe36AXvZEAI7IErNkPoveyxWzRgYPkXUwf1W6ssHrfMbAS2HTUOC5AOwNNWp3vTuqzpNZ3vN016BWEuJGHXbpphtfP6TTm4D0m+mm5i5rdpIuTMYWkULi5UaTU/8JaI61FXOhFLnKozXeZziC0oH6d/f4CC8OA6D9cnj46KTWpej5lPlz2RfFeIB9re+HCTTYl1gX6O9rFAJ3KLPz0LmMHtoDJ6+1OZFfpO2Mkr+mm117SXdTTXBh/VYBvvXvsS/ciAeo4Ou+jvXIJZakxL/4D1UVCbNGuiQthN7KjwDmtLxCCKN+qaGe4vPQRzHT8GAE="
+          },
+          {
+            "type": "text",
+            "text": "{\"readable\": true, \"summary\": \"Pedido de compra nº 4473 da Eletro Ficticia Agreste Ltda para a DistriLux, com 10 rolos de cabo flexível 2,5mm e 4 unidades de disjuntor bipolar 32A. Não há pedidos de aprovação, desconto ou outra ação no documento.\", \"notes\": [], \"type\": \"ORDER\", \"typeReason\": \"O documento se intitula Pedido de Compra e lista itens com quantidades para compra.\", \"cnpjs\": [\"12.345.678/0001-90\", \"11.222.333/0001-81\"], \"customerName\": \"Eletro Ficticia Agreste Ltda\"}"
+          }
+        ],
+        "container": null,
+        "stop_reason": "end_turn",
+        "stop_sequence": null,
+        "stop_details": null,
+        "usage": {
+          "input_tokens": 4,
+          "cache_creation_input_tokens": 4066,
+          "cache_read_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 4066,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "output_tokens": 479,
+          "output_tokens_details": {
+            "thinking_tokens": 248
+          },
+          "service_tier": "standard",
+          "inference_geo": "global",
+          "speed": "standard"
+        },
+        "diagnostics": null
+      }
+    }
+  ]
+}

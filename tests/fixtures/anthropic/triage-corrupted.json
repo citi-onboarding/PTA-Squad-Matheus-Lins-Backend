@@ -1,0 +1,17 @@
+{
+  "description": "F18: a file that starts with %PDF- followed by noise.",
+  "recordedAt": "2026-12-07T01:42:13.074Z",
+  "responses": [
+    {
+      "status": 400,
+      "body": {
+        "type": "error",
+        "error": {
+          "type": "invalid_request_error",
+          "message": "messages.0.content.0.pdf.source.base64.data: The PDF specified was not valid."
+        },
+        "request_id": "req_011ChmWsUYwpktAp9xCYaRZ1"
+      }
+    }
+  ]
+}

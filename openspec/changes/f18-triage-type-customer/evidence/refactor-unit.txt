@@ -1,0 +1,12 @@
+﻿$ pnpm test
+$ vitest run --exclude '**/*.integration.test.ts'
+
+ RUN  v4.1.10 C:/Users/ACER/Documents/PTA/PTA-Squad-Matheus-Lins-Backend
+
+
+ Test Files  48 passed (48)
+      Tests  960 passed (960)
+   Start at  23:13:59
+   Duration  20.75s (transform 8.34s, setup 945ms, import 69.15s, tests 33.68s, environment 23ms)
+
+

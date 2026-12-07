@@ -1,0 +1,146 @@
+
+ RUN  v4.1.10 C:/Users/ACER/Documents/PTA/PTA-Squad-Matheus-Lins-Backend
+
+pnpm.exe : $ prisma migrate deploy
+No C:\Users\ACER\AppData\Roaming\npm\pnpm.ps1:14 caractere:3
++   & "$basedir/node_modules/pnpm/pnpm.exe"   $args
++   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ($ prisma migrate deploy:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Loaded Prisma config from prisma.config.ts.
+
+Prisma schema loaded from prisma\schema.prisma.
+Datasource "db": PostgreSQL database "f23_documents", schema "public" at "localhost:32769"
+
+10 migrations found in prisma/migrations
+
+Applying migration `20261125181425_base_data_model`
+Applying migration `20261126233720_auth_sessions`
+Applying migration `20261127023316_sync_run_rejected_and_cursor`
+Applying migration `20261129203149_order_model`
+Applying migration `20261202204000_history_load`
+Applying migration `20261202210000_order_submission`
+Applying migration `20261202235000_legacy_order_lines`
+Applying migration `20261204232626_churn_risks`
+Applying migration `20261205001417_contracts`
+Applying migration `20261206120000_documents_and_agent_runs`
+
+The following migration(s) have been applied:
+
+migrations/
+  +- 20261125181425_base_data_model/
+    +- migration.sql
+  +- 20261126233720_auth_sessions/
+    +- migration.sql
+  +- 20261127023316_sync_run_rejected_and_cursor/
+    +- migration.sql
+  +- 20261129203149_order_model/
+    +- migration.sql
+  +- 20261202204000_history_load/
+    +- migration.sql
+  +- 20261202210000_order_submission/
+    +- migration.sql
+  +- 20261202235000_legacy_order_lines/
+    +- migration.sql
+  +- 20261204232626_churn_risks/
+    +- migration.sql
+  +- 20261205001417_contracts/
+    +- migration.sql
+  +- 20261206120000_documents_and_agent_runs/
+    +- migration.sql
+
+All migrations have been successfully applied.
+ ? src/modules/documents/documents.repository.integration.test.ts (14 tests | 4 failed) 22411ms
+     � lists every portfolio's customers with identification fields only and the owning seller's name 5ms
+     � stores the type and the identified customer when the run finishes, and reads the customer back 36ms
+     � records the chosen customer with who chose it, once 21ms
+     � refuses a choice for a document whose customer was identified by CNPJ 20ms
+
+??????? Failed Tests 4 ???????
+
+ FAIL  src/modules/documents/documents.repository.integration.test.ts > F18 / US-018 / ADR 0015 customer 
+identification in PostgreSQL > lists every portfolio's customers with identification fields only and the owning 
+seller's name
+Error: Not implemented
+ ? PrismaDocumentRepository.listCustomerIdentities src/modules/documents/documents.repository.ts:209:27
+    207|
+    208|   listCustomerIdentities(): Promise<CustomerIdentity[]> {
+    209|     return Promise.reject(new Error("Not implemented"));
+       |                           ^
+    210|   }
+    211|
+ ? src/modules/documents/documents.repository.integration.test.ts:468:41
+
+????????????????????????[1/4]?
+
+ FAIL  src/modules/documents/documents.repository.integration.test.ts > F18 / US-018 / ADR 0015 customer 
+identification in PostgreSQL > stores the type and the identified customer when the run finishes, and reads the 
+customer back
+AssertionError: expected { id: 10, �(11) } to match object { status: 'DONE', type: 'ORDER', �(3) }
+(9 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "confirmedBy": null,
+-   "customer": {
+-     "cnpj": "44555666000199",
+-     "code": "CLI-E2E-B",
+-     "legalName": "Construtora Ficticia Litoral S.A.",
+-     "sellerCode": "V02",
+-     "sellerName": "F23 otherSeller",
+-   },
+-   "customerCode": "CLI-E2E-B",
++   "customer": null,
++   "customerCode": null,
+    "status": "DONE",
+-   "type": "ORDER",
++   "type": null,
+  }
+
+ ? src/modules/documents/documents.repository.integration.test.ts:500:20
+    498|     const detail = await repository.findById(id);
+    499|
+    500|     expect(detail).toMatchObject({
+       |                    ^
+    501|       status: "DONE",
+    502|       type: "ORDER",
+
+????????????????????????[2/4]?
+
+ FAIL  src/modules/documents/documents.repository.integration.test.ts > F18 / US-018 / ADR 0015 customer 
+identification in PostgreSQL > records the chosen customer with who chose it, once
+Error: Not implemented
+ ? PrismaDocumentRepository.chooseCustomer src/modules/documents/documents.repository.ts:213:27
+    211|
+    212|   chooseCustomer(_choice: CustomerChoice): Promise<boolean> {
+    213|     return Promise.reject(new Error("Not implemented"));
+       |                           ^
+    214|   }
+    215|
+ ? src/modules/documents/documents.repository.integration.test.ts:519:36
+
+????????????????????????[3/4]?
+
+ FAIL  src/modules/documents/documents.repository.integration.test.ts > F18 / US-018 / ADR 0015 customer 
+identification in PostgreSQL > refuses a choice for a document whose customer was identified by CNPJ
+Error: Not implemented
+ ? PrismaDocumentRepository.chooseCustomer src/modules/documents/documents.repository.ts:213:27
+    211|
+    212|   chooseCustomer(_choice: CustomerChoice): Promise<boolean> {
+    213|     return Promise.reject(new Error("Not implemented"));
+       |                           ^
+    214|   }
+    215|
+ ? src/modules/documents/documents.repository.integration.test.ts:544:37
+
+????????????????????????[4/4]?
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 10 passed (14)
+   Start at  22:49:23
+   Duration  29.39s (transform 220ms, setup 33ms, import 6.51s, tests 22.41s, environment 0ms)
+

@@ -1,0 +1,60 @@
+
+ RUN  v4.1.10 C:/Users/theco/OneDrive/Documentos/PTA - Squad Matheus/be-f18
+
+ ❯ src/modules/documents/customer-match.test.ts (19 tests | 1 failed) 30ms
+     × looks the name up only among the customers the uploader may see 8ms
+ ❯ src/app/documents.test.ts (50 tests | 1 failed) 1261ms
+     × does not offer a seller a customer of another portfolio by name 23ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/app/documents.test.ts > F18 / RN-08 / ADR 0015 a name stays within the uploader's portfolio > does not offer a seller a customer of another portfolio by name
+AssertionError: expected [ 'CLI-001', 'CLI-003', 'CLI-004' ] to deeply equal [ 'CLI-001', 'CLI-003' ]
+
+- Expected
++ Received
+
+  [
+    "CLI-001",
+    "CLI-003",
++   "CLI-004",
+  ]
+
+ ❯ src/app/documents.test.ts:1024:7
+    1022|     expect(
+    1023|       (document.customerOptions as { code: string }[]).map((o) => o.co…
+    1024|     ).toEqual(["CLI-001", "CLI-003"]);
+       |       ^
+    1025|     expect(foundByName(document)).toBe(JSON.stringify(["CLI-001", "CLI…
+    1026|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/modules/documents/customer-match.test.ts > F18 / US-018 customer options when the customer is uncertain > looks the name up only among the customers the uploader may see
+AssertionError: expected [ 'CLI-003', 'CLI-001', 'CLI-004' ] to deeply equal [ 'CLI-003', 'CLI-001' ]
+
+- Expected
++ Received
+
+  [
+    "CLI-003",
+    "CLI-001",
++   "CLI-004",
+  ]
+
+ ❯ src/modules/documents/customer-match.test.ts:159:34
+    157|     );
+    158|
+    159|     expect(codes(match.options)).toEqual(["CLI-003", "CLI-001"]);
+       |                                  ^
+    160|     expect(match.lookups).toEqual([
+    161|       {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  2 failed | 67 passed (69)
+   Start at  11:32:03
+   Duration  3.40s (transform 638ms, setup 46ms, import 2.01s, tests 1.29s, environment 0ms)
+

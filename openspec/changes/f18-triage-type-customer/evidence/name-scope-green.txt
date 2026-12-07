@@ -1,0 +1,9 @@
+
+ RUN  v4.1.10 C:/Users/theco/OneDrive/Documentos/PTA - Squad Matheus/be-f18
+
+
+ Test Files  2 passed (2)
+      Tests  69 passed (69)
+   Start at  11:32:27
+   Duration  3.84s (transform 810ms, setup 45ms, import 2.47s, tests 1.40s, environment 0ms)
+

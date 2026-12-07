@@ -1,8 +1,13 @@
 import { AI_MAX_TOKENS } from "../../shared/ai/ai-agent.js";
 import type { AiAgent } from "../../shared/ai/ai-agent.js";
-import { customerPortfolio } from "../../shared/customer-portfolio.js";
+import {
+  canAccessCustomer,
+  customerPortfolio,
+} from "../../shared/customer-portfolio.js";
 import type { CustomerPrincipal } from "../../shared/customer-portfolio.js";
 import { HttpProblem } from "../../shared/http/problem.js";
+import { matchCustomer } from "./customer-match.js";
+import type { CustomerLookup, CustomerMatch } from "./customer-match.js";
 import {
   TRIAGE_INSTRUCTION,
   TRIAGE_SYSTEM_PROMPT,
@@ -15,6 +20,8 @@ import type {
   DocumentSummary,
   FinishedRun,
 } from "./documents.repository.js";
+import { viewOf } from "./documents.view.js";
+import type { DocumentView } from "./documents.view.js";
 
 export interface DocumentServiceDependencies {
   repository: DocumentRepository;
@@ -32,6 +39,25 @@ export interface UploadedFile {
 /** The same answer for an unknown document and another seller's (RN-08). */
 const notFound = () =>
   new HttpProblem(404, "Not Found", "The document was not found.");
+
+const alreadyHasCustomer = () =>
+  new HttpProblem(409, "Conflict", "The document already has a customer.");
+
+const notAnOption = () =>
+  new HttpProblem(
+    422,
+    "Unprocessable Content",
+    "The customer is not among the document's options.",
+  );
+
+/** The run error of every UNREADABLE document (F18 #17). */
+export const UNREADABLE_MESSAGE = "Não foi possível ler este arquivo";
+
+const NO_MATCH: CustomerMatch = {
+  customerCode: null,
+  options: [],
+  lookups: [],
+};
 
 export class DocumentService {
   constructor(private readonly dependencies: DocumentServiceDependencies) {}
@@ -59,7 +85,40 @@ export class DocumentService {
     );
   }
 
-  async get(user: CustomerPrincipal, id: number): Promise<DocumentDetail> {
+  async get(user: CustomerPrincipal, id: number): Promise<DocumentView> {
+    return viewOf(user, await this.visible(user, id));
+  }
+
+  /**
+   * The person chooses the customer among the latest run's options (F18 #17):
+   * 404, then 409, then 422.
+   */
+  async chooseCustomer(
+    user: CustomerPrincipal,
+    id: number,
+    customerCode: string,
+  ): Promise<DocumentView> {
+    const { repository, now } = this.dependencies;
+    const document = await this.visible(user, id);
+    if (document.customerCode !== null) throw alreadyHasCustomer();
+    const options = viewOf(user, document).customerOptions;
+    if (!options.some((option) => option.code === customerCode))
+      throw notAnOption();
+    const chosen = await repository.chooseCustomer({
+      documentId: id,
+      customerCode,
+      userId: user.id,
+      at: now(),
+    });
+    // A concurrent choice won between the read and the conditional write.
+    if (!chosen) throw alreadyHasCustomer();
+    return this.get(user, id);
+  }
+
+  private async visible(
+    user: CustomerPrincipal,
+    id: number,
+  ): Promise<DocumentDetail> {
     const document = await this.dependencies.repository.findById(id);
     if (
       !document ||
@@ -83,9 +142,21 @@ export class DocumentService {
       startedAt: now(),
     });
     const finish = (
-      ending: Omit<FinishedRun, "runId" | "documentId" | "finishedAt">,
+      ending: Omit<
+        FinishedRun,
+        "runId" | "documentId" | "finishedAt" | "type" | "customerCode"
+      > &
+        Partial<Pick<FinishedRun, "type" | "customerCode">>,
       finishedAt = now(),
-    ) => repository.finishRun({ runId, documentId, finishedAt, ...ending });
+    ) =>
+      repository.finishRun({
+        runId,
+        documentId,
+        finishedAt,
+        type: null,
+        customerCode: null,
+        ...ending,
+      });
     const noUsage = {
       inputTokens: 0,
       outputTokens: 0,
@@ -102,12 +173,13 @@ export class DocumentService {
       });
       const finishedAt = now();
       if (!outcome.ok) {
+        const unreadable = outcome.reason === "unreadable_document";
         await finish(
           {
             ...outcome.usage,
-            status: "FAILED",
+            status: unreadable ? "UNREADABLE" : "FAILED",
             result: null,
-            error: outcome.error,
+            error: unreadable ? UNREADABLE_MESSAGE : outcome.error,
             steps: outcome.steps,
           },
           finishedAt,
@@ -115,6 +187,16 @@ export class DocumentService {
         return;
       }
       const { answer } = outcome;
+      // The portal, not the model, decides the customer (RN-10, ADR 0015); a
+      // name offers only the uploader's portfolio.
+      const match = answer.readable
+        ? matchCustomer(
+            answer,
+            await repository.listCustomerIdentities(),
+            (customer) =>
+              canAccessCustomer(document.uploader, customer.sellerCode),
+          )
+        : NO_MATCH;
       const closingStep = (kind: "NOTE" | "CONCLUSION", text: string) => ({
         kind,
         tool: null,
@@ -126,10 +208,13 @@ export class DocumentService {
         {
           ...outcome.usage,
           status: answer.readable ? "DONE" : "UNREADABLE",
-          result: answer,
-          error: null,
+          result: { ...answer, customerOptions: match.options },
+          error: answer.readable ? null : UNREADABLE_MESSAGE,
+          type: answer.readable ? answer.type : null,
+          customerCode: match.customerCode,
           steps: [
             ...outcome.steps,
+            ...match.lookups.map((lookup) => lookupStep(lookup, finishedAt)),
             ...answer.notes.map((note) => closingStep("NOTE", note)),
             closingStep("CONCLUSION", answer.summary),
           ],
@@ -146,6 +231,17 @@ export class DocumentService {
       });
     }
   }
+}
+
+/** A lookup the portal ran, recorded as a step after the agent's own (F18 #17). */
+function lookupStep(lookup: CustomerLookup, at: Date) {
+  return {
+    kind: "TOOL_CALL" as const,
+    tool: `customer_lookup_${lookup.kind}`,
+    inputSummary: JSON.stringify(lookup.searched),
+    outputSummary: JSON.stringify(lookup.found),
+    at,
+  };
 }
 
 /**

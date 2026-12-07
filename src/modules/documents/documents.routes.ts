@@ -5,19 +5,18 @@ import multer from "multer";
 import { HttpProblem } from "../../shared/http/problem.js";
 import { unauthorized } from "../../shared/http/require-auth.js";
 import { requireRole } from "../../shared/http/require-role.js";
-import type {
-  DocumentDetail,
-  DocumentSummary,
-} from "./documents.repository.js";
+import type { DocumentSummary } from "./documents.repository.js";
 import {
   MAX_DOCUMENT_BYTES,
   documentCreatedSchema,
+  documentCustomerChoiceSchema,
   documentDetailSchema,
   documentListSchema,
   documentParamsSchema,
   uploadedFileNameSchema,
 } from "./documents.schemas.js";
 import type { DocumentService } from "./documents.service.js";
+import type { DocumentView } from "./documents.view.js";
 
 export interface DocumentsRouterDependencies {
   service: DocumentService;
@@ -84,11 +83,14 @@ const summaryBody = (document: DocumentSummary) => ({
 });
 
 /** Serializes through the contract; a mismatch is our fault (500). */
-function detailBody(document: DocumentDetail) {
+function detailBody(document: DocumentView) {
   const result = documentDetailSchema.safeParse({
     ...summaryBody(document),
     confirmedBy: document.confirmedBy,
     confirmedAt: document.confirmedAt?.toISOString() ?? null,
+    typeReason: document.typeReason,
+    customer: document.customer,
+    customerOptions: document.customerOptions,
     runs: document.runs.map((run) => ({
       id: run.id,
       model: run.model,
@@ -140,6 +142,16 @@ export function createDocumentsRouter({
   router.get("/:id", async (request, response) => {
     const { id } = documentParamsSchema.parse(request.params);
     response.json(detailBody(await service.get(principal(request), id)));
+  });
+
+  router.patch("/:id/customer", async (request, response) => {
+    const { id } = documentParamsSchema.parse(request.params);
+    const { customerCode } = documentCustomerChoiceSchema.parse(request.body);
+    response.json(
+      detailBody(
+        await service.chooseCustomer(principal(request), id, customerCode),
+      ),
+    );
   });
 
   return router;

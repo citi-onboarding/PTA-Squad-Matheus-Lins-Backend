@@ -1,0 +1,47 @@
+{
+  "description": "F18: delivery complaint with no customer name and no CNPJ.",
+  "recordedAt": "2026-12-07T01:42:06.933Z",
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "model": "claude-haiku-5-5",
+        "id": "msg_011ChmWrrR4YRiBKT822ehi1",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "thinking",
+            "thinking": "",
+            "signature": "CAQSqgsKEAgUGAI4AUIIdGhpbmtpbmcSDI3XLD8uZ0Hur2ByehoMyHkbwrIjN170FSYHIjDp+BCZ1LVzev5ehG6sELsU86QwcI7p8+7LdGVk8EzDgbFHR29rECCGKUkJo9o9diMqxwqXNWRQed/fzS1CpICm4OF/C/u/H0IO2aX8FAOVhPq2+MxE/+hptBta9eag3a5frCMM6I/StTrNAY2b5NQZNp+3qn4+HuknvmcMeu88mSaWR7WmpkJjDE0gSTr47ZvzXPpZKMLIcDW1sEdRYmhcC5fvDx3IBT5F38W9Uy2WWhYAFC/xSLTctoUU0KInAhhGEOEHEg2aZcGIG67cPsRsAkemFkpA/4Sba+uqeyB0siez3IDfrxo95erQ9PExpyJ67pOqs8itdvuGvdbNGumRnl8dn/uNCq3nTmangAUqg+uEUAAtn9wmdyhg1BAXgyiYXhJfJUm7phdO3wdF3L+8bm6+CTCH3XDPC+1+OOBn2Moq3smvlva/AETw2pR6g/tIFmJSnTozSSmaiOr5vWvoYUFLt0K+gL+j7w+F7SkN6fs0LICpFQVyptDFWAkhLyvDLoNxpml1N/v9pnep5KkOOKrXhoYbeXq/g64OJQbIgFZYe5lVOv4RFb/Ekvfjj8Xi9ORhW+NgKWiQt9NFAU4XnD/KEip08bTQ/ryMNFjCCp5EExKGjMB+2H5/iYJqt/ZDsPwyQWhNrM8wDe7mcVoayx6Iaqb/bxF84tLjyh0uD3SALdNQCpyr/W4lg3IQXNvPhK80I7RXfZABadam8UjvEwLxw4dOGtLr0F6YreoVb224evP2xvGDHMuv8iLNEY9Vc/9/MW0DqhhcHbc/ja2T2C9iO+s0HSWGQMiSZHPlpPanxtT8nhXPeO1SJD9C1mOk3g4CDfMCCb1VXD5Zp0W61vkQjVVjpK91i1OCHMDcR92gwmWmvAf9x2DD4qTL79hUR2SF06ZJIJzPzGtxSzJvhAvX0WaO5YKFtPLL6lvPqwSJj2NFmi159BhSTNYyJd0YyriozcFzFYC/jfPWs8GSgFVT3byhDqx6PNPf7icBg8NPjLgPqgd36lGsImcDhXmMVKNkWDGxnv5iupUfVipuObqrj+bx1k+ipckinrOqJGfor5Rfzpt8wVrajB5wkYpU1210Hf23ZPvU/rWY2106nMunFVcykTtr2fDp3qfrkMcTLYozRMW0C3KSGaUcmNvXLmP+tmiYDH+ubzuDO3eWPIlog0K5v9Gc6grcQO0PYeC+K9AdVO+kvQe/kn4CVQ9cKKd8YjpsMdwTM9tMu6ZnTWwxEfUwzTRozlSYpAMKS6UAY4F2cz/QLasr5i5thQWMUZtQyroEO9qmtVBJ4IwQ3w9WsGVDR5gl5zph+RjBJ8V1/VqEU2K7fM7AytWLapJcVCZN+OnJ6k4Q2zXMzJ7e4rlkHfcWgi525FQcxlHBwsnr86aXtqzl1Z8uL6fyi8rvcPzN3opyiSZ/l7VBxHXgx1T+z4cTClb7MHJ67/k7nTtBWWxq0TosTw3WBFTB9utNIw7WORy1LUJ7gCBd9MzXHX5poax55jLd+GBV9zIohtjZJiN9HqHxnCc+yZKi1ZVWJLYzEOxI/6t20e3htY54Rz8ZxlY8e9r0fhoM+gaStjFtwUujpKXaA45qJdfXkAG/kZ+lh422gVXrmH5Kfb7RR2D5+AwD7yaFmQnLtGLpdUWKRrjlNxH28uUTOkfe+Nt8PNp3bjqoED0Av3iJtzx4An/c7uZI9jjTHxhcuaa/U0objGaYO68Gi4xyWL97v3maEvD3t7x2N3AMi4ewSz59SIzkDSHz8Z2Mv6rRcnbGRem8+aaj9RyZ9PIRnLozj/nNGZ9mcZHhEzrvDkQmv6ZvswSgzKB2ir0CZIyjXeHMnFO63Z4MkPTGGhbzI4uziDkRyMWjNFFoMQjJGAE="
+          },
+          {
+            "type": "text",
+            "text": "{\"readable\":true,\"summary\":\"Reclamação de entrega: a entrega de ontem chegou com 3 caixas avariadas. O remetente pede contato do setor de logística.\",\"notes\":[\"Solicitamos contato do setor de logistica.\"],\"type\":\"OTHER\",\"typeReason\":\"O documento é uma reclamação sobre uma entrega, não um pedido de compra nem um contrato de fornecimento.\",\"cnpjs\":[],\"customerName\":null}"
+          }
+        ],
+        "container": null,
+        "stop_reason": "end_turn",
+        "stop_sequence": null,
+        "stop_details": null,
+        "usage": {
+          "input_tokens": 4,
+          "cache_creation_input_tokens": 3951,
+          "cache_read_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 3951,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "output_tokens": 467,
+          "output_tokens_details": {
+            "thinking_tokens": 312
+          },
+          "service_tier": "standard",
+          "inference_geo": "global",
+          "speed": "standard"
+        },
+        "diagnostics": null
+      }
+    }
+  ]
+}

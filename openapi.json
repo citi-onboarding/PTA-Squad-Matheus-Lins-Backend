@@ -1710,7 +1710,8 @@
                     "type": [
                       "object",
                       "null"
-                    ]
+                    ],
+                    "description": "Who chose the customer among the options, or null."
                   }
                 ]
               },
@@ -1720,6 +1721,24 @@
                   "null"
                 ],
                 "format": "date-time"
+              },
+              "typeReason": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Why the document has its type, in Brazilian Portuguese."
+              },
+              "customer": {
+                "$ref": "#/components/schemas/DocumentCustomer"
+              },
+              "customerOptions": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/DocumentCustomerOption"
+                },
+                "maxItems": 5,
+                "description": "The candidate customers of the latest finished run, at most 5; a name never chooses the customer."
               },
               "runs": {
                 "type": "array",
@@ -1731,9 +1750,88 @@
             "required": [
               "confirmedBy",
               "confirmedAt",
+              "typeReason",
+              "customer",
+              "customerOptions",
               "runs"
             ]
           }
+        ]
+      },
+      "DocumentCustomer": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "legalName": {
+            "type": "string"
+          },
+          "cnpj": {
+            "type": "string"
+          },
+          "outsidePortfolio": {
+            "type": "boolean",
+            "description": "True when the customer is outside the reader's portfolio; always false for the manager (ADR 0015)."
+          },
+          "seller": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "name": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "code",
+              "name"
+            ]
+          }
+        },
+        "required": [
+          "code",
+          "legalName",
+          "cnpj",
+          "outsidePortfolio",
+          "seller"
+        ],
+        "description": "The document's customer, identification only: never credit data (F18, US-018, ADR 0015)."
+      },
+      "DocumentCustomerOption": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "legalName": {
+            "type": "string"
+          },
+          "cnpj": {
+            "type": "string"
+          },
+          "motivo": {
+            "type": "string",
+            "description": "Why the customer was offered, in Brazilian Portuguese (field name set by task #17)."
+          },
+          "outsidePortfolio": {
+            "type": "boolean",
+            "description": "True when the customer is outside the reader's portfolio; always false for the manager (ADR 0015)."
+          }
+        },
+        "required": [
+          "code",
+          "legalName",
+          "cnpj",
+          "motivo",
+          "outsidePortfolio"
         ]
       },
       "AgentRun": {
@@ -1848,6 +1946,20 @@
           "inputSummary",
           "outputSummary",
           "at"
+        ]
+      },
+      "DocumentCustomerChoice": {
+        "type": "object",
+        "properties": {
+          "customerCode": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40,
+            "description": "One of the codes in customerOptions."
+          }
+        },
+        "required": [
+          "customerCode"
         ]
       },
       "SyncStatus": {
@@ -3947,6 +4059,113 @@
           },
           "404": {
             "description": "The document does not exist or another seller uploaded it",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/documents/{id}/customer": {
+      "patch": {
+        "tags": [
+          "documents"
+        ],
+        "summary": "Choose the document's customer among the triage options (F18, US-018)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "description": "Document id."
+            },
+            "required": true,
+            "description": "Document id.",
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DocumentCustomerChoice"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The document with the chosen customer and who chose it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid id or body",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, unknown, revoked, or expired session",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Finance and administrators cannot use documents",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The document does not exist or another seller uploaded it",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentProblem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The document already has a customer",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentProblem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The customer code is not among the document's options",
             "content": {
               "application/problem+json": {
                 "schema": {

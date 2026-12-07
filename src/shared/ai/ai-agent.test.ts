@@ -297,6 +297,32 @@ describe("F23 / RN-14 AI failures end the run without throwing", () => {
     expect(outcome.error).not.toContain(API_KEY);
   });
 
+  it("marks the failure unreadable_document when the API refuses the file as an invalid PDF (F18 #17)", async () => {
+    const { agent, request } = setup(
+      recordedAnthropic(recorded("triage-corrupted")),
+    );
+
+    const outcome = await agent.run(request);
+
+    expect(outcome).toMatchObject({
+      ok: false,
+      reason: "unreadable_document",
+    });
+    if (outcome.ok) return;
+    expect(outcome.error).toMatch(/^Anthropic API error 400/);
+  });
+
+  it("gives no reason for an API error unrelated to the file (F18 #17)", async () => {
+    const { agent, request } = setup(
+      recordedAnthropic(recorded("model-not-found")),
+    );
+
+    const outcome = await agent.run(request);
+
+    expect(outcome.ok).toBe(false);
+    expect(outcome).not.toHaveProperty("reason");
+  });
+
   it("fails when the model refuses", async () => {
     const { agent, request } = setup(
       recordedAnthropic([asRefusal(finalAnswer)]),
