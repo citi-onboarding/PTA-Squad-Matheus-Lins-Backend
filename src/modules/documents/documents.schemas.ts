@@ -152,6 +152,43 @@ const orderProposalSchema = z
       "An order document's lines linked to the catalog, with the alerts the portal computes when the document is read (F19, US-019).",
   });
 
+const fieldReviewSchema = z.object({
+  source: z.object({ page: z.number(), text: z.string() }).nullable(),
+  needsReview: z.boolean(),
+  reviewReason: z.string().nullable(),
+});
+
+const contractProposalSchema = z
+  .object({
+    number: z.string().nullable(),
+    customerCode: z.string().nullable(),
+    startDate: z.string().nullable().openapi({ format: "date" }),
+    endDate: z.string().nullable().openapi({ format: "date" }),
+    endDateComputed: z.boolean().openapi({
+      description:
+        "True when the portal computed the end from a term in months (start + N months − 1 day).",
+    }),
+    noticeDays: z.number().int().nullable(),
+    autoRenewal: z.boolean().nullable(),
+    paymentTermDays: z.array(z.number().int()).nullable(),
+    minimumMonthlyVolumeCents: z.number().int().nullable(),
+    hasAmendment: z.boolean(),
+    fields: z.object({
+      number: fieldReviewSchema,
+      customerCode: fieldReviewSchema,
+      startDate: fieldReviewSchema,
+      endDate: fieldReviewSchema,
+      noticeDays: fieldReviewSchema,
+      autoRenewal: fieldReviewSchema,
+      paymentTermDays: fieldReviewSchema,
+      minimumMonthlyVolumeCents: fieldReviewSchema,
+    }),
+  })
+  .openapi("ContractProposal", {
+    description:
+      "A contract document's terms with the fields of POST /contracts; a field not found or invalid is null and marked for review (F20, US-020).",
+  });
+
 export const documentDetailSchema = documentSummarySchema
   .extend({
     confirmedBy: personSchema.nullable().openapi({
@@ -168,6 +205,10 @@ export const documentDetailSchema = documentSummarySchema
     }),
     proposal: orderProposalSchema.nullable().openapi({
       description: "The order proposal of an order document, or null.",
+    }),
+    contractProposal: contractProposalSchema.nullable().openapi({
+      description:
+        "The contract proposal of a contract document, or null; null for a seller when the customer is in another portfolio.",
     }),
     runs: z.array(agentRunSchema),
   })

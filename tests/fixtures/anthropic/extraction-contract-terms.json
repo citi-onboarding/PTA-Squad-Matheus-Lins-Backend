@@ -1,0 +1,47 @@
+{
+  "description": "F20: contract with a term counted from the signature, dates in words, and an amendment.",
+  "recordedAt": "2026-12-07T17:41:11.073Z",
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "model": "claude-haiku-5-5",
+        "id": "msg_011Chnmz8Tf4HQM1J1WSBcU9",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "thinking",
+            "thinking": "",
+            "signature": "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"
+          },
+          {
+            "type": "text",
+            "text": "{\"number\":{\"value\":\"CF-2025-019\",\"page\":1,\"text\":\"CONTRATO DE FORNECIMENTO No CF-2025-019\"},\"startDate\":{\"value\":\"dez de dezembro de dois mil e vinte e cinco\",\"page\":1,\"text\":\"Clausula 1 - Vigencia de 12 (doze) meses contados da assinatura, em dez de dezembro de dois mil e vinte e cinco.\"},\"endDate\":{\"value\":\"\",\"page\":0,\"text\":\"\"},\"termMonths\":{\"value\":\"12 (doze)\",\"page\":1,\"text\":\"Clausula 1 - Vigencia de 12 (doze) meses contados da assinatura, em dez de dezembro de dois mil e vinte e cinco.\"},\"noticeDays\":{\"value\":\"30 (trinta)\",\"page\":1,\"text\":\"Clausula 2 - Aviso previo de 30 (trinta) dias para nao renovar.\"},\"autoRenewal\":{\"value\":\"false\",\"page\":1,\"text\":\"Clausula 3 - O contrato nao sera renovado automaticamente.\"},\"paymentTermDays\":{\"value\":\"28 e 56\",\"page\":1,\"text\":\"Clausula 4 - Pagamento em 28 e 56 dias apos a fatura.\"},\"minimumMonthlyVolume\":{\"value\":\"R$ 40.000,00\",\"page\":1,\"text\":\"Clausula 5 - Volume minimo mensal de R$ 40.000,00 (quarenta mil reais).\"},\"amendments\":[{\"date\":{\"value\":\"15 de setembro de 2026\",\"page\":2,\"text\":\"Assinado em 15 de setembro de 2026.\"},\"endDate\":{\"value\":\"\",\"page\":0,\"text\":\"\"},\"termMonths\":{\"value\":\"\",\"page\":0,\"text\":\"\"},\"noticeDays\":{\"value\":\"\",\"page\":0,\"text\":\"\"},\"autoRenewal\":{\"value\":\"\",\"page\":0,\"text\":\"\"},\"paymentTermDays\":{\"value\":\"30 e 60\",\"page\":2,\"text\":\"Clausula unica - O prazo de pagamento passa a ser de 30 e 60 dias.\"},\"minimumMonthlyVolume\":{\"value\":\"\",\"page\":0,\"text\":\"\"}}]}"
+          }
+        ],
+        "container": null,
+        "stop_reason": "end_turn",
+        "stop_sequence": null,
+        "stop_details": null,
+        "usage": {
+          "input_tokens": 4,
+          "cache_creation_input_tokens": 4956,
+          "cache_read_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 4956,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "output_tokens": 1480,
+          "output_tokens_details": {
+            "thinking_tokens": 758
+          },
+          "service_tier": "standard",
+          "inference_geo": "global",
+          "speed": "standard"
+        },
+        "diagnostics": null
+      }
+    }
+  ]
+}

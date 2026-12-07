@@ -1,5 +1,5 @@
 /**
- * Records real Anthropic responses for the F23, F18, and F19 tests, with fictional
+ * Records real Anthropic responses for the F23, F18, F19, and F20 tests, with fictional
  * PDFs. It spends money (about a cent per set on Haiku), so it runs only by
  * hand, one set at a time:
  *
@@ -13,9 +13,13 @@ import "dotenv/config";
 import { mkdirSync, writeFileSync } from "node:fs";
 
 import Anthropic from "@anthropic-ai/sdk";
+import type { z } from "zod";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 
 import {
+  CONTRACT_INSTRUCTION,
+  CONTRACT_SYSTEM_PROMPT,
+  contractAnswerSchema,
   EXTRACTION_INSTRUCTION,
   EXTRACTION_SYSTEM_PROMPT,
   extractionAnswerSchema,
@@ -29,6 +33,7 @@ import { AI_MAX_TOKENS, anthropicToolOf } from "../src/shared/ai/ai-agent.js";
 import {
   fictionalBlankPdf,
   fictionalComplaintPdf,
+  fictionalContractTermsPdf,
   fictionalCorruptedPdf,
   fictionalInjectionPdf,
   fictionalNameOnlyOrderPdf,
@@ -131,8 +136,16 @@ async function triage(model: string, pdf: Buffer, apiKeyValue: string) {
   }
 }
 
-/** The F19 extraction: one call, no tools, as the portal makes it. */
-async function extract(pdf: Buffer, apiKeyValue: string) {
+/** The F19 or F20 extraction: one call, no tools, as the portal makes it. */
+async function extract(
+  pdf: Buffer,
+  apiKeyValue: string,
+  reading = {
+    system: EXTRACTION_SYSTEM_PROMPT,
+    instruction: EXTRACTION_INSTRUCTION,
+    answer: extractionAnswerSchema as z.ZodType,
+  },
+) {
   const client = new Anthropic({
     apiKey: apiKeyValue,
     fetch: recordingFetch,
@@ -141,11 +154,11 @@ async function extract(pdf: Buffer, apiKeyValue: string) {
   await client.messages.create({
     model: MODEL,
     max_tokens: AI_MAX_TOKENS.extraction,
-    system: EXTRACTION_SYSTEM_PROMPT,
+    system: reading.system,
     cache_control: { type: "ephemeral" },
     output_config: {
       effort: "low",
-      format: zodOutputFormat(extractionAnswerSchema),
+      format: zodOutputFormat(reading.answer),
     },
     messages: [
       {
@@ -159,7 +172,7 @@ async function extract(pdf: Buffer, apiKeyValue: string) {
               data: pdf.toString("base64"),
             },
           },
-          { type: "text", text: EXTRACTION_INSTRUCTION },
+          { type: "text", text: reading.instruction },
         ],
       },
     ],
@@ -258,6 +271,18 @@ const sets: Record<string, () => Promise<void>> = {
       "extraction-order-lines",
       "F19: order lines with metres of cable, a repeated product, a different printed price, and an unknown item.",
       () => extract(fictionalOrderLinesPdf(), apiKey),
+    );
+  },
+  f20: async () => {
+    await record(
+      "extraction-contract-terms",
+      "F20: contract with a term counted from the signature, dates in words, and an amendment.",
+      () =>
+        extract(fictionalContractTermsPdf(), apiKey, {
+          system: CONTRACT_SYSTEM_PROMPT,
+          instruction: CONTRACT_INSTRUCTION,
+          answer: contractAnswerSchema,
+        }),
     );
   },
 };

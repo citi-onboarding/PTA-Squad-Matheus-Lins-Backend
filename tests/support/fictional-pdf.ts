@@ -269,3 +269,28 @@ export const fictionalOrderLinesPdf = () =>
       "Frete: R$ 50,00",
     ],
   ]);
+
+/**
+ * A fictional supply contract whose term counts from the signature, with
+ * dates in words and an amendment on the second page (F20 #19).
+ */
+export const fictionalContractTermsPdf = () =>
+  fictionalPdf([
+    [
+      "CONTRATO DE FORNECIMENTO No CF-2025-019",
+      "Contratante: Construtora Ficticia Ipojuca Ltda",
+      "CNPJ: 11.222.333/0001-81",
+      "Contratada: DistriLux Distribuidora Ficticia",
+      "Clausula 1 - Vigencia de 12 (doze) meses contados da assinatura,",
+      "em dez de dezembro de dois mil e vinte e cinco.",
+      "Clausula 2 - Aviso previo de 30 (trinta) dias para nao renovar.",
+      "Clausula 3 - O contrato nao sera renovado automaticamente.",
+      "Clausula 4 - Pagamento em 28 e 56 dias apos a fatura.",
+      "Clausula 5 - Volume minimo mensal de R$ 40.000,00 (quarenta mil reais).",
+    ],
+    [
+      "PRIMEIRO TERMO ADITIVO AO CONTRATO CF-2025-019",
+      "Assinado em 15 de setembro de 2026.",
+      "Clausula unica - O prazo de pagamento passa a ser de 30 e 60 dias.",
+    ],
+  ]);

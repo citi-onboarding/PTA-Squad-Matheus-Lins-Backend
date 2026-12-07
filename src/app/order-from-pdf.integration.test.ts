@@ -115,6 +115,24 @@ const line = (
   ...extra,
 });
 
+/** F20 #19: a contract now gets its terms read; these tests need none. */
+const nothingRead = { value: "", page: 0, text: "" };
+const emptyContractAnswer = () =>
+  withAnswerText(
+    recordedAnswer(),
+    JSON.stringify({
+      number: nothingRead,
+      startDate: nothingRead,
+      endDate: nothingRead,
+      termMonths: nothingRead,
+      noticeDays: nothingRead,
+      autoRenewal: nothingRead,
+      paymentTermDays: nothingRead,
+      minimumMonthlyVolume: nothingRead,
+      amendments: [],
+    }),
+  );
+
 const extraction = (lines: Line[]) =>
   withAnswerText(recordedAnswer(), JSON.stringify({ lines }));
 
@@ -442,17 +460,24 @@ describe("F19 / US-019 extraction of an order document", () => {
     );
   });
 
-  it("makes no extraction call and has no proposal for a contract", async () => {
-    const { as, anthropic, triage } = setup(
-      recorded("triage-scanned-contract"),
-    );
+  it("makes no order extraction and has no order proposal for a contract", async () => {
+    const { as, anthropic, triage } = setup([
+      ...recorded("triage-scanned-contract"),
+      emptyContractAnswer(),
+    ]);
 
     const id = await triage("seller");
 
     const { body } = await as("seller").get(`/documents/${String(id)}`);
     expect(body.type).toBe("CONTRACT");
     expect(body.proposal).toBeNull();
-    expect(anthropic.requests).toHaveLength(1);
+    // F20 #19 reads the contract's terms instead of order lines.
+    expect(anthropic.requests[1]?.system).not.toEqual(
+      anthropic.requests[0]?.system,
+    );
+    expect(JSON.stringify(anthropic.requests[1]?.system)).not.toContain(
+      "purchase orders",
+    );
   });
 
   it("ends FAILED with no proposal when the extraction answer is invalid twice", async () => {
@@ -643,6 +668,7 @@ describe("F19 / US-019 confirming the proposal into a draft order", () => {
     const { as, triage } = setup([
       // A contract of the seller's own customer, so 409 is the first answer.
       classification(CNPJ.good, "CONTRACT"),
+      emptyContractAnswer(),
       classification(null),
       extraction(eightItems),
       classification(CNPJ.good),

@@ -19,6 +19,9 @@ import { HttpProblem } from "../../shared/http/problem.js";
 import { matchCustomer } from "./customer-match.js";
 import type { CustomerLookup, CustomerMatch } from "./customer-match.js";
 import {
+  CONTRACT_INSTRUCTION,
+  CONTRACT_SYSTEM_PROMPT,
+  contractAnswerSchema,
   EXTRACTION_INSTRUCTION,
   EXTRACTION_SYSTEM_PROMPT,
   extractedLineSchema,
@@ -35,15 +38,14 @@ import type {
   FinishedRun,
 } from "./documents.repository.js";
 import type { DocumentForRun } from "./documents.repository.js";
-import { viewOf } from "./documents.view.js";
+import { latestResult, viewOf } from "./documents.view.js";
 import type { ConfirmedOrder, OrderDrafting } from "./order-drafting.js";
+import type { ExtractionAnswer } from "./documents.agent.js";
+import { buildContractProposal, termsFromAnswer } from "./contract-proposal.js";
+import type { ContractProposal } from "./contract-proposal.js";
 import { linkLines } from "./order-lines.js";
 import { buildProposal } from "./order-proposal.js";
-import type {
-  CustomerFacts,
-  LinkedLine,
-  OrderProposal,
-} from "./order-proposal.js";
+import type { CustomerFacts, OrderProposal } from "./order-proposal.js";
 import type { DocumentView } from "./documents.view.js";
 
 export interface DocumentServiceDependencies {
@@ -112,7 +114,36 @@ export class DocumentService {
 
   async get(user: CustomerPrincipal, id: number): Promise<DocumentView> {
     const document = await this.visible(user, id);
-    return viewOf(user, document, await this.proposalOf(user, document));
+    return viewOf(
+      user,
+      document,
+      await this.proposalOf(user, document),
+      this.contractProposalOf(user, document),
+    );
+  }
+
+  /**
+   * The contract proposal (F20 #19, design D5), built when read; null for a
+   * seller when the customer is in another portfolio (ADR 0015).
+   */
+  private contractProposalOf(
+    user: CustomerPrincipal,
+    document: DocumentDetail,
+  ): ContractProposal | null {
+    if (document.status !== "DONE" || document.type !== "CONTRACT") return null;
+    if (
+      document.customer &&
+      !canAccessCustomer(user, document.customer.sellerCode)
+    )
+      return null;
+    const latest = latestResult(document);
+    const stored = storedContractSchema.safeParse(latest);
+    return stored.success
+      ? buildContractProposal(
+          termsFromAnswer(stored.data.contractTerms),
+          document.customerCode,
+        )
+      : null;
   }
 
   /**
@@ -168,10 +199,8 @@ export class DocumentService {
     document: DocumentDetail,
   ): Promise<OrderProposal | null> {
     if (document.status !== "DONE" || document.type !== "ORDER") return null;
-    const latest = [...document.runs]
-      .reverse()
-      .find((run) => run.finishedAt !== null && run.result !== null);
-    const stored = storedOrderSchema.safeParse(latest?.result);
+    const latest = latestResult(document);
+    const stored = storedOrderSchema.safeParse(latest);
     if (!stored.success) return null;
     const { repository, now } = this.dependencies;
     const catalog = await repository.listCatalog();
@@ -204,17 +233,21 @@ export class DocumentService {
     });
   }
 
-  /** The F19 extraction call, within the limits the classification left. */
+  /**
+   * The F19 or F20 extraction call, without tools, within the limits the
+   * classification left.
+   */
   private extract(
     document: DocumentForRun,
     classification: AiRunOutcome<unknown>,
+    reading: Reading,
   ) {
-    return this.dependencies.agent.run({
-      system: EXTRACTION_SYSTEM_PROMPT,
-      instruction: EXTRACTION_INSTRUCTION,
+    return this.dependencies.agent.run<unknown>({
+      system: reading.system,
+      instruction: reading.instruction,
       document: { fileName: document.fileName, content: document.content },
       tools: [],
-      answer: extractionAnswerSchema,
+      answer: reading.answer,
       maxTokens: AI_MAX_TOKENS.extraction,
       limits: {
         maxRequests: MAX_REQUESTS_PER_DOCUMENT - classification.requests,
@@ -344,38 +377,47 @@ export class DocumentService {
         ...outcome.steps,
         ...match.lookups.map((lookup) => lookupStep(lookup, finishedAt)),
       ];
-      // F19 #18: an order's lines, read in a second call within the limits
-      // left for this document; the portal links and converts them.
+      // F19 #18 and F20 #19: an order's lines or a contract's terms, read in
+      // a second call within the limits left for this document; the portal
+      // links, converts, and computes them.
       let usage = outcome.usage;
-      let orderSteps: typeof triageSteps = [];
-      let orderLines: LinkedLine[] | undefined;
-      if (answer.readable && answer.type === "ORDER") {
-        const extraction = await this.extract(document, outcome);
+      let extraSteps: typeof triageSteps = [];
+      let extraResult: Record<string, unknown> = {};
+      const readMore =
+        answer.readable && answer.type === "ORDER"
+          ? ORDER_READING
+          : answer.readable && answer.type === "CONTRACT"
+            ? CONTRACT_READING
+            : null;
+      if (readMore) {
+        const extraction = await this.extract(document, outcome, readMore);
         usage = sumUsage(usage, extraction.usage);
+        // The PDF was already read once: keep only what the extraction added.
+        const extractionSteps = extraction.steps.filter(
+          (step) => step.kind !== "READ",
+        );
         if (!extraction.ok) {
           await finish({
             ...usage,
             status: "FAILED",
             result: null,
             error: extraction.error,
-            steps: [
-              ...triageSteps,
-              ...extraction.steps.filter((step) => step.kind !== "READ"),
-            ],
+            steps: [...triageSteps, ...extractionSteps],
           });
           return;
         }
-        const linked = linkLines(
-          extraction.answer.lines,
-          await repository.listCatalog(),
-          now(),
-        );
-        orderLines = linked.lines;
-        // The PDF was already read once: keep only what the extraction added.
-        orderSteps = [
-          ...extraction.steps.filter((step) => step.kind !== "READ"),
-          ...linked.steps,
-        ];
+        if (readMore === ORDER_READING) {
+          const linked = linkLines(
+            (extraction.answer as ExtractionAnswer).lines,
+            await repository.listCatalog(),
+            now(),
+          );
+          extraResult = { orderLines: linked.lines };
+          extraSteps = [...extractionSteps, ...linked.steps];
+        } else {
+          extraResult = { contractTerms: extraction.answer };
+          extraSteps = extractionSteps;
+        }
       }
       await finish(
         {
@@ -384,14 +426,14 @@ export class DocumentService {
           result: {
             ...answer,
             customerOptions: match.options,
-            ...(orderLines && { orderLines }),
+            ...extraResult,
           },
           error: answer.readable ? null : UNREADABLE_MESSAGE,
           type: answer.readable ? answer.type : null,
           customerCode: match.customerCode,
           steps: [
             ...triageSteps,
-            ...orderSteps,
+            ...extraSteps,
             ...answer.notes.map((note) => closingStep("NOTE", note)),
             closingStep("CONCLUSION", answer.summary),
           ],
@@ -461,8 +503,30 @@ const storedOrderSchema = z.object({
   ),
 });
 
+/** The contract terms a finished run stored; older runs have none. */
+const storedContractSchema = z.object({ contractTerms: contractAnswerSchema });
+
 const cannotConfirm = (detail: string) =>
   new HttpProblem(409, "Conflict", detail);
 
 const invalidItems = (detail: string) =>
   new HttpProblem(422, "Unprocessable Content", detail);
+
+/** What the second call reads, per document type (F19 #18, F20 #19). */
+interface Reading {
+  system: string;
+  instruction: string;
+  answer: z.ZodType;
+}
+
+const ORDER_READING: Reading = {
+  system: EXTRACTION_SYSTEM_PROMPT,
+  instruction: EXTRACTION_INSTRUCTION,
+  answer: extractionAnswerSchema,
+};
+
+const CONTRACT_READING: Reading = {
+  system: CONTRACT_SYSTEM_PROMPT,
+  instruction: CONTRACT_INSTRUCTION,
+  answer: contractAnswerSchema,
+};
