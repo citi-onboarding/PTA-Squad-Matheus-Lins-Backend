@@ -78,13 +78,62 @@ const agentRunSchema = z
   })
   .openapi("AgentRun");
 
+const outsidePortfolio = z.boolean().openapi({
+  description:
+    "True when the customer is outside the reader's portfolio; always false for the manager (ADR 0015).",
+});
+
+const documentCustomerSchema = z
+  .object({
+    code: z.string(),
+    legalName: z.string(),
+    cnpj: z.string(),
+    outsidePortfolio,
+    seller: z.object({ code: z.string(), name: z.string().nullable() }),
+  })
+  .openapi("DocumentCustomer", {
+    description:
+      "The document's customer, identification only: never credit data (F18, US-018, ADR 0015).",
+  });
+
+const documentCustomerOptionSchema = z
+  .object({
+    code: z.string(),
+    legalName: z.string(),
+    cnpj: z.string(),
+    motivo: z.string().openapi({
+      description:
+        "Why the customer was offered, in Brazilian Portuguese (field name set by task #17).",
+    }),
+    outsidePortfolio,
+  })
+  .openapi("DocumentCustomerOption");
+
 export const documentDetailSchema = documentSummarySchema
   .extend({
-    confirmedBy: personSchema.nullable(),
+    confirmedBy: personSchema.nullable().openapi({
+      description: "Who chose the customer among the options, or null.",
+    }),
     confirmedAt: isoDateTime.nullable(),
+    typeReason: z.string().nullable().openapi({
+      description: "Why the document has its type, in Brazilian Portuguese.",
+    }),
+    customer: documentCustomerSchema.nullable(),
+    customerOptions: z.array(documentCustomerOptionSchema).max(5).openapi({
+      description:
+        "The candidate customers of the latest finished run, at most 5; a name never chooses the customer.",
+    }),
     runs: z.array(agentRunSchema),
   })
   .openapi("DocumentDetail");
+
+export const documentCustomerChoiceSchema = z
+  .object({
+    customerCode: z.string().trim().min(1).max(40).openapi({
+      description: "One of the codes in customerOptions.",
+    }),
+  })
+  .openapi("DocumentCustomerChoice");
 
 export const documentCreatedSchema = z
   .object({ id: z.number().int(), status: z.literal("RECEIVED") })
@@ -175,5 +224,34 @@ openApiRegistry.registerPath({
     401: problem("Missing, unknown, revoked, or expired session"),
     403: problem(roles),
     404: problem("The document does not exist or another seller uploaded it"),
+  },
+});
+
+openApiRegistry.registerPath({
+  method: "patch",
+  path: "/documents/{id}/customer",
+  tags: ["documents"],
+  summary:
+    "Choose the document's customer among the triage options (F18, US-018)",
+  security,
+  request: {
+    params: documentParamsSchema,
+    body: {
+      content: {
+        "application/json": { schema: documentCustomerChoiceSchema },
+      },
+    },
+  },
+  responses: {
+    200: {
+      description: "The document with the chosen customer and who chose it",
+      content: { "application/json": { schema: documentDetailSchema } },
+    },
+    400: problem("Invalid id or body"),
+    401: problem("Missing, unknown, revoked, or expired session"),
+    403: problem(roles),
+    404: problem("The document does not exist or another seller uploaded it"),
+    409: problem("The document already has a customer"),
+    422: problem("The customer code is not among the document's options"),
   },
 });

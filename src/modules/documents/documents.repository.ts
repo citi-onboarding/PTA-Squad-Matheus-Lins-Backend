@@ -6,6 +6,7 @@ import type {
   DocumentType,
   Role,
 } from "../../shared/database/generated/enums.js";
+import type { CustomerIdentity } from "./customer-match.js";
 import type { TriageQueries } from "./documents.agent.js";
 
 export interface UserRef {
@@ -57,7 +58,16 @@ export interface AgentRunRecord {
 export interface DocumentDetail extends DocumentSummary {
   confirmedBy: UserRef | null;
   confirmedAt: Date | null;
+  /** The document's customer, identification only (ADR 0015). */
+  customer: CustomerIdentity | null;
   runs: AgentRunRecord[];
+}
+
+export interface CustomerChoice {
+  documentId: number;
+  customerCode: string;
+  userId: number;
+  at: Date;
 }
 
 /** What a run needs: the PDF and who uploaded it (for the portfolio, RN-08). */
@@ -80,6 +90,10 @@ export interface FinishedRun {
   result: unknown;
   error: string | null;
   steps: Omit<AgentStepRecord, "position">[];
+  /** The classification, null unless the document is DONE (F18 #17). */
+  type: DocumentType | null;
+  /** The customer identified by CNPJ, or null (F18 #17). */
+  customerCode: string | null;
 }
 
 export interface DocumentRepository extends TriageQueries {
@@ -103,6 +117,16 @@ export interface DocumentRepository extends TriageQueries {
    * the error "interrupted", and a document without one gets such a run.
    */
   failInterrupted(input: { at: Date; model: string }): Promise<number>;
+  /**
+   * Every customer of every portfolio, identification only, for the triage's
+   * customer identification (F18 #17, ADR 0015).
+   */
+  listCustomerIdentities(): Promise<CustomerIdentity[]>;
+  /**
+   * Sets the chosen customer only while the document has none; false when it
+   * already has one (F18 #17).
+   */
+  chooseCustomer(choice: CustomerChoice): Promise<boolean>;
 }
 
 const QUERY_LIMIT = 10;
@@ -117,6 +141,14 @@ const summarySelect = {
   customerCode: true,
   uploadedAt: true,
   uploadedBy: { select: { id: true, name: true } },
+} as const;
+
+/** Identification only: never credit, status, or receivables (ADR 0015). */
+const identitySelect = {
+  code: true,
+  legalName: true,
+  cnpj: true,
+  sellerCode: true,
 } as const;
 
 export class PrismaDocumentRepository implements DocumentRepository {
@@ -151,6 +183,7 @@ export class PrismaDocumentRepository implements DocumentRepository {
         ...summarySelect,
         confirmedAt: true,
         confirmedBy: { select: { id: true, name: true } },
+        customer: { select: identitySelect },
         runs: {
           orderBy: { id: "asc" },
           select: {
@@ -178,7 +211,53 @@ export class PrismaDocumentRepository implements DocumentRepository {
         },
       },
     });
-    return document;
+    if (!document) return null;
+    const [customer = null] = document.customer
+      ? await this.withSellerNames([document.customer])
+      : [];
+    return { ...document, customer };
+  }
+
+  async listCustomerIdentities(): Promise<CustomerIdentity[]> {
+    return this.withSellerNames(
+      await this.database.customer.findMany({
+        orderBy: { code: "asc" },
+        select: identitySelect,
+      }),
+    );
+  }
+
+  async chooseCustomer(choice: CustomerChoice): Promise<boolean> {
+    const { count } = await this.database.document.updateMany({
+      where: { id: choice.documentId, customerCode: null },
+      data: {
+        customerCode: choice.customerCode,
+        confirmedByUserId: choice.userId,
+        confirmedAt: choice.at,
+      },
+    });
+    return count === 1;
+  }
+
+  /** Adds the name of the portal user holding each seller code, or null. */
+  private async withSellerNames(
+    customers: Omit<CustomerIdentity, "sellerName">[],
+  ): Promise<CustomerIdentity[]> {
+    const users = await this.database.user.findMany({
+      where: {
+        sellerCode: { in: [...new Set(customers.map((c) => c.sellerCode))] },
+      },
+      orderBy: { id: "asc" },
+      select: { sellerCode: true, name: true },
+    });
+    const names = new Map<string, string>();
+    for (const user of users)
+      if (user.sellerCode && !names.has(user.sellerCode))
+        names.set(user.sellerCode, user.name);
+    return customers.map((customer) => ({
+      ...customer,
+      sellerName: names.get(customer.sellerCode) ?? null,
+    }));
   }
 
   async findForRun(id: number): Promise<DocumentForRun | null> {
@@ -247,7 +326,11 @@ export class PrismaDocumentRepository implements DocumentRepository {
       }),
       this.database.document.update({
         where: { id: run.documentId },
-        data: { status: run.status },
+        data: {
+          status: run.status,
+          type: run.type,
+          customerCode: run.customerCode,
+        },
       }),
     ]);
   }
