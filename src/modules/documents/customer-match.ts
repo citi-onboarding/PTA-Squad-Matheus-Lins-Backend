@@ -129,7 +129,7 @@ const COMPANY_SUFFIXES = new Set(["ltda", "sa", "me", "epp", "eireli"]);
 function significantWords(name: string): string[] {
   return name
     .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
+    .replace(/\p{M}/gu, "")
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, " ")
     .split(" ")
