@@ -1740,6 +1740,9 @@
                 "maxItems": 5,
                 "description": "The candidate customers of the latest finished run, at most 5; a name never chooses the customer."
               },
+              "proposal": {
+                "$ref": "#/components/schemas/OrderProposal"
+              },
               "runs": {
                 "type": "array",
                 "items": {
@@ -1753,6 +1756,7 @@
               "typeReason",
               "customer",
               "customerOptions",
+              "proposal",
               "runs"
             ]
           }
@@ -1833,6 +1837,130 @@
           "motivo",
           "outsidePortfolio"
         ]
+      },
+      "OrderProposal": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "customerCode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "productCode": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "description": {
+                  "type": "string"
+                },
+                "quantity": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "unit": {
+                  "type": "string"
+                },
+                "printedPriceCents": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "source": {
+                  "type": "object",
+                  "properties": {
+                    "page": {
+                      "type": "number"
+                    },
+                    "text": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "page",
+                    "text"
+                  ]
+                },
+                "needsReview": {
+                  "type": "boolean"
+                },
+                "reviewReason": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "productCode",
+                "description",
+                "quantity",
+                "unit",
+                "printedPriceCents",
+                "source",
+                "needsReview",
+                "reviewReason"
+              ]
+            }
+          },
+          "alerts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "CUSTOMER_NOT_ACTIVE",
+                    "CREDIT_LIMIT_EXCEEDED",
+                    "OVERDUE_RECEIVABLES",
+                    "PRODUCT_INACTIVE",
+                    "PRICE_DIFFERS",
+                    "DUPLICATE_PRODUCT"
+                  ]
+                },
+                "message": {
+                  "type": "string"
+                },
+                "productCode": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "kind",
+                "message",
+                "productCode"
+              ]
+            }
+          },
+          "totalCents": {
+            "type": "integer",
+            "description": "The proposed quantities at the ERP list price (RN-05)."
+          }
+        },
+        "required": [
+          "customerCode",
+          "items",
+          "alerts",
+          "totalCents"
+        ],
+        "description": "The order proposal of an order document, or null."
       },
       "AgentRun": {
         "type": "object",
@@ -1960,6 +2088,118 @@
         },
         "required": [
           "customerCode"
+        ]
+      },
+      "ConfirmedOrder": {
+        "type": "object",
+        "properties": {
+          "completedExisting": {
+            "type": "boolean",
+            "description": "True when the items were added to the user's existing draft for the customer."
+          },
+          "order": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer"
+              },
+              "status": {
+                "type": "string"
+              },
+              "source": {
+                "type": "string"
+              },
+              "customerCode": {
+                "type": "string"
+              },
+              "totalCents": {
+                "type": "integer"
+              },
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "productCode": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "unit": {
+                      "type": "string"
+                    },
+                    "quantity": {
+                      "type": "integer"
+                    },
+                    "unitPriceCents": {
+                      "type": "integer"
+                    },
+                    "subtotalCents": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "productCode",
+                    "description",
+                    "unit",
+                    "quantity",
+                    "unitPriceCents",
+                    "subtotalCents"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "id",
+              "status",
+              "source",
+              "customerCode",
+              "totalCents",
+              "items"
+            ]
+          }
+        },
+        "required": [
+          "completedExisting",
+          "order"
+        ]
+      },
+      "OrderConfirmation": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "productCode": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "minLength": 1,
+                  "maxLength": 40
+                },
+                "quantity": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "productCode",
+                "quantity"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 200,
+            "description": "The proposal as the seller corrected it; an item without a product or a quantity is still for review (422)."
+          }
+        },
+        "required": [
+          "items"
         ]
       },
       "SyncStatus": {
@@ -4166,6 +4406,113 @@
           },
           "422": {
             "description": "The customer code is not among the document's options",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/documents/{id}/order-draft": {
+      "post": {
+        "tags": [
+          "documents"
+        ],
+        "summary": "Turn an order document's proposal into a draft order (F19, US-019); nothing is sent to the ERP",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "description": "Document id."
+            },
+            "required": true,
+            "description": "Document id.",
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderConfirmation"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The created or completed draft order",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfirmedOrder"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid id or body",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, unknown, revoked, or expired session",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Finance and administrators cannot use documents",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The document does not exist, another seller uploaded it, or its customer is outside the seller's portfolio",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentProblem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The document is not an order, has no customer, or was already confirmed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentProblem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "An item is still for review, a quantity is not a positive integer, a product is inactive or unknown, more than 50 products, or the customer is not active",
             "content": {
               "application/problem+json": {
                 "schema": {

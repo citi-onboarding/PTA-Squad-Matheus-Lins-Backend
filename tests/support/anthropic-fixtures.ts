@@ -23,7 +23,9 @@ export type FixtureName =
   | "triage-other"
   | "triage-blank"
   | "triage-instruction-note"
-  | "triage-corrupted";
+  | "triage-corrupted"
+  // F19 #18: the extraction of an order's lines.
+  | "extraction-order-lines";
 
 export function recorded(name: FixtureName): RecordedResponse[] {
   const file = new URL(`../fixtures/anthropic/${name}.json`, import.meta.url);

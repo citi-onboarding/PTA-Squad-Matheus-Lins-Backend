@@ -284,6 +284,11 @@ class InMemoryTrackingStore
     });
   }
 
+  /** The F19 confirmation is covered by its PostgreSQL test. */
+  draftForDocument<T>(): Promise<T> {
+    return Promise.reject(new Error("Not used by these tests"));
+  }
+
   async editOrder<T>(
     orderId: number,
     edit: (snapshot: OrderEditSnapshot) => Promise<T>,

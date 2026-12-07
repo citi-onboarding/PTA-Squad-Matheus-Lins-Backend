@@ -109,6 +109,49 @@ const documentCustomerOptionSchema = z
   })
   .openapi("DocumentCustomerOption");
 
+const proposalSourceSchema = z.object({
+  page: z.number(),
+  text: z.string(),
+});
+
+const orderProposalSchema = z
+  .object({
+    customerCode: z.string().nullable(),
+    items: z.array(
+      z.object({
+        productCode: z.string().nullable(),
+        description: z.string(),
+        quantity: z.number().int().nullable(),
+        unit: z.string(),
+        printedPriceCents: z.number().nullable(),
+        source: proposalSourceSchema,
+        needsReview: z.boolean(),
+        reviewReason: z.string().nullable(),
+      }),
+    ),
+    alerts: z.array(
+      z.object({
+        kind: z.enum([
+          "CUSTOMER_NOT_ACTIVE",
+          "CREDIT_LIMIT_EXCEEDED",
+          "OVERDUE_RECEIVABLES",
+          "PRODUCT_INACTIVE",
+          "PRICE_DIFFERS",
+          "DUPLICATE_PRODUCT",
+        ]),
+        message: z.string(),
+        productCode: z.string().nullable(),
+      }),
+    ),
+    totalCents: z.number().int().openapi({
+      description: "The proposed quantities at the ERP list price (RN-05).",
+    }),
+  })
+  .openapi("OrderProposal", {
+    description:
+      "An order document's lines linked to the catalog, with the alerts the portal computes when the document is read (F19, US-019).",
+  });
+
 export const documentDetailSchema = documentSummarySchema
   .extend({
     confirmedBy: personSchema.nullable().openapi({
@@ -122,6 +165,9 @@ export const documentDetailSchema = documentSummarySchema
     customerOptions: z.array(documentCustomerOptionSchema).max(5).openapi({
       description:
         "The candidate customers of the latest finished run, at most 5; a name never chooses the customer.",
+    }),
+    proposal: orderProposalSchema.nullable().openapi({
+      description: "The order proposal of an order document, or null.",
     }),
     runs: z.array(agentRunSchema),
   })
@@ -253,5 +299,82 @@ openApiRegistry.registerPath({
     404: problem("The document does not exist or another seller uploaded it"),
     409: problem("The document already has a customer"),
     422: problem("The customer code is not among the document's options"),
+  },
+});
+
+export const orderConfirmationSchema = z
+  .object({
+    items: z
+      .array(
+        z.object({
+          productCode: z.string().trim().min(1).max(40).nullable(),
+          quantity: z.number().nullable(),
+        }),
+      )
+      .min(1)
+      .max(200)
+      .openapi({
+        description:
+          "The proposal as the seller corrected it; an item without a product or a quantity is still for review (422).",
+      }),
+  })
+  .openapi("OrderConfirmation");
+
+export const confirmedOrderSchema = z
+  .object({
+    completedExisting: z.boolean().openapi({
+      description:
+        "True when the items were added to the user's existing draft for the customer.",
+    }),
+    order: z.object({
+      id: z.number().int(),
+      status: z.string(),
+      source: z.string(),
+      customerCode: z.string(),
+      totalCents: z.number().int(),
+      items: z.array(
+        z.object({
+          productCode: z.string(),
+          description: z.string(),
+          unit: z.string(),
+          quantity: z.number().int(),
+          unitPriceCents: z.number().int(),
+          subtotalCents: z.number().int(),
+        }),
+      ),
+    }),
+  })
+  .openapi("ConfirmedOrder");
+
+openApiRegistry.registerPath({
+  method: "post",
+  path: "/documents/{id}/order-draft",
+  tags: ["documents"],
+  summary:
+    "Turn an order document's proposal into a draft order (F19, US-019); nothing is sent to the ERP",
+  security,
+  request: {
+    params: documentParamsSchema,
+    body: {
+      content: { "application/json": { schema: orderConfirmationSchema } },
+    },
+  },
+  responses: {
+    200: {
+      description: "The created or completed draft order",
+      content: { "application/json": { schema: confirmedOrderSchema } },
+    },
+    400: problem("Invalid id or body"),
+    401: problem("Missing, unknown, revoked, or expired session"),
+    403: problem(roles),
+    404: problem(
+      "The document does not exist, another seller uploaded it, or its customer is outside the seller's portfolio",
+    ),
+    409: problem(
+      "The document is not an order, has no customer, or was already confirmed",
+    ),
+    422: problem(
+      "An item is still for review, a quantity is not a positive integer, a product is inactive or unknown, more than 50 products, or the customer is not active",
+    ),
   },
 });

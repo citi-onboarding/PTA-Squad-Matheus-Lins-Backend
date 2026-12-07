@@ -247,6 +247,7 @@ export const OrderScalarFieldEnum = {
   submissionRefused: 'submissionRefused',
   draftRevision: 'draftRevision',
   priceReview: 'priceReview',
+  documentId: 'documentId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

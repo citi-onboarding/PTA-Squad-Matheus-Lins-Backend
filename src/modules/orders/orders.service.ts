@@ -154,6 +154,62 @@ export class OrderDraftService {
     return { created, order: await this.detail(principal, orderId, now) };
   }
 
+  /**
+   * Creates or completes the user's draft for the customer from a confirmed
+   * document proposal (F19 #18), in one transaction with the F05 rules: list
+   * prices, one line per product summing quantities, at most 50 items.
+   */
+  async draftFromDocument(
+    principal: OrderPrincipal,
+    input: {
+      customerCode: string;
+      documentId: number;
+      items: readonly { productCode: string; quantity: number }[];
+    },
+    now: Date,
+  ): Promise<{ completedExisting: boolean; order: OrderDetail }> {
+    if (!canCreateOrders(principal.role)) throw forbidden();
+    const customer = await this.repository.findCustomer(input.customerCode);
+    if (!customer) throw notFound("customer");
+    if (!canAccessCustomer(principal, customer.sellerCode)) throw forbidden();
+    if (customer.status !== "ACTIVE") throw customerNotActive();
+
+    const { orderId, created } = await this.repository.draftForDocument(
+      {
+        customerCode: input.customerCode,
+        userId: principal.id,
+        documentId: input.documentId,
+        at: now,
+      },
+      async (snapshot, created) => {
+        const lines = [...snapshot.lines];
+        for (const item of input.items) {
+          const product = await activeProduct(snapshot, item.productCode);
+          const line = lineOf(
+            planAdd(
+              lines,
+              item.productCode,
+              item.quantity,
+              product.listPriceCents,
+            ),
+          );
+          await snapshot.saveLine(line);
+          const index = lines.findIndex(
+            (current) => current.productCode === line.productCode,
+          );
+          if (index === -1) lines.push(line);
+          else lines[index] = line;
+        }
+        await snapshot.finish({ userId: principal.id, at: now, reopen: true });
+        return { orderId: snapshot.order.id, created };
+      },
+    );
+    return {
+      completedExisting: !created,
+      order: await this.detail(principal, orderId, now),
+    };
+  }
+
   async getOrder(
     principal: OrderPrincipal,
     orderId: number,

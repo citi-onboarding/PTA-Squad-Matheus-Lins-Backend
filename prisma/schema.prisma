@@ -262,6 +262,9 @@ model Order {
   submissionRefused   Boolean              @default(false)
   draftRevision       Int                  @default(0)
   priceReview         Json?
+  /// The triage document the order was confirmed from (F19, US-019).
+  documentId          Int?
+  document            Document?            @relation(fields: [documentId], references: [id], onDelete: Restrict)
   createdAt           DateTime             @default(now())
   updatedAt           DateTime             @updatedAt
   items               OrderItem[]
@@ -269,6 +272,7 @@ model Order {
 
   @@index([customerCode])
   @@index([sellerUserId])
+  @@index([documentId])
 }
 
 model OrderItem {
@@ -338,6 +342,7 @@ model Document {
   confirmedBy       User?          @relation("DocumentConfirmer", fields: [confirmedByUserId], references: [id])
   confirmedAt       DateTime?
   runs              AgentRun[]
+  orders            Order[]
 
   @@index([uploadedByUserId, uploadedAt])
   @@index([status])

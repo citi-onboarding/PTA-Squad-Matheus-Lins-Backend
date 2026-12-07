@@ -4,6 +4,7 @@ import { canAccessCustomer } from "../../shared/customer-portfolio.js";
 import type { CustomerPrincipal } from "../../shared/customer-portfolio.js";
 import { customerOptionRecordSchema } from "./customer-match.js";
 import type { DocumentDetail } from "./documents.repository.js";
+import type { OrderProposal } from "./order-proposal.js";
 
 /** The document's customer as one reader may see it (ADR 0015): no credit. */
 export interface DocumentCustomerView {
@@ -27,6 +28,8 @@ export interface DocumentView extends Omit<DocumentDetail, "customer"> {
   typeReason: string | null;
   customer: DocumentCustomerView | null;
   customerOptions: DocumentOptionView[];
+  /** The order proposal of an order document (F19 #18), or null. */
+  proposal: OrderProposal | null;
 }
 
 /** What a finished run stored beyond the F23 answer; old results lack it. */
@@ -42,6 +45,7 @@ const storedTriageSchema = z.object({
 export function viewOf(
   user: CustomerPrincipal,
   document: DocumentDetail,
+  proposal: OrderProposal | null = null,
 ): DocumentView {
   const latest = [...document.runs]
     .reverse()
@@ -70,5 +74,6 @@ export function viewOf(
       motivo: option.motivo,
       outsidePortfolio: outside(option.sellerCode),
     })),
+    proposal,
   };
 }

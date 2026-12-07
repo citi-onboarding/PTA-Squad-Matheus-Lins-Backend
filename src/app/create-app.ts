@@ -43,6 +43,7 @@ import { OrderDraftService } from "../modules/orders/orders.service.js";
 import { PrismaDocumentRepository } from "../modules/documents/documents.repository.js";
 import type { DocumentRepository } from "../modules/documents/documents.repository.js";
 import { createDocumentsRouter } from "../modules/documents/documents.routes.js";
+import { createDocumentOrderDrafting } from "./document-order-drafting.js";
 import { DocumentService } from "../modules/documents/documents.service.js";
 import { PrismaErpSyncRepository } from "../modules/erp-sync/erp-sync.repository.js";
 import { createErpSyncRouter } from "../modules/erp-sync/erp-sync.routes.js";
@@ -340,6 +341,7 @@ export function createApp({
           },
         }),
         now: clock,
+        drafts: createDocumentOrderDrafting(orderRepository),
         // In the API process, after the answer (design D6). The run records its
         // own failures; this only catches a database failure while recording.
         schedule:

@@ -27,6 +27,8 @@ const fieldsByModel = {
     "priceReview:jsonb?",
     "createdAt:timestamp",
     "updatedAt:timestamp",
+    // F19 #18: the triage document an order was confirmed from.
+    "documentId:int4?",
   ],
   OrderItem: [
     "id:int4",
@@ -234,6 +236,7 @@ describe("F05 / US-005 order data model", () => {
 
     expect(rows).toEqual([
       { table: "Order", column: "customerCode", onDelete: "r" },
+      { table: "Order", column: "documentId", onDelete: "r" },
       { table: "Order", column: "sellerUserId", onDelete: "r" },
       { table: "OrderItem", column: "orderId", onDelete: "r" },
       { table: "OrderItem", column: "productCode", onDelete: "r" },
@@ -261,6 +264,7 @@ describe("F05 / US-005 order data model", () => {
       priceReview: null,
       createdAt: expect.any(Date),
       updatedAt: expect.any(Date),
+      documentId: null,
     });
   });
 

@@ -1,13 +1,17 @@
+import { creditReceivableFilter } from "../../shared/customer-credit.js";
+import type { CreditReceivable } from "../../shared/customer-credit.js";
 import type { Database } from "../../shared/database/create-database.js";
 import { Prisma } from "../../shared/database/generated/client.js";
 import type {
   AgentStepKind,
+  CustomerStatus,
   DocumentStatus,
   DocumentType,
   Role,
 } from "../../shared/database/generated/enums.js";
 import type { CustomerIdentity } from "./customer-match.js";
 import type { TriageQueries } from "./documents.agent.js";
+import type { CatalogProduct } from "./order-proposal.js";
 
 export interface UserRef {
   id: number;
@@ -127,6 +131,18 @@ export interface DocumentRepository extends TriageQueries {
    * already has one (F18 #17).
    */
   chooseCustomer(choice: CustomerChoice): Promise<boolean>;
+  /** Every catalog product, active or not, to link and price order lines (F19 #18). */
+  listCatalog(): Promise<CatalogProduct[]>;
+  /** Status, limit, and unpaid ERP receivables of one customer (ADR 0008). */
+  customerCredit(code: string): Promise<CustomerCredit | null>;
+  /** The order confirmed from the document, or null (F19 #18). */
+  orderForDocument(documentId: number): Promise<number | null>;
+}
+
+export interface CustomerCredit {
+  status: CustomerStatus;
+  creditLimitCents: number;
+  unpaidReceivables: CreditReceivable[];
 }
 
 const QUERY_LIMIT = 10;
@@ -216,6 +232,51 @@ export class PrismaDocumentRepository implements DocumentRepository {
       ? await this.withSellerNames([document.customer])
       : [];
     return { ...document, customer };
+  }
+
+  listCatalog(): Promise<CatalogProduct[]> {
+    return this.database.product.findMany({
+      orderBy: { code: "asc" },
+      select: {
+        code: true,
+        description: true,
+        unit: true,
+        listPriceCents: true,
+        active: true,
+      },
+    });
+  }
+
+  async customerCredit(code: string): Promise<CustomerCredit | null> {
+    const customer = await this.database.customer.findUnique({
+      where: { code },
+      select: {
+        status: true,
+        creditLimitCents: true,
+        receivables: {
+          where: creditReceivableFilter,
+          select: {
+            number: true,
+            installment: true,
+            amountCents: true,
+            dueAt: true,
+            status: true,
+          },
+        },
+      },
+    });
+    if (!customer) return null;
+    const { receivables, ...rest } = customer;
+    return { ...rest, unpaidReceivables: receivables };
+  }
+
+  async orderForDocument(documentId: number): Promise<number | null> {
+    const order = await this.database.order.findFirst({
+      where: { documentId },
+      orderBy: { id: "asc" },
+      select: { id: true },
+    });
+    return order?.id ?? null;
   }
 
   async listCustomerIdentities(): Promise<CustomerIdentity[]> {

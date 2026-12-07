@@ -91,6 +91,20 @@ export interface OrderRepository {
     orderId: number,
     edit: (snapshot: OrderEditSnapshot) => Promise<T>,
   ): Promise<T | null>;
+  /**
+   * In one transaction (F19 #18): finds the user's editable draft for the
+   * customer or creates one with `source` PDF, links the document, and runs
+   * `edit` on it locked. A rule broken in `edit` rolls everything back.
+   */
+  draftForDocument<T>(
+    input: {
+      customerCode: string;
+      userId: number;
+      documentId: number;
+      at: Date;
+    },
+    edit: (snapshot: OrderEditSnapshot, created: boolean) => Promise<T>,
+  ): Promise<T>;
 }
 
 const customerFields = {
@@ -265,74 +279,122 @@ export class PrismaOrderRepository implements OrderRepository {
   ): Promise<T | null> {
     return this.database.$transaction(async (tx) => {
       if (!(await lockOrderRow(tx, orderId))) return null;
-
-      const order = await tx.order.findUniqueOrThrow({
-        where: { id: orderId },
-        select: {
-          ...headerFields,
-          customer: { select: customerFields },
-          items: { orderBy: { id: "asc" }, select: lineFields },
-        },
-      });
-      const { customer, items, ...header } = order;
-
-      return edit({
-        order: header,
-        customer,
-        lines: items,
-        findProduct: (code) =>
-          tx.product.findUnique({
-            where: { code },
-            select: {
-              code: true,
-              description: true,
-              unit: true,
-              listPriceCents: true,
-              active: true,
-            },
-          }),
-        saveLine: async (line) => {
-          const values = { ...line, subtotalCents: subtotalOf(line) };
-          await tx.orderItem.upsert({
-            where: {
-              orderId_productCode: { orderId, productCode: line.productCode },
-            },
-            create: { orderId, ...values },
-            update: values,
-          });
-        },
-        deleteLine: async (productCode) => {
-          await tx.orderItem.delete({
-            where: { orderId_productCode: { orderId, productCode } },
-          });
-        },
-        finish: async ({ userId, at, reopen }) => {
-          const { _sum } = await tx.orderItem.aggregate({
-            where: { orderId },
-            _sum: { subtotalCents: true },
-          });
-          const reopening = reopen && header.status === "CREDIT_BLOCKED";
-          await tx.order.update({
-            where: { id: orderId },
-            data: {
-              totalCents: _sum.subtotalCents ?? 0,
-              draftRevision: { increment: 1 },
-              updatedAt: at,
-              ...(reopening && { status: "DRAFT" }),
-            },
-          });
-          if (reopening)
-            await tx.orderStatusHistory.create({
-              data: {
-                orderId,
-                from: "CREDIT_BLOCKED",
-                to: "DRAFT",
-                userId,
-                at,
-              },
-            });
-        },
-      });
+      return edit(await snapshotOf(tx, orderId));
     });
   }
+
+  draftForDocument<T>(
+    input: {
+      customerCode: string;
+      userId: number;
+      documentId: number;
+      at: Date;
+    },
+    edit: (snapshot: OrderEditSnapshot, created: boolean) => Promise<T>,
+  ): Promise<T> {
+    const { customerCode, userId, documentId, at } = input;
+    return this.database.$transaction(async (tx) => {
+      const owner = { sellerUserId: userId, customerCode };
+      await lockDraftOwner(tx, owner);
+      const existing = await findEditableDraft(tx, owner);
+      const orderId = existing
+        ? (
+            await tx.order.update({
+              where: { id: existing.id },
+              data: { documentId },
+              select: { id: true },
+            })
+          ).id
+        : (
+            await tx.order.create({
+              data: {
+                customerCode,
+                sellerUserId: userId,
+                source: "PDF",
+                documentId,
+                createdAt: at,
+                updatedAt: at,
+                history: { create: { from: null, to: "DRAFT", userId, at } },
+              },
+              select: { id: true },
+            })
+          ).id;
+      await lockOrderRow(tx, orderId);
+      return edit(await snapshotOf(tx, orderId), existing === null);
+    });
+  }
+}
+
+/** The locked order as F05 edits see it, inside the caller's transaction. */
+async function snapshotOf(
+  tx: Prisma.TransactionClient,
+  orderId: number,
+): Promise<OrderEditSnapshot> {
+  const order = await tx.order.findUniqueOrThrow({
+    where: { id: orderId },
+    select: {
+      ...headerFields,
+      customer: { select: customerFields },
+      items: { orderBy: { id: "asc" }, select: lineFields },
+    },
+  });
+  const { customer, items, ...header } = order;
+
+  return {
+    order: header,
+    customer,
+    lines: items,
+    findProduct: (code) =>
+      tx.product.findUnique({
+        where: { code },
+        select: {
+          code: true,
+          description: true,
+          unit: true,
+          listPriceCents: true,
+          active: true,
+        },
+      }),
+    saveLine: async (line) => {
+      const values = { ...line, subtotalCents: subtotalOf(line) };
+      await tx.orderItem.upsert({
+        where: {
+          orderId_productCode: { orderId, productCode: line.productCode },
+        },
+        create: { orderId, ...values },
+        update: values,
+      });
+    },
+    deleteLine: async (productCode) => {
+      await tx.orderItem.delete({
+        where: { orderId_productCode: { orderId, productCode } },
+      });
+    },
+    finish: async ({ userId, at, reopen }) => {
+      const { _sum } = await tx.orderItem.aggregate({
+        where: { orderId },
+        _sum: { subtotalCents: true },
+      });
+      const reopening = reopen && header.status === "CREDIT_BLOCKED";
+      await tx.order.update({
+        where: { id: orderId },
+        data: {
+          totalCents: _sum.subtotalCents ?? 0,
+          draftRevision: { increment: 1 },
+          updatedAt: at,
+          ...(reopening && { status: "DRAFT" }),
+        },
+      });
+      if (reopening)
+        await tx.orderStatusHistory.create({
+          data: {
+            orderId,
+            from: "CREDIT_BLOCKED",
+            to: "DRAFT",
+            userId,
+            at,
+          },
+        });
+    },
+  };
 }
