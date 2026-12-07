@@ -107,10 +107,16 @@ const registeredCustomers: CustomerIdentity[] = [
 /**
  * The customers for the name-only order: CLI-003 and CLI-004 resemble "Eletro
  * Agreste", CLI-009 does not; CLI-001 is left out because its name has both words.
+ * Both are in the seller's portfolio, since a name only offers the uploader's
+ * customers (PM decision of 2026-12-07).
  */
-const similarNameCustomers = registeredCustomers.filter(
-  (customer) => customer.code !== "CLI-001",
-);
+const similarNameCustomers = registeredCustomers
+  .filter((customer) => customer.code !== "CLI-001")
+  .map((customer) =>
+    customer.code === "CLI-004"
+      ? { ...customer, sellerCode: "V01", sellerName: "Document seller" }
+      : customer,
+  );
 
 /** In-memory stand-in for PostgreSQL behind the document routes. */
 class InMemoryDocumentRepository implements DocumentRepository {
@@ -988,7 +994,7 @@ describe("F18 / US-018 options when the customer is uncertain", () => {
           legalName: "Eletro Agreste Materiais Eletricos ME",
           cnpj: "66777888000102",
           motivo: 'Nome parecido com "Eletro Agreste"',
-          outsidePortfolio: true,
+          outsidePortfolio: false,
         },
       ],
     });
@@ -1000,7 +1006,65 @@ describe("F18 / US-018 options when the customer is uncertain", () => {
   });
 });
 
+describe("F18 / RN-08 / ADR 0015 a name stays within the uploader's portfolio", () => {
+  const foundByName = (document: Awaited<ReturnType<typeof triaged>>) =>
+    document.runs[0]?.steps.find((step) => step.tool === "customer_lookup_name")
+      ?.outputSummary;
+
+  it("does not offer a seller a customer of another portfolio by name", async () => {
+    const document = await triaged(
+      setup(recorded("triage-name-only")),
+      "seller",
+      fictionalNameOnlyOrderPdf(),
+    );
+
+    expect(document.customerCode).toBeNull();
+    expect(
+      (document.customerOptions as { code: string }[]).map((o) => o.code),
+    ).toEqual(["CLI-001", "CLI-003"]);
+    expect(foundByName(document)).toBe(JSON.stringify(["CLI-001", "CLI-003"]));
+  });
+
+  it("offers the manager's document customers of every portfolio by name", async () => {
+    const document = await triaged(
+      setup(recorded("triage-name-only")),
+      "manager",
+      fictionalNameOnlyOrderPdf(),
+    );
+
+    expect(document.customerOptions).toMatchObject([
+      { code: "CLI-001", outsidePortfolio: false },
+      { code: "CLI-003", outsidePortfolio: false },
+      { code: "CLI-004", outsidePortfolio: false },
+    ]);
+  });
+});
+
 describe("F18 / RN-08 / ADR 0015 a customer outside the uploader's portfolio", () => {
+  it("offers a seller another portfolio's customer when its CNPJ is in the document, with no credit", async () => {
+    const supplierIsCustomer = registeredCustomers.map((customer) =>
+      customer.code === "CLI-009"
+        ? { ...customer, cnpj: "12345678000190" }
+        : customer,
+    );
+
+    const document = await triaged(
+      setup(recorded("triage-order"), { customers: supplierIsCustomer }),
+      "seller",
+      fictionalTriageOrderPdf(),
+    );
+
+    expect(document).toMatchObject({
+      customerCode: null,
+      customerOptions: [
+        { code: "CLI-001", outsidePortfolio: false },
+        { code: "CLI-009", outsidePortfolio: true },
+      ],
+    });
+    const text = JSON.stringify(document);
+    for (const field of CREDIT_FIELDS) expect(text).not.toContain(field);
+  });
+
   it("keeps the customer for a seller, marks it outsidePortfolio with its owner, and never shows credit", async () => {
     const ctx = setup(recorded("triage-scanned-contract"));
 
@@ -1080,7 +1144,7 @@ describe("F18 / US-018 the person chooses the customer among the options", () =>
       customerCode: "CLI-004",
       confirmedBy: { id: 1, name: "Document seller" },
       confirmedAt: "2026-12-06T12:05:00.000Z",
-      customer: { code: "CLI-004", outsidePortfolio: true },
+      customer: { code: "CLI-004", outsidePortfolio: false },
     });
     const reread = await ctx.as("seller").get("/documents/1").expect(200);
     expect(reread.body.customerCode).toBe("CLI-004");

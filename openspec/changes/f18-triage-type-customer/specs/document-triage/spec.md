@@ -67,8 +67,9 @@ option. Each lookup SHALL be recorded as a `TOOL_CALL` step of the run.
 ### Requirement: Customer options when the customer is uncertain
 
 When no customer is identified by CNPJ, the portal SHALL look up the customer
-name read in the document and offer the customers whose legal name resembles it
-as options, ignoring case, accents, and company suffixes such as "Ltda", "S.A.",
+name read in the document among the customers of the uploader's portfolio
+(every portfolio when the manager uploaded it, by the shared portfolio rule of
+ADR 0008) and offer those whose legal name resembles it as options, ignoring case, accents, and company suffixes such as "Ltda", "S.A.",
 "ME", and "EIRELI". A legal name resembles the read name when every word of the
 read name is in it, or when every word of a legal name of at least two words is
 in the read name. A name match MUST NOT choose the customer automatically. The
@@ -97,6 +98,16 @@ null and the options empty.
 - **WHEN** seven customers resemble the name read in the document
 - **THEN** exactly five options are returned
 
+#### Scenario: A name does not offer another portfolio's customer
+
+- **WHEN** the triage ends for a PDF uploaded by seller `V01` with no CNPJ naming "Eletro Agreste", and "Eletro Agreste Ltda" belongs to seller `V02`
+- **THEN** no option is offered, and the name lookup step finds no customer
+
+#### Scenario: The manager's document is offered every portfolio by name
+
+- **WHEN** the triage ends for a PDF uploaded by the manager with no CNPJ naming "Eletro Agreste", and "Eletro Agreste Ltda" belongs to seller `V02`
+- **THEN** "Eletro Agreste Ltda" appears as an option
+
 #### Scenario: Neither CNPJ nor name
 
 - **WHEN** the triage ends for a readable PDF that names no customer and has no CNPJ
@@ -104,9 +115,11 @@ null and the options empty.
 
 ### Requirement: Customer outside the uploader's portfolio
 
-The customer lookups that identify the customer and build the options SHALL
-search every portfolio and SHALL return only the customer's code, legal name,
-CNPJ, and owning seller (PM decision of 2026-12-06, option A; ADR 0015). When a
+The CNPJ lookup that identifies the customer or builds options SHALL search
+every portfolio, and every lookup SHALL return only the customer's code, legal
+name, CNPJ, and owning seller (PM decision of 2026-12-06, option A; ADR 0015).
+The name lookup stays within the uploader's portfolio (PM decision of
+2026-12-07), so a name alone never reveals another portfolio's customer. When a
 seller's document names a customer of another portfolio, the document SHALL keep
 that customer, and the answer SHALL mark it `outsidePortfolio: true` with the
 owning seller's code and name. A seller MUST NOT receive the credit limit,
@@ -132,7 +145,7 @@ when no portal user has that seller code.
 
 #### Scenario: An option from another portfolio
 
-- **WHEN** a seller's document resembles a customer of another portfolio by name
+- **WHEN** a seller's document carries the CNPJs of two customers, one of another portfolio
 - **THEN** that customer may appear as an option with `outsidePortfolio: true` and no credit data
 
 ### Requirement: Choose the customer among the options
@@ -265,8 +278,8 @@ recorded as a `TOOL_REFUSED` step with the requested name, answered to the model
 as refused, and the run SHALL continue without it. The agent's queries MUST see
 only what the uploader may see: a seller's own portfolio, and every customer for
 the manager (RN-08). The only exception is the portal's own customer
-identification after the agent answers, which searches every portfolio for
-identification data only (see "Customer outside the uploader's portfolio").
+identification after the agent answers, whose CNPJ lookup searches every
+portfolio for identification data only (see "Customer outside the uploader's portfolio").
 
 #### Scenario: A tool outside the list is refused
 

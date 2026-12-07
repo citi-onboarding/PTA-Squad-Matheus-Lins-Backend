@@ -44,3 +44,10 @@
 - [x] 6.1 Red: unit tests in `customer-match.test.ts` for a customer stored with a punctuated CNPJ, a document name longer than the legal name, a one-word legal name not offered for a longer name, and the ranking across both directions
 - [x] 6.2 Green: reduce the stored CNPJ to its digits and match names in both directions (two-word minimum for the second) in `customer-match.ts`
 - [x] 6.3 Refactor if needed, run the gates once, record the evidence, and update `docs/changes/f18-triage-type-customer.md`
+
+## 7. Name options within the uploader's portfolio (PM decision, 2026-12-07)
+
+- [x] 7.1 Update the delta spec: the name lookup offers only the uploader's portfolio (every portfolio for the manager); the CNPJ lookup still crosses portfolios
+- [x] 7.2 Red: unit tests for the name scope and for a CNPJ outside it; HTTP tests for a seller's and the manager's name-only document and for a CNPJ option of another portfolio (`evidence/name-scope-red.txt`)
+- [x] 7.3 Green: `matchCustomer` takes the predicate the service builds from `canAccessCustomer` (`evidence/name-scope-green.txt`)
+- [x] 7.4 Update ADR 0015, design D2, the proposal, the task, and the change summary; run the gates

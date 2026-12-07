@@ -31,13 +31,20 @@ every later triage task (#18, #19, #20) depends on it.
 
 ## Decision
 
-- **Identification crosses portfolios.** The portal's customer identification
-  after the agent answers (by CNPJ and by name) searches every portfolio. It
-  reads only the customer's code, legal name, CNPJ, and owning seller code, and
-  the name of the portal user who holds that seller code.
+- **Identification by CNPJ crosses portfolios.** The portal's CNPJ lookup
+  after the agent answers searches every portfolio. It reads only the
+  customer's code, legal name, CNPJ, and owning seller code, and the name of the
+  portal user who holds that seller code.
+- **Options by name stay in the uploader's portfolio.** The name lookup offers
+  only customers the uploader may see (every portfolio for the manager), by the
+  shared rule `canAccessCustomer` (ADR 0008). A name is not evidence that the
+  document belongs to a customer: without this limit, a seller could upload a
+  PDF with a generic name such as "Eletro" and list up to five customers of
+  other portfolios with their CNPJs and owners (PM decision of 2026-12-07,
+  during the pull request review).
 - **The document keeps the customer.** A seller's document that names a customer
-  of another portfolio keeps that customer (identified by CNPJ or chosen among
-  the options).
+  of another portfolio keeps that customer (identified by CNPJ, or chosen among
+  options built from the CNPJs read in the document).
 - **What the seller sees.** `customer` (and each option) with `code`,
   `legalName`, `cnpj`, `outsidePortfolio: true`, and the owning `seller` (`code`
   and `name`, `name` null when no portal user holds the code).
@@ -71,10 +78,15 @@ a seller.
 ### Negative
 
 - A seller can learn the legal name, CNPJ, and owning seller of a customer
-  outside their portfolio, when a document names it or a name resembles it.
-  This is a deliberate, narrow exception to RN-08.
+  outside their portfolio when a document carries its CNPJ. This is a
+  deliberate, narrow exception to RN-08; a seller who knows the CNPJ already
+  knows the customer.
+- A seller's document from another portfolio that has no CNPJ gets no option
+  for that customer; the manager's document still gets it. The PM will confirm
+  with the client whether that case needs more.
 - Two kinds of customer reads now coexist in the documents module: the
-  portfolio-scoped agent tools and the cross-portfolio identification. Tests
+  portfolio-scoped agent tools and name options, and the cross-portfolio CNPJ
+  identification. Tests
   must pin that the identification never reads credit fields.
 - #18 and #20 must honor `outsidePortfolio` to block the order.
 

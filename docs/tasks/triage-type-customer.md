@@ -41,8 +41,9 @@ certainty, the triage returns the candidates and the person chooses one
   the customer; the answer carries `customerCode`, `legalName`,
   `outsidePortfolio = true`, and the name of the seller who owns the portfolio,
   with no credit limit, receivables, or credit. The manager sees everything.
-- The customer lookup (CNPJ and name) searches every portfolio and returns
-  identification only (code, legal name, CNPJ, owning seller). Receivable and
+- The customer lookup by CNPJ searches every portfolio and returns
+  identification only (code, legal name, CNPJ, owning seller). The lookup by
+  name offers only the uploader's portfolio (every portfolio for the manager). Receivable and
   contract queries stay scoped to the uploader's portfolio. This changes the F23
   rule that the customer query sees only the uploader's portfolio.
 - `GET /documents/:id` returns `typeReason`, `customer` (identification and
@@ -118,7 +119,7 @@ certainty, the triage returns the candidates and the person chooses one
 ## Pending decisions
 
 - [x] Document answer: identification and `outsidePortfolio` only; credit stays in `GET /customers/:code` (user, 2026-12-06).
-- [x] Customer lookup by CNPJ and by name crosses portfolios, returning identification only (user, 2026-12-06).
+- [x] Customer lookup by CNPJ and by name crosses portfolios, returning identification only (user, 2026-12-06). Revised in the pull request review: name options stay within the uploader's portfolio, so a generic name cannot list other portfolios; the PM will confirm the case of a document without CNPJ with the client (user, 2026-12-07).
 - [x] Anthropic key: already in the developer's `.env`; new fixtures are recorded within the US$ 0.50 cap (user, 2026-12-06). The recording ran once and cost about US$ 0.004; the F23 fixtures did not need re-recording.
 - [x] Option field name: `motivo`, as written in this task (user, 2026-12-06).
 - [x] How the customer is decided: the model returns the CNPJs and the customer name it read; code runs the lookups, applies the CNPJ and name rules, and builds at most 5 options; the lookups are recorded as steps (RN-10) (user, 2026-12-06).

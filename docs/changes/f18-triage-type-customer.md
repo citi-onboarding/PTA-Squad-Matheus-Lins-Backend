@@ -70,14 +70,15 @@ uncertain (F18, US-018, task #17).
   it, with or without punctuation. The supplier's own CNPJ and any other
   unknown CNPJ are ignored.
 - Two customers' CNPJs in one document identify neither; both become options.
-- With no CNPJ match, customers whose legal name has every word of the read name
-  become options (at most 5); no customer is chosen. A document that writes a
+- With no CNPJ match, customers of the uploader's portfolio (every portfolio
+  for the manager) whose legal name has every word of the read name become
+  options (at most 5); no customer is chosen. A document that writes a
   longer name than the register ("Eletro Agreste Comércio de Materiais" for
   "Eletro Agreste Ltda") also gets that customer as an option, unless the legal
   name has a single word.
 - A customer the ERP sent with a punctuated CNPJ is still identified.
 - Each lookup is a step of the run, between the model's read and its conclusion.
-- A seller whose document names a customer from another portfolio still sees
+- A seller whose document carries the CNPJ of a customer from another portfolio still sees
   the customer, marked `outsidePortfolio: true` with the owning seller (name
   `null` when no portal user holds that portfolio), and no credit data. The
   manager sees the same document with `outsidePortfolio: false`.
@@ -107,10 +108,11 @@ uncertain (F18, US-018, task #17).
   `confirmedAt` are F23 columns) and ignores the extra `typeReason` and
   `customerOptions` kept in `AgentRun.result`.
 - **Security (RN-08, ADR 0015):** this changes the F23 rule that every lookup
-  sees only the uploader's portfolio. The portal's identification lookups now
-  read every portfolio, and a seller may see the code, legal name, CNPJ, and
-  owning seller of a customer from another portfolio when a document names it,
-  nothing else. The agent's own query tools, receivables, contracts, and
+  sees only the uploader's portfolio. The portal's CNPJ lookup now reads every
+  portfolio, and a seller may see the code, legal name, CNPJ, and owning seller
+  of a customer from another portfolio when a document carries its CNPJ,
+  nothing else. Name options stay within the uploader's portfolio, so a generic
+  name cannot list other portfolios (PM, 2026-12-07). The agent's own query tools, receivables, contracts, and
   `GET /customers/:code` stay scoped. No CNPJ, name, or PDF is logged.
 - **AI cost:** one answer per document, within the F23 limits and model. The
   fixture recording cost about US$ 0.004; every test runs on recorded answers.
@@ -416,6 +418,25 @@ $ pnpm build
 The integration suite was not rerun: the change is in a pure function with no
 database access, covered by the unit and HTTP tests. Raw output:
 `evidence/review-followup-gates.txt`.
+
+### Name options within the uploader's portfolio (task 7, run once, 2026-12-07)
+
+The PM decided in the pull request review that name options stay within the
+uploader's portfolio, so a generic name cannot list other portfolios; the CNPJ
+lookup still crosses portfolios. Spec updated first; Red then Green.
+
+```text
+Red:   vitest run customer-match.test.ts documents.test.ts   Tests 2 failed | 67 passed (69)
+Green: vitest run customer-match.test.ts documents.test.ts   Tests 69 passed (69)
+pnpm format:check   All matched files use Prettier code style!
+pnpm verify         Tests 969 passed (969); openspec 22 passed, 0 failed
+pnpm test:coverage  Tests 969 passed (969); statements 96.8%, branches 92.16%
+pnpm build          clean
+```
+
+The repository is unchanged, so `pnpm test:integration` was not rerun. Evidence:
+`evidence/name-scope-red.txt`, `evidence/name-scope-green.txt`,
+`evidence/name-scope-gates.txt`.
 
 ## Related artifacts
 

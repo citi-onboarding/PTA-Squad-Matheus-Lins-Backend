@@ -51,13 +51,17 @@ code checks. Rejected: it costs at least one more request per document, the
 tool is portfolio-scoped (it would miss option A's customers), and the rule
 "a name never chooses" would depend on the model obeying it.
 
-### D2. Identification lookups search every portfolio and return identification only
+### D2. Identification lookups search every portfolio by CNPJ and return identification only
 
 A new repository read returns, for every customer, `code`, `legalName`, `cnpj`,
 and `sellerCode`, plus the names of the portal users who hold each seller code.
 With about 120 customers, the CNPJ and name matching runs in memory over that
 list, which also makes accent- and suffix-insensitive name matching trivial
-without a PostgreSQL extension. No credit, status, or receivable field is read.
+without a PostgreSQL extension. The CNPJ match uses the whole list; the name
+match uses only the customers the uploader may see, through a predicate the
+service builds from `canAccessCustomer` (ADR 0008), so a generic name cannot
+list other portfolios (PM decision of 2026-12-07, after the pull request
+review). No credit, status, or receivable field is read.
 The agent tools keep the F23 portfolio scoping; this lookup is not offered to the
 model.
 

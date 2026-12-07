@@ -22,7 +22,8 @@ task #17, Sprint 3).
 - New `PATCH /documents/:id/customer`: the uploader or the manager chooses the
   customer among the options; the document records who chose and when.
 - Customer from another portfolio (PM decision of 2026-12-06, option A): the
-  customer lookups search every portfolio and return identification only; a
+  CNPJ lookup searches every portfolio and returns identification only, while
+  name options stay within the uploader's portfolio (PM, 2026-12-07); a
   seller's document keeps a customer outside their portfolio, marked
   `outsidePortfolio` with the owning seller, and never carries credit data. The
   manager is never restricted. **This changes the F23 rule** that every lookup
@@ -48,7 +49,7 @@ None.
 
 - `document-triage`: adds document classification, customer identification by
   CNPJ, customer options and the choice route, the outside-portfolio answer, and
-  the unreadable-file outcome; widens the customer lookups to every portfolio
+  the unreadable-file outcome; widens the CNPJ lookup to every portfolio
   for identification only; extends the agent's answer and the document detail.
   The capability is introduced by the unarchived change `f23-agent-foundation`,
   which must be archived before this one.

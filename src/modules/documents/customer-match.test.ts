@@ -29,6 +29,9 @@ const customers = [
   customer("CLI-005", "Agreste Tintas EIRELI", "77888999000103"),
 ];
 
+/** Every portfolio may be offered by name, as for the manager's document. */
+const anyPortfolio = () => true;
+
 const codes = (options: { code: string }[]) =>
   options.map((option) => option.code);
 
@@ -41,6 +44,7 @@ describe("F18 / US-018 / RN-10 the customer is identified by CNPJ", () => {
     const match = matchCustomer(
       { cnpjs: [cnpj], customerName: null },
       customers,
+      anyPortfolio,
     );
 
     expect(match.customerCode).toBe("CLI-001");
@@ -54,6 +58,7 @@ describe("F18 / US-018 / RN-10 the customer is identified by CNPJ", () => {
         customerName: "Eletro Ficticia Agreste Ltda",
       },
       customers,
+      anyPortfolio,
     );
 
     expect(match.customerCode).toBe("CLI-001");
@@ -74,6 +79,7 @@ describe("F18 / US-018 / RN-10 the customer is identified by CNPJ", () => {
         customerName: "Eletro Agreste",
       },
       customers,
+      anyPortfolio,
     );
 
     expect(match.customerCode).toBeNull();
@@ -96,10 +102,21 @@ describe("F18 / US-018 / RN-10 the customer is identified by CNPJ", () => {
     expect(match.lookups.map((lookup) => lookup.kind)).toEqual(["cnpj"]);
   });
 
+  it("identifies by CNPJ a customer of another portfolio even when names stay in the uploader's", () => {
+    const match = matchCustomer(
+      { cnpjs: ["66.777.888/0001-02"], customerName: "Eletro Agreste" },
+      customers,
+      (identity) => identity.sellerCode === "V01",
+    );
+
+    expect(match.customerCode).toBe("CLI-004");
+  });
+
   it("counts the same CNPJ written twice once", () => {
     const match = matchCustomer(
       { cnpjs: ["11.222.333/0001-81", "11222333000181"], customerName: null },
       customers,
+      anyPortfolio,
     );
 
     expect(match.customerCode).toBe("CLI-001");
@@ -113,6 +130,7 @@ describe("F18 / US-018 / RN-10 the customer is identified by CNPJ", () => {
     const match = matchCustomer(
       { cnpjs: ["11222333000181"], customerName: null },
       stored,
+      anyPortfolio,
     );
 
     expect(match.customerCode).toBe("CLI-001");
@@ -122,6 +140,7 @@ describe("F18 / US-018 / RN-10 the customer is identified by CNPJ", () => {
     const match = matchCustomer(
       { cnpjs: ["1122233300018", "CNPJ ilegível"], customerName: null },
       customers,
+      anyPortfolio,
     );
 
     expect(match.customerCode).toBeNull();
@@ -130,10 +149,28 @@ describe("F18 / US-018 / RN-10 the customer is identified by CNPJ", () => {
 });
 
 describe("F18 / US-018 customer options when the customer is uncertain", () => {
+  it("looks the name up only among the customers the uploader may see", () => {
+    const match = matchCustomer(
+      { cnpjs: [], customerName: "Eletro Agreste" },
+      customers,
+      (identity) => identity.sellerCode === "V01",
+    );
+
+    expect(codes(match.options)).toEqual(["CLI-003", "CLI-001"]);
+    expect(match.lookups).toEqual([
+      {
+        kind: "name",
+        searched: ["Eletro Agreste"],
+        found: ["CLI-003", "CLI-001"],
+      },
+    ]);
+  });
+
   it("offers customers whose legal name has every word of the read name, and chooses none", () => {
     const match = matchCustomer(
       { cnpjs: [], customerName: "Eletro Agreste" },
       customers,
+      anyPortfolio,
     );
 
     expect(match.customerCode).toBeNull();
@@ -158,6 +195,7 @@ describe("F18 / US-018 customer options when the customer is uncertain", () => {
     const match = matchCustomer(
       { cnpjs: [], customerName: "ELETRO AGRESTE MATERIAIS ELETRICOS - ME" },
       customers,
+      anyPortfolio,
     );
 
     expect(codes(match.options)).toEqual(["CLI-004", "CLI-003"]);
@@ -167,6 +205,7 @@ describe("F18 / US-018 customer options when the customer is uncertain", () => {
     const match = matchCustomer(
       { cnpjs: [], customerName: "Eletro Agreste Comércio de Materiais" },
       customers,
+      anyPortfolio,
     );
 
     expect(match.customerCode).toBeNull();
@@ -185,6 +224,7 @@ describe("F18 / US-018 customer options when the customer is uncertain", () => {
     const match = matchCustomer(
       { cnpjs: [], customerName: "Eletro Agreste Comércio de Materiais" },
       [customer("CLI-020", "Eletro ME", "20000000000120")],
+      anyPortfolio,
     );
 
     expect(match.options).toEqual([]);
@@ -201,6 +241,7 @@ describe("F18 / US-018 customer options when the customer is uncertain", () => {
           "88999000000104",
         ),
       ],
+      anyPortfolio,
     );
 
     expect(codes(match.options)).toEqual(["CLI-003", "CLI-004", "CLI-006"]);
@@ -210,6 +251,7 @@ describe("F18 / US-018 customer options when the customer is uncertain", () => {
     const match = matchCustomer(
       { cnpjs: ["99.999.999/0001-99"], customerName: "Agreste Tintas Ltda" },
       customers,
+      anyPortfolio,
     );
 
     expect(match.customerCode).toBeNull();
@@ -234,6 +276,7 @@ describe("F18 / US-018 customer options when the customer is uncertain", () => {
     const match = matchCustomer(
       { cnpjs: [], customerName: "Eletro Agreste" },
       many,
+      anyPortfolio,
     );
 
     expect(codes(match.options)).toEqual([
@@ -246,7 +289,11 @@ describe("F18 / US-018 customer options when the customer is uncertain", () => {
   });
 
   it("offers nothing when the document has neither a CNPJ nor a name", () => {
-    const match = matchCustomer({ cnpjs: [], customerName: null }, customers);
+    const match = matchCustomer(
+      { cnpjs: [], customerName: null },
+      customers,
+      anyPortfolio,
+    );
 
     expect(match).toEqual({ customerCode: null, options: [], lookups: [] });
   });
@@ -255,6 +302,7 @@ describe("F18 / US-018 customer options when the customer is uncertain", () => {
     const match = matchCustomer(
       { cnpjs: [], customerName: "Ltda S.A." },
       customers,
+      anyPortfolio,
     );
 
     expect(match.options).toEqual([]);

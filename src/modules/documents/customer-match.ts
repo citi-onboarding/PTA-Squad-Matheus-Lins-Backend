@@ -44,11 +44,14 @@ export const MAX_CUSTOMER_OPTIONS = 5;
 
 /**
  * Decides the customer from what the agent read (RN-10, design D1 and D3): a
- * CNPJ identifies, a name only suggests.
+ * CNPJ identifies, a name only suggests. The CNPJ searches every customer; the
+ * name searches only those `offeredByName` allows, the uploader's portfolio
+ * (ADR 0015).
  */
 export function matchCustomer(
   read: { cnpjs: string[]; customerName: string | null },
   customers: readonly CustomerIdentity[],
+  offeredByName: (customer: CustomerIdentity) => boolean,
 ): CustomerMatch {
   const lookups: CustomerLookup[] = [];
   if (read.cnpjs.length > 0) {
@@ -89,6 +92,7 @@ export function matchCustomer(
     wanted.length === 0
       ? []
       : customers
+          .filter(offeredByName)
           .map((customer) => ({
             customer,
             words: significantWords(customer.legalName),

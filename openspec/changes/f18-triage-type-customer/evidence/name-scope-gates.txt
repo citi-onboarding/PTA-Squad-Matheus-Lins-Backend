@@ -1,0 +1,19 @@
+$ pnpm format:check
+All matched files use Prettier code style!
+
+$ pnpm verify
+ Test Files  48 passed (48)
+      Tests  969 passed (969)
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+Totals: 22 passed, 0 failed (22 items)
+exit=0
+
+$ pnpm test:coverage
+ Test Files  48 passed (48)
+      Tests  969 passed (969)
+All files          |    96.8 |    92.16 |    97.7 |   96.87 |                   
+
+$ pnpm build
+$ tsc --noEmit
+exit=0

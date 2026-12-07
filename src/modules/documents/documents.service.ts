@@ -1,6 +1,9 @@
 import { AI_MAX_TOKENS } from "../../shared/ai/ai-agent.js";
 import type { AiAgent } from "../../shared/ai/ai-agent.js";
-import { customerPortfolio } from "../../shared/customer-portfolio.js";
+import {
+  canAccessCustomer,
+  customerPortfolio,
+} from "../../shared/customer-portfolio.js";
 import type { CustomerPrincipal } from "../../shared/customer-portfolio.js";
 import { HttpProblem } from "../../shared/http/problem.js";
 import { matchCustomer } from "./customer-match.js";
@@ -184,9 +187,15 @@ export class DocumentService {
         return;
       }
       const { answer } = outcome;
-      // The portal, not the model, decides the customer (RN-10, ADR 0015).
+      // The portal, not the model, decides the customer (RN-10, ADR 0015); a
+      // name offers only the uploader's portfolio.
       const match = answer.readable
-        ? matchCustomer(answer, await repository.listCustomerIdentities())
+        ? matchCustomer(
+            answer,
+            await repository.listCustomerIdentities(),
+            (customer) =>
+              canAccessCustomer(document.uploader, customer.sellerCode),
+          )
         : NO_MATCH;
       const closingStep = (kind: "NOTE" | "CONCLUSION", text: string) => ({
         kind,
