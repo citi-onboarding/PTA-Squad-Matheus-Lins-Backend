@@ -1,0 +1,17 @@
+{
+  "description": "An unknown model id: the API answers an error; no tokens are billed.",
+  "recordedAt": "2026-12-06T03:25:01.801Z",
+  "responses": [
+    {
+      "status": 404,
+      "body": {
+        "type": "error",
+        "error": {
+          "type": "not_found_error",
+          "message": "model: claude-haiku-0-0"
+        },
+        "request_id": "req_011ChjkuR4HMejXxAd7zENSY"
+      }
+    }
+  ]
+}

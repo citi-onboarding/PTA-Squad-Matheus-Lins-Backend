@@ -62,7 +62,13 @@ export const ModelName = {
   LegacyOrderLine: 'LegacyOrderLine',
   Order: 'Order',
   OrderItem: 'OrderItem',
-  OrderStatusHistory: 'OrderStatusHistory'
+  OrderStatusHistory: 'OrderStatusHistory',
+  Document: 'Document',
+  AgentRun: 'AgentRun',
+  AgentStep: 'AgentStep',
+  ChurnRisk: 'ChurnRisk',
+  ChurnContact: 'ChurnContact',
+  Contract: 'Contract'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -271,6 +277,97 @@ export const OrderStatusHistoryScalarFieldEnum = {
 } as const
 
 export type OrderStatusHistoryScalarFieldEnum = (typeof OrderStatusHistoryScalarFieldEnum)[keyof typeof OrderStatusHistoryScalarFieldEnum]
+
+
+export const DocumentScalarFieldEnum = {
+  id: 'id',
+  fileName: 'fileName',
+  sizeBytes: 'sizeBytes',
+  content: 'content',
+  uploadedByUserId: 'uploadedByUserId',
+  uploadedAt: 'uploadedAt',
+  status: 'status',
+  type: 'type',
+  customerCode: 'customerCode',
+  confirmedByUserId: 'confirmedByUserId',
+  confirmedAt: 'confirmedAt'
+} as const
+
+export type DocumentScalarFieldEnum = (typeof DocumentScalarFieldEnum)[keyof typeof DocumentScalarFieldEnum]
+
+
+export const AgentRunScalarFieldEnum = {
+  id: 'id',
+  documentId: 'documentId',
+  model: 'model',
+  startedAt: 'startedAt',
+  finishedAt: 'finishedAt',
+  inputTokens: 'inputTokens',
+  outputTokens: 'outputTokens',
+  estimatedCostMicroUsd: 'estimatedCostMicroUsd',
+  result: 'result',
+  error: 'error'
+} as const
+
+export type AgentRunScalarFieldEnum = (typeof AgentRunScalarFieldEnum)[keyof typeof AgentRunScalarFieldEnum]
+
+
+export const AgentStepScalarFieldEnum = {
+  id: 'id',
+  runId: 'runId',
+  position: 'position',
+  kind: 'kind',
+  tool: 'tool',
+  inputSummary: 'inputSummary',
+  outputSummary: 'outputSummary',
+  at: 'at'
+} as const
+
+export type AgentStepScalarFieldEnum = (typeof AgentStepScalarFieldEnum)[keyof typeof AgentStepScalarFieldEnum]
+
+
+export const ChurnRiskScalarFieldEnum = {
+  id: 'id',
+  customerCode: 'customerCode',
+  calculatedAt: 'calculatedAt',
+  probability: 'probability',
+  band: 'band',
+  mainReason: 'mainReason',
+  modelVersion: 'modelVersion',
+  createdAt: 'createdAt'
+} as const
+
+export type ChurnRiskScalarFieldEnum = (typeof ChurnRiskScalarFieldEnum)[keyof typeof ChurnRiskScalarFieldEnum]
+
+
+export const ChurnContactScalarFieldEnum = {
+  id: 'id',
+  customerCode: 'customerCode',
+  userId: 'userId',
+  contactedAt: 'contactedAt',
+  note: 'note'
+} as const
+
+export type ChurnContactScalarFieldEnum = (typeof ChurnContactScalarFieldEnum)[keyof typeof ChurnContactScalarFieldEnum]
+
+
+export const ContractScalarFieldEnum = {
+  id: 'id',
+  number: 'number',
+  customerCode: 'customerCode',
+  startDate: 'startDate',
+  endDate: 'endDate',
+  noticeDays: 'noticeDays',
+  autoRenewal: 'autoRenewal',
+  paymentTermDays: 'paymentTermDays',
+  minimumMonthlyVolumeCents: 'minimumMonthlyVolumeCents',
+  hasAmendment: 'hasAmendment',
+  documentId: 'documentId',
+  createdByUserId: 'createdByUserId',
+  createdAt: 'createdAt'
+} as const
+
+export type ContractScalarFieldEnum = (typeof ContractScalarFieldEnum)[keyof typeof ContractScalarFieldEnum]
 
 
 export const SortOrder = {

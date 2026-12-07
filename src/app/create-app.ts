@@ -19,10 +19,22 @@ import { createPrismaAuthRepository } from "../modules/auth/auth.repository.js";
 import type { AuthRepository } from "../modules/auth/auth.repository.js";
 import { createAuthRouter } from "../modules/auth/auth.routes.js";
 import { AuthService } from "../modules/auth/auth.service.js";
+import { PrismaChurnRiskRepository } from "../modules/churn-risks/churn-risks.repository.js";
+import type { ChurnRiskRepository } from "../modules/churn-risks/churn-risks.repository.js";
+import { createChurnRisksRouter } from "../modules/churn-risks/churn-risks.routes.js";
+import { ChurnRiskService } from "../modules/churn-risks/churn-risks.service.js";
+import { PrismaContractRepository } from "../modules/contracts/contracts.repository.js";
+import type { ContractRepository } from "../modules/contracts/contracts.repository.js";
+import { createContractsRouter } from "../modules/contracts/contracts.routes.js";
+import { ContractService } from "../modules/contracts/contracts.service.js";
 import { PrismaCustomerRepository } from "../modules/customers/customers.repository.js";
 import type { CustomerRepository } from "../modules/customers/customers.repository.js";
 import { createCustomersRouter } from "../modules/customers/customers.routes.js";
 import { CustomerService } from "../modules/customers/customers.service.js";
+import { PrismaDashboardRepository } from "../modules/dashboard/dashboard.repository.js";
+import type { DashboardRepository } from "../modules/dashboard/dashboard.repository.js";
+import { createDashboardRouter } from "../modules/dashboard/dashboard.routes.js";
+import { DashboardService } from "../modules/dashboard/dashboard.service.js";
 import { PrismaOrderSubmissionRepository } from "../modules/orders/order-submission.repository.js";
 import { OrderSubmissionService } from "../modules/orders/order-submission.service.js";
 import { PrismaOrderTrackingRepository } from "../modules/orders/order-tracking.repository.js";
@@ -32,6 +44,10 @@ import { PrismaOrderRepository } from "../modules/orders/orders.repository.js";
 import type { OrderRepository } from "../modules/orders/orders.repository.js";
 import { createOrdersRouter } from "../modules/orders/orders.routes.js";
 import { OrderDraftService } from "../modules/orders/orders.service.js";
+import { PrismaDocumentRepository } from "../modules/documents/documents.repository.js";
+import type { DocumentRepository } from "../modules/documents/documents.repository.js";
+import { createDocumentsRouter } from "../modules/documents/documents.routes.js";
+import { DocumentService } from "../modules/documents/documents.service.js";
 import { PrismaErpSyncRepository } from "../modules/erp-sync/erp-sync.repository.js";
 import type { SyncHistoryRepository } from "../modules/erp-sync/erp-sync.repository.js";
 import {
@@ -42,9 +58,12 @@ import type { SyncStatusRepository } from "../modules/erp-sync/erp-sync.status.j
 import { PrismaProductRepository } from "../modules/products/products.repository.js";
 import type { ProductRepository } from "../modules/products/products.repository.js";
 import { createProductsRouter } from "../modules/products/products.routes.js";
+import { DEFAULT_AI_MODEL, createAiAgent } from "../shared/ai/ai-agent.js";
 import type { Environment } from "../shared/config/env.js";
+import type { RefreshCustomer } from "../shared/customer-refresh.js";
 import type { Database } from "../shared/database/create-database.js";
 import { createErpClient } from "../shared/erp/erp-client.js";
+import type { ErpClient } from "../shared/erp/erp-client.js";
 import { createOpenApiDocument } from "../shared/http/openapi.js";
 import {
   createProblemHandler,
@@ -66,6 +85,14 @@ function privateRequestPath(path: string): string | undefined {
   return undefined;
 }
 
+/**
+ * Dashboard requests are logged without their query string: `sellerCode` is
+ * the seller's name (F14, US-014).
+ */
+function loggedUrl(url: string | undefined): string | undefined {
+  return url && /^\/dashboard(?:[/?]|$)/i.test(url) ? url.split("?")[0] : url;
+}
+
 interface CreateAppOptions {
   database: Database;
   environment: Environment;
@@ -81,8 +108,24 @@ interface CreateAppOptions {
   customerRepository?: CustomerRepository;
   /** Overrides the Prisma repository behind the order routes, for tests. */
   orderRepository?: OrderRepository;
+  /** Overrides the ERP client behind the customer refresh, for tests. */
+  erp?: Pick<ErpClient, "getCustomer" | "listReceivables">;
+  /** Overrides the whole customer refresh (F03), for tests without a database. */
+  refreshCustomer?: RefreshCustomer;
   /** Overrides the Prisma repository behind the order listing and history, for tests. */
   orderTrackingRepository?: OrderTrackingRepository;
+  /** Overrides the Prisma repository behind the churn-risk routes, for tests. */
+  churnRiskRepository?: ChurnRiskRepository;
+  /** Overrides the Prisma repository behind the contract routes, for tests. */
+  contractRepository?: ContractRepository;
+  /** Overrides the Prisma repository behind the dashboard routes, for tests. */
+  dashboardRepository?: DashboardRepository;
+  /** Overrides the Prisma repository behind the document routes, for tests. */
+  documentRepository?: DocumentRepository;
+  /** Overrides the `fetch` the AI adapter uses, for recorded responses in tests. */
+  aiFetch?: typeof fetch;
+  /** Overrides how an agent run starts after an upload, so tests can await it. */
+  scheduleAgentRun?: (run: () => Promise<void>) => void;
   /** Overrides the clock used for session expiry and credit evaluation, for tests. */
   now?: () => Date;
   /** Overrides the log destination, for tests that inspect log output. */
@@ -99,7 +142,15 @@ export function createApp({
   productRepository = new PrismaProductRepository(database),
   customerRepository = new PrismaCustomerRepository(database),
   orderRepository = new PrismaOrderRepository(database),
+  erp,
+  refreshCustomer,
   orderTrackingRepository = new PrismaOrderTrackingRepository(database),
+  churnRiskRepository = new PrismaChurnRiskRepository(database),
+  contractRepository = new PrismaContractRepository(database),
+  dashboardRepository = new PrismaDashboardRepository(database),
+  documentRepository = new PrismaDocumentRepository(database),
+  aiFetch = fetch,
+  scheduleAgentRun,
   now,
   logDestination,
 }: CreateAppOptions): Express {
@@ -155,7 +206,7 @@ export function createApp({
         }) => ({
           id: request.id,
           method: request.method,
-          url: privateLogs.get(request.raw)?.path ?? request.url,
+          url: privateLogs.get(request.raw)?.path ?? loggedUrl(request.url),
         }),
         res: (response: ServerResponse) => ({
           statusCode: response.statusCode,
@@ -244,23 +295,34 @@ export function createApp({
       requireAuth: authenticated,
     }),
   );
-  routes.use(
-    "/customers",
-    createCustomersRouter({
-      service: new CustomerService(customerRepository),
-      requireAuth: authenticated,
-      now: now ?? (() => new Date()),
-    }),
-  );
-  const erp = createErpClient({
+  // Building the ERP client sends no request; one client serves the customer
+  // refresh (F03) and the order submission (F07).
+  const erpClient = createErpClient({
     baseUrl: environment.ERP_BASE_URL,
     apiKey: environment.ERP_API_KEY,
     fetch,
   });
+  // The customers module receives the erp-sync refresher by injection, so
+  // neither module imports the other (F03, as F06 in order-credit-check.ts).
+  const customerRefresh =
+    refreshCustomer ??
+    createAppCustomerRefresher({ database, erp: erp ?? erpClient, now: clock });
+  routes.use(
+    "/customers",
+    createCustomersRouter({
+      service: new CustomerService(customerRepository, customerRefresh),
+      requireAuth: authenticated,
+      now: clock,
+    }),
+  );
   const submission = new OrderSubmissionService({
     repository: new PrismaOrderSubmissionRepository(database),
-    erp,
-    refreshCustomer: createAppCustomerRefresher({ database, erp, now: clock }),
+    erp: erpClient,
+    refreshCustomer: createAppCustomerRefresher({
+      database,
+      erp: erpClient,
+      now: clock,
+    }),
     now: clock,
     replayWindowSeconds: environment.ERP_ORDER_REPLAY_WINDOW_SECONDS,
   });
@@ -272,6 +334,65 @@ export function createApp({
       tracking: new OrderTrackingService(orderTrackingRepository),
       requireAuth: authenticated,
       now: clock,
+    }),
+  );
+  routes.use(
+    "/contracts",
+    createContractsRouter({
+      service: new ContractService(contractRepository),
+      requireAuth: authenticated,
+      now: clock,
+    }),
+  );
+
+  routes.use(
+    "/churn-risks",
+    createChurnRisksRouter({
+      service: new ChurnRiskService(churnRiskRepository),
+      requireAuth: authenticated,
+      now: clock,
+    }),
+  );
+  routes.use(
+    "/dashboard",
+    createDashboardRouter({
+      service: new DashboardService(dashboardRepository),
+      requireAuth: authenticated,
+      now: clock,
+    }),
+  );
+
+  routes.use(
+    "/documents",
+    createDocumentsRouter({
+      service: new DocumentService({
+        repository: documentRepository,
+        agent: createAiAgent({
+          apiKey: environment.ANTHROPIC_API_KEY,
+          model: environment.AI_MODEL ?? DEFAULT_AI_MODEL,
+          fetch: aiFetch,
+          now: clock,
+          budget: {
+            limitMicroUsd: Math.round(environment.AI_BUDGET_USD * 1_000_000),
+            spentMicroUsd: () =>
+              documentRepository.totalEstimatedCostMicroUsd(),
+          },
+        }),
+        now: clock,
+        // In the API process, after the answer (design D6). The run records its
+        // own failures; this only catches a database failure while recording.
+        schedule:
+          scheduleAgentRun ??
+          ((run) => {
+            void run().catch(() => {
+              logger.error(
+                { event: "agent-run-unrecorded" },
+                "Agent run failed",
+              );
+            });
+          }),
+      }),
+      requireAuth: authenticated,
     }),
   );
 

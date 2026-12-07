@@ -1,3 +1,4 @@
+import { ERP_HISTORY_START } from "../../shared/erp-history-start.js";
 import { singleCustomerOf } from "./history-load.orders-index.js";
 import type { OrderIndex } from "./history-load.orders-index.js";
 import {
@@ -65,9 +66,6 @@ export interface ReceivablesPlan {
   issues: LoadIssue[];
   counts: LoadCounts;
 }
-
-/** From this day on, receivables come only from the ERP. */
-const ERP_ONLY_FROM = new Date("2026-10-01T00:00:00-03:00");
 
 type ReadValues = Omit<
   LegacyReceivable,
@@ -271,7 +269,7 @@ function planRow(
   if (conflicts.has(numberKey)) {
     return pending(rowNumber, "conflicting_duplicate", number);
   }
-  if (values.issuedAt >= ERP_ONLY_FROM) {
+  if (values.issuedAt >= ERP_HISTORY_START) {
     return pending(rowNumber, "october_not_in_erp", number);
   }
 
