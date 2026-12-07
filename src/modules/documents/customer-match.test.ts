@@ -105,6 +105,19 @@ describe("F18 / US-018 / RN-10 the customer is identified by CNPJ", () => {
     expect(match.customerCode).toBe("CLI-001");
   });
 
+  it("identifies a customer whose CNPJ the ERP sent with punctuation", () => {
+    const stored = [
+      customer("CLI-001", "Eletro Ficticia Agreste Ltda", "11.222.333/0001-81"),
+    ];
+
+    const match = matchCustomer(
+      { cnpjs: ["11222333000181"], customerName: null },
+      stored,
+    );
+
+    expect(match.customerCode).toBe("CLI-001");
+  });
+
   it("ignores text that is not a 14-digit CNPJ", () => {
     const match = matchCustomer(
       { cnpjs: ["1122233300018", "CNPJ ilegível"], customerName: null },
@@ -147,7 +160,50 @@ describe("F18 / US-018 customer options when the customer is uncertain", () => {
       customers,
     );
 
-    expect(codes(match.options)).toEqual(["CLI-004"]);
+    expect(codes(match.options)).toEqual(["CLI-004", "CLI-003"]);
+  });
+
+  it("offers a customer whose two-word legal name is inside a longer name read in the document", () => {
+    const match = matchCustomer(
+      { cnpjs: [], customerName: "Eletro Agreste Comércio de Materiais" },
+      customers,
+    );
+
+    expect(match.customerCode).toBeNull();
+    expect(match.options).toEqual([
+      {
+        code: "CLI-003",
+        legalName: "Eletro Agreste Ltda",
+        cnpj: "55666777000101",
+        sellerCode: "V01",
+        motivo: 'Nome parecido com "Eletro Agreste Comércio de Materiais"',
+      },
+    ]);
+  });
+
+  it("does not offer a one-word legal name for a longer name read in the document", () => {
+    const match = matchCustomer(
+      { cnpjs: [], customerName: "Eletro Agreste Comércio de Materiais" },
+      [customer("CLI-020", "Eletro ME", "20000000000120")],
+    );
+
+    expect(match.options).toEqual([]);
+  });
+
+  it("ranks both directions together by the difference in words, then by code", () => {
+    const match = matchCustomer(
+      { cnpjs: [], customerName: "Eletro Agreste Materiais" },
+      [
+        ...customers,
+        customer(
+          "CLI-006",
+          "Eletro Agreste Materiais Eletricos Recife Ltda",
+          "88999000000104",
+        ),
+      ],
+    );
+
+    expect(codes(match.options)).toEqual(["CLI-003", "CLI-004", "CLI-006"]);
   });
 
   it("looks the name up when the CNPJs read match no customer", () => {

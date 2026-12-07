@@ -26,8 +26,9 @@ Brazilian Portuguese of at most two sentences (US-018). Text PDFs and image-only
 
 The portal, not the model, SHALL decide the customer (RN-10). A customer SHALL be
 identified only when a CNPJ read in the document, reduced to its digits, equals
-the `cnpj` of exactly one customer synchronized from the ERP, whether the
-document writes it with or without punctuation. The identified customer SHALL be
+the `cnpj`, also reduced to its digits, of exactly one customer synchronized
+from the ERP, whether the document or the ERP writes it with or without
+punctuation. The identified customer SHALL be
 stored as the document's `customerCode` with no confirming user. A CNPJ that
 matches no customer SHALL be ignored. When CNPJs in the document match more than
 one customer, no customer SHALL be identified and each match SHALL become an
@@ -41,6 +42,11 @@ option. Each lookup SHALL be recorded as a `TOOL_CALL` step of the run.
 #### Scenario: A CNPJ written without punctuation
 
 - **WHEN** the triage ends for a PDF with "CNPJ 11222333000181" and the customer `CLI-001` has that CNPJ
+- **THEN** the document has `customerCode` `CLI-001`
+
+#### Scenario: A customer stored with a punctuated CNPJ
+
+- **WHEN** the triage ends for a PDF with "CNPJ 11222333000181" and the ERP sent the customer `CLI-001` with CNPJ `11.222.333/0001-81`
 - **THEN** the document has `customerCode` `CLI-001`
 
 #### Scenario: A CNPJ that is not a customer is ignored
@@ -63,7 +69,9 @@ option. Each lookup SHALL be recorded as a `TOOL_CALL` step of the run.
 When no customer is identified by CNPJ, the portal SHALL look up the customer
 name read in the document and offer the customers whose legal name resembles it
 as options, ignoring case, accents, and company suffixes such as "Ltda", "S.A.",
-"ME", and "EIRELI". A name match MUST NOT choose the customer automatically. The
+"ME", and "EIRELI". A legal name resembles the read name when every word of the
+read name is in it, or when every word of a legal name of at least two words is
+in the read name. A name match MUST NOT choose the customer automatically. The
 options SHALL be at most 5, each with `code`, `legalName`, `cnpj`, `motivo` (why
 it was offered, in Brazilian Portuguese), and `outsidePortfolio`. When the
 document has neither a matching CNPJ nor a resembling name, `customer` SHALL be
@@ -73,6 +81,16 @@ null and the options empty.
 
 - **WHEN** the triage ends for a PDF with no CNPJ naming "Eletro Agreste", and the customers "Eletro Agreste Ltda" and "Eletro Agreste Materiais Eletricos ME" exist
 - **THEN** `customerCode` stays null and both appear as options, each with its `motivo`
+
+#### Scenario: The document writes a longer name than the register
+
+- **WHEN** the triage ends for a PDF with no CNPJ naming "Eletro Agreste Comércio de Materiais", and the customer "Eletro Agreste Ltda" exists
+- **THEN** `customerCode` stays null and "Eletro Agreste Ltda" appears as an option
+
+#### Scenario: A one-word legal name is not offered for a longer name
+
+- **WHEN** the triage ends for a PDF with no CNPJ naming "Eletro Agreste Comércio de Materiais", and the only customer is "Eletro ME"
+- **THEN** no option is offered
 
 #### Scenario: At most five options
 

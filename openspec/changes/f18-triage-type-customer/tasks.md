@@ -37,4 +37,10 @@
 - [ ] 5.2 Measure one real run on a fictional order and on a fictional scanned contract (at most 2 model requests each and the recorded cost), after the user approves it
 - [x] 5.3 Finish ADR 0015, write `docs/changes/f18-triage-type-customer.md` from the template, and update both indexes
 - [x] 5.4 Review the change with `citi-review-change` and against the task text and acceptance criteria
-- [ ] 5.5 Open the pull request and notify the PM (Matheus) with its link for the ADR 0015 review before the merge
+- [x] 5.5 Open the pull request and notify the PM (Matheus) with its link for the ADR 0015 review before the merge
+
+## 6. Peer review follow-up (pull request review, 2026-12-07)
+
+- [x] 6.1 Red: unit tests in `customer-match.test.ts` for a customer stored with a punctuated CNPJ, a document name longer than the legal name, a one-word legal name not offered for a longer name, and the ranking across both directions
+- [x] 6.2 Green: reduce the stored CNPJ to its digits and match names in both directions (two-word minimum for the second) in `customer-match.ts`
+- [x] 6.3 Refactor if needed, run the gates once, record the evidence, and update `docs/changes/f18-triage-type-customer.md`

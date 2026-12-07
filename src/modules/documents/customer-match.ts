@@ -53,11 +53,13 @@ export function matchCustomer(
   const lookups: CustomerLookup[] = [];
   if (read.cnpjs.length > 0) {
     const digits = new Set(
-      read.cnpjs
-        .map((cnpj) => cnpj.replace(/\D/g, ""))
-        .filter((cnpj) => cnpj.length === 14),
+      read.cnpjs.map(digitsOf).filter((cnpj) => cnpj.length === 14),
     );
-    const found = customers.filter((customer) => digits.has(customer.cnpj));
+    // Both sides are reduced, as the F04 search does: the ERP sync stores the
+    // CNPJ as the ERP sends it.
+    const found = customers.filter((customer) =>
+      digits.has(digitsOf(customer.cnpj)),
+    );
     lookups.push({
       kind: "cnpj",
       searched: read.cnpjs,
@@ -73,7 +75,7 @@ export function matchCustomer(
           .map((customer) =>
             optionOf(
               customer,
-              `CNPJ ${formatCnpj(customer.cnpj)} encontrado no documento`,
+              `CNPJ ${formatCnpj(digitsOf(customer.cnpj))} encontrado no documento`,
             ),
           ),
         lookups,
@@ -91,10 +93,18 @@ export function matchCustomer(
             customer,
             words: significantWords(customer.legalName),
           }))
-          .filter(({ words }) => wanted.every((word) => words.includes(word)))
+          .filter(
+            ({ words }) =>
+              wanted.every((word) => words.includes(word)) ||
+              // The other direction: the document writes a longer name than
+              // the register; a one-word legal name would match too much.
+              (words.length >= 2 &&
+                words.every((word) => wanted.includes(word))),
+          )
           .sort(
             (a, b) =>
-              a.words.length - b.words.length ||
+              Math.abs(a.words.length - wanted.length) -
+                Math.abs(b.words.length - wanted.length) ||
               a.customer.code.localeCompare(b.customer.code),
           )
           .slice(0, MAX_CUSTOMER_OPTIONS)
@@ -124,6 +134,10 @@ function significantWords(name: string): string[] {
     .replace(/[^a-z0-9]+/g, " ")
     .split(" ")
     .filter((word) => word.length >= 3 && !COMPANY_SUFFIXES.has(word));
+}
+
+function digitsOf(cnpj: string): string {
+  return cnpj.replace(/\D/g, "");
 }
 
 function formatCnpj(digits: string): string {

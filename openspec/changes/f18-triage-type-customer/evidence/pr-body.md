@@ -50,6 +50,24 @@ choice; the reason and the options stay in `AgentRun.result`.
    unarchived `f23-agent-foundation`; that change must be archived before this
    one.
 
+### Update after peer review (2026-12-07)
+
+A peer review found two gaps in `customer-match.ts`, both fixed with a
+Red → Green cycle (spec and design D1/D3 updated first):
+
+- The name rule worked in one direction only: a document writing a longer name
+  than the register ("Eletro Agreste Comércio de Materiais" for "Eletro Agreste
+  Ltda") got no option. It now also matches when every word of a legal name of
+  at least two words is in the read name; options are ranked by the difference
+  in word count, then by code.
+- The stored CNPJ is now reduced to digits too, as the F04 search does, so a
+  format change in the ERP cannot silently break identification.
+
+Red: `customer-match.test.ts` 4 failed | 13 passed (17). Green: 17/17;
+`documents.test.ts` 47/47. Gates: `format:check` clean, `verify` 964 passed,
+`test:coverage` 964 passed, `build` clean. Evidence:
+`evidence/review-followup-*.txt`.
+
 ## OpenSpec, TDD, and documentation
 
 - OpenSpec change: `openspec/changes/f18-triage-type-customer/` (proposal,

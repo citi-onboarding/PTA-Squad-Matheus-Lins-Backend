@@ -24,12 +24,15 @@ uncertain (F18, US-018, task #17).
   what it read and not to look the customer up; an unreadable document answers
   `OTHER` with empty values.
 - **Customer decision in code** (`customer-match.ts`, RN-10): `matchCustomer`
-  normalizes the CNPJs read to 14 digits. Exactly one customer with one of them
+  reduces the CNPJs read, and each customer's stored CNPJ, to digits (the read
+  ones must have 14). Exactly one customer with one of them
   is identified; several become options with the reason
   `CNPJ 11.222.333/0001-81 encontrado no documento`. With no CNPJ match, a name
   becomes options when every significant word of the read name (no accents,
   punctuation, words under three letters, or company suffixes) is in the legal
-  name, ranked by fewest words and then by code, at most 5, with the reason
+  name, or every word of a legal name of at least two words is in the read name;
+  ranked by the difference in word count and then by code, at most 5, with the
+  reason
   `Nome parecido com "<name>"`. A name never identifies.
 - **Run** (`documents.service.ts`): after the agent answers, the portal loads
   every customer's identification (all portfolios, ADR 0015), runs the match,
@@ -68,7 +71,11 @@ uncertain (F18, US-018, task #17).
   unknown CNPJ are ignored.
 - Two customers' CNPJs in one document identify neither; both become options.
 - With no CNPJ match, customers whose legal name has every word of the read name
-  become options (at most 5); no customer is chosen.
+  become options (at most 5); no customer is chosen. A document that writes a
+  longer name than the register ("Eletro Agreste Comércio de Materiais" for
+  "Eletro Agreste Ltda") also gets that customer as an option, unless the legal
+  name has a single word.
+- A customer the ERP sent with a punctuated CNPJ is still identified.
 - Each lookup is a step of the run, between the model's read and its conclusion.
 - A seller whose document names a customer from another portfolio still sees
   the customer, marked `outsidePortfolio: true` with the owning seller (name
@@ -336,6 +343,79 @@ $ pnpm build
 The integration suite was not rerun: the fix touches only the adapter, which
 the integration tests do not exercise. Raw outputs:
 `evidence/review-fixes.txt`; the review itself: `evidence/review.md`.
+
+### Peer review follow-up — Red (task 6.1, run once, 2026-12-07)
+
+A peer review of the pull request found that the name rule worked in one
+direction only (a document name longer than the legal name gave no option) and
+that the stored CNPJ was compared without reducing it to digits. The spec,
+design D1/D3, and tasks were updated first (D7 also stopped saying the F23
+fixtures would be re-recorded, which never happened).
+
+```text
+$ pnpm exec tsc --noEmit
+(no errors)
+
+$ pnpm exec vitest run src/modules/documents/customer-match.test.ts
+ ❯ src/modules/documents/customer-match.test.ts (17 tests | 4 failed)
+     × identifies a customer whose CNPJ the ERP sent with punctuation
+     × ignores case, accents, punctuation, and company suffixes
+     × offers a customer whose two-word legal name is inside a longer name read in the document
+     × ranks both directions together by the difference in words, then by code
+AssertionError: expected null to be 'CLI-001'
+AssertionError: expected [ 'CLI-004' ] to deeply equal [ 'CLI-004', 'CLI-003' ]
+AssertionError: expected [] to deeply equal [ { code: 'CLI-003', …(4) } ]
+AssertionError: expected [ 'CLI-004', 'CLI-006' ] to deeply equal [ 'CLI-003', 'CLI-004', 'CLI-006' ]
+ Test Files  1 failed (1)
+      Tests  4 failed | 13 passed (17)
+```
+
+Each failure is the missing behavior: the punctuated stored CNPJ is not
+matched, and no customer is offered in the second direction. "Does not offer a
+one-word legal name for a longer name" already passes and stays as the guard of
+the two-word minimum. Raw output: `evidence/review-followup-red.txt`.
+
+### Peer review follow-up — Green (task 6.2, run once, 2026-12-07)
+
+`customer-match.ts` now reduces the stored CNPJ to its digits (`digitsOf`, also
+used to format the CNPJ in the option's `motivo`), accepts a name in both
+directions (the second only for a legal name of at least two words), and ranks
+by the difference in word count, then by code.
+
+```text
+$ pnpm exec vitest run src/modules/documents/customer-match.test.ts
+ Test Files  1 passed (1)
+      Tests  17 passed (17)
+
+$ pnpm exec vitest run src/app/documents.test.ts
+ Test Files  1 passed (1)
+      Tests  47 passed (47)
+```
+
+Raw output: `evidence/review-followup-green.txt`. AI cost: US$ 0.
+
+### Peer review follow-up — gates (task 6.3, run once, 2026-12-07)
+
+No refactor was needed (agreed with the user). Gates:
+
+```text
+$ pnpm format:check
+All matched files use Prettier code style!
+$ pnpm verify
+ Test Files  48 passed (48)
+      Tests  964 passed (964)
+Totals: 22 passed, 0 failed (22 items)
+$ pnpm test:coverage
+      Tests  964 passed (964)
+Statements   : 96.8% ( 364/376 )
+Branches     : 92.16% ( 200/217 )
+$ pnpm build
+(no errors)
+```
+
+The integration suite was not rerun: the change is in a pure function with no
+database access, covered by the unit and HTTP tests. Raw output:
+`evidence/review-followup-gates.txt`.
 
 ## Related artifacts
 
