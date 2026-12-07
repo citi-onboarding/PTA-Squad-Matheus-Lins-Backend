@@ -1,0 +1,47 @@
+{
+  "description": "F18: image-only supply contract with the contracting party's CNPJ.",
+  "recordedAt": "2026-12-07T01:42:02.332Z",
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "model": "claude-haiku-5-5",
+        "id": "msg_011ChmWrNsrnSyMUJAFtd9r8",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "thinking",
+            "thinking": "",
+            "signature": "CAQSvwoKEAgUGAI4AUIIdGhpbmtpbmcSDC7Txe9MEuWJgwF9JhoM5MaiXD3cvPqsdj0kIjDwh7LAhDrlRz6ZgV/6TclqVpRlrZDadVZAzp3ElVJdluqTM1/j8u4xsuxTzbioU4wq3Ak5+HbiGlugvEq3zLxRcW+6kAwgl6+240TqqbxfPKkW+cJuOEqQh+zeGmQ+SYcpy/P5V2H3hzi6dxDuKZPb7pa42hUTg8nH/Mj/5mIWyEmw7Nb1Z0HGEtW5/HkT03kfA03WXMiwzonD+dEy444O+tPyH8OZ3dc4wN+H1y5vDcoNVYQcf5/tG4eisXEjH8f4b78Qj7VeEQ0ytgtBQEsPicjUrfsTAkCBEQEtERHTEtrpCnzMItv/+WK0//KpGOIPSJqxNTvsU28hqGHTUt6tzqwdSJRcBww7v3Y/xBWpuzVFtzbv5mYX0WDhFlhRbafQCFo53gar/PoCKaA6qNhE1MnUp06eygIBZBaSvO70/Gu3WvkIh2iNOL00EdXAtSkj1sx7Q5vnSVAP9HnNgG1gekbDXydQTPcnqpEnPuymETfu7+FtHSnaLXJJJFO6ZUBvXght65ei5061iMLFxZlhKpktdrZZP4ZZUoxXf3Bg96Kx5wOFt5jN0WaNwb3NdC+uSTCAghq9BM8Y5GnPKwsesDocTHRW0mn7huJMJjJOGWGGm5+X4JXq21iRULvMPfWtJsxIuF8VDziRX+PK/smMoLAn/zK9tpCfj+oncu7j6eof9I1it8rTP3gJGzeCcKfAeK+UQO6y2Q79YZgmgyg6h3tPwVDBp24XNRn7hiFZohEohRehDmOx6j1TuXmDl7jZKsGyDtnGR+JS/6iNpdHkiEYveOUs8Wt1mMuq4RJ7kcoQFSuP3u6O/D91/Po9FRcFlf0kpHbsw2feIpUyFcgO4Do810uoKlpOsxd1JtsbIdMSKdojPzh++VIzQzAH4Y3aWqF2eliQxSWY6ayuHT8zlAkGEHieqGdnmWczYaVvNSnJxBrZN8tXuR0D1yOKkhugN5KsfBtjzmsP+BfuG11XNsP+uu8eBpcnOdrzc1oBkyqlYPOkRU4A7DYVX1hpO2fXEvO0NsHMU6NgWPlFUax7MiNQS//JaodQDMVCwl8Z/DXd8nlnQRwbQguibH6Qr/XDgbrJ6NGlUnenC8Yteawxi06mit6apbI02uUH0rkUqiWlIWPT55HoHEh9Xc3aOgGVodCZdNXCBRPFC1u43DHgN3GlsHuAC2nRyBvQA5I8oVV+fUbGz64ixnxQOz9EH6MIxgvBfXtHdBMOPlc/1DURQ9H5ELAZNfx99YeWKsgN/J07hml0cANRxs8liC4oLhlmgzfKTCFqbqVDi4KUrRcA1vNxJCl2ddaxfTKZtnAkW4LgyXQc1+kcpyaexNs6uZyh8vv5TMeqIRXFFF9p7HDWnyYEyu1rjAbCGsHjWOvnnegH/vCREkOrmQSGsYin4J4wNdhhF9FT0kayVha0s41eJSui2U529DvI3bgw2/+YscpVPojiQJ7hAmumPq/ORynBg3Tkv/kjdKffkSOHVtxECtjuBGMC1otc9rhuS6ZhGIrieeVhcWBK2A8WfVGHPrnkq0/BT4cPexKVtgnPNg3P/NyO59Bml4BbS1TB3rN5rlUPioPQ4pnhB9Wyer9GohWuU/4dcRArTera2pKSBeavi3HkriW9qFyqPR9gc/ZinqZHzGDcqVAS4SVdfJjBtjxgtMsaETe0mrsU8T5htD840aI5kiWyI5J5qrpHGD0nYy4T03obI3uXFdS+/QTxwBgB"
+          },
+          {
+            "type": "text",
+            "text": "{\"readable\":true,\"summary\":\"Contrato de fornecimento nº 77 da Construtora Ficticia Sertao Ltda com a DistriLux, com vigência de 01/01/2027 a 31/12/2027. Prevê aviso prévio de 30 dias e prazo de pagamento de 28 dias.\",\"notes\":[],\"type\":\"CONTRACT\",\"typeReason\":\"O documento se intitula contrato de fornecimento e traz partes, vigência e condições de pagamento e rescisão.\",\"cnpjs\":[\"44.555.666/0001-99\"],\"customerName\":\"CONSTRUTORA FICTICIA SERTAO LTDA\"}"
+          }
+        ],
+        "container": null,
+        "stop_reason": "end_turn",
+        "stop_sequence": null,
+        "stop_details": null,
+        "usage": {
+          "input_tokens": 4,
+          "cache_creation_input_tokens": 3895,
+          "cache_read_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 3895,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "output_tokens": 548,
+          "output_tokens_details": {
+            "thinking_tokens": 325
+          },
+          "service_tier": "standard",
+          "inference_geo": "global",
+          "speed": "standard"
+        },
+        "diagnostics": null
+      }
+    }
+  ]
+}

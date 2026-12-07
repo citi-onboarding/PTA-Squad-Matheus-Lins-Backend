@@ -11,7 +11,19 @@ export interface RecordedResponse {
 }
 
 export type FixtureName =
-  "customer-query" | "instruction-note" | "unreadable" | "model-not-found";
+  // F23: the adapter tests (F23 answer schema).
+  | "customer-query"
+  | "instruction-note"
+  | "unreadable"
+  | "model-not-found"
+  // F18 #17: the triage answer schema with type and customer data.
+  | "triage-order"
+  | "triage-scanned-contract"
+  | "triage-name-only"
+  | "triage-other"
+  | "triage-blank"
+  | "triage-instruction-note"
+  | "triage-corrupted";
 
 export function recorded(name: FixtureName): RecordedResponse[] {
   const file = new URL(`../fixtures/anthropic/${name}.json`, import.meta.url);
