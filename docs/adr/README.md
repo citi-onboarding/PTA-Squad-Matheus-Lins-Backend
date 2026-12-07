@@ -23,7 +23,7 @@ Skip it for routine implementation details, formatting choices, or a local and r
 
 | Number                                            | Title                                                                                                                 | Status   | Superseded by |
 | ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | -------- | ------------- |
-| [0015](0015-triage-customer-outside-portfolio.md) | The triage identifies a customer from any portfolio and shows a seller only its identification                        | Proposed | —             |
+| [0015](0015-triage-customer-outside-portfolio.md) | The triage identifies a customer from any portfolio and shows a seller only its identification                        | Accepted | —             |
 | [0014](0014-ai-agent-direct-tool-use.md)          | The triage agent runs its own tool-use loop on Claude Haiku 5.5, inside the API                                       | Proposed | —             |
 | [0013](0013-revenue-from-issued-receivables.md)   | Revenue counts the receivables issued in the period, from the spreadsheets before 2026-10-01 and the ERP from then on | Proposed | —             |
 | [0012](0012-churn-risk-table-contract.md)         | The ChurnRisk table is the write contract between the churn model and the API                                         | Proposed | —             |

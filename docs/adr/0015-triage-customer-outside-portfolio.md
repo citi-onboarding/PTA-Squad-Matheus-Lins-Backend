@@ -1,6 +1,6 @@
 ---
 title: ADR-0015
-status: proposed
+status: accepted
 date: 2026-12-06
 owners: [FlavioNorberto]
 tags: [f18, us-018, rn-08, rn-10, documents, ai, portfolio]
