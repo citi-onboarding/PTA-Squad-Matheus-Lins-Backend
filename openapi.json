@@ -106,7 +106,8 @@
         "properties": {
           "name": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "description": "Nonblank name without U+0000."
           },
           "role": {
             "type": "string",
@@ -145,7 +146,8 @@
         "properties": {
           "name": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "description": "Nonblank name without U+0000."
           },
           "role": {
             "type": "string",
@@ -1258,7 +1260,7 @@
             }
           },
           "400": {
-            "description": "Invalid account fields or role and portfolio combination",
+            "description": "Malformed JSON, invalid account fields, or incompatible role and portfolio",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1365,7 +1367,7 @@
             }
           },
           "400": {
-            "description": "Invalid ID, account fields, or replacement password",
+            "description": "Malformed JSON, invalid ID, account fields, or replacement password",
             "content": {
               "application/problem+json": {
                 "schema": {

@@ -2,7 +2,7 @@
 
 ### Requirement: Restrict administrative account endpoints
 
-The API SHALL require an active Bearer session with role `ADMIN` for `GET /users`, `POST /users`, and `PATCH /users/:id`. Authentication and authorization failures SHALL use Problem Details (F01, US-001, RN-08).
+The API SHALL require an active Bearer session with role `ADMIN` for `GET /users`, `POST /users`, and `PATCH /users/:id`. For account writes, the API SHALL authenticate and authorize the caller before parsing the JSON body. Authentication and authorization failures SHALL use Problem Details (F01, US-001, RN-08).
 
 #### Scenario: Reject requests without a valid session
 
@@ -16,9 +16,15 @@ The API SHALL require an active Bearer session with role `ADMIN` for `GET /users
 - **WHEN** it calls any administrative account endpoint
 - **THEN** it receives HTTP 403 without account data or changes
 
+#### Scenario: Authorize account writes before rejecting malformed JSON
+
+- **WHEN** a caller sends malformed JSON to `POST /users` or `PATCH /users/:id`
+- **THEN** the API returns Problem Details with HTTP 401 for an absent or invalid session, HTTP 403 for an authenticated non-administrator, or HTTP 400 for an authenticated administrator
+- **AND** the response and logs exclude the raw body, credentials, and internal diagnostics, and the request makes no account change or session revocation
+
 ### Requirement: Provision accounts with unique login emails
 
-`POST /users` SHALL accept a nonblank string `name`, a valid `email`, a supported `role` (`SELLER`, `MANAGER`, `FINANCE`, or `ADMIN`), a string `password` of at least eight characters, and an optional nullable string `sellerCode` subject to the portfolio requirement. It SHALL trim and lowercase the email before validation and storage and SHALL reject an existing equivalent login email with HTTP 409, including concurrent requests. The endpoint SHALL return HTTP 201 with the public administrative account on success (F01, US-001, RN-08).
+`POST /users` SHALL accept a nonblank string `name` without U+0000, a valid `email`, a supported `role` (`SELLER`, `MANAGER`, `FINANCE`, or `ADMIN`), a string `password` of at least eight characters, and an optional nullable string `sellerCode` subject to the portfolio requirement. It SHALL trim and lowercase the email before validation and storage and SHALL use literal equality for the normalized identity, including comparisons to legacy mixed-case addresses. It SHALL reject an existing equivalent login email with HTTP 409, including concurrent requests. The endpoint SHALL return HTTP 201 with the public administrative account on success (F01, US-001, RN-08).
 
 #### Scenario: Create a user with a normalized email
 
@@ -32,6 +38,12 @@ The API SHALL require an active Bearer session with role `ADMIN` for `GET /users
 - **WHEN** an administrator attempts to create another account with that identity
 - **THEN** the API returns HTTP 409 Problem Details and no account is created
 
+#### Scenario: Provision distinct email identities with literal special characters
+
+- **GIVEN** an administrator and unused, distinct email addresses with valid local-part characters such as `_` and `+`
+- **WHEN** the administrator creates an account for each address
+- **THEN** each request returns HTTP 201 and each account retains its own normalized email
+
 #### Scenario: Reject concurrent duplicate creates
 
 - **GIVEN** an unused email
@@ -43,9 +55,32 @@ The API SHALL require an active Bearer session with role `ADMIN` for `GET /users
 - **WHEN** an administrator posts a missing or blank name, an invalid email, an unsupported role, or a missing, non-string, or shorter-than-eight-character password
 - **THEN** the API returns HTTP 400 Problem Details and creates no account
 
+#### Scenario: Validate names consistently when creating and updating accounts
+
+- **WHEN** an administrator creates or updates an account with a name containing U+0000
+- **THEN** the API returns HTTP 400 Problem Details without creating an account, changing an existing account, or revoking its sessions
+- **AND** a valid name containing accented characters is accepted and preserved on creation and update
+
+### Requirement: Preserve normalized identities when seeding initial accounts
+
+The official account seed SHALL use literal equality for normalized login identities. It SHALL preserve the existing account when exactly one account matches the seed identity. If multiple existing accounts match a seed identity, it SHALL stop with a generic conflict error that omits account data and leave the accounts unchanged (F01, US-001, RN-08, RN-14).
+
+#### Scenario: Preserve an existing mixed-case account
+
+- **GIVEN** a seed identity already has one matching account stored with mixed-case email
+- **WHEN** the official seed runs and is run again
+- **THEN** the existing account retains its ID, email, profile, and credentials, and no duplicate identity is created
+- **AND** the seed still creates the other missing initial accounts
+
+#### Scenario: Report ambiguous existing seed identities safely
+
+- **GIVEN** two existing accounts are equivalent to the same seed identity under the normalized comparison
+- **WHEN** the official seed runs
+- **THEN** it reports a generic conflict without account data and leaves the existing accounts unchanged
+
 ### Requirement: Enforce seller portfolios on create and update
 
-An account whose resulting role is `SELLER` SHALL have a nonblank code equal to a seller code on a stored customer. The API SHALL return HTTP 400 for a missing, null, or blank effective seller code and HTTP 422 with an explanation that the seller code does not exist for a nonblank code with no exact match. If the resulting role is a non-seller role, an explicitly supplied non-null seller code SHALL return HTTP 400. A successful non-seller write SHALL leave the association null, including transitions from `SELLER`. Seller authorization SHALL use the user's assigned portfolio under the existing rules (F01, US-001, RN-08).
+An account whose resulting role is `SELLER` SHALL have a nonblank code equal to a seller code on a stored customer. The API SHALL return HTTP 400 for a missing, null, or blank effective seller code and HTTP 422 with an explanation that the seller code does not exist for a nonblank code with no exact match. A nonblank seller code containing U+0000 SHALL return the same HTTP 422 without sending the value to PostgreSQL. If the resulting role is a non-seller role, an explicitly supplied non-null seller code SHALL return HTTP 400. A successful non-seller write SHALL leave the association null, including transitions from `SELLER`. Seller authorization SHALL use the user's assigned portfolio under the existing rules (F01, US-001, RN-08).
 
 #### Scenario: Provision a seller who can sign in and see only the assigned portfolio
 
@@ -63,6 +98,12 @@ An account whose resulting role is `SELLER` SHALL have a nonblank code equal to 
 - **GIVEN** a nonblank code with no exact match on a persisted customer
 - **WHEN** an administrator creates or updates a seller with that code
 - **THEN** the API returns HTTP 422 Problem Details identifying the missing portfolio code as the reason, without echoing its value, and makes no account change
+
+#### Scenario: Reject a code containing U+0000 before querying the portfolio
+
+- **WHEN** an administrator creates or updates a seller with a nonblank code containing U+0000
+- **THEN** the API returns HTTP 422 Problem Details for a missing portfolio code and omits the invalid value
+- **AND** the API sends no portfolio query with that value, changes no account, and revokes no session
 
 #### Scenario: Set or replace a valid portfolio
 

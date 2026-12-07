@@ -36,7 +36,7 @@ async function resolveSellerCode(
   const code = submitted === undefined ? current : submitted;
   if (!code?.trim())
     throw new AdminUserError("invalid", "A seller code is required.");
-  if (!(await exists(code)))
+  if (code.includes("\u0000") || !(await exists(code)))
     throw new AdminUserError(
       "unknown-portfolio",
       "The seller code does not exist.",

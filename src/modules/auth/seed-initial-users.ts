@@ -1,5 +1,6 @@
 import type { Database } from "../../shared/database/create-database.js";
 import type { Role } from "../../shared/database/generated/enums.js";
+import { usersMatchingNormalizedEmail } from "./auth.repository.js";
 import { hashPassword } from "./password.js";
 
 interface InitialUser {
@@ -59,9 +60,9 @@ async function sellersFromCustomers(
 
 /**
  * Creates the initial users: the fixed MANAGER, FINANCE, and ADMIN users and
- * one SELLER per seller of the synced customers. Safe to run repeatedly: it
- * upserts by email and never changes an existing user, so a changed password
- * stays changed, and sellers of newly synced customers are added.
+ * one SELLER per seller of the synced customers. Check every planned identity
+ * before writing. Existing accounts are preserved, and only missing accounts
+ * are added on subsequent runs.
  */
 export async function seedInitialUsers(
   database: Database,
@@ -78,7 +79,20 @@ export async function seedInitialUsers(
       "No sellers to create: no customer is stored. Run pnpm sync:erp before pnpm db:seed. No user was created.",
     );
 
+  const missingUsers: InitialUser[] = [];
   for (const user of [...FIXED_USERS, ...sellers]) {
+    const matches = await database.$queryRaw<{ matched: boolean }[]>`
+      SELECT TRUE AS matched ${usersMatchingNormalizedEmail(user.email)}
+      LIMIT 2
+    `;
+    if (matches.length > 1)
+      throw new Error(
+        "Conflicting seed account identities. Resolve duplicate accounts before retrying.",
+      );
+    if (matches.length === 0) missingUsers.push(user);
+  }
+
+  for (const user of missingUsers) {
     await database.user.upsert({
       where: { email: user.email },
       update: {},

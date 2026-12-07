@@ -1,5 +1,5 @@
 import type { Database } from "../../shared/database/create-database.js";
-import type { Prisma } from "../../shared/database/generated/client.js";
+import { Prisma } from "../../shared/database/generated/client.js";
 import {
   adminUserSelect,
   publicUserSelect,
@@ -40,6 +40,13 @@ export interface AuthRepository {
 const credentialSelect = { ...publicUserSelect, passwordHash: true } as const;
 const authUserSelect = { ...adminUserSelect, passwordHash: true } as const;
 
+export function usersMatchingNormalizedEmail(email: string): Prisma.Sql {
+  return Prisma.sql`
+    FROM "User"
+    WHERE LOWER(email) = ${email}
+  `;
+}
+
 /** Serialize administrative updates and session issuance for the same user. */
 export async function lockUserRow(
   tx: Prisma.TransactionClient,
@@ -53,11 +60,14 @@ export async function lockUserRow(
 
 export function createPrismaAuthRepository(database: Database) {
   return {
-    findUserByEmail: (email) =>
-      database.user.findFirst({
-        where: { email: { equals: email, mode: "insensitive" } },
-        select: authUserSelect,
-      }),
+    async findUserByEmail(email) {
+      const [user] = await database.$queryRaw<AuthUser[]>`
+        SELECT id, name, email, role, "sellerCode", "passwordHash"
+        ${usersMatchingNormalizedEmail(email)}
+        LIMIT 1
+      `;
+      return user ?? null;
+    },
     findUserById: (id) =>
       database.user.findUnique({ where: { id }, select: publicUserSelect }),
     createSession: ({ userId, tokenHash, verifiedPasswordHash, now }) =>

@@ -1,8 +1,18 @@
 import { Writable } from "node:stream";
 
 import { Client } from "pg";
+import type { QueryConfig } from "pg";
 import request from "supertest";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import type { Response } from "supertest";
+import {
+  afterAll,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 
 import {
   customerTestEnvironment,
@@ -14,6 +24,7 @@ import type { TestPostgres } from "../../tests/support/postgres.js";
 import { createPrismaAuthRepository } from "../modules/auth/auth.repository.js";
 import type { AuthRepository } from "../modules/auth/auth.repository.js";
 import { hashPassword, verifyPassword } from "../modules/auth/password.js";
+import { seedInitialUsers } from "../modules/auth/seed-initial-users.js";
 import { hashSessionToken } from "../modules/auth/session-token.js";
 import { createDatabase } from "../shared/database/create-database.js";
 import type { Database } from "../shared/database/create-database.js";
@@ -236,6 +247,400 @@ afterAll(async () => {
   } finally {
     await postgres?.stop();
   }
+});
+
+describe("F01 / US-001 / RN-08 / RN-14 review regressions", () => {
+  it("preserves mixed-case seed identities and remains idempotent", async () => {
+    const legacyManager = await seedAccount(
+      "Existing Manager",
+      "MANAGER",
+      null,
+      "Fernanda.Cavalcanti@DistriLux.Test",
+    );
+    const legacySeller = await seedAccount(
+      "Existing Seller",
+      "SELLER",
+      initialSellerCode,
+      "V01@DistriLux.Test",
+    );
+
+    await seedInitialUsers(database, replacementPassword);
+    const accounts = await database.user.findMany({ orderBy: { id: "asc" } });
+
+    expect(accounts.length).toBe(6);
+    expect(accounts.map(({ email }) => email).sort()).toEqual(
+      [
+        admin.email,
+        legacyManager.email,
+        legacySeller.email,
+        "lucas.moura@distrilux.test",
+        "sergio.barros@distrilux.test",
+        "v02@distrilux.test",
+      ].sort(),
+    );
+    expect(accounts).toEqual(
+      expect.arrayContaining([legacyManager, legacySeller]),
+    );
+
+    await seedInitialUsers(database, originalPassword);
+    expect(await database.user.findMany({ orderBy: { id: "asc" } })).toEqual(
+      accounts,
+    );
+  });
+
+  it("reports ambiguous seed identities without exposing or changing accounts", async () => {
+    const legacySeller = await seedAccount(
+      "Existing Seller",
+      "SELLER",
+      initialSellerCode,
+      "V01@DistriLux.Test",
+    );
+    const equivalentAccount = await seedAccount(
+      "Equivalent Account",
+      "MANAGER",
+      null,
+      "v01@distrilux.test",
+    );
+
+    await expect
+      .soft(seedInitialUsers(database, replacementPassword))
+      .rejects.toThrow(
+        /^Conflicting seed account identities\. Resolve duplicate accounts before retrying\.$/,
+      );
+    expect(await database.user.count()).toBe(3);
+    expect(await database.user.findMany({ orderBy: { id: "asc" } })).toEqual([
+      admin,
+      legacySeller,
+      equivalentAccount,
+    ]);
+  });
+
+  it.each(["POST", "PATCH"])(
+    "rejects a seller code containing U+0000 on %s before querying the portfolio",
+    async (method) => {
+      const target = await seedSeller();
+      const email = "invalid-portfolio@example.test";
+      const sellerCode = "INVALID-PORTFOLIO\u0000SUFFIX";
+      const before = await accountState();
+      const query = vi.spyOn(Client.prototype, "query");
+      let response: Response;
+      let portfolioQueries: number;
+      try {
+        response = await (method === "POST"
+          ? createUser({ ...accountInput(email, "SELLER"), sellerCode })
+          : patchUser(target.id, { name: "Must Not Persist", sellerCode }));
+        portfolioQueries = query.mock.calls.filter(
+          ([statement]: [string | QueryConfig, ...unknown[]]) =>
+            (typeof statement === "string"
+              ? statement
+              : statement.text
+            ).includes('"Customer"'),
+        ).length;
+      } finally {
+        query.mockRestore();
+      }
+
+      expectSafeProblem(response, 422, ["INVALID-PORTFOLIO", email]);
+      expect.soft(portfolioQueries).toBe(0);
+      expect.soft(response.body.detail).toBe("The seller code does not exist.");
+      expect(await accountState()).toEqual(before);
+      for (const token of targetTokens) await profile(token).expect(200);
+    },
+  );
+
+  const plainEmail = "reviewxops@example.test";
+  const specialEmails = ["review_ops@example.test", "review+ops@example.test"];
+
+  it.each(specialEmails)(
+    "provisions distinct email identity %s",
+    async (email) => {
+      const first = await createUser(accountInput(plainEmail)).expect(201);
+      const second = await createUser({
+        ...accountInput(`  ${email.toUpperCase()}  `),
+        password: replacementPassword,
+      }).expect(201);
+
+      expect(first.body.email).toBe(plainEmail);
+      expect(second.body.email).toBe(email);
+      expect(second.body.id).not.toBe(first.body.id);
+      expect(
+        await database.user.count({
+          where: { email: { in: [plainEmail, email] } },
+        }),
+      ).toBe(2);
+    },
+  );
+
+  it.each(specialEmails)(
+    "uses only the credentials for the literal email %s",
+    async (email) => {
+      const first = await seedAccount(
+        "Plain Email",
+        "MANAGER",
+        null,
+        plainEmail,
+      );
+      const second = await database.user.create({
+        data: {
+          name: "Special Email",
+          role: "FINANCE",
+          email,
+          passwordHash: await hashPassword(replacementPassword),
+        },
+      });
+      const identities = [
+        {
+          id: first.id,
+          email: plainEmail,
+          password: originalPassword,
+          wrong: replacementPassword,
+        },
+        {
+          id: second.id,
+          email,
+          password: replacementPassword,
+          wrong: originalPassword,
+        },
+      ];
+
+      for (const identity of identities) {
+        const signedIn = await login(
+          `  ${identity.email.toUpperCase()}  `,
+          identity.password,
+        );
+        expect.soft(signedIn.status, `sign in to ${identity.email}`).toBe(200);
+        expect.soft(signedIn.body.user?.id).toBe(identity.id);
+        if (signedIn.status === 200) {
+          const session = await profile(signedIn.body.token).expect(200);
+          expect.soft(session.body.id).toBe(identity.id);
+        }
+
+        const rejected = await login(identity.email, identity.wrong);
+        expect
+          .soft(
+            rejected.status,
+            `reject other credentials for ${identity.email}`,
+          )
+          .toBe(401);
+        expect
+          .soft(rejected.headers["content-type"])
+          .toMatch(/application\/problem\+json/);
+        expect
+          .soft("token" in rejected.body, "rejected login issued a token")
+          .toBe(false);
+      }
+      expect
+        .soft(
+          await database.session.findMany({
+            where: { userId: { in: [first.id, second.id] } },
+            orderBy: { userId: "asc" },
+            select: { userId: true },
+          }),
+        )
+        .toEqual([{ userId: first.id }, { userId: second.id }]);
+    },
+  );
+
+  it("matches an equivalent mixed-case legacy email with an underscore", async () => {
+    const email = "Legacy_Ops@example.test";
+    const legacy = await seedAccount("Legacy Account", "MANAGER", null, email);
+
+    await createUser(accountInput("  LEGACY_OPS@example.test  ")).expect(409);
+    const signedIn = await login(
+      "  LEGACY_ops@EXAMPLE.TEST  ",
+      originalPassword,
+    ).expect(200);
+    expect(signedIn.body.user.id).toBe(legacy.id);
+    expect(await database.user.count()).toBe(2);
+  });
+
+  it("commits one normalized special-character email across concurrent creates", async () => {
+    const email = "race_ops+admin@example.test";
+    const responses = await withTwoBlockedWriters(
+      (gate) => gate.query('LOCK TABLE "User" IN SHARE MODE'),
+      () =>
+        Promise.all([
+          createUser(accountInput(email)),
+          createUser(accountInput(`  ${email.toUpperCase()}  `)),
+        ]),
+    );
+
+    expect(responses.map(({ status }) => status).sort()).toEqual([201, 409]);
+    expect(await database.user.count({ where: { email } })).toBe(1);
+  });
+
+  async function accountState() {
+    return {
+      users: await database.user.findMany({ orderBy: { id: "asc" } }),
+      sessions: await database.session.findMany({
+        orderBy: { id: "asc" },
+        select: { id: true, revokedAt: true },
+      }),
+    };
+  }
+
+  function expectSafeProblem(
+    response: Response,
+    status: number,
+    secrets: string[],
+  ) {
+    const requestId = response.headers["x-request-id"];
+    expect.soft(response.status).toBe(status);
+    expect
+      .soft(response.headers["content-type"])
+      .toMatch(/application\/problem\+json/);
+    expect.soft(requestId).toEqual(expect.any(String));
+    expect.soft(response.body).toMatchObject({
+      status: response.status,
+      requestId,
+      type: expect.any(String),
+      title: expect.any(String),
+      detail: expect.any(String),
+    });
+    for (const secret of [
+      ...secrets,
+      adminToken,
+      ...targetTokens,
+      passwordHash,
+    ]) {
+      expect
+        .soft(
+          response.text.includes(secret),
+          "Problem Details exposed a protected value",
+        )
+        .toBe(false);
+      expect
+        .soft(
+          appLogs.includes(secret),
+          "request logs exposed a protected value",
+        )
+        .toBe(false);
+    }
+    const diagnostics = /"(?:body|stack|err)"\s*:|SyntaxError/;
+    expect
+      .soft(
+        diagnostics.test(response.text),
+        "Problem Details exposed diagnostics",
+      )
+      .toBe(false);
+    expect
+      .soft(diagnostics.test(appLogs), "request logs exposed diagnostics")
+      .toBe(false);
+    expect.soft(appLogs).toContain(requestId);
+    expect.soft(appLogs).toContain(`"statusCode":${response.status}`);
+  }
+
+  describe.each(["post", "patch"] as const)(
+    "%s administrative writes",
+    (method) => {
+      function writeAccount(targetId: number) {
+        const path = method === "post" ? "/users" : `/users/${targetId}`;
+        const write = request(app)[method](path);
+        return write.type("application/json").timeout({ deadline: 15_000 });
+      }
+
+      function validInput(name: string) {
+        return method === "post"
+          ? {
+              ...accountInput("private-parser@example.test"),
+              name,
+              password: replacementPassword,
+            }
+          : { name, role: "FINANCE", password: replacementPassword };
+      }
+
+      it.each([
+        { caller: "ADMIN", status: 400 },
+        { caller: "absent session", status: 401 },
+        { caller: "invalid session", status: 401 },
+        { caller: "SELLER", status: 403 },
+        { caller: "MANAGER", status: 403 },
+        { caller: "FINANCE", status: 403 },
+      ] as const)(
+        "returns $status for truncated JSON from $caller without a write or disclosure",
+        async ({ caller, status }) => {
+          const target = await seedSeller();
+          let token: string | undefined;
+          if (caller === "ADMIN") {
+            token = adminToken;
+          } else if (caller !== "absent session") {
+            token = unrelatedToken;
+            if (caller !== "invalid session") {
+              const user = await seedAccount(
+                "Other Caller",
+                caller,
+                caller === "SELLER" ? otherSellerCode : null,
+              );
+              await seedSession(user.id, token);
+            }
+          }
+
+          const before = await accountState();
+          const name = "Private Truncated Account";
+          const payload = JSON.stringify(validInput(name)).slice(0, -1);
+          const write = writeAccount(target.id);
+          if (token) write.auth(token, { type: "bearer" });
+          // Superagent sends a string verbatim, including with this content type.
+          const response = await write.send(payload);
+
+          expectSafeProblem(response, status, [
+            name,
+            replacementPassword,
+            "private-parser@example.test",
+            unrelatedToken,
+          ]);
+          expect(await accountState()).toEqual(before);
+        },
+      );
+
+      it("rejects invalid fields in valid JSON without changing persisted state", async () => {
+        const target = await seedSeller();
+        const before = await accountState();
+        const response = await writeAccount(target.id)
+          .auth(adminToken, { type: "bearer" })
+          .send({ ...validInput("Unused Name"), name: 42 });
+
+        expectSafeProblem(response, 400, [
+          replacementPassword,
+          "private-parser@example.test",
+        ]);
+        expect(await accountState()).toEqual(before);
+      });
+
+      it("rejects U+0000 in a name without changing persisted state", async () => {
+        const target = await seedSeller();
+        const before = await accountState();
+        const response = await writeAccount(target.id)
+          .auth(adminToken, { type: "bearer" })
+          .send(validInput("Private\u0000Name"));
+
+        expectSafeProblem(response, 400, [
+          "Private\\u0000Name",
+          replacementPassword,
+          "private-parser@example.test",
+        ]);
+        expect(await accountState()).toEqual(before);
+      });
+
+      it("accepts valid JSON with an accented name and preserves it exactly", async () => {
+        const target = await seedSeller();
+        const name = "João Gonçalves de Sá";
+        const response = await writeAccount(target.id)
+          .auth(adminToken, { type: "bearer" })
+          .send(validInput(name))
+          .expect(method === "post" ? 201 : 200);
+
+        const stored = await database.user.findUniqueOrThrow({
+          where: { id: method === "post" ? response.body.id : target.id },
+        });
+        expect(stored.name).toBe(name);
+        expect(response.body.name).toBe(name);
+        expect(response.text).not.toContain(replacementPassword);
+        expect(appLogs).not.toContain(replacementPassword);
+        expect(appLogs).not.toContain(name);
+      });
+    },
+  );
 });
 
 describe("F01 / US-001 / RN-08 / RN-14 account persistence", () => {

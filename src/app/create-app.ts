@@ -3,7 +3,7 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 
 import cors from "cors";
 import express from "express";
-import type { Express } from "express";
+import type { Express, RequestHandler } from "express";
 import rateLimit from "express-rate-limit";
 import helmet from "helmet";
 import type { DestinationStream } from "pino";
@@ -180,22 +180,39 @@ export function createApp({
       },
     }),
   );
-  app.use(express.json({ limit: "1mb" }));
-  if (environment.NODE_ENV !== "test") {
-    app.use(
-      rateLimit({
-        windowMs: 60_000,
-        limit: 100,
-        standardHeaders: "draft-8",
-        legacyHeaders: false,
-      }),
-    );
-  }
+  const parseJson = express.json({ limit: "1mb" });
+  const limitRequests: RequestHandler =
+    environment.NODE_ENV === "test"
+      ? (_request, _response, next) => {
+          next();
+        }
+      : rateLimit({
+          windowMs: 60_000,
+          limit: 100,
+          standardHeaders: "draft-8",
+          legacyHeaders: false,
+        });
 
-  app.get("/health/live", (_request, response) =>
+  const routes = express.Router();
+  routes.use(
+    "/users",
+    createAdminUsersRouter(
+      new AdminUsersService(adminUsersRepository, clock),
+      authenticated,
+      parseJson,
+      limitRequests,
+    ),
+    // An unmatched account request has already run the common middleware.
+    (_request, _response, next) => {
+      next("router");
+    },
+  );
+  routes.use(parseJson, limitRequests);
+
+  routes.get("/health/live", (_request, response) =>
     response.json({ status: "ok" }),
   );
-  app.get("/health/ready", async (_request, response) => {
+  routes.get("/health/ready", async (_request, response) => {
     try {
       await database.$queryRaw`SELECT 1`;
       response.json({ status: "ready" });
@@ -203,22 +220,15 @@ export function createApp({
       response.status(503).json({ status: "not-ready" });
     }
   });
-  app.get("/openapi.json", (_request, response) =>
+  routes.get("/openapi.json", (_request, response) =>
     response.json(openApiDocument),
   );
-  app.use("/docs", swaggerUi.serve, swaggerUi.setup(openApiDocument));
-  app.use(
+  routes.use("/docs", swaggerUi.serve, swaggerUi.setup(openApiDocument));
+  routes.use(
     "/auth",
     createAuthRouter({ service: authService, requireAuth: authenticated }),
   );
-  app.use(
-    "/users",
-    createAdminUsersRouter(
-      new AdminUsersService(adminUsersRepository, clock),
-      authenticated,
-    ),
-  );
-  app.use(
+  routes.use(
     "/sync",
     createErpSyncRouter({
       repository: syncStatusRepository,
@@ -227,14 +237,14 @@ export function createApp({
     createErpSyncHistoryRouter(syncHistoryRepository, authenticated),
   );
 
-  app.use(
+  routes.use(
     "/products",
     createProductsRouter({
       repository: productRepository,
       requireAuth: authenticated,
     }),
   );
-  app.use(
+  routes.use(
     "/customers",
     createCustomersRouter({
       service: new CustomerService(customerRepository),
@@ -254,7 +264,7 @@ export function createApp({
     now: clock,
     replayWindowSeconds: environment.ERP_ORDER_REPLAY_WINDOW_SECONDS,
   });
-  app.use(
+  routes.use(
     "/orders",
     createOrdersRouter({
       service: new OrderDraftService(orderRepository),
@@ -265,6 +275,7 @@ export function createApp({
     }),
   );
 
+  app.use(routes);
   app.use(notFoundHandler);
   app.use(
     createProblemHandler((request) => {

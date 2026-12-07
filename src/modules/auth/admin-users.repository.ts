@@ -1,7 +1,10 @@
 import type { Database } from "../../shared/database/create-database.js";
 import { Prisma } from "../../shared/database/generated/client.js";
 import type { Role } from "../../shared/database/generated/enums.js";
-import { lockUserRow } from "./auth.repository.js";
+import {
+  lockUserRow,
+  usersMatchingNormalizedEmail,
+} from "./auth.repository.js";
 import type { AuthUser } from "./auth.repository.js";
 
 import { adminUserSelect } from "./user-projection.js";
@@ -54,10 +57,11 @@ export function createPrismaAdminUsersRepository(
       }),
     sellerCodeExists: sellerExists(database),
     async create(data) {
-      const duplicate = await database.user.findFirst({
-        where: { email: { equals: data.email, mode: "insensitive" } },
-        select: { id: true },
-      });
+      const [{ duplicate }] = await database.$queryRaw<
+        [{ duplicate: boolean }]
+      >`
+        SELECT EXISTS (SELECT 1 ${usersMatchingNormalizedEmail(data.email)}) AS duplicate
+      `;
       if (duplicate) return null;
 
       try {

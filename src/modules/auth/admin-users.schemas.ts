@@ -8,7 +8,9 @@ const editableFields = {
   name: z
     .string()
     .min(1)
-    .refine((name) => name.trim().length > 0),
+    .refine((name) => name.trim().length > 0)
+    .refine((name) => !name.includes("\u0000"), "Name must not contain U+0000.")
+    .openapi({ description: "Nonblank name without U+0000." }),
   role: z.enum(Role),
   sellerCode: z.string().nullable(),
   password: z.string().min(8),
@@ -107,7 +109,7 @@ openApiRegistry.registerPath({
       content: { "application/json": { schema: adminUserSchema } },
     },
     400: problemResponse(
-      "Invalid account fields or role and portfolio combination",
+      "Malformed JSON, invalid account fields, or incompatible role and portfolio",
     ),
     401: unauthorized,
     403: forbidden,
@@ -134,7 +136,9 @@ openApiRegistry.registerPath({
       description: "Updated account",
       content: { "application/json": { schema: adminUserSchema } },
     },
-    400: problemResponse("Invalid ID, account fields, or replacement password"),
+    400: problemResponse(
+      "Malformed JSON, invalid ID, account fields, or replacement password",
+    ),
     401: unauthorized,
     403: problemResponse(
       "Administrator access is required or self-demotion was refused",

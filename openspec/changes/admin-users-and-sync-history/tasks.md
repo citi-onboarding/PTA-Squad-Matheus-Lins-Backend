@@ -13,6 +13,8 @@
 - [ ] 2.5 Developer writes history HTTP tests for the response schema, query bounds and defaults, empty pages, running and completed outcomes, safe known and unknown errors, absence of ERP calls or mutation, and the existing `GET /sync/status` behavior for each signed-in role and unauthenticated callers.
 - [ ] 2.6 Developer writes PostgreSQL integration tests for the 50-record boundary, stable ties in `startedAt`, exclusion of `HISTORY_LOAD` from records and totals, and the consistent run counts and timestamps in the paginated response.
 - [ ] 2.7 Run the narrowest test or filtered integration file first, then the related new cases. Record commands and expected behavioral failures separately from passing compatibility cases.
+- [x] 2.8 After confirmation, add PostgreSQL integration regressions for literal email identity, legacy mixed-case login and collisions, concurrent equivalent creates, JSON parsing after authorization, safe rejected writes, and name validation for U+0000 and accented names. Run the targeted regressions and record the observed failures before changing production code.
+- [x] 2.9 After confirmation, add and run PostgreSQL regressions for legacy and ambiguous seed identities, seed idempotency, and HTTP 422 with no portfolio lookup or mutation for a seller code containing U+0000 on both account write routes. The targeted Red run failed all four tests as expected. The seed returned eight accounts instead of six, accepted the ambiguous identity and grew three accounts to seven. POST and PATCH each returned HTTP 500 instead of 422 and issued one portfolio query instead of zero.
 
 ## 3. Green
 
@@ -20,11 +22,15 @@
 - [ ] 3.2 Implement the administrative account contracts and existing auth integration, including canonical email writes and conflict translation, portfolio validation, protected logs and responses, and Prisma transactions coordinating account updates and session issuance.
 - [ ] 3.3 Implement the ERP history read projection, authorization, pagination, and error mapping alongside the existing status route. Register the schemas and regenerate `openapi.json` with `pnpm openapi:generate`.
 - [ ] 3.4 Run the same targeted commands used in Red and record the actual passing output.
+- [x] 3.5 After confirmation, fix literal email comparisons, scope administrative JSON parsing and safe error handling, and reject U+0000 in the shared editable name validation. Rerun the review regressions and compare the generated OpenAPI contract with the original.
+- [x] 3.6 After confirmation, reuse literal identity comparison in the official seed and reject U+0000 in effective seller codes before the portfolio lookup. The targeted PostgreSQL run passed all four regressions.
 
 ## 4. Refactor
 
 - [ ] 4.1 Explain the intended behavior-preserving improvements in Brazilian Portuguese, then obtain explicit confirmation to start Refactor.
 - [ ] 4.2 Refine code and tests where the exercised scenarios expose duplication or unclear boundaries. Rerun the related tests and record their actual output.
+- [x] 4.3 After confirmation, review the correction for unnecessary changes, rerun the regressions and applicable gates, and perform a new independent review of the three findings.
+- [x] 4.4 After confirmation, review the two remaining corrections and their security and integration regressions. The focused runs passed 4 new regressions and 34 selected review and seed tests. Before merging main, format, verify, build, coverage, and integration passed. Verify reported 711 tests, 3 architecture tests, and 16 valid OpenSpec items. PostgreSQL integration reported 260 passes with 11 live ERP tests skipped.
 
 ## 5. Consolidation
 

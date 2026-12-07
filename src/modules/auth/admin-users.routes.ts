@@ -47,30 +47,79 @@ function publicResponse<T>(schema: ZodType<T>, value: unknown): T {
 export function createAdminUsersRouter(
   service: AdminUsersService,
   requireAuth: RequestHandler,
+  parseJson: RequestHandler,
+  limitRequests: RequestHandler,
 ): Router {
   const router = Router();
-  router.use(requireAuth, requireRole("ADMIN"));
+  const adminAccess = Router().use(
+    limitRequests,
+    requireAuth,
+    requireRole("ADMIN"),
+  );
+  const parseBeforeAdminAccess = Router().use(parseJson, adminAccess);
 
-  router.get("/", async (_request, response) => {
-    response.json(
-      publicResponse(adminUserListSchema, { items: await service.list() }),
-    );
-  });
-  router.post("/", async (request, response) => {
+  const parseAccountJson: RequestHandler = (request, response, next) => {
+    parseJson(request, response, (error: unknown) => {
+      if (
+        error instanceof SyntaxError &&
+        "type" in error &&
+        error.type === "entity.parse.failed" &&
+        "status" in error &&
+        error.status === 400
+      ) {
+        next(new HttpProblem(400, "Bad Request", "Malformed JSON body."));
+        return;
+      }
+      next(error);
+    });
+  };
+
+  router.post("/", adminAccess, parseAccountJson, async (request, response) => {
     const created = await service.create(
       createAdminUserSchema.parse(request.body),
     );
     response.status(201).json(publicResponse(adminUserSchema, created));
   });
-  router.patch("/:id", async (request, response) => {
-    if (!request.user) throw unauthorized();
-    const { id } = adminUserParamsSchema.parse(request.params);
-    const updated = await service.update(
-      request.user.id,
-      id,
-      updateAdminUserSchema.parse(request.body),
+  router.patch(
+    "/:id",
+    adminAccess,
+    parseAccountJson,
+    async (request, response) => {
+      if (!request.user) throw unauthorized();
+      const { id } = adminUserParamsSchema.parse(request.params);
+      const updated = await service.update(
+        request.user.id,
+        id,
+        updateAdminUserSchema.parse(request.body),
+      );
+      response.json(publicResponse(adminUserSchema, updated));
+    },
+  );
+
+  const authorizeInvalidPath: ErrorRequestHandler = (
+    error: unknown,
+    request,
+    response,
+    next,
+  ) => {
+    // Express decodes path parameters while matching, before route middleware.
+    if (error instanceof URIError && !request.route) {
+      const access =
+        request.method === "PATCH" ? adminAccess : parseBeforeAdminAccess;
+      access(request, response, (accessError: unknown) => {
+        next(accessError ?? error);
+      });
+      return;
+    }
+    next(error);
+  };
+  router.use(authorizeInvalidPath);
+
+  router.use(parseBeforeAdminAccess);
+  router.get("/", async (_request, response) => {
+    response.json(
+      publicResponse(adminUserListSchema, { items: await service.list() }),
     );
-    response.json(publicResponse(adminUserSchema, updated));
   });
 
   router.use(mapAccountError);
