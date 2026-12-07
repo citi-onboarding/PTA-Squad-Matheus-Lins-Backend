@@ -22,6 +22,9 @@ import { ChurnRiskService } from "../modules/churn-risks/churn-risks.service.js"
 import { PrismaContractRepository } from "../modules/contracts/contracts.repository.js";
 import type { ContractRepository } from "../modules/contracts/contracts.repository.js";
 import { createContractsRouter } from "../modules/contracts/contracts.routes.js";
+import { PrismaHistoryLoadReportRepository } from "../modules/history-load/history-load.report.repository.js";
+import { HistoryLoadReportService } from "../modules/history-load/history-load.report.service.js";
+import { createHistoryLoadRouter } from "../modules/history-load/history-load.routes.js";
 import { ContractService } from "../modules/contracts/contracts.service.js";
 import { PrismaCustomerRepository } from "../modules/customers/customers.repository.js";
 import type { CustomerRepository } from "../modules/customers/customers.repository.js";
@@ -295,6 +298,15 @@ export function createApp({
       tracking: new OrderTrackingService(orderTrackingRepository),
       requireAuth: authenticated,
       now: clock,
+    }),
+  );
+  app.use(
+    "/history-load",
+    createHistoryLoadRouter({
+      service: new HistoryLoadReportService(
+        new PrismaHistoryLoadReportRepository(database),
+      ),
+      requireAuth: authenticated,
     }),
   );
   app.use(
