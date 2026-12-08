@@ -26,6 +26,6 @@
 
 ## 5. Consolidation
 
-- [ ] 5.1 Run `pnpm format:check`, `pnpm verify`, `pnpm test:coverage`, `pnpm build`, and `pnpm test:integration`, and check that `openapi.json` matches the schemas
-- [ ] 5.2 Write `docs/changes/f18-document-file.md` from the template, evaluate the ADR, and update the index
+- [x] 5.1 Run `pnpm format:check`, `pnpm verify`, `pnpm test:coverage`, `pnpm build`, and `pnpm test:integration`, and check that `openapi.json` matches the schemas
+- [x] 5.2 Write `docs/changes/f18-document-file.md` from the template, evaluate the ADR, and update the index
 - [ ] 5.3 Review the change with `citi-review-change`, then open the pull request
