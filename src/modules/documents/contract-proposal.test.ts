@@ -66,12 +66,15 @@ describe("parseReaisCents reads reais as written", () => {
     expect(parseReaisCents(text)).toBe(cents);
   });
 
-  it.each([["cinquenta mil reais"], ["sem volume mínimo"], [""]])(
-    "returns null for %s",
-    (text) => {
-      expect(parseReaisCents(text)).toBeNull();
-    },
-  );
+  it.each([
+    ["cinquenta mil reais"],
+    ["sem volume mínimo"],
+    [""],
+    ["R$ 50 mil por mês"],
+    ["R$ 1,5 milhão"],
+  ])("returns null for %s", (text) => {
+    expect(parseReaisCents(text)).toBeNull();
+  });
 });
 
 describe("buildContractProposal fills the fields of POST /contracts", () => {
@@ -165,6 +168,25 @@ describe("buildContractProposal fills the fields of POST /contracts", () => {
       source: null,
       needsReview: true,
       reviewReason: expect.any(String),
+    });
+  });
+
+  it("keeps the excerpt of a value it found but could not read, and says so", () => {
+    const proposal = buildContractProposal(
+      terms({
+        noticeDays: {
+          value: null,
+          page: 2,
+          text: "aviso prévio de trinta dias",
+        },
+      }),
+      "CLI-001",
+    );
+    expect(proposal.noticeDays).toBeNull();
+    expect(proposal.fields.noticeDays).toEqual({
+      source: { page: 2, text: "aviso prévio de trinta dias" },
+      needsReview: true,
+      reviewReason: "Não foi possível ler o valor no contrato.",
     });
   });
 
@@ -349,6 +371,16 @@ describe("termsFromAnswer turns the model's text into typed terms", () => {
         termsFromAnswer({ ...answer, autoRenewal: text(value) }).autoRenewal
           .value,
       ).toBe(false);
+    },
+  );
+
+  it.each([["sim"], ["true"], ["sim, no vencimento"]])(
+    "reads %s as automatic renewal",
+    (value) => {
+      expect(
+        termsFromAnswer({ ...answer, autoRenewal: text(value) }).autoRenewal
+          .value,
+      ).toBe(true);
     },
   );
 

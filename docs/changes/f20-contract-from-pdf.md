@@ -94,6 +94,18 @@ All on 2026-12-07, Windows, Node 26, with `ANTHROPIC_API_KEY` and
 | Gates    | `pnpm test:integration`                                                                                             | `Test Files 20 passed \| 1 skipped (21)`, `Tests 277 passed \| 11 skipped (288)`                       |
 | Spec     | `pnpm exec openspec validate f20-contract-from-pdf --strict`                                                        | `Change 'f20-contract-from-pdf' is valid`                                                              |
 
+PM review on 2026-12-08, after merging `main` (Dockerfile fix only, no
+conflict), same environment:
+
+| Phase | Command                                                                | Result                                                                     |
+| ----- | ---------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| Red   | `pnpm exec vitest run src/modules/documents/contract-proposal.test.ts` | `Tests 4 failed \| 31 passed (35)`: "R$ 50 mil", "no vencimento", excerpt  |
+| Green | `pnpm exec vitest run src/modules/documents/`                          | `Tests 110 passed (110)`                                                   |
+| Green | the contract and order integration files (new `OTHER` case)            | `Tests 28 passed (28)`                                                     |
+| Gates | `pnpm format:check`; `pnpm verify`                                     | clean; exit 0, `Tests 1054 passed (1054)`, `Totals: 24 passed, 0 failed`   |
+| Gates | `pnpm test:coverage`; `pnpm build`                                     | thresholds met (statements 96.84 %); exit 0                                |
+| Gates | `pnpm test:integration`                                                | `Test Files 20 passed \| 1 skipped (21)`, `Tests 278 passed \| 11 skipped` |
+
 Not tested: the client's six sample contracts (measured in #29); a scanned
 contract; amendments in a separate PDF.
 
@@ -122,6 +134,11 @@ fields (without `endDateComputed` and `fields`) with `documentId` to
 - The Red tests used contract answers derived from a recorded response, so no
   billed call was needed before the code; the real reading is kept as the
   fixture `extraction-contract-terms` and covered by a test.
+- PM review fixes (2026-12-08), tests first: a volume with a multiplier in
+  words ("R$ 50 mil") was read as R$ 50 and is now marked for review; a renewal
+  answer with the Portuguese "no" ("sim, no vencimento") was read as false; a
+  value found but unreadable lost its excerpt and said "not found", and now
+  keeps the excerpt with its own reason. The `OTHER` scenario gained a test.
 - Review fix: a term written in years ("1 (um) ano", "2 anos") was read as
   months; it now counts twelve months a year, with three tests added first.
 - The first answer schema typed each value as nullable; the real call was

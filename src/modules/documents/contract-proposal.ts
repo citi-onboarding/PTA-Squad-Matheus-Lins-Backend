@@ -138,7 +138,8 @@ function asRenewal(answered: AnsweredText): SourcedValue<boolean> {
     .normalize("NFD")
     .replace(/\p{M}/gu, "")
     .toLowerCase();
-  const value = /\b(false|nao|no)\b/.test(text)
+  // Not "no": in Portuguese it is a preposition ("no vencimento").
+  const value = /\b(false|nao)\b/.test(text)
     ? false
     : /\b(true|sim|yes)\b/.test(text)
       ? true
@@ -154,6 +155,7 @@ const MAX_PAYMENT_TERMS = 12;
 const MAX_PAYMENT_TERM_DAYS = 365;
 
 const NOT_FOUND = "Não encontrado no contrato.";
+const UNREADABLE = "Não foi possível ler o valor no contrato.";
 
 /** Reais as written ("R$ 50.000,00 ..."), in integer cents, or null. */
 export function parseReaisCents(text: string): number | null {
@@ -161,6 +163,9 @@ export function parseReaisCents(text: string): number | null {
   if (!match) return null;
   const [, currency, whole = "", cents] = match;
   if (currency === undefined && cents === undefined) return null;
+  // "R$ 50 mil" or "R$ 1,5 milhão": a multiplier in words goes to review.
+  const after = text.slice(match.index + match[0].length);
+  if (/^\s*(?:,\d+)?\s*(?:mil|milh|bilh)/i.test(after)) return null;
   return Number(whole.replaceAll(".", "")) * 100 + Number(cents ?? "0");
 }
 
@@ -202,7 +207,10 @@ function resolve<T, V>(
   read: SourcedValue<T>,
   accept: (value: T) => { value: V } | { reason: string },
 ): Resolved<V> {
-  if (read.value === null) return toReview(null, NOT_FOUND);
+  if (read.value === null)
+    return read.text === null
+      ? toReview(null, NOT_FOUND)
+      : toReview(read, UNREADABLE);
   const checked = accept(read.value);
   return "value" in checked
     ? found(checked.value, read)

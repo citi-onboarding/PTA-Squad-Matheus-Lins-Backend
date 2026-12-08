@@ -56,7 +56,7 @@ function recordedAnswer(): RecordedResponse {
 
 function classification(
   cnpj: string,
-  type: "ORDER" | "CONTRACT" = "CONTRACT",
+  type: "ORDER" | "CONTRACT" | "OTHER" = "CONTRACT",
 ): RecordedResponse {
   return withAnswerText(
     recordedAnswer(),
@@ -345,6 +345,20 @@ describe("F20 / US-020 contract proposal", () => {
     const { body } = await as("seller").get(`/documents/${String(id)}`);
     expect(body.type).toBe("ORDER");
     expect(body.contractProposal).toBeNull();
+  });
+
+  it("makes no second call for a document of another type", async () => {
+    const { as, anthropic, triage } = setup([
+      classification(CNPJ.own, "OTHER"),
+    ]);
+
+    const id = await triage("seller");
+
+    const { body } = await as("seller").get(`/documents/${String(id)}`);
+    expect(body.status).toBe("DONE");
+    expect(body.type).toBe("OTHER");
+    expect(body.contractProposal).toBeNull();
+    expect(anthropic.requests).toHaveLength(1);
   });
 
   it("ends FAILED with no proposal when the contract answer is invalid twice", async () => {

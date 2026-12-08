@@ -91,7 +91,10 @@ carry `contractProposal` with exactly the fields of `POST /contracts`
 `text`} or null, `needsReview`, and `reviewReason`. The customer SHALL be the
 document's customer. A field the contract does not have, an impossible date, an
 end before the start, or a value outside the limits of `POST /contracts` SHALL
-be null and marked for review; the document SHALL still end `DONE`. A seller
+be null and marked for review; the document SHALL still end `DONE`. A value the
+model found but the portal cannot read (a number only in words, a volume with a
+multiplier in words such as "R$ 50 mil") SHALL be null and marked for review
+with its `source` kept. A seller
 reading a document whose customer belongs to another portfolio SHALL get
 `contractProposal` null (ADR 0015).
 
@@ -99,6 +102,11 @@ reading a document whose customer belongs to another portfolio SHALL get
 
 - **WHEN** a contract does not state its notice
 - **THEN** `noticeDays` is null and `fields.noticeDays` has `needsReview` true with a `reviewReason`
+
+#### Scenario: Value found but not readable
+
+- **WHEN** a contract states its notice as "trinta dias", only in words
+- **THEN** `noticeDays` is null and `fields.noticeDays` has `needsReview` true and keeps its `source`
 
 #### Scenario: Impossible date
 

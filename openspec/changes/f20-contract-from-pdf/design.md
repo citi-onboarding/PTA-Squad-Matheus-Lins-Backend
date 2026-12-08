@@ -87,8 +87,12 @@ portfolio (task owner, option b; ADR 0015).
 Every field ends either valid for `POST /contracts` or null with `needsReview`
 and a Portuguese `reviewReason`: not found, impossible date, end before start,
 value outside the `POST /contracts` limits (notice 0 to 3650, payment terms 1
-to 365 days, distinct, at most 12; volume within an `Int`). The document still
-ends `DONE`.
+to 365 days, distinct, at most 12; volume within an `Int`). A value the model
+found but the portal cannot read keeps its excerpt and says so ("Não foi
+possível ler o valor no contrato."); a volume with a multiplier in words ("R$ 50
+mil", "R$ 1,5 milhão") is one of them, never read as R$ 50. The renewal reads
+"sim"/"true" and "não"/"false" only: the Portuguese "no" ("no vencimento") is
+not a negative. The document still ends `DONE`.
 
 ### D7. One second call for orders and contracts
 

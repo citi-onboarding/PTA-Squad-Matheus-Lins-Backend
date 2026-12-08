@@ -30,3 +30,4 @@
 - [x] 5.3 Write `docs/changes/f20-contract-from-pdf.md`, evaluate the ADR, update the indexes
 - [x] 5.4 Review with `citi-review-change` and fix what belongs to this task
 - [x] 5.5 Prepare the pull request with `citi-prepare-pr`; commit, push, and open it after confirmation
+- [x] 5.6 PM review fixes, tests first: volume with a multiplier in words, the Portuguese "no" in the renewal, the excerpt of an unreadable value, and the `OTHER` scenario
