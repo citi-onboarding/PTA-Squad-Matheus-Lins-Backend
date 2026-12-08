@@ -107,3 +107,7 @@ None. Decided by the task owner on 2026-12-07:
   second model call and the per-document limits.
 - **Date format:** the proposal carries `YYYY-MM-DD`, as `POST /contracts`
   accepts; the screen (#20) shows dd/mm/aaaa.
+
+Accepted by the PM on 2026-12-08, in the review of PR #27: the date format
+above, the portfolio rule above, and an amendment that extends the term by N
+months without a date counting from the day after the earlier end.

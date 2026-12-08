@@ -100,7 +100,8 @@ proposed quantities at the ERP list price (RN-04, RN-05). The alerts SHALL be
 computed by the portal from the ERP data at the time of reading: `CUSTOMER_NOT_ACTIVE`,
 `CREDIT_LIMIT_EXCEEDED` when the total is above the available limit of the shared
 credit rule (RN-01, ADR 0008), `OVERDUE_RECEIVABLES`, `PRODUCT_INACTIVE`,
-`PRICE_DIFFERS` when the printed price differs from the ERP price, and
+`PRICE_DIFFERS` when the printed price differs from the ERP price (a price
+printed per metre on a line converted to rolls is compared per roll), and
 `DUPLICATE_PRODUCT`. A customer outside the reader's portfolio SHALL NOT expose
 its credit through the alerts (ADR 0015): the customer alerts are omitted for
 that reader.
@@ -114,6 +115,11 @@ that reader.
 
 - **WHEN** a line's printed price differs from the product's ERP price
 - **THEN** the item has a `PRICE_DIFFERS` alert and the total uses the ERP price
+
+#### Scenario: Price per metre on a line converted to rolls
+
+- **WHEN** 120 m of conduit are printed at R$ 1,49 per metre and the ERP sells the 50 m roll at R$ 74,50
+- **THEN** the item has no `PRICE_DIFFERS` alert
 
 #### Scenario: No customer yet
 
@@ -135,8 +141,16 @@ per product (RN-06), at most 50 items, quantities from 1 to 9999. Lines of the
 same product in the body SHALL be summed. When the user has no editable draft
 for the customer, the portal SHALL create one with `source` `PDF`; when one
 exists, the portal SHALL add the items to it, summing quantities, keep its
-source, and say so in the answer (`completedExisting` true). The order SHALL be
-linked to the document. Nothing SHALL be sent to the ERP. The uploader may
+source, and say so in the answer (`completedExisting` true). The document SHALL
+record the order it was confirmed into (`orderId`), who confirmed it, and when;
+each order line the confirmation creates SHALL record the document that brought
+its product (`documentId`), and a line that already existed keeps its origin.
+A document SHALL become an order only once: the confirmation SHALL mark the
+document confirmed and write the draft in one transaction, only if the document
+was not confirmed yet, so a repeated or simultaneous confirmation answers 409
+and changes nothing. A document stays confirmed after its draft is removed; to
+order it again, the seller uploads the PDF again (PM, 2026-12-08). Nothing
+SHALL be sent to the ERP. The uploader may
 confirm, and so may the manager; the answer SHALL be the order with
 `completedExisting`.
 
@@ -162,8 +176,23 @@ confirm, and so may the manager; the answer SHALL be the order with
 
 #### Scenario: Document that cannot be confirmed
 
-- **WHEN** the document is not `ORDER`, has no customer, or already has an order linked
+- **WHEN** the document is not `ORDER`, has no customer, or was already confirmed
 - **THEN** the answer is 409 and no order is created or changed
+
+#### Scenario: Two documents complete one draft
+
+- **WHEN** the seller confirms document A, then document B of the same customer into the same draft, then A again
+- **THEN** the third confirmation answers 409, the quantities are unchanged, both documents point to the draft, and each line points to the document that brought its product
+
+#### Scenario: Simultaneous confirmations
+
+- **WHEN** the same document is confirmed twice at the same moment
+- **THEN** one confirmation answers 200, the other 409, and the items are added once
+
+#### Scenario: Draft removed after the confirmation
+
+- **WHEN** the draft a document was confirmed into is removed and the document is confirmed again
+- **THEN** the answer is 409; the document keeps its confirmation with `orderId` null
 
 #### Scenario: Another seller's document or customer
 

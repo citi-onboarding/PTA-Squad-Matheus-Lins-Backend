@@ -38,6 +38,8 @@ export interface OrderLineView extends DraftLine {
   description: string;
   unit: string;
   subtotalCents: number;
+  /** The triage document that brought the product, or null (F19 #18). */
+  documentId: number | null;
 }
 
 /** Who created the order, and where it came from (F09). */
@@ -64,8 +66,12 @@ export interface OrderEditSnapshot {
   customer: CustomerForOrder;
   lines: DraftLine[];
   findProduct(code: string): Promise<ProductForOrder | null>;
-  /** Inserts or replaces the line of `line.productCode`, with its subtotal. */
-  saveLine(line: DraftLine): Promise<void>;
+  /**
+   * Inserts or replaces the line of `line.productCode`, with its subtotal. A
+   * new line records `documentId`, the PDF that brought it (F19 #18); an
+   * existing line keeps its origin.
+   */
+  saveLine(line: DraftLine, documentId?: number): Promise<void>;
   deleteLine(productCode: string): Promise<void>;
   /**
    * Recomputes the total from the stored lines and sets `updatedAt`. With
@@ -92,9 +98,11 @@ export interface OrderRepository {
     edit: (snapshot: OrderEditSnapshot) => Promise<T>,
   ): Promise<T | null>;
   /**
-   * In one transaction (F19 #18): finds the user's editable draft for the
-   * customer or creates one with `source` PDF, links the document, and runs
-   * `edit` on it locked. A rule broken in `edit` rolls everything back.
+   * In one transaction (F19 #18): marks the document confirmed only if it was
+   * not, finds the user's editable draft for the customer or creates one with
+   * `source` PDF, links the document to it, and runs `edit` on it locked. A
+   * rule broken in `edit` rolls everything back. `null`, with nothing
+   * changed, when the document was already confirmed (PM, 2026-12-08).
    */
   draftForDocument<T>(
     input: {
@@ -104,7 +112,7 @@ export interface OrderRepository {
       at: Date;
     },
     edit: (snapshot: OrderEditSnapshot, created: boolean) => Promise<T>,
-  ): Promise<T>;
+  ): Promise<T | null>;
 }
 
 const customerFields = {
@@ -241,6 +249,7 @@ export class PrismaOrderRepository implements OrderRepository {
           select: {
             ...lineFields,
             subtotalCents: true,
+            documentId: true,
             product: { select: { description: true, unit: true } },
           },
         },
@@ -291,34 +300,39 @@ export class PrismaOrderRepository implements OrderRepository {
       at: Date;
     },
     edit: (snapshot: OrderEditSnapshot, created: boolean) => Promise<T>,
-  ): Promise<T> {
+  ): Promise<T | null> {
     const { customerCode, userId, documentId, at } = input;
     return this.database.$transaction(async (tx) => {
+      // A PDF becomes an order once (PM, 2026-12-08): the conditional update
+      // locks the document row, so a second confirmation waits and finds it
+      // confirmed, even at the same moment.
+      const { count } = await tx.document.updateMany({
+        where: { id: documentId, orderConfirmedAt: null },
+        data: { orderConfirmedAt: at, orderConfirmedByUserId: userId },
+      });
+      if (count === 0) return null;
       const owner = { sellerUserId: userId, customerCode };
       await lockDraftOwner(tx, owner);
       const existing = await findEditableDraft(tx, owner);
-      const orderId = existing
-        ? (
-            await tx.order.update({
-              where: { id: existing.id },
-              data: { documentId },
-              select: { id: true },
-            })
-          ).id
-        : (
-            await tx.order.create({
-              data: {
-                customerCode,
-                sellerUserId: userId,
-                source: "PDF",
-                documentId,
-                createdAt: at,
-                updatedAt: at,
-                history: { create: { from: null, to: "DRAFT", userId, at } },
-              },
-              select: { id: true },
-            })
-          ).id;
+      const orderId =
+        existing?.id ??
+        (
+          await tx.order.create({
+            data: {
+              customerCode,
+              sellerUserId: userId,
+              source: "PDF",
+              createdAt: at,
+              updatedAt: at,
+              history: { create: { from: null, to: "DRAFT", userId, at } },
+            },
+            select: { id: true },
+          })
+        ).id;
+      await tx.document.update({
+        where: { id: documentId },
+        data: { orderId },
+      });
       await lockOrderRow(tx, orderId);
       return edit(await snapshotOf(tx, orderId), existing === null);
     });
@@ -355,13 +369,13 @@ async function snapshotOf(
           active: true,
         },
       }),
-    saveLine: async (line) => {
+    saveLine: async (line, documentId) => {
       const values = { ...line, subtotalCents: subtotalOf(line) };
       await tx.orderItem.upsert({
         where: {
           orderId_productCode: { orderId, productCode: line.productCode },
         },
-        create: { orderId, ...values },
+        create: { orderId, ...values, documentId: documentId ?? null },
         update: values,
       });
     },

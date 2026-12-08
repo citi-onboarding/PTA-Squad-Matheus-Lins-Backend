@@ -195,6 +195,17 @@ export const documentDetailSchema = documentSummarySchema
       description: "Who chose the customer among the options, or null.",
     }),
     confirmedAt: isoDateTime.nullable(),
+    orderId: z.number().int().nullable().openapi({
+      description:
+        "The order the document was confirmed into, or null; null again if that draft was removed (F19, US-019).",
+    }),
+    orderConfirmedBy: personSchema.nullable().openapi({
+      description: "Who confirmed the order proposal, or null.",
+    }),
+    orderConfirmedAt: isoDateTime.nullable().openapi({
+      description:
+        "When the order proposal was confirmed; a document becomes an order only once (PM, 2026-12-08).",
+    }),
     typeReason: z.string().nullable().openapi({
       description: "Why the document has its type, in Brazilian Portuguese.",
     }),
@@ -381,6 +392,10 @@ export const confirmedOrderSchema = z
           quantity: z.number().int(),
           unitPriceCents: z.number().int(),
           subtotalCents: z.number().int(),
+          documentId: z.number().int().nullable().openapi({
+            description:
+              "The document that brought the product into the draft, or null.",
+          }),
         }),
       ),
     }),

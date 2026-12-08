@@ -172,10 +172,31 @@ export function proposeQuantity(
   return { quantity, reviewReason: null };
 }
 
+/**
+ * The printed price in the product's unit: a price per metre of a line
+ * converted to rolls is multiplied by the roll length (design D3).
+ */
+function printedPricePerUnit(
+  line: LinkedLine,
+  product: CatalogProduct,
+  rollLengths: RollLengths,
+): number | null {
+  if (line.printedPriceCents === null) return null;
+  const converted =
+    normalizeUnit(line.unit) === "M" && normalizeUnit(product.unit) === "RL";
+  const length = converted
+    ? rollLengthOf(product, line, rollLengths)
+    : undefined;
+  return length === undefined
+    ? line.printedPriceCents
+    : line.printedPriceCents * length;
+}
+
 /** The proposal at the time of reading (design D4). */
 export function buildProposal(input: {
   lines: readonly LinkedLine[];
   products: ReadonlyMap<string, CatalogProduct>;
+  rollLengths: RollLengths;
   customerCode: string | null;
   customer: CustomerFacts | null;
 }): OrderProposal {
@@ -197,10 +218,13 @@ export function buildProposal(input: {
         message: `O produto ${product.code} está inativo no ERP.`,
         productCode: product.code,
       });
+    const printedPrice = product
+      ? printedPricePerUnit(line, product, input.rollLengths)
+      : null;
     if (
       product &&
-      line.printedPriceCents !== null &&
-      line.printedPriceCents !== product.listPriceCents
+      printedPrice !== null &&
+      printedPrice !== product.listPriceCents
     )
       alerts.push({
         kind: "PRICE_DIFFERS",

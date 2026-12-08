@@ -320,13 +320,14 @@ function setup(responses: RecordedResponse[]) {
   return { as, anthropic, triage };
 }
 
-const linkedDocument = async (orderId: number) =>
+/** The order a document was confirmed into (PM, 2026-12-08), or null. */
+const orderOfDocument = async (documentId: number) =>
   (
-    await db().$queryRawUnsafe<{ documentId: number | null }[]>(
-      'SELECT "documentId" FROM "Order" WHERE id = $1',
-      orderId,
+    await db().$queryRawUnsafe<{ orderId: number | null }[]>(
+      'SELECT "orderId" FROM "Document" WHERE id = $1',
+      documentId,
     )
-  )[0]?.documentId;
+  )[0]?.orderId;
 
 const orderCount = () => db().order.count();
 
@@ -555,7 +556,7 @@ describe("F19 / US-019 confirming the proposal into a draft order", () => {
       customerCode: "CLI-001",
       totalCents: 3 * 18_990 + 4 * 4_200,
     });
-    expect(await linkedDocument(body.order.id as number)).toBe(id);
+    expect(await orderOfDocument(id)).toBe(body.order.id);
     const stored = await db().order.findUniqueOrThrow({
       where: { id: body.order.id as number },
     });
@@ -592,7 +593,7 @@ describe("F19 / US-019 confirming the proposal into a draft order", () => {
     expect(body.order.items).toEqual([
       expect.objectContaining({ productCode: "P0301", quantity: 5 }),
     ]);
-    expect(await linkedDocument(orderId)).toBe(id);
+    expect(await orderOfDocument(id)).toBe(orderId);
   });
 
   it("lets the manager confirm a seller's document into the manager's own draft", async () => {
@@ -613,7 +614,7 @@ describe("F19 / US-019 confirming the proposal into a draft order", () => {
       where: { id: body.order.id as number },
     });
     expect(stored.sellerUserId).toBe(ids.manager);
-    expect(await linkedDocument(stored.id)).toBe(id);
+    expect(await orderOfDocument(id)).toBe(stored.id);
   });
 
   it("sums the lines of one product", async () => {
@@ -693,6 +694,121 @@ describe("F19 / US-019 confirming the proposal into a draft order", () => {
       .expect(409);
 
     expect(await orderCount()).toBe(1);
+  });
+
+  it("never confirms a PDF twice, even after another PDF completed the same draft", async () => {
+    const { as, triage } = setup([
+      classification(CNPJ.good),
+      extraction(eightItems),
+      classification(CNPJ.good),
+      extraction(eightItems),
+    ]);
+    const first = await triage("seller", pdf("A"));
+    const second = await triage("seller", pdf("B"));
+
+    const fromFirst = await as("seller")
+      .post(
+        `/documents/${String(first)}/order-draft`,
+        confirmBody([{ productCode: "P0101", quantity: 3 }]),
+      )
+      .expect(200);
+    const fromSecond = await as("seller")
+      .post(
+        `/documents/${String(second)}/order-draft`,
+        confirmBody([
+          { productCode: "P0301", quantity: 4 },
+          { productCode: "P0101", quantity: 1 },
+        ]),
+      )
+      .expect(200);
+    await as("seller")
+      .post(
+        `/documents/${String(first)}/order-draft`,
+        confirmBody([{ productCode: "P0101", quantity: 3 }]),
+      )
+      .expect(409);
+
+    const orderId = fromFirst.body.order.id as number;
+    expect(fromSecond.body).toMatchObject({
+      completedExisting: true,
+      order: { id: orderId },
+    });
+    // Each line points to the PDF that brought its product into the draft.
+    expect(fromSecond.body.order.items).toEqual([
+      expect.objectContaining({
+        productCode: "P0101",
+        quantity: 4,
+        documentId: first,
+      }),
+      expect.objectContaining({
+        productCode: "P0301",
+        quantity: 4,
+        documentId: second,
+      }),
+    ]);
+    const items = await db().orderItem.findMany({
+      where: { orderId },
+      orderBy: { productCode: "asc" },
+    });
+    expect(items.map((item) => [item.productCode, item.quantity])).toEqual([
+      ["P0101", 4],
+      ["P0301", 4],
+    ]);
+    expect(await orderOfDocument(first)).toBe(orderId);
+    expect(await orderOfDocument(second)).toBe(orderId);
+    const { body } = await as("seller").get(`/documents/${String(first)}`);
+    expect(body).toMatchObject({
+      orderId,
+      orderConfirmedBy: { id: ids.seller },
+      orderConfirmedAt: AT.toISOString(),
+    });
+  });
+
+  it("lets only one of two simultaneous confirmations of a PDF through", async () => {
+    const { as, triage } = setup([
+      classification(CNPJ.good),
+      extraction(eightItems),
+    ]);
+    const id = await triage("seller");
+    const items = confirmBody([{ productCode: "P0301", quantity: 2 }]);
+
+    const answers = await Promise.all([
+      as("seller").post(`/documents/${String(id)}/order-draft`, items),
+      as("seller").post(`/documents/${String(id)}/order-draft`, items),
+    ]);
+
+    expect(answers.map((answer) => answer.status).sort()).toEqual([200, 409]);
+    expect(await orderCount()).toBe(1);
+    const lines = await db().orderItem.findMany();
+    expect(lines.map((item) => item.quantity)).toEqual([2]);
+  });
+
+  it("keeps a PDF confirmed after its draft is discarded (PM, 2026-12-08)", async () => {
+    const { as, triage } = setup([
+      classification(CNPJ.good),
+      extraction(eightItems),
+    ]);
+    const id = await triage("seller");
+    const items = confirmBody([{ productCode: "P0301", quantity: 2 }]);
+    const { body } = await as("seller")
+      .post(`/documents/${String(id)}/order-draft`, items)
+      .expect(200);
+
+    // No route discards a draft yet; this is what a discard would leave.
+    const orderId = body.order.id as number;
+    await db().orderItem.deleteMany({ where: { orderId } });
+    await db().orderStatusHistory.deleteMany({ where: { orderId } });
+    await db().order.delete({ where: { id: orderId } });
+
+    await as("seller")
+      .post(`/documents/${String(id)}/order-draft`, items)
+      .expect(409);
+    expect(await orderCount()).toBe(0);
+    const detail = await as("seller").get(`/documents/${String(id)}`);
+    expect(detail.body).toMatchObject({
+      orderId: null,
+      orderConfirmedAt: AT.toISOString(),
+    });
   });
 
   it("answers 404 for another seller's document and for a customer of another portfolio", async () => {

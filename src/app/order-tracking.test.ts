@@ -268,6 +268,7 @@ class InMemoryTrackingStore
           quantity: 3,
           unitPriceCents: 12_345,
           subtotalCents: 37_035,
+          documentId: null,
         },
       ],
       unpaidReceivables: [],

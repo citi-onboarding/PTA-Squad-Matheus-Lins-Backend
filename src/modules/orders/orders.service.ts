@@ -45,6 +45,8 @@ export interface OrderItemDetail {
   quantity: number;
   unitPriceCents: number;
   subtotalCents: number;
+  /** The triage document that brought the product, or null (F19 #18). */
+  documentId: number | null;
 }
 
 export interface OrderDetail {
@@ -174,7 +176,7 @@ export class OrderDraftService {
     if (!canAccessCustomer(principal, customer.sellerCode)) throw forbidden();
     if (customer.status !== "ACTIVE") throw customerNotActive();
 
-    const { orderId, created } = await this.repository.draftForDocument(
+    const drafted = await this.repository.draftForDocument(
       {
         customerCode: input.customerCode,
         userId: principal.id,
@@ -193,7 +195,7 @@ export class OrderDraftService {
               product.listPriceCents,
             ),
           );
-          await snapshot.saveLine(line);
+          await snapshot.saveLine(line, input.documentId);
           const index = lines.findIndex(
             (current) => current.productCode === line.productCode,
           );
@@ -204,9 +206,15 @@ export class OrderDraftService {
         return { orderId: snapshot.order.id, created };
       },
     );
+    // A PDF becomes an order once, even after its draft is gone (PM, 2026-12-08).
+    if (drafted === null)
+      throw new OrderRuleError(
+        "NOT_EDITABLE",
+        "The document was already confirmed.",
+      );
     return {
-      completedExisting: !created,
-      order: await this.detail(principal, orderId, now),
+      completedExisting: !drafted.created,
+      order: await this.detail(principal, drafted.orderId, now),
     };
   }
 

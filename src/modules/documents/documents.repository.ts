@@ -62,6 +62,11 @@ export interface AgentRunRecord {
 export interface DocumentDetail extends DocumentSummary {
   confirmedBy: UserRef | null;
   confirmedAt: Date | null;
+  /** The order the document was confirmed into, or null (F19 #18). */
+  orderId: number | null;
+  orderConfirmedBy: UserRef | null;
+  /** Set once: a PDF becomes an order only once (PM, 2026-12-08). */
+  orderConfirmedAt: Date | null;
   /** The document's customer, identification only (ADR 0015). */
   customer: CustomerIdentity | null;
   runs: AgentRunRecord[];
@@ -135,8 +140,6 @@ export interface DocumentRepository extends TriageQueries {
   listCatalog(): Promise<CatalogProduct[]>;
   /** Status, limit, and unpaid ERP receivables of one customer (ADR 0008). */
   customerCredit(code: string): Promise<CustomerCredit | null>;
-  /** The order confirmed from the document, or null (F19 #18). */
-  orderForDocument(documentId: number): Promise<number | null>;
 }
 
 export interface CustomerCredit {
@@ -199,6 +202,9 @@ export class PrismaDocumentRepository implements DocumentRepository {
         ...summarySelect,
         confirmedAt: true,
         confirmedBy: { select: { id: true, name: true } },
+        orderId: true,
+        orderConfirmedAt: true,
+        orderConfirmedBy: { select: { id: true, name: true } },
         customer: { select: identitySelect },
         runs: {
           orderBy: { id: "asc" },
@@ -268,15 +274,6 @@ export class PrismaDocumentRepository implements DocumentRepository {
     if (!customer) return null;
     const { receivables, ...rest } = customer;
     return { ...rest, unpaidReceivables: receivables };
-  }
-
-  async orderForDocument(documentId: number): Promise<number | null> {
-    const order = await this.database.order.findFirst({
-      where: { documentId },
-      orderBy: { id: "asc" },
-      select: { id: true },
-    });
-    return order?.id ?? null;
   }
 
   async listCustomerIdentities(): Promise<CustomerIdentity[]> {

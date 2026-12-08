@@ -10,7 +10,7 @@
 - [x] 2.2 Developer writes the unit tests for the proposal (term in months, amendments, volume, review marks, limits of `POST /contracts`) in `contract-proposal.test.ts`
 - [x] 2.3 Developer writes the HTTP tests against PostgreSQL in `src/app/contract-from-pdf.integration.test.ts`, with answers derived from a recorded response
 - [x] 2.4 Run the tests and confirm they fail for the expected reasons; `pnpm exec tsc --noEmit` clean
-- [ ] 2.5 Checkpoint with the PM on the Red tests
+- [x] 2.5 Checkpoint with the PM on the Red tests (in the PR review on 2026-12-08; the PM accepted the three task-owner decisions)
 
 ## 3. Green
 

@@ -59,20 +59,21 @@ enum OrderSource {
 }
 
 model User {
-  id                 Int                  @id @default(autoincrement())
-  name               String
-  email              String               @unique
-  passwordHash       String
-  role               Role
-  sellerCode         String?
-  createdAt          DateTime             @default(now())
-  sessions           Session[]
-  orders             Order[]
-  orderChanges       OrderStatusHistory[]
-  uploadedDocuments  Document[]           @relation("DocumentUploader")
-  confirmedDocuments Document[]           @relation("DocumentConfirmer")
-  churnContacts      ChurnContact[]
-  contracts          Contract[]
+  id                      Int                  @id @default(autoincrement())
+  name                    String
+  email                   String               @unique
+  passwordHash            String
+  role                    Role
+  sellerCode              String?
+  createdAt               DateTime             @default(now())
+  sessions                Session[]
+  orders                  Order[]
+  orderChanges            OrderStatusHistory[]
+  uploadedDocuments       Document[]           @relation("DocumentUploader")
+  confirmedDocuments      Document[]           @relation("DocumentConfirmer")
+  orderConfirmedDocuments Document[]           @relation("DocumentOrderConfirmer")
+  churnContacts           ChurnContact[]
+  contracts               Contract[]
 }
 
 model Session {
@@ -262,9 +263,8 @@ model Order {
   submissionRefused   Boolean              @default(false)
   draftRevision       Int                  @default(0)
   priceReview         Json?
-  /// The triage document the order was confirmed from (F19, US-019).
-  documentId          Int?
-  document            Document?            @relation(fields: [documentId], references: [id], onDelete: Restrict)
+  /// The triage documents confirmed into this order (F19, US-019).
+  documents           Document[]
   createdAt           DateTime             @default(now())
   updatedAt           DateTime             @updatedAt
   items               OrderItem[]
@@ -272,20 +272,23 @@ model Order {
 
   @@index([customerCode])
   @@index([sellerUserId])
-  @@index([documentId])
 }
 
 model OrderItem {
-  id             Int     @id @default(autoincrement())
+  id             Int       @id @default(autoincrement())
   orderId        Int
-  order          Order   @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  order          Order     @relation(fields: [orderId], references: [id], onDelete: Restrict)
   productCode    String
-  product        Product @relation(fields: [productCode], references: [code], onDelete: Restrict)
+  product        Product   @relation(fields: [productCode], references: [code], onDelete: Restrict)
   quantity       Int
   unitPriceCents Int
   subtotalCents  Int
+  /// The triage document that brought the product into the order (F19, US-019).
+  documentId     Int?
+  document       Document? @relation(fields: [documentId], references: [id], onDelete: SetNull)
 
   @@unique([orderId, productCode])
+  @@index([documentId])
 }
 
 model OrderStatusHistory {
@@ -326,25 +329,33 @@ enum AgentStepKind {
 
 /// A PDF received for triage (F23, US-018). Never deleted (PRD 7.3).
 model Document {
-  id                Int            @id @default(autoincrement())
-  fileName          String
-  sizeBytes         Int
+  id                     Int            @id @default(autoincrement())
+  fileName               String
+  sizeBytes              Int
   /// The PDF itself; never returned by the listing or the detail.
-  content           Bytes
-  uploadedByUserId  Int
-  uploadedBy        User           @relation("DocumentUploader", fields: [uploadedByUserId], references: [id])
-  uploadedAt        DateTime
-  status            DocumentStatus @default(RECEIVED)
-  type              DocumentType?
-  customerCode      String?
-  customer          Customer?      @relation(fields: [customerCode], references: [code])
-  confirmedByUserId Int?
-  confirmedBy       User?          @relation("DocumentConfirmer", fields: [confirmedByUserId], references: [id])
-  confirmedAt       DateTime?
-  runs              AgentRun[]
-  orders            Order[]
+  content                Bytes
+  uploadedByUserId       Int
+  uploadedBy             User           @relation("DocumentUploader", fields: [uploadedByUserId], references: [id])
+  uploadedAt             DateTime
+  status                 DocumentStatus @default(RECEIVED)
+  type                   DocumentType?
+  customerCode           String?
+  customer               Customer?      @relation(fields: [customerCode], references: [code])
+  confirmedByUserId      Int?
+  confirmedBy            User?          @relation("DocumentConfirmer", fields: [confirmedByUserId], references: [id])
+  confirmedAt            DateTime?
+  runs                   AgentRun[]
+  /// The order the document was confirmed into; null again if that draft is removed (F19, US-019).
+  orderId                Int?
+  order                  Order?         @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  /// When the order proposal was confirmed; a PDF becomes an order only once (PM, 2026-12-08).
+  orderConfirmedAt       DateTime?
+  orderConfirmedByUserId Int?
+  orderConfirmedBy       User?          @relation("DocumentOrderConfirmer", fields: [orderConfirmedByUserId], references: [id])
+  orderItems             OrderItem[]
 
   @@index([uploadedByUserId, uploadedAt])
+  @@index([orderId])
   @@index([status])
 }
 
