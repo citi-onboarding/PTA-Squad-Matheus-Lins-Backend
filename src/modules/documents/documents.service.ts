@@ -89,6 +89,14 @@ export class DocumentService {
     return viewOf(user, await this.visible(user, id));
   }
 
+  /** The stored PDF, with the detail's visibility rule (F18, RN-08). */
+  file(
+    _user: CustomerPrincipal,
+    _id: number,
+  ): Promise<{ fileName: string; content: Buffer }> {
+    return Promise.reject(new Error("Not implemented"));
+  }
+
   /**
    * The person chooses the customer among the latest run's options (F18 #17):
    * 404, then 409, then 422.

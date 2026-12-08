@@ -144,6 +144,10 @@ export function createDocumentsRouter({
     response.json(detailBody(await service.get(principal(request), id)));
   });
 
+  router.get("/:id/file", () => {
+    throw new Error("Not implemented");
+  });
+
   router.patch("/:id/customer", async (request, response) => {
     const { id } = documentParamsSchema.parse(request.params);
     const { customerCode } = documentCustomerChoiceSchema.parse(request.body);
