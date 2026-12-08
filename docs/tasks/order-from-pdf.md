@@ -56,7 +56,7 @@ Sprint 2 flow. The agent never sends anything to the ERP (US-019).
 - `POST /documents/:id/order-draft`: the seller confirms the proposal (with
   corrections) and the portal creates or completes the draft order with
   `source = PDF` and the document linked to the order.
-- A migration adding `Order.documentId`.
+- A migration linking documents and orders (`Order.documentId` in the task; `Document.orderId` and `OrderItem.documentId` after the PM review of 2026-12-08).
 
 ### Out of scope / Non-goals
 
@@ -69,14 +69,14 @@ Sprint 2 flow. The agent never sends anything to the ERP (US-019).
 
 ## Rules and contract
 
-| Item       | Definition                                                                                                                                                                                                                                                                                            |
-| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Fields     | Proposal: `customerCode`, `items` [{`productCode` or null, `description`, `quantity` or null, `unit`, `printedPriceCents` or null, `source` {`page`, `text`}, `needsReview`, `reviewReason`}], `alerts` [{`kind`, `message`}], `totalCents` at the ERP price. `Order` gains `documentId` (migration). |
-| Uniqueness | A product appears once in the draft (RN-06); the confirmation sums the grouped lines.                                                                                                                                                                                                                 |
-| Listing    | Not applicable.                                                                                                                                                                                                                                                                                       |
-| Update     | When the seller already has a draft for the customer, the confirmation adds the items to it, summing quantities (the #5 rule), and the answer says so.                                                                                                                                                |
-| Deletion   | Not applicable.                                                                                                                                                                                                                                                                                       |
-| Errors     | 422 for an item still marked for review, a quantity that is not an integer above zero, an inactive product, or more than 50 items; 409 when the document is not `ORDER`, has no customer, or was already confirmed; 404 for a document or customer of another seller.                                 |
+| Item       | Definition                                                                                                                                                                                                                                                                                                                                                                     |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Fields     | Proposal: `customerCode`, `items` [{`productCode` or null, `description`, `quantity` or null, `unit`, `printedPriceCents` or null, `source` {`page`, `text`}, `needsReview`, `reviewReason`}], `alerts` [{`kind`, `message`}], `totalCents` at the ERP price. `Order` gains `documentId` (migration; replaced on 2026-12-08 by `Document.orderId` and `OrderItem.documentId`). |
+| Uniqueness | A product appears once in the draft (RN-06); the confirmation sums the grouped lines.                                                                                                                                                                                                                                                                                          |
+| Listing    | Not applicable.                                                                                                                                                                                                                                                                                                                                                                |
+| Update     | When the seller already has a draft for the customer, the confirmation adds the items to it, summing quantities (the #5 rule), and the answer says so.                                                                                                                                                                                                                         |
+| Deletion   | Not applicable.                                                                                                                                                                                                                                                                                                                                                                |
+| Errors     | 422 for an item still marked for review, a quantity that is not an integer above zero, an inactive product, or more than 50 items; 409 when the document is not `ORDER`, has no customer, or was already confirmed; 404 for a document or customer of another seller.                                                                                                          |
 
 ## Acceptance criteria
 
@@ -98,7 +98,7 @@ Sprint 2 flow. The agent never sends anything to the ERP (US-019).
   ADR 0008), with ERP receivables only.
 - Create and complete the draft through the existing order service, without
   duplicating the #5 rules.
-- A new migration for `Order.documentId`.
+- A new migration linking documents and orders (see the PM decision of 2026-12-08).
 - No Anthropic call outside the adapter (`src/shared/ai/ai-agent.ts`); in tests
   only the Anthropic HTTP is simulated, with recorded answers.
 - AI limits (PM, 2026-12-04): Claude Haiku 5.5; `max_tokens` 2,048 for the
@@ -135,6 +135,15 @@ None. Decided by the task owner on 2026-12-07:
   keeps `source = PORTAL` and gains `documentId`; only a draft created by the
   confirmation starts with `source = PDF` (option a).
 - **Already confirmed (409):** an order is linked to the document through
-  `Order.documentId` (option a).
+  `Order.documentId` (option a). Replaced by the PM on 2026-12-08: see below.
+
+Decided by the PM on 2026-12-08, in the review of PR #26:
+
+- **A PDF becomes an order once.** The confirmation is recorded on the document
+  (`Document.orderId`, `orderConfirmedAt`, `orderConfirmedByUserId`; several
+  documents per order) instead of `Order.documentId`, marked atomically with the
+  items, and each order line records the document that brought its product
+  (`OrderItem.documentId`). A document stays confirmed after its draft is
+  removed; to order it again, the seller uploads the PDF again.
 - **Roll length:** a flexible cable roll has 100 m, as the meeting of
   2026-12-02 said.

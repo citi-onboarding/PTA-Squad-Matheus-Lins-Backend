@@ -14,6 +14,7 @@ export interface ConfirmedOrder {
     quantity: number;
     unitPriceCents: number;
     subtotalCents: number;
+    documentId: number | null;
   }[];
 }
 

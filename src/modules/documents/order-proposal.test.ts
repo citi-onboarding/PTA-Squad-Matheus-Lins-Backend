@@ -175,6 +175,7 @@ describe("buildProposal computes the alerts and the total (RN-01, RN-05)", () =>
         linked(cable, { proposedQuantity: 2 }),
       ],
       products: catalog,
+      rollLengths,
       customerCode: "C001",
       customer: goodCustomer,
     });
@@ -184,10 +185,35 @@ describe("buildProposal computes the alerts and the total (RN-01, RN-05)", () =>
     ]);
   });
 
+  it("compares a price printed per metre with the ERP price of the roll", () => {
+    const metres = (printedPriceCents: number) =>
+      linked(conduit, {
+        quantity: 120,
+        unit: "m",
+        printedPriceCents,
+        proposedQuantity: 3,
+      });
+    const alertsFor = (printedPriceCents: number) =>
+      buildProposal({
+        lines: [metres(printedPriceCents)],
+        products: catalog,
+        rollLengths,
+        customerCode: "C001",
+        customer: goodCustomer,
+      }).alerts;
+
+    // R$ 1,49 per metre x 50 m = R$ 74,50, the ERP price of the roll.
+    expect(alertsFor(149)).toEqual([]);
+    expect(alertsFor(160)).toEqual([
+      expect.objectContaining({ kind: "PRICE_DIFFERS", productCode: "P0201" }),
+    ]);
+  });
+
   it("marks an item without product for review with no quantity", () => {
     const [item] = buildProposal({
       lines: [linked(null)],
       products: catalog,
+      rollLengths,
       customerCode: "C001",
       customer: goodCustomer,
     }).items;
@@ -202,6 +228,7 @@ describe("buildProposal computes the alerts and the total (RN-01, RN-05)", () =>
     const proposal = buildProposal({
       lines: [linked(oldSocket)],
       products: catalog,
+      rollLengths,
       customerCode: "C001",
       customer: goodCustomer,
     });
@@ -223,6 +250,7 @@ describe("buildProposal computes the alerts and the total (RN-01, RN-05)", () =>
         linked(breaker, { proposedQuantity: 3 }),
       ],
       products: catalog,
+      rollLengths,
       customerCode: "C001",
       customer: goodCustomer,
     });
@@ -242,6 +270,7 @@ describe("buildProposal computes the alerts and the total (RN-01, RN-05)", () =>
     const proposal = buildProposal({
       lines: [linked(cable, { proposedQuantity: 10 })],
       products: catalog,
+      rollLengths,
       customerCode: "C009",
       customer: {
         code: "C009",
@@ -261,6 +290,7 @@ describe("buildProposal computes the alerts and the total (RN-01, RN-05)", () =>
     const proposal = buildProposal({
       lines: [linked(cable, { proposedQuantity: 10 })],
       products: catalog,
+      rollLengths,
       customerCode: null,
       customer: null,
     });

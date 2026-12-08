@@ -23,8 +23,12 @@ order that follows the Sprint 2 flow (task #18, F19, US-019).
 - New `POST /documents/:id/order-draft`: the seller confirms the proposal with
   corrections and the portal creates a draft with `source = PDF`, or completes
   the seller's existing draft for that customer by summing quantities (RN-06,
-  the #5 rule), linking the document to the order. Nothing is sent to the ERP.
-- Migration: `Order.documentId`, optional, referencing `Document`.
+  the #5 rule). The document records the order it went into and becomes an
+  order only once; each line records the document that brought its product.
+  Nothing is sent to the ERP.
+- Migration: `Document.orderId`, `orderConfirmedAt`, `orderConfirmedByUserId`,
+  and `OrderItem.documentId`, optional (PM, 2026-12-08, replacing
+  `Order.documentId`).
 
 Non-goals: sending to the ERP (#8, #9); the PDF price beside the ERP price per
 item (F25); the triage screen (#20); discounts or negotiated prices (RN-05);
@@ -50,9 +54,9 @@ None.
   document is an order with a finished extraction). New
   `POST /documents/:id/order-draft` (200, 400, 401, 403, 404, 409, 422).
   `openapi.json` regenerated.
-- **Database:** one migration adding the nullable `Order.documentId` with a
-  foreign key to `Document`. Existing orders keep it null; rolling back drops the
-  column.
+- **Database:** one migration adding the nullable `Document.orderId`,
+  `orderConfirmedAt`, `orderConfirmedByUserId`, and `OrderItem.documentId`.
+  Existing rows keep them null; rolling back drops the columns.
 - **Modules:** the documents module defines the port it needs to create or
   complete a draft; `src/app` wires it to the orders module's existing draft
   service, which gains one method that adds several items in one transaction

@@ -25,7 +25,9 @@ contracts, #20 the screen) will meet the same need.
 The confirmation also has to be atomic: creating the draft and adding items in
 separate transactions would leave an empty or half-filled draft when an item
 breaks a rule. And the order must remember which document it came from, both to
-answer "already confirmed" (409) and to trace the order back to the PDF.
+answer "already confirmed" (409) and to trace the order back to the PDF. Two
+PDFs of one customer can complete the same draft, so one order can come from
+several documents.
 
 ## Decision
 
@@ -39,10 +41,19 @@ answer "already confirmed" (409) and to trace the order back to the PDF.
   reuses `planAdd` and the F05 checks; `OrderRepository.draftForDocument` finds
   or creates the user's draft and runs the edit in one transaction, so a broken
   rule rolls everything back.
-- **The order keeps its source document.** `Order.documentId` (nullable, indexed,
-  `ON DELETE RESTRICT`) records the document a draft was confirmed from. A new
-  draft from a document starts with `source = PDF`; a completed draft keeps its
-  source and gains the link. A document with a linked order is confirmed.
+- **The document records its confirmation** (PM, 2026-12-08, replacing
+  `Order.documentId`). `Document.orderId` (nullable, indexed, `ON DELETE SET
+NULL`), `orderConfirmedAt`, and `orderConfirmedByUserId` say which order a
+  document went into, who confirmed it, and when; several documents can point
+  to one order. `OrderItem.documentId` records the document that brought each
+  product; a line that already existed keeps its origin. A new draft from a
+  document starts with `source = PDF`; a completed draft keeps its source.
+- **A document becomes an order once.** `OrderRepository.draftForDocument`
+  starts its transaction with `UPDATE "Document" ... WHERE "orderConfirmedAt" IS
+NULL`; no row updated means 409 and nothing changes. The row lock makes a
+  simultaneous second confirmation wait and then find the document confirmed.
+  A document stays confirmed after its draft is removed: to order it again the
+  seller uploads the PDF again.
 
 Future modules that need another module's behavior follow the same shape: the
 consumer declares a port, `src/app` serves it, and the rules are not copied.
@@ -60,10 +71,11 @@ consumer declares a port, `src/app` serves it, and the rules are not copied.
 
 - One more indirection: the port, its adapter in `src/app`, and an error
   mapping that must follow new order error codes.
-- `Order.documentId` holds one document: a draft completed by two documents
-  keeps only the latest, and the earlier document can then be confirmed again.
-- Two confirmations of one document at the same moment can both pass the
-  "already confirmed" check; closing it needs a unique link or a lock.
+- The orders repository writes the document's confirmation columns inside its
+  transaction: the only place the orders module touches the `Document` table,
+  needed for atomicity.
+- A document whose draft was removed cannot be confirmed again; the seller
+  uploads the PDF again (accepted by the PM on 2026-12-08).
 
 ## Alternatives considered
 
@@ -82,10 +94,16 @@ which the task forbids ("without duplicating the #5 rules").
 Reuses the public contract, but one request per item cannot be atomic, and the
 API would call itself.
 
+### `Order.documentId`, as the task first named it
+
+One document per order: a draft completed by a second PDF lost the first link,
+so the first PDF could be confirmed again and double its quantities, and two
+simultaneous confirmations could both pass the check. Replaced on 2026-12-08.
+
 ### A link table between documents and orders
 
-Allows many documents per order, but nothing in the PRD asks for it yet and the
-task names `Order.documentId`.
+Allows many documents per order, but a document goes into one order only, so a
+column on the document is enough.
 
 ## References
 

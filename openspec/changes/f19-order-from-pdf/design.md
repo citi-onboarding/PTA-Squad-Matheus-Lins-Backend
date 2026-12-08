@@ -70,7 +70,9 @@ the normalized description prefix (`cabo flexivel` 100, `eletroduto corrugado`
 `rl`, `rolo(s)` → rolls; `un`, `unid`, `pc`, `pç` → units). A line in metres for
 a product whose ERP unit is a roll converts with `Math.ceil`; a line already in
 the product's unit keeps its quantity; anything else needs review. The PM's
-written confirmation (agenda of 2026-12-07) changes only this file.
+written confirmation (agenda of 2026-12-07) changes only this file. On such a
+line the printed price is per metre, so `PRICE_DIFFERS` compares it times the
+roll length with the ERP price of the roll.
 
 ### D4. Store the lines, compute the proposal on read
 
@@ -85,25 +87,34 @@ portfolio (ADR 0015).
 
 ### D5. A port for the draft, wired in `src/app`
 
-The documents module declares `OrderDrafting` (`draftFromDocument`) and reads
-the linked order itself (`orderForDocument`). `src/app` implements it with the orders module:
-`OrderDraftService.draftFromDocument` checks role, portfolio, customer status,
-and products, then the repository finds or creates the user's editable draft
-for the customer and applies `planAdd` for each product in one transaction,
-setting `source = PDF` and `documentId` only on a new draft and `documentId` on
-a completed one. A rule broken midway rolls back everything, so no empty draft
-is left behind.
+The documents module declares `OrderDrafting` (`draftFromDocument`). `src/app`
+implements it with the orders module: `OrderDraftService.draftFromDocument`
+checks role, portfolio, customer status, and products, then the repository, in
+one transaction, marks the document confirmed (D6), finds or creates the user's
+editable draft for the customer (`source = PDF` only on a new draft), points
+the document to it, and applies `planAdd` for each product; a line it creates
+records the document in `OrderItem.documentId`. A rule broken midway rolls back
+everything, so no empty draft and no confirmation are left behind.
 
 Alternative rejected: calling `createDraft` and then `addItem` per product. Two
 transactions per item, and a failure in item 5 leaves a half-filled draft.
 
-### D6. "Already confirmed" is an order linked to the document
+### D6. "Already confirmed" is recorded on the document
 
-`Order.documentId` is nullable, indexed, and references `Document`. A document
-is confirmed when an order has its id (task owner, option a). When the
-confirmation completes a draft that already carries another document's id, the
-newer document replaces it on the order; the earlier document stays confirmed
-through its own order history entry. See the risk below.
+Decided by the PM on 2026-12-08, replacing `Order.documentId` (option a of the
+task owner), which kept one document per order: a draft completed by a second
+PDF lost the first link, and the first PDF could be confirmed again, doubling
+its quantities.
+
+`Document.orderId` (nullable, `ON DELETE SET NULL`), `orderConfirmedAt`, and
+`orderConfirmedByUserId` record the confirmation; several documents can point to
+one order, and the detail shows the three fields. The existing `confirmedAt` and
+`confirmedBy` stay F18's customer choice. The 409 looks only at
+`orderConfirmedAt`: the service checks it first, and the repository's
+transaction starts with `UPDATE "Document" ... WHERE "orderConfirmedAt" IS
+NULL`; no row updated means 409 with nothing changed, and the row lock makes a
+simultaneous confirmation wait and then answer 409. A document stays confirmed
+after its draft is removed; to order it again, the seller uploads the PDF again.
 
 ### D7. Order of checks on the confirmation
 
@@ -118,13 +129,8 @@ summing). Body validation runs before the document is read for the 400.
 - [The ERP unit of roll products is not confirmed in this repository] → checked
   against the local catalog during Red; the conversion reads the ERP unit, so a
   different code only changes the unit normalization.
-- [A draft completed by two documents keeps only the latest `documentId`] → the
-  earlier document is then not seen as confirmed and could be confirmed again;
-  accepted for this delivery, reported in the pull request.
-- [Two confirmations of one document at the same moment] → both may pass the
-  "already confirmed" check before either links the order; the second then
-  completes the first draft and doubles its quantities. Accepted for this
-  delivery (one seller confirms by hand); a unique link or a lock would close it.
+- [A document whose draft was removed cannot be confirmed again] → the seller
+  uploads the PDF again (PM, 2026-12-08).
 - [The whole catalog is read per run and per proposal] → fine for the current
   catalog; a database search replaces it if the catalog grows.
 - [Description lookups can match several products] → the line needs review
@@ -134,6 +140,10 @@ summing). Body validation runs before the document is read for the 400.
 
 ## Migration Plan
 
-`prisma migrate` adds `Order.documentId Int?` with a foreign key to `Document`
-(`ON DELETE RESTRICT`) and an index. Existing orders stay null. Rollback: revert
-the code and drop the column; no other table changes.
+`prisma migrate` adds `Document.orderId` (foreign key to `Order`, `ON DELETE SET
+NULL`, indexed), `Document.orderConfirmedAt`, `Document.orderConfirmedByUserId`
+(foreign key to `User`), and `OrderItem.documentId` (foreign key to `Document`,
+`ON DELETE SET NULL`, indexed), all nullable. Existing rows stay null. Rollback:
+revert the code and drop the four columns. The migration was rewritten before
+the merge (PM, 2026-12-08); a local database that applied its first version
+needs `prisma migrate reset`.

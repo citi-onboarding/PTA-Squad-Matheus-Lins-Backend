@@ -182,6 +182,9 @@ class InMemoryDocumentRepository implements DocumentRepository {
       confirmedBy:
         confirmer === null ? null : { id: confirmer, name: nameOf(confirmer) },
       confirmedAt: document.confirmedAt,
+      orderId: null,
+      orderConfirmedBy: null,
+      orderConfirmedAt: null,
       customer:
         this.customers.find(
           (customer) => customer.code === document.customerCode,
@@ -275,10 +278,6 @@ class InMemoryDocumentRepository implements DocumentRepository {
   }
 
   customerCredit() {
-    return Promise.resolve(null);
-  }
-
-  orderForDocument() {
     return Promise.resolve(null);
   }
 

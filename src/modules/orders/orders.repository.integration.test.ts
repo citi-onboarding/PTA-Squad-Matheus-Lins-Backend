@@ -185,6 +185,7 @@ describe("F05 / US-005 order draft repository", () => {
         quantity: 5,
         unitPriceCents: 12_345,
         subtotalCents: 61_725,
+        documentId: null,
       },
     ]);
     expect(view?.order).toMatchObject({ totalCents: 61_725, updatedAt: later });

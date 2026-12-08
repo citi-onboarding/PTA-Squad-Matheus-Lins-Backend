@@ -1133,6 +1133,13 @@
           "subtotalCents": {
             "type": "integer",
             "description": "Integer cents (BRL)."
+          },
+          "documentId": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "The triage document that brought the product into the order, or null (F19, US-019)."
           }
         },
         "required": [
@@ -1141,7 +1148,8 @@
           "unit",
           "quantity",
           "unitPriceCents",
-          "subtotalCents"
+          "subtotalCents",
+          "documentId"
         ]
       },
       "OrderProblem": {
@@ -1722,6 +1730,35 @@
                 ],
                 "format": "date-time"
               },
+              "orderId": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "description": "The order the document was confirmed into, or null; null again if that draft was removed (F19, US-019)."
+              },
+              "orderConfirmedBy": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/DocumentPerson"
+                  },
+                  {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "description": "Who confirmed the order proposal, or null."
+                  }
+                ]
+              },
+              "orderConfirmedAt": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time",
+                "description": "When the order proposal was confirmed; a document becomes an order only once (PM, 2026-12-08)."
+              },
               "typeReason": {
                 "type": [
                   "string",
@@ -1753,6 +1790,9 @@
             "required": [
               "confirmedBy",
               "confirmedAt",
+              "orderId",
+              "orderConfirmedBy",
+              "orderConfirmedAt",
               "typeReason",
               "customer",
               "customerOptions",
@@ -2137,6 +2177,13 @@
                     },
                     "subtotalCents": {
                       "type": "integer"
+                    },
+                    "documentId": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "description": "The document that brought the product into the draft, or null."
                     }
                   },
                   "required": [
@@ -2145,7 +2192,8 @@
                     "unit",
                     "quantity",
                     "unitPriceCents",
-                    "subtotalCents"
+                    "subtotalCents",
+                    "documentId"
                   ]
                 }
               }

@@ -33,3 +33,4 @@
 - [x] 5.3 Write `docs/changes/f19-order-from-pdf.md`, evaluate the ADR, update the indexes
 - [x] 5.4 Review with `citi-review-change` and fix what belongs to this task
 - [x] 5.5 Prepare the pull request with `citi-prepare-pr`; commit, push, and open it after confirmation
+- [x] 5.6 PM review fixes (2026-12-08), tests first: the confirmation recorded on the document (`Document.orderId`, `orderConfirmedAt`, `orderConfirmedByUserId`, `OrderItem.documentId`), atomic against repeated and simultaneous confirmations; a price per metre compared per roll

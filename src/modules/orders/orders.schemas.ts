@@ -43,6 +43,10 @@ const orderItem = z
     quantity: z.number().int(),
     unitPriceCents: cents,
     subtotalCents: cents,
+    documentId: z.number().int().nullable().openapi({
+      description:
+        "The triage document that brought the product into the order, or null (F19, US-019).",
+    }),
   })
   .openapi("OrderItem");
 

@@ -46,8 +46,11 @@ sends anything to the ERP.
   `src/app` serves with the orders module: `OrderDraftService.draftFromDocument`
   finds or creates the user's draft for the customer and adds the items with
   the F05 rules (`planAdd`) in one transaction.
-- **Migration.** `Order.documentId`, nullable, indexed, referencing `Document`
-  with `ON DELETE RESTRICT`.
+- **Migration.** `Document.orderId` (`ON DELETE SET NULL`), `orderConfirmedAt`,
+  `orderConfirmedByUserId`, and `OrderItem.documentId` (`ON DELETE SET NULL`),
+  all nullable. They replaced `Order.documentId` in the PM review of 2026-12-08:
+  with one document per order, a second PDF completing the same draft erased the
+  first link, and the first PDF could be confirmed again, doubling quantities.
 
 ## Resulting behavior
 
@@ -66,6 +69,16 @@ sends anything to the ERP.
   price, and the document linked; with an existing draft for the customer, the
   items are added to it (quantities summed, source kept) and the answer says
   `completedExisting: true`. Repeated products in the body are summed.
+- A PDF becomes an order only once (PM, 2026-12-08). The document records the
+  order, who confirmed it, and when (`orderId`, `orderConfirmedBy`,
+  `orderConfirmedAt` on the detail); each line the confirmation creates records
+  its document (`documentId` on the order items). The confirmation marks the
+  document with `UPDATE ... WHERE "orderConfirmedAt" IS NULL` in the same
+  transaction as the items, so a repeated or simultaneous confirmation answers
+  409 and changes nothing. A document stays confirmed after its draft is
+  removed; to order it again, the seller uploads the PDF again.
+- A price printed per metre on a line converted to rolls is compared per roll,
+  so it raises `PRICE_DIFFERS` only when it really differs.
 - Errors: 422 for an item still for review, a quantity that is not a positive
   integer, an inactive or unknown product, more than 50 products, or a customer
   that is not active; 409 for a document that is not an order, has no customer,
@@ -74,10 +87,14 @@ sends anything to the ERP.
 
 ## Impact
 
-- **API:** additive. `DocumentDetail.proposal` and the new route;
+- **API:** additive. `DocumentDetail.proposal`, `orderId`, `orderConfirmedBy`,
+  `orderConfirmedAt`, `documentId` on order items (`GET /orders/:id` too), and
+  the new route;
   `openapi.json` regenerated (`pnpm openapi:check` clean inside `pnpm verify`).
-- **Database:** migration `20261207120000_order_document`. Existing orders keep
-  `documentId` null. Rollback: revert the code and drop the column.
+- **Database:** migration `20261207120000_order_document`, rewritten before the
+  merge; a local database that applied its first version needs
+  `prisma migrate reset`. Existing rows keep the new columns null. Rollback:
+  revert the code and drop the four columns.
 - **Modules:** no module imports another; `src/app/document-order-drafting.ts`
   maps the order rules' errors to the statuses of this route (every item
   problem is 422 here, as the task contract says, while the item routes answer
@@ -88,35 +105,46 @@ sends anything to the ERP.
 - **Existing tests:** `documents.test.ts` now feeds an empty, zero-usage
   extraction after each order answer, so its checks are unchanged;
   `orders.test.ts` and `order-tracking.test.ts` got a refusing stub of the new
-  repository method; the F05 model test (`order-model.integration.test.ts`)
-  lists the new column and its foreign key.
-- **Risks accepted for this delivery** (design): two confirmations of one
-  document at the same moment can both pass the "already confirmed" check; a
-  draft completed by two documents keeps only the latest `documentId`; the whole
-  catalog is read per run and per proposal (60 products locally).
+  repository method and `documentId: null` on their lines; the F05 model test
+  (`order-model.integration.test.ts`) lists `OrderItem.documentId` and its
+  foreign key.
+- **Known limit** (design): the whole catalog is read per run and per proposal
+  (60 products locally).
 
 ## Validations executed
 
 All on 2026-12-07, Windows, Node 26, on the final code (rerun after the review fix), with `ANTHROPIC_API_KEY` and
 `ERP_API_KEY` empty.
 
-| Phase    | Command                                                                                                 | Result                                                                                                        |
-| -------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| Red      | `pnpm exec vitest run src/modules/documents/order-proposal.test.ts`                                     | `Tests 16 failed (16)`, each `Error: Not implemented`; `pnpm exec tsc --noEmit` clean                         |
-| Red      | `pnpm exec vitest run --config vitest.integration.config.ts src/app/order-from-pdf.integration.test.ts` | `Tests 15 failed \| 2 passed (17)`: no `proposal`, route 404, document `DONE` without extraction              |
-| Green    | the two commands above                                                                                  | `Tests 16 passed (16)`; `Tests 17 passed (17)` after fixing one Red fixture (see notes)                       |
-| Green    | `pnpm verify`                                                                                           | exit 0: `Test Files 49 passed (49)`, `Tests 985 passed (985)`, `Totals: 23 passed, 0 failed (23 items)`       |
-| Refactor | `pnpm verify`; the integration file                                                                     | exit 0, `Tests 985 passed (985)`; `Tests 17 passed (17)`                                                      |
-| Manual   | `node --import tsx scripts/record-ai-fixtures.ts f19` (real key, one call)                              | 200 `end_turn`, 5 lines read as printed, freight left out; about US$ 0.0008; then `Tests 18 passed (18)`      |
-| Gates    | `pnpm format:check`                                                                                     | `All matched files use Prettier code style!`                                                                  |
-| Gates    | `pnpm verify`                                                                                           | exit 0: `Tests 985 passed (985)`, architecture `Tests 3 passed (3)`, `Totals: 23 passed, 0 failed (23 items)` |
-| Gates    | `pnpm build`                                                                                            | exit 0                                                                                                        |
-| Gates    | `pnpm test:coverage`                                                                                    | `Tests 985 passed (985)`; statements 96.84 %, branches 93.33 %, functions 97.7 %, lines 96.91 %               |
-| Gates    | `pnpm test:integration`                                                                                 | `Test Files 19 passed \| 1 skipped (20)`, `Tests 269 passed                                                   | 11 skipped (280)\| 11 skipped (279)` (the skipped file needs the ERP key) |
-| Spec     | `pnpm exec openspec validate f19-order-from-pdf --strict`                                               | `Change 'f19-order-from-pdf' is valid`                                                                        |
+| Phase    | Command                                                                                                 | Result                                                                                                                |
+| -------- | ------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| Red      | `pnpm exec vitest run src/modules/documents/order-proposal.test.ts`                                     | `Tests 16 failed (16)`, each `Error: Not implemented`; `pnpm exec tsc --noEmit` clean                                 |
+| Red      | `pnpm exec vitest run --config vitest.integration.config.ts src/app/order-from-pdf.integration.test.ts` | `Tests 15 failed \| 2 passed (17)`: no `proposal`, route 404, document `DONE` without extraction                      |
+| Green    | the two commands above                                                                                  | `Tests 16 passed (16)`; `Tests 17 passed (17)` after fixing one Red fixture (see notes)                               |
+| Green    | `pnpm verify`                                                                                           | exit 0: `Test Files 49 passed (49)`, `Tests 985 passed (985)`, `Totals: 23 passed, 0 failed (23 items)`               |
+| Refactor | `pnpm verify`; the integration file                                                                     | exit 0, `Tests 985 passed (985)`; `Tests 17 passed (17)`                                                              |
+| Manual   | `node --import tsx scripts/record-ai-fixtures.ts f19` (real key, one call)                              | 200 `end_turn`, 5 lines read as printed, freight left out; about US$ 0.0008; then `Tests 18 passed (18)`              |
+| Gates    | `pnpm format:check`                                                                                     | `All matched files use Prettier code style!`                                                                          |
+| Gates    | `pnpm verify`                                                                                           | exit 0: `Tests 985 passed (985)`, architecture `Tests 3 passed (3)`, `Totals: 23 passed, 0 failed (23 items)`         |
+| Gates    | `pnpm build`                                                                                            | exit 0                                                                                                                |
+| Gates    | `pnpm test:coverage`                                                                                    | `Tests 985 passed (985)`; statements 96.84 %, branches 93.33 %, functions 97.7 %, lines 96.91 %                       |
+| Gates    | `pnpm test:integration`                                                                                 | `Test Files 19 passed \| 1 skipped (20)`, `Tests 269 passed \| 11 skipped (280)` (the skipped file needs the ERP key) |
+| Spec     | `pnpm exec openspec validate f19-order-from-pdf --strict`                                               | `Change 'f19-order-from-pdf' is valid`                                                                                |
+
+PM review on 2026-12-08, after merging `main` (Dockerfile fix only, no
+conflict), same environment:
+
+| Phase | Command                                                                   | Result                                                                                                    |
+| ----- | ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Red   | `pnpm exec vitest run src/modules/documents/order-proposal.test.ts`       | `Tests 1 failed \| 16 passed (17)`: a price per metre raised `PRICE_DIFFERS`                              |
+| Red   | `pnpm exec vitest run --config vitest.integration.config.ts` (order file) | `Tests 6 failed \| 16 passed (22)`: A confirmed again (200), two simultaneous 200s, no `Document.orderId` |
+| Green | the unit file; the order and the F05 model integration files              | `Tests 17 passed (17)`; `Tests 47 passed (47)`                                                            |
+| Gates | `pnpm format:check`; `pnpm verify`                                        | clean; exit 0, `Tests 986 passed (986)`, `Totals: 23 passed, 0 failed`                                    |
+| Gates | `pnpm test:coverage`; `pnpm build`                                        | thresholds met (statements 96.84 %); exit 0                                                               |
+| Gates | `pnpm test:integration`                                                   | `Test Files 19 passed \| 1 skipped (20)`, `Tests 272 passed \| 11 skipped (283)`                          |
 
 Not tested: the client's 18 documents (task #29); a scanned order PDF; a
-multi-page order; two confirmations at the same moment.
+multi-page order.
 
 ## Related artifacts
 
@@ -147,6 +175,11 @@ the existing order screens. To change a roll length, edit
 - One Red test used the recorded scanned contract, whose customer belongs to
   another portfolio, to expect 409; the specified order of checks answers 404
   first. The test now uses a contract of the seller's own customer.
+- PM review fixes (2026-12-08), tests first: the "already confirmed" check
+  moved from `Order.documentId` to the document, marked atomically with the
+  items (A then B then A answers 409; simultaneous confirmations let one
+  through; a removed draft keeps the document confirmed), and each line records
+  its document; a price printed per metre is compared per roll.
 - Review fix: the confirmation route serialized its answer with `parse`, so a
   mismatch would have answered 400; it now uses `safeParse` and fails as a 500,
   like the other document routes. A test for the manager confirming a

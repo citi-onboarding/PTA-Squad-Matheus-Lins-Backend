@@ -39,6 +39,7 @@ import { viewOf } from "./documents.view.js";
 import type { ConfirmedOrder, OrderDrafting } from "./order-drafting.js";
 import { linkLines } from "./order-lines.js";
 import { buildProposal } from "./order-proposal.js";
+import { ROLL_LENGTHS } from "./roll-lengths.js";
 import type {
   CustomerFacts,
   LinkedLine,
@@ -124,7 +125,7 @@ export class DocumentService {
     id: number,
     items: readonly { productCode: string | null; quantity: number | null }[],
   ): Promise<{ completedExisting: boolean; order: ConfirmedOrder }> {
-    const { repository, drafts, now } = this.dependencies;
+    const { drafts, now } = this.dependencies;
     const document = await this.visible(user, id);
     if (
       document.customer &&
@@ -135,7 +136,8 @@ export class DocumentService {
       throw cannotConfirm("Only an order document becomes a draft order.");
     if (document.customerCode === null)
       throw cannotConfirm("The document has no customer yet.");
-    if ((await repository.orderForDocument(id)) !== null)
+    // Checked again atomically when the draft is written (PM, 2026-12-08).
+    if (document.orderConfirmedAt !== null)
       throw cannotConfirm("The document was already confirmed.");
     const summed = new Map<string, number>();
     for (const item of items) {
@@ -199,6 +201,7 @@ export class DocumentService {
     return buildProposal({
       lines: stored.data.orderLines,
       products: new Map(catalog.map((product) => [product.code, product])),
+      rollLengths: ROLL_LENGTHS,
       customerCode: document.customerCode,
       customer,
     });

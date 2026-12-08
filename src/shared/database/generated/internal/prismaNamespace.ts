@@ -1965,7 +1965,6 @@ export const OrderScalarFieldEnum = {
   submissionRefused: 'submissionRefused',
   draftRevision: 'draftRevision',
   priceReview: 'priceReview',
-  documentId: 'documentId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -1979,7 +1978,8 @@ export const OrderItemScalarFieldEnum = {
   productCode: 'productCode',
   quantity: 'quantity',
   unitPriceCents: 'unitPriceCents',
-  subtotalCents: 'subtotalCents'
+  subtotalCents: 'subtotalCents',
+  documentId: 'documentId'
 } as const
 
 export type OrderItemScalarFieldEnum = (typeof OrderItemScalarFieldEnum)[keyof typeof OrderItemScalarFieldEnum]
@@ -2009,7 +2009,10 @@ export const DocumentScalarFieldEnum = {
   type: 'type',
   customerCode: 'customerCode',
   confirmedByUserId: 'confirmedByUserId',
-  confirmedAt: 'confirmedAt'
+  confirmedAt: 'confirmedAt',
+  orderId: 'orderId',
+  orderConfirmedAt: 'orderConfirmedAt',
+  orderConfirmedByUserId: 'orderConfirmedByUserId'
 } as const
 
 export type DocumentScalarFieldEnum = (typeof DocumentScalarFieldEnum)[keyof typeof DocumentScalarFieldEnum]
