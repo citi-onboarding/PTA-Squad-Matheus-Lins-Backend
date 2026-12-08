@@ -305,6 +305,22 @@ class InMemoryDocumentRepository implements DocumentRepository {
   }
 }
 
+/**
+ * The parts of a problem that must match between two 404s; only the request
+ * id and the requested path differ. Takes a parsed body or the raw bytes.
+ */
+const problemOf = (body: Record<string, unknown> | Buffer) => {
+  const problem = Buffer.isBuffer(body)
+    ? (JSON.parse(body.toString("utf8")) as Record<string, unknown>)
+    : body;
+  return {
+    type: problem.type,
+    title: problem.title,
+    status: problem.status,
+    detail: problem.detail,
+  };
+};
+
 /** Collects a response body as bytes, whatever its content type. */
 const binary = (
   response: request.Response,
@@ -577,13 +593,6 @@ describe("F23 / RN-08 document access by role", () => {
     const foreign = await as("seller").get("/documents/1").expect(404);
     const unknown = await as("seller").get("/documents/99").expect(404);
 
-    // Same problem; only the request id and the requested path differ.
-    const problemOf = (body: Record<string, unknown>) => ({
-      type: body.type,
-      title: body.title,
-      status: body.status,
-      detail: body.detail,
-    });
     expect(problemOf(foreign.body as Record<string, unknown>)).toEqual(
       problemOf(unknown.body as Record<string, unknown>),
     );
@@ -1302,18 +1311,6 @@ describe("F18 / US-018 / RN-08 / RN-10 download the stored PDF", () => {
     const foreign = await as("seller").file(1).expect(404);
     const unknown = await as("seller").file(99).expect(404);
 
-    const problemOf = (body: Buffer) => {
-      const problem = JSON.parse(body.toString("utf8")) as Record<
-        string,
-        unknown
-      >;
-      return {
-        type: problem.type,
-        title: problem.title,
-        status: problem.status,
-        detail: problem.detail,
-      };
-    };
     expect(foreign.headers["content-type"]).toMatch(
       /^application\/problem\+json/,
     );

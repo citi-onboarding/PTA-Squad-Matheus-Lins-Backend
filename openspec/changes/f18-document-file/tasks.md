@@ -21,8 +21,8 @@
 
 ## 4. Refactor
 
-- [ ] 4.1 Remove duplication and clarify names without changing behavior
-- [ ] 4.2 Run `pnpm typecheck`, `pnpm lint`, and `pnpm test` and confirm the suite stays green
+- [x] 4.1 Remove duplication and clarify names without changing behavior
+- [x] 4.2 Run `pnpm typecheck`, `pnpm lint`, and `pnpm test` and confirm the suite stays green
 
 ## 5. Consolidation
 
