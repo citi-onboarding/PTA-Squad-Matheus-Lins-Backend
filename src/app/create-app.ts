@@ -22,9 +22,6 @@ import { ChurnRiskService } from "../modules/churn-risks/churn-risks.service.js"
 import { PrismaContractRepository } from "../modules/contracts/contracts.repository.js";
 import type { ContractRepository } from "../modules/contracts/contracts.repository.js";
 import { createContractsRouter } from "../modules/contracts/contracts.routes.js";
-import { PrismaHistoryLoadReportRepository } from "../modules/history-load/history-load.report.repository.js";
-import { HistoryLoadReportService } from "../modules/history-load/history-load.report.service.js";
-import { createHistoryLoadRouter } from "../modules/history-load/history-load.routes.js";
 import { ContractService } from "../modules/contracts/contracts.service.js";
 import { PrismaCustomerRepository } from "../modules/customers/customers.repository.js";
 import type { CustomerRepository } from "../modules/customers/customers.repository.js";
@@ -34,6 +31,9 @@ import { PrismaDashboardRepository } from "../modules/dashboard/dashboard.reposi
 import type { DashboardRepository } from "../modules/dashboard/dashboard.repository.js";
 import { createDashboardRouter } from "../modules/dashboard/dashboard.routes.js";
 import { DashboardService } from "../modules/dashboard/dashboard.service.js";
+import { PrismaHistoryLoadReportRepository } from "../modules/history-load/history-load.report.repository.js";
+import { HistoryLoadReportService } from "../modules/history-load/history-load.report.service.js";
+import { createHistoryLoadRouter } from "../modules/history-load/history-load.routes.js";
 import { PrismaOrderSubmissionRepository } from "../modules/orders/order-submission.repository.js";
 import { OrderSubmissionService } from "../modules/orders/order-submission.service.js";
 import { PrismaOrderTrackingRepository } from "../modules/orders/order-tracking.repository.js";

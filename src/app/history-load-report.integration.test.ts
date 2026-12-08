@@ -97,6 +97,7 @@ async function writeLegacyFiles(): Promise<void> {
     ],
     cancelledLine,
     cancelledLine,
+    cancelledLine,
     [],
     ["TOTAL"],
   ]);
@@ -229,8 +230,12 @@ describe("F12 / US-012 access to the history load report (RN-16)", () => {
   it.each(["manager", "seller", "finance"] as const)(
     "answers 403 to %s",
     async (actor) => {
-      await get("/history-load/report", actor).expect(403);
-      await get("/history-load/issues", actor).expect(403);
+      for (const path of ["/history-load/report", "/history-load/issues"]) {
+        const { body } = await get(path, actor).expect(403);
+        expect(body).toMatchObject({ status: 403 });
+        expect(body).not.toHaveProperty("files");
+        expect(body).not.toHaveProperty("items");
+      }
     },
   );
 });
@@ -327,16 +332,23 @@ describe("F12 / US-012 after the load", () => {
       for (const problem of shown.byProblem)
         expect(problem.reasonLabel).not.toBe(problem.reason);
     }
-    const receivables = body.files.find(
-      (entry: { file: string }) => entry.file === "RECEIVABLES",
+    // The orders file repeats Empresa Beta's line three times: the first is
+    // found by name, the other two are exact duplicates.
+    const orders = body.files.find(
+      (entry: { file: string }) => entry.file === "ORDERS",
     );
-    expect(receivables.byProblem).toContainEqual(
-      expect.objectContaining({
-        treatment: "DISCARDED",
-        reason: "exact_duplicate",
-        reasonLabel: "Linha repetida",
-      }),
-    );
+    expect(orders.byProblem).toContainEqual({
+      treatment: "DISCARDED",
+      reason: "exact_duplicate",
+      reasonLabel: "Linha repetida",
+      count: 2,
+    });
+    expect(orders.byProblem).toContainEqual({
+      treatment: "CORRECTED",
+      reason: "customer_by_name",
+      reasonLabel: "Cliente identificado pelo nome",
+      count: 1,
+    });
   });
 
   it("lists the issues pending first, then discarded, then corrected, by file and row", async () => {
@@ -378,6 +390,10 @@ describe("F12 / US-012 after the load", () => {
     expect(body.items.length).toBeGreaterThan(0);
     for (const item of body.items as { file: string; treatment: string }[])
       expect(item).toMatchObject({ file: "RECEIVABLES", treatment: "PENDING" });
+    const rows = (body.items as { rowNumber: number }[]).map(
+      (item) => item.rowNumber,
+    );
+    expect(rows).toEqual([...rows].sort((a, b) => a - b));
     expect(body.items[0]).toEqual({
       id: stored.id,
       file: "RECEIVABLES",
@@ -414,11 +430,25 @@ describe("F12 / US-012 after the load", () => {
   });
 
   it.each([
-    ["an unknown file", "file=CONTRACTS"],
-    ["an unknown treatment", "treatment=IGNORED"],
-    ["an unknown reason", "reason=made_up"],
-    ["page 0", "page=0"],
-  ])("answers 400 to %s", async (_label, query) => {
-    await get(`/history-load/issues?${query}`).expect(400);
+    ["an unknown file", "file=CONTRACTS", "file"],
+    ["an unknown treatment", "treatment=IGNORED", "treatment"],
+    ["an unknown reason", "reason=made_up", "reason"],
+    ["page 0", "page=0", "page"],
+  ])(
+    "answers 400 to %s with the invalid field in errors",
+    async (_label, query, field) => {
+      const { body } = await get(`/history-load/issues?${query}`).expect(400);
+      expect(body.errors).toContainEqual(
+        expect.objectContaining({ path: field }),
+      );
+    },
+  );
+
+  it("publishes errors in the problem contract of the issues list", async () => {
+    const { body } = await request(app()).get("/openapi.json").expect(200);
+
+    expect(
+      body.components.schemas.HistoryLoadProblem.properties,
+    ).toHaveProperty("errors");
   });
 });

@@ -84,6 +84,9 @@ const historyLoadProblem = z
     detail: z.string(),
     instance: z.string(),
     requestId: z.string(),
+    errors: z
+      .array(z.object({ path: z.string(), message: z.string() }))
+      .optional(),
   })
   .openapi("HistoryLoadProblem");
 

@@ -26,8 +26,9 @@ latest run's `runId`, `startedAt`, `finishedAt`, and `result`, the counts
 `read`, `loaded`, `discarded`, and `pending` exactly as the load stored them,
 `corrected` (spreadsheet rows with at least one `CORRECTED` issue), and
 `byProblem`: one entry per treatment and reason with `reasonLabel` in Portuguese
-and `count`, pending first, then discarded, then corrected. When no load has
-run, `files` SHALL be empty.
+and `count`, pending first, then discarded, then corrected, and within a
+treatment the most frequent reason first, then by code. When no load has run,
+`files` SHALL be empty.
 
 #### Scenario: A load that ran
 
@@ -38,6 +39,11 @@ run, `files` SHALL be empty.
 
 - **WHEN** a file has two exact duplicates discarded and one customer found by name corrected
 - **THEN** its `byProblem` has `DISCARDED` `exact_duplicate` "Linha repetida" with count 2 and `CORRECTED` `customer_by_name` "Cliente identificado pelo nome" with count 1
+
+#### Scenario: Most frequent problem first
+
+- **WHEN** a file has four exact duplicates and one blank row, both discarded
+- **THEN** `exact_duplicate` comes before `blank_row` in its `byProblem`
 
 #### Scenario: Latest run only
 
@@ -77,14 +83,20 @@ every file (task owner's decision, 2026-12-07).
 #### Scenario: Invalid filter
 
 - **WHEN** the administrator filters by a file, treatment, or reason outside the lists, or asks for page 0
-- **THEN** the answer is 400
+- **THEN** the answer is 400 in the problem format, with the invalid field in `errors`
 
 ### Requirement: Every reason code has a Portuguese label
 
 Each reason code the load can record SHALL have one Portuguese label in a single
-table, and a test SHALL fail when a code has none.
+table, and a test SHALL fail when a code has none. A reason stored without a
+label SHALL be shown as its code.
 
 #### Scenario: Every code translated
 
 - **WHEN** the reason codes of the load are checked against the table
 - **THEN** every code has a non-empty label
+
+#### Scenario: Unknown stored reason
+
+- **WHEN** an issue has a reason code the table does not know
+- **THEN** its `reasonLabel` is the code itself
