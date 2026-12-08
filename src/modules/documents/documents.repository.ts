@@ -185,8 +185,18 @@ export class PrismaDocumentRepository implements DocumentRepository {
     });
   }
 
-  findFile(_id: number): Promise<DocumentFile | null> {
-    return Promise.reject(new Error("Not implemented"));
+  async findFile(id: number): Promise<DocumentFile | null> {
+    const document = await this.database.document.findUnique({
+      where: { id },
+      select: { fileName: true, content: true, uploadedByUserId: true },
+    });
+    return (
+      document && {
+        fileName: document.fileName,
+        content: Buffer.from(document.content),
+        uploadedByUserId: document.uploadedByUserId,
+      }
+    );
   }
 
   async findById(id: number): Promise<DocumentDetail | null> {

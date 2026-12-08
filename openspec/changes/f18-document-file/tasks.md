@@ -10,14 +10,14 @@
 - [x] 2.3 Developer writes an integration test on Testcontainers Postgres: `findFile` returns the stored bytes, the file name, and the uploader, and `null` for an unknown id
 - [x] 2.4 Add stubs with the final signatures (repository method, service method, header builder, route) that reject with "Not implemented", so tests fail on assertions
 - [x] 2.5 Run the new unit and HTTP tests and the integration test with Docker, and confirm they fail on assertions
-- [ ] 2.6 Checkpoint with the user on the Red tests before Green
+- [x] 2.6 Checkpoint with the user on the Red tests before Green
 
 ## 3. Green
 
-- [ ] 3.1 Implement `findFile` in the repository and its in-memory test double
-- [ ] 3.2 Implement `DocumentService.file` with the shared visibility rule
-- [ ] 3.3 Implement the header builder and `GET /documents/:id/file`, register it in OpenAPI, and regenerate `openapi.json`
-- [ ] 3.4 Run `pnpm test` and `pnpm test:integration` and confirm every test passes
+- [x] 3.1 Implement `findFile` in the repository and its in-memory test double
+- [x] 3.2 Implement `DocumentService.file` with the shared visibility rule
+- [x] 3.3 Implement the header builder and `GET /documents/:id/file`, register it in OpenAPI, and regenerate `openapi.json`
+- [x] 3.4 Run `pnpm test` and `pnpm test:integration` and confirm every test passes
 
 ## 4. Refactor
 

@@ -5,6 +5,7 @@ import multer from "multer";
 import { HttpProblem } from "../../shared/http/problem.js";
 import { unauthorized } from "../../shared/http/require-auth.js";
 import { requireRole } from "../../shared/http/require-role.js";
+import { inlineDisposition } from "./content-disposition.js";
 import type { DocumentSummary } from "./documents.repository.js";
 import {
   MAX_DOCUMENT_BYTES,
@@ -144,8 +145,18 @@ export function createDocumentsRouter({
     response.json(detailBody(await service.get(principal(request), id)));
   });
 
-  router.get("/:id/file", () => {
-    throw new Error("Not implemented");
+  router.get("/:id/file", async (request, response) => {
+    const { id } = documentParamsSchema.parse(request.params);
+    const file = await service.file(principal(request), id);
+    response
+      .status(200)
+      .set({
+        "Content-Type": "application/pdf",
+        "Content-Length": String(file.content.length),
+        "Content-Disposition": inlineDisposition(file.fileName),
+        "Cache-Control": "private, no-store",
+      })
+      .end(file.content);
   });
 
   router.patch("/:id/customer", async (request, response) => {
