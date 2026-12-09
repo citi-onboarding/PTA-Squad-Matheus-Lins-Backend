@@ -3,7 +3,7 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 
 import cors from "cors";
 import express from "express";
-import type { Express } from "express";
+import type { Express, RequestHandler } from "express";
 import rateLimit from "express-rate-limit";
 import helmet from "helmet";
 import type { DestinationStream } from "pino";
@@ -11,6 +11,10 @@ import { pinoHttp } from "pino-http";
 import swaggerUi from "swagger-ui-express";
 import { z } from "zod";
 
+import { createPrismaAdminUsersRepository } from "../modules/auth/admin-users.repository.js";
+import type { AdminUsersRepository } from "../modules/auth/admin-users.repository.js";
+import { createAdminUsersRouter } from "../modules/auth/admin-users.routes.js";
+import { AdminUsersService } from "../modules/auth/admin-users.service.js";
 import { createPrismaAuthRepository } from "../modules/auth/auth.repository.js";
 import type { AuthRepository } from "../modules/auth/auth.repository.js";
 import { createAuthRouter } from "../modules/auth/auth.routes.js";
@@ -49,7 +53,11 @@ import { createDocumentsRouter } from "../modules/documents/documents.routes.js"
 import { createDocumentOrderDrafting } from "./document-order-drafting.js";
 import { DocumentService } from "../modules/documents/documents.service.js";
 import { PrismaErpSyncRepository } from "../modules/erp-sync/erp-sync.repository.js";
-import { createErpSyncRouter } from "../modules/erp-sync/erp-sync.routes.js";
+import type { SyncHistoryRepository } from "../modules/erp-sync/erp-sync.repository.js";
+import {
+  createErpSyncHistoryRouter,
+  createErpSyncRouter,
+} from "../modules/erp-sync/erp-sync.routes.js";
 import type { SyncStatusRepository } from "../modules/erp-sync/erp-sync.status.js";
 import { PrismaProductRepository } from "../modules/products/products.repository.js";
 import type { ProductRepository } from "../modules/products/products.repository.js";
@@ -69,7 +77,17 @@ import { requireAuth } from "../shared/http/require-auth.js";
 import { createLogger } from "../shared/logging/logger.js";
 import { createAppCustomerRefresher } from "./order-credit-check.js";
 
-const customerRequestIdSchema = z.uuid();
+const privateRequestIdSchema = z.uuid();
+
+function privateRequestPath(path: string): string | undefined {
+  if (/^\/customers(?:\/|$)/i.test(path))
+    return /^\/customers\/?$/i.test(path) ? "/customers" : "/customers/:code";
+  if (/^\/users(?:\/|$)/i.test(path))
+    return /^\/users\/?$/i.test(path) ? "/users" : "/users/:id";
+  if (/^\/sync\/runs\/?$/i.test(path)) return "/sync/runs";
+  if (/^\/auth\/login\/?$/i.test(path)) return "/auth/login";
+  return undefined;
+}
 
 /**
  * Dashboard requests are logged without their query string: `sellerCode` is
@@ -84,8 +102,10 @@ interface CreateAppOptions {
   environment: Environment;
   /** Overrides the Prisma repository, for tests without a database. */
   authRepository?: AuthRepository;
+  adminUsersRepository?: AdminUsersRepository;
   /** Overrides the Prisma repository behind `GET /sync/status`, for tests. */
   syncStatusRepository?: SyncStatusRepository;
+  syncHistoryRepository?: SyncHistoryRepository;
   /** Overrides the Prisma repository behind `GET /products`, for tests. */
   productRepository?: ProductRepository;
   /** Overrides the Prisma repository behind the customer routes, for tests. */
@@ -120,7 +140,9 @@ export function createApp({
   database,
   environment,
   authRepository = createPrismaAuthRepository(database),
+  adminUsersRepository = createPrismaAdminUsersRepository(database),
   syncStatusRepository = new PrismaErpSyncRepository(database),
+  syncHistoryRepository = new PrismaErpSyncRepository(database),
   productRepository = new PrismaProductRepository(database),
   customerRepository = new PrismaCustomerRepository(database),
   orderRepository = new PrismaOrderRepository(database),
@@ -139,12 +161,13 @@ export function createApp({
   const app = express();
   const logger = createLogger(environment, logDestination);
   const openApiDocument = createOpenApiDocument();
+  const clock = now ?? (() => new Date());
   const authService = new AuthService({
     repository: authRepository,
     ...(now && { now }),
   });
   const authenticated = requireAuth((token) => authService.authenticate(token));
-  const customerLogs = new WeakMap<
+  const privateLogs = new WeakMap<
     IncomingMessage,
     { path: string; requestId: string }
   >();
@@ -155,14 +178,13 @@ export function createApp({
   app.set("trust proxy", environment.TRUST_PROXY);
   app.use(helmet());
   app.use((request, _response, next) => {
-    if (/^\/customers(?:\/|$)/i.test(request.path)) {
-      const requestId = customerRequestIdSchema.safeParse(
+    const path = privateRequestPath(request.path);
+    if (path) {
+      const requestId = privateRequestIdSchema.safeParse(
         request.headers["x-request-id"],
       );
-      customerLogs.set(request, {
-        path: /^\/customers\/?$/i.test(request.path)
-          ? "/customers"
-          : "/customers/:code",
+      privateLogs.set(request, {
+        path,
         requestId: requestId.success ? requestId.data : randomUUID(),
       });
     }
@@ -173,7 +195,7 @@ export function createApp({
       logger,
       genReqId: (request, response) => {
         const requestId =
-          customerLogs.get(request)?.requestId ??
+          privateLogs.get(request)?.requestId ??
           request.headers["x-request-id"]?.toString() ??
           randomUUID();
         response.setHeader("x-request-id", requestId);
@@ -188,7 +210,7 @@ export function createApp({
         }) => ({
           id: request.id,
           method: request.method,
-          url: customerLogs.get(request.raw)?.path ?? loggedUrl(request.url),
+          url: privateLogs.get(request.raw)?.path ?? loggedUrl(request.url),
         }),
         res: (response: ServerResponse) => ({
           statusCode: response.statusCode,
@@ -200,7 +222,7 @@ export function createApp({
         _error,
         value: { res: ServerResponse; err: Error; responseTime: number },
       ) =>
-        customerLogs.has(request)
+        privateLogs.has(request)
           ? { res: response, responseTime: value.responseTime }
           : value,
     }),
@@ -213,22 +235,39 @@ export function createApp({
       },
     }),
   );
-  app.use(express.json({ limit: "1mb" }));
-  if (environment.NODE_ENV !== "test") {
-    app.use(
-      rateLimit({
-        windowMs: 60_000,
-        limit: 100,
-        standardHeaders: "draft-8",
-        legacyHeaders: false,
-      }),
-    );
-  }
+  const parseJson = express.json({ limit: "1mb" });
+  const limitRequests: RequestHandler =
+    environment.NODE_ENV === "test"
+      ? (_request, _response, next) => {
+          next();
+        }
+      : rateLimit({
+          windowMs: 60_000,
+          limit: 100,
+          standardHeaders: "draft-8",
+          legacyHeaders: false,
+        });
 
-  app.get("/health/live", (_request, response) =>
+  const routes = express.Router();
+  routes.use(
+    "/users",
+    createAdminUsersRouter(
+      new AdminUsersService(adminUsersRepository, clock),
+      authenticated,
+      parseJson,
+      limitRequests,
+    ),
+    // An unmatched account request has already run the common middleware.
+    (_request, _response, next) => {
+      next("router");
+    },
+  );
+  routes.use(parseJson, limitRequests);
+
+  routes.get("/health/live", (_request, response) =>
     response.json({ status: "ok" }),
   );
-  app.get("/health/ready", async (_request, response) => {
+  routes.get("/health/ready", async (_request, response) => {
     try {
       await database.$queryRaw`SELECT 1`;
       response.json({ status: "ready" });
@@ -236,30 +275,30 @@ export function createApp({
       response.status(503).json({ status: "not-ready" });
     }
   });
-  app.get("/openapi.json", (_request, response) =>
+  routes.get("/openapi.json", (_request, response) =>
     response.json(openApiDocument),
   );
-  app.use("/docs", swaggerUi.serve, swaggerUi.setup(openApiDocument));
-  app.use(
+  routes.use("/docs", swaggerUi.serve, swaggerUi.setup(openApiDocument));
+  routes.use(
     "/auth",
     createAuthRouter({ service: authService, requireAuth: authenticated }),
   );
-  app.use(
+  routes.use(
     "/sync",
     createErpSyncRouter({
       repository: syncStatusRepository,
       requireAuth: authenticated,
     }),
+    createErpSyncHistoryRouter(syncHistoryRepository, authenticated),
   );
 
-  app.use(
+  routes.use(
     "/products",
     createProductsRouter({
       repository: productRepository,
       requireAuth: authenticated,
     }),
   );
-  const clock = now ?? (() => new Date());
   // Building the ERP client sends no request; one client serves the customer
   // refresh (F03) and the order submission (F07).
   const erpClient = createErpClient({
@@ -272,7 +311,7 @@ export function createApp({
   const customerRefresh =
     refreshCustomer ??
     createAppCustomerRefresher({ database, erp: erp ?? erpClient, now: clock });
-  app.use(
+  routes.use(
     "/customers",
     createCustomersRouter({
       service: new CustomerService(customerRepository, customerRefresh),
@@ -291,7 +330,7 @@ export function createApp({
     now: clock,
     replayWindowSeconds: environment.ERP_ORDER_REPLAY_WINDOW_SECONDS,
   });
-  app.use(
+  routes.use(
     "/orders",
     createOrdersRouter({
       service: new OrderDraftService(orderRepository),
@@ -301,7 +340,7 @@ export function createApp({
       now: clock,
     }),
   );
-  app.use(
+  routes.use(
     "/history-load",
     createHistoryLoadRouter({
       service: new HistoryLoadReportService(
@@ -310,7 +349,7 @@ export function createApp({
       requireAuth: authenticated,
     }),
   );
-  app.use(
+  routes.use(
     "/contracts",
     createContractsRouter({
       service: new ContractService(contractRepository),
@@ -319,7 +358,7 @@ export function createApp({
     }),
   );
 
-  app.use(
+  routes.use(
     "/churn-risks",
     createChurnRisksRouter({
       service: new ChurnRiskService(churnRiskRepository),
@@ -327,7 +366,7 @@ export function createApp({
       now: clock,
     }),
   );
-  app.use(
+  routes.use(
     "/dashboard",
     createDashboardRouter({
       service: new DashboardService(dashboardRepository),
@@ -336,7 +375,7 @@ export function createApp({
     }),
   );
 
-  app.use(
+  routes.use(
     "/documents",
     createDocumentsRouter({
       service: new DocumentService({
@@ -371,11 +410,13 @@ export function createApp({
     }),
   );
 
+  app.use(routes);
   app.use(notFoundHandler);
   app.use(
     createProblemHandler((request) => {
-      const customerLog = customerLogs.get(request);
-      return customerLog && `urn:uuid:${customerLog.requestId}`;
+      const privateLog = privateLogs.get(request);
+      if (privateLog?.path === "/auth/login") return privateLog.path;
+      return privateLog && `urn:uuid:${privateLog.requestId}`;
     }),
   );
 

@@ -142,9 +142,9 @@
   `CREATEROLE`, and they would put a password or a login decision in the
   schema history.
 
-### D8. Python inside the API image, scheduled by the API (PM proposal, ADR 0017)
+### D8. Python inside the API image, scheduled by the API (PM proposal, ADR 0018)
 
-The PM proposed this on 2026-12-08 and will confirm it with the team; ADR 0017
+The PM proposed this on 2026-12-08 and will confirm it with the team; ADR 0018
 is written with status `proposed` until then.
 
 - A `churn-scoring` Dockerfile stage installs Debian's `python3` and

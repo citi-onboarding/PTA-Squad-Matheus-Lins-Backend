@@ -89,7 +89,7 @@ shows the real number.
 - The model never trains on client data committed to Git; `ml/data/raw/` stays
   ignored, and tests use synthetic data.
 - The task text names "ADR 0013"; that number is taken on `main`, so the ADR
-  takes the next free number (0017, see Decisions).
+  takes the next free number (0018, see Decisions).
 
 ## Context and references
 
@@ -129,7 +129,8 @@ Resolved on 2026-12-08.
       same network and secrets, nothing new to deploy. To contain the larger
       image, install only what the scoring uses, with the versions pinned in
       `ml/requirements.txt`, in a separate Dockerfile stage.
-- [x] **ADR number.** ADR 0017 (PM): 0013 is taken and 0016 was used by #18.
+- [x] **ADR number.** ADR 0018 (PM): 0016 was used by #18 and 0017 by #28,
+      merged first; #34 takes 0019.
 - [x] **Data for training.** The three client files are in the ignored
       `ml/data/raw/`; the history load and a receivable sync run against the
       local database only. No client data is committed or captured.

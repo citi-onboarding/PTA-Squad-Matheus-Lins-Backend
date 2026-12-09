@@ -51,7 +51,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-describe("F26 / US-026 weekly churn scoring schedule (ADR 0017)", () => {
+describe("F26 / US-026 weekly churn scoring schedule (ADR 0018)", () => {
   it("runs every 6 hours, so each week is scored on its first successful run", () => {
     expect(CHURN_SCORING_INTERVAL_MILLISECONDS).toBe(6 * HOUR);
   });

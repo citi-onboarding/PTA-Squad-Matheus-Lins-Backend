@@ -59,7 +59,7 @@
 
 ## 6. Consolidation
 
-- [x] 6.1 Write ADR 0017 (where the weekly scoring runs and how it is
+- [x] 6.1 Write ADR 0018 (where the weekly scoring runs and how it is
       scheduled), with status `proposed` until the PM confirms it with the team,
       and update `ml/README.md`.
 - [x] 6.2 Run citi-verify-scope: Python tests, `pnpm format:check`,
@@ -71,8 +71,9 @@
       decision of 2026-12-08, and where the scoring runs as the PM proposal
       with its confirmation status.
 - [x] 6.4 Run citi-review-change in a separate agent and resolve the findings.
-- [ ] 6.5 Run citi-prepare-pr. Commit, push and open the PR only with explicit
-      confirmation.
+- [x] 6.5 Run citi-prepare-pr. Commit, push and open the PR only with explicit
+      confirmation. PR #31; `main` merged on 2026-12-09, ADR renumbered to
+      0018 because 0017 was taken by the administrative accounts change.
 - [ ] 6.6 After merge, obtain explicit archive confirmation, archive the change,
       mark it shipped and update the indexes.
 
@@ -123,7 +124,7 @@ owner approved both adjustments on 2026-12-08.
 | 2. Train the model on the #13 feature dataset                                                     | Done: tasks 3.1, 5.2, 8.5                                                                  |
 | 3. Validate on a later period against the 60-day rule (per event, warning, precision); the report | Done: `docs/data/churn-model-validation.md`, tasks 5.2, 8.5                                |
 | 4. Bands and the main reason in Portuguese                                                        | Done: tasks 3.1, 8.3                                                                       |
-| 5. Weekly risk in `ChurnRisk`, the schedule, ADR 0017                                             | Done: tasks 3.2, 3.3, 5.3, 6.1 (ADR proposed until the PM confirms where the scoring runs) |
+| 5. Weekly risk in `ChurnRisk`, the schedule, ADR 0018                                             | Done: tasks 3.2, 3.3, 5.3, 6.1 (ADR proposed until the PM confirms where the scoring runs) |
 | 6. Tests from the scenarios (Red) and the PM checkpoint                                           | Tests done (2.1–2.4, 8.2, 9.3); PM checkpoint pending (2.6)                                |
-| 7. Summary in `docs/changes` and the PR with green CI                                             | Summary done (6.3); PR pending the owner's confirmation (6.5); CI not run yet              |
+| 7. Summary in `docs/changes` and the PR with green CI                                             | Summary done (6.3); PR #31 open (6.5); CI runs on the PR                                   |
 | 8. After merge: archive, `docs/changes` shipped, indexes                                          | Pending the merge (6.6)                                                                    |

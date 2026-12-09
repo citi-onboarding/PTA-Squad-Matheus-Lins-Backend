@@ -157,6 +157,7 @@ function setup(responses: RecordedResponse[]) {
           name: `F20 ${actor}`,
           email: `${actor}@f20-contract-pdf.test`,
           passwordHash: "unused",
+          active: true,
           ...claims,
         },
       },

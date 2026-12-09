@@ -37,7 +37,7 @@ lost.
 - The API image gains a separate Python stage with only the scoring
   dependencies. The API runs the command weekly with an in-process scheduler,
   following the ADR 0006 pattern, when `CHURN_DATABASE_URL` is set. This
-  decision is recorded in ADR 0017.
+  decision is recorded in ADR 0018.
 - A validation report for the homologation in `docs/data/`, with aggregates
   only.
 - Not included: API routes and screens (#24, #26, #27), automatic retention
@@ -77,5 +77,5 @@ None. `churn-training-data` (#13) is reused without changing its requirements.
 - **Observability:** each run logs the reference week, the rows written, the
   customers skipped for lack of history, and the failures; it never logs
   secrets.
-- **Documentation:** ADR 0017, `ml/README.md`, the validation report in
+- **Documentation:** ADR 0018, `ml/README.md`, the validation report in
   `docs/data/`, and `docs/changes/f26-churn-model.md`.

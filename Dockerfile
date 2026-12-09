@@ -36,7 +36,7 @@ ENV NODE_ENV=production
 COPY pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
 RUN pnpm install --prod --frozen-lockfile --ignore-scripts
 
-# Weekly churn scoring (ADR 0017): only the scoring dependency, at the version
+# Weekly churn scoring (ADR 0018): only the scoring dependency, at the version
 # pinned in ml/requirements.txt. Training (scikit-learn) never enters the image.
 FROM runtime-base AS churn-scoring
 COPY ml/requirements.txt /tmp/requirements.txt

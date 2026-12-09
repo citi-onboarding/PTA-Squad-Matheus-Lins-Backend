@@ -291,6 +291,7 @@ function setup(store = new InMemoryChurnStore()) {
         ...claims,
         email: `${actor}@example.test`,
         passwordHash: "unused",
+        active: true,
       },
     });
   }

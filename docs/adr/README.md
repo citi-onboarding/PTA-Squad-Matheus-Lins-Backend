@@ -23,7 +23,8 @@ Skip it for routine implementation details, formatting choices, or a local and r
 
 | Number                                                      | Title                                                                                                                 | Status   | Superseded by |
 | ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | -------- | ------------- |
-| [0017](0017-weekly-churn-scoring-in-the-api.md)             | The weekly churn scoring runs as Python inside the API image, started by the API scheduler                            | Proposed | —             |
+| [0018](0018-weekly-churn-scoring-in-the-api.md)             | The weekly churn scoring runs as Python inside the API image, started by the API scheduler                            | Proposed | —             |
+| [0017](0017-atomic-session-revocation.md)                   | Revoke sessions atomically with administrative account changes                                                        | Proposed | —             |
 | [0016](0016-document-to-draft-order-through-an-app-port.md) | An order document becomes a draft order through a port that the app wires to the order rules                          | Proposed | —             |
 | [0015](0015-triage-customer-outside-portfolio.md)           | The triage identifies a customer from any portfolio and shows a seller only its identification                        | Accepted | —             |
 | [0014](0014-ai-agent-direct-tool-use.md)                    | The triage agent runs its own tool-use loop on Claude Haiku 5.5, inside the API                                       | Proposed | —             |

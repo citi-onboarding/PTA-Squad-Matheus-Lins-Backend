@@ -4,7 +4,7 @@ date: 2026-12-08
 status: in-progress
 owners: [thiagoac07]
 tags: [F26, US-026, RN-18, RN-20, data, churn, sprint-3]
-related_adrs: [ADR-0001, ADR-0006, ADR-0012, ADR-0017]
+related_adrs: [ADR-0001, ADR-0006, ADR-0012, ADR-0018]
 openspec_change: openspec/changes/f26-churn-model/
 ---
 
@@ -38,7 +38,7 @@ date in `ChurnRisk` (task #25, US-026).
   container smoke test runs the command inside the image. `.dockerignore`
   keeps `ml/data` and `ml/.venv` out of the build context.
 - **Documentation:** the validation report `docs/data/churn-model-validation.md`,
-  ADR 0017, the `ml/README.md` sections, and `scikit-learn==1.9.1` in
+  ADR 0018, the `ml/README.md` sections, and `scikit-learn==1.9.1` in
   `ml/requirements.txt`.
 - **Implementation detail.** Rows are inserted one by one under savepoints, and
   a unique violation skips the row. `ON CONFLICT DO NOTHING` needs `SELECT` on
@@ -60,8 +60,9 @@ date in `ChurnRisk` (task #25, US-026).
     homologation.
 - **Where the weekly scoring runs: PM proposal of 2026-12-08, to be confirmed
   with the team.** Python in the API image, started by the API scheduler of
-  the ADR 0006 pattern. Recorded in ADR 0017 with status `proposed`.
-- **ADR number: PM.** 0017, because 0013 is taken and 0016 was used by #18.
+  the ADR 0006 pattern. Recorded in ADR 0018 with status `proposed`.
+- **ADR number: PM.** 0018: 0016 was used by #18, and 0017 was taken by the
+  administrative accounts change (#28), merged first. #34 takes 0019.
 - **Homologation adjustments: owner decision of 2026-12-08, after the first
   training on the real history.**
   - A variable explains a band only when its value reads in the band's
@@ -157,7 +158,7 @@ PostgreSQL 17).
 - Validation report:
   [docs/data/churn-model-validation.md](../data/churn-model-validation.md)
 - ADRs:
-  - [ADR 0017](../adr/0017-weekly-churn-scoring-in-the-api.md) (new);
+  - [ADR 0018](../adr/0018-weekly-churn-scoring-in-the-api.md) (new);
   - [ADR 0012](../adr/0012-churn-risk-table-contract.md),
     [ADR 0006](../adr/0006-erp-sync-scheduling.md) and
     [ADR 0001](../adr/0001-repository-structure.md) (followed).

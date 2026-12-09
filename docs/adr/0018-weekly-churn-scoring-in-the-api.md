@@ -1,5 +1,5 @@
 ---
-title: ADR-0017
+title: ADR-0018
 status: proposed
 date: 2026-12-08
 owners: [Matheus Lins, thiagoac07]
@@ -8,7 +8,7 @@ supersedes: null
 superseded_by: null
 ---
 
-# 0017: The weekly churn scoring runs as Python inside the API image, started by the API scheduler
+# 0018: The weekly churn scoring runs as Python inside the API image, started by the API scheduler
 
 ## Context
 

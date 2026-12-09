@@ -49,7 +49,7 @@ const envSchema = z.object({
     .default("true")
     .transform((value) => value === "true"),
   /**
-   * Connection of the churn scoring role (ADR 0017). Unset, the weekly
+   * Connection of the churn scoring role (ADR 0018). Unset, the weekly
    * scoring stays off.
    */
   CHURN_DATABASE_URL: z.preprocess(

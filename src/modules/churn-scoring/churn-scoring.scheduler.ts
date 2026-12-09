@@ -59,7 +59,7 @@ function lastLine(text: string): string {
 }
 
 /**
- * Starts `python -m churn_model score` (ADR 0017) without a shell. The command
+ * Starts `python -m churn_model score` (ADR 0018) without a shell. The command
  * gets only the scoring connection, not the API secrets, and the log gets only
  * its last output line with any database URL removed.
  */
@@ -131,7 +131,7 @@ function describeErrorSafely(failure: unknown) {
 }
 
 /**
- * Runs the weekly churn scoring inside the API (ADR 0017, the ADR 0006
+ * Runs the weekly churn scoring inside the API (ADR 0018, the ADR 0006
  * pattern): once at start, then one timer armed 6 hours after each run ends,
  * so runs never overlap. A failure never stops the schedule or the API.
  */

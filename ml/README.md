@@ -150,7 +150,7 @@ DATABASE_URL=<churn_scoring connection> .venv/bin/python -m churn_model score [-
 
 1. As the database owner, after the migrations: `psql "$OWNER_URL" -v ON_ERROR_STOP=1 -f ml/sql/churn_scoring_role.sql`. It is idempotent.
 2. Set the password outside the repository: `ALTER ROLE churn_scoring LOGIN PASSWORD '<secret>';`.
-3. Set `CHURN_DATABASE_URL` in the API environment. The API then runs the command at start and 6 hours after each run ends (ADR 0017). The image sets `CHURN_PYTHON` to its own venv.
+3. Set `CHURN_DATABASE_URL` in the API environment. The API then runs the command at start and 6 hours after each run ends (ADR 0018). The image sets `CHURN_PYTHON` to its own venv.
 
 ### F26 model tests
 

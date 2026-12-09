@@ -118,7 +118,7 @@ try {
     const response = await fetch(`http://127.0.0.1:3001${path}`);
     if (!response.ok) throw new Error(`${path} returned ${response.status}.`);
   }
-  // The weekly churn scoring (ADR 0017) starts with the image's Python and driver.
+  // The weekly churn scoring (ADR 0018) starts with the image's Python and driver.
   docker([
     "exec",
     "--workdir",

@@ -1,18 +1,13 @@
-import type { Role } from "../../shared/database/generated/enums.js";
 import type { AuthenticatedUser } from "../../shared/http/require-auth.js";
-import type { AuthRepository, AuthUser } from "./auth.repository.js";
+import { canSignIn } from "./auth.repository.js";
+import type { AuthRepository } from "./auth.repository.js";
 import { hashPassword, verifyPassword } from "./password.js";
 import { createSessionToken, hashSessionToken } from "./session-token.js";
+import { toPublicUser } from "./user-projection.js";
+import type { PublicUser } from "./user-projection.js";
 
 /** A session ends after 8 hours without any authenticated request. */
 export const SESSION_IDLE_TIMEOUT_MS = 8 * 60 * 60 * 1000;
-
-export interface PublicUser {
-  id: number;
-  name: string;
-  email: string;
-  role: Role;
-}
 
 export interface LoginResult {
   token: string;
@@ -22,10 +17,6 @@ export interface LoginResult {
 interface AuthServiceDependencies {
   repository: AuthRepository;
   now?: () => Date;
-}
-
-function toPublicUser({ id, name, email, role }: AuthUser): PublicUser {
-  return { id, name, email, role };
 }
 
 export class AuthService {
@@ -43,7 +34,8 @@ export class AuthService {
     const user = await this.repository.findUserByEmail(
       email.trim().toLowerCase(),
     );
-    if (!user) {
+    // A deactivated account answers like an unknown one (task #28).
+    if (!user || !canSignIn(user)) {
       this.dummyHash ??= hashPassword(createSessionToken());
       await verifyPassword(password, await this.dummyHash);
       return null;
@@ -51,12 +43,14 @@ export class AuthService {
     if (!(await verifyPassword(password, user.passwordHash))) return null;
 
     const token = createSessionToken();
-    await this.repository.createSession({
+    const sessionUser = await this.repository.createSession({
       userId: user.id,
       tokenHash: hashSessionToken(token),
+      verifiedPasswordHash: user.passwordHash,
       now: this.now(),
     });
-    return { token, user: toPublicUser(user) };
+    if (sessionUser === null) return null;
+    return { token, user: toPublicUser(sessionUser ?? user) };
   }
 
   async logout(token: string): Promise<void> {
@@ -67,7 +61,7 @@ export class AuthService {
     const session = await this.repository.findSessionByTokenHash(
       hashSessionToken(token),
     );
-    if (!session || session.revokedAt) return null;
+    if (!session || session.revokedAt || !canSignIn(session.user)) return null;
     const now = this.now();
     if (now.getTime() - session.lastSeenAt.getTime() > SESSION_IDLE_TIMEOUT_MS)
       return null;

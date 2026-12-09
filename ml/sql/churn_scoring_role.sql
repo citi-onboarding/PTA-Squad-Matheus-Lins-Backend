@@ -1,4 +1,4 @@
--- F26 / US-026 (#25), ADR 0017: the role of the weekly churn scoring.
+-- F26 / US-026 (#25), ADR 0018: the role of the weekly churn scoring.
 -- It reads the four tables the scoring uses and only appends to "ChurnRisk" (ADR 0012).
 -- Run it as the database owner after the migrations; it is safe to run again.
 -- Then set the password outside this file and build CHURN_DATABASE_URL with it:

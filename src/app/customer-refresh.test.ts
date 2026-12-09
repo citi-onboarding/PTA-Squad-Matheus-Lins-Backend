@@ -99,6 +99,7 @@ function setup({
           name: "Refresh tester",
           email: "refresh-tester@example.test",
           passwordHash: "unused",
+          active: true,
           ...claims,
         },
       },

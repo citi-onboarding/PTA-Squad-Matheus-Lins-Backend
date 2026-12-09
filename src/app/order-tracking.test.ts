@@ -322,6 +322,7 @@ function setup() {
         name,
         email: `${actor}@tracking.test`,
         passwordHash: "unused",
+        active: true,
         ...claims,
       },
     });

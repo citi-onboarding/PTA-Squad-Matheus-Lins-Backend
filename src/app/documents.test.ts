@@ -385,6 +385,7 @@ function setup(
           name: nameOf(claims.id),
           email: `${actor}@documents.test`,
           passwordHash: "unused",
+          active: true,
           ...claims,
         },
       },

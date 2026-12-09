@@ -52,7 +52,7 @@ const scheduler = new ErpSyncScheduler({
   },
 });
 
-// Writes the weekly churn risk (ADR 0017); does nothing without CHURN_DATABASE_URL.
+// Writes the weekly churn risk (ADR 0018); does nothing without CHURN_DATABASE_URL.
 const churnScoring = new ChurnScoringScheduler({
   runner: createScoringRunner({
     python: env.CHURN_PYTHON,

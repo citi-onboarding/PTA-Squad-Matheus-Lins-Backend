@@ -1,7 +1,14 @@
 import { Router } from "express";
 import type { RequestHandler } from "express";
 
-import { syncStatusSchema } from "./erp-sync.schemas.js";
+import { requireRole } from "../../shared/http/require-role.js";
+import { getSyncHistory } from "./erp-sync.history.js";
+import type { SyncHistoryRepository } from "./erp-sync.repository.js";
+import {
+  syncHistoryQuerySchema,
+  syncHistorySchema,
+  syncStatusSchema,
+} from "./erp-sync.schemas.js";
 import { getSyncStatus } from "./erp-sync.status.js";
 import type {
   EntitySyncStatus,
@@ -43,5 +50,27 @@ export function createErpSyncRouter({
     );
   });
 
+  return router;
+}
+
+export function createErpSyncHistoryRouter(
+  repository: SyncHistoryRepository,
+  requireAuth: RequestHandler,
+): Router {
+  const router = Router();
+  router.get(
+    "/runs",
+    requireAuth,
+    requireRole("ADMIN"),
+    async (request, response) => {
+      const { page } = syncHistoryQuerySchema.parse(request.query);
+      const result = syncHistorySchema.safeParse(
+        await getSyncHistory(repository, page),
+      );
+      if (!result.success)
+        throw new Error("Invalid synchronization history response.");
+      response.json(result.data);
+    },
+  );
   return router;
 }

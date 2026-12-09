@@ -115,6 +115,7 @@ function setup({
       role: "MANAGER",
       sellerCode: null,
       passwordHash,
+      active: true,
     },
     {
       id: 2,
@@ -123,6 +124,7 @@ function setup({
       role: "SELLER",
       sellerCode: "MOCK-01",
       passwordHash,
+      active: true,
     },
   );
   let current = new Date("2026-11-26T12:00:00Z");
@@ -372,6 +374,40 @@ describe("F01 / US-001 session expiry after 8 hours without use", () => {
 
     expect(repository.sessions).toHaveLength(1);
     expect(repository.sessions[0]?.lastSeenAt).toEqual(requestTime);
+  });
+});
+
+describe("F01 / US-001 task #28 deactivated account", () => {
+  it("answers its correct credentials like a wrong password and opens no session", async () => {
+    const { app, repository } = setup();
+    const [manager] = repository.users;
+    if (manager) manager.active = false;
+
+    const deactivated = await request(app)
+      .post("/auth/login")
+      .send({ email: "user@x.com", password: PASSWORD })
+      .expect(401);
+    const wrongPassword = await request(app)
+      .post("/auth/login")
+      .send({ email: "seller@x.com", password: "wrong-password" })
+      .expect(401);
+
+    expect(withoutRequestId(deactivated.body)).toEqual(
+      withoutRequestId(wrongPassword.body),
+    );
+    expect(repository.sessions).toEqual([]);
+  });
+
+  it("rejects a session opened before the deactivation", async () => {
+    const { app, repository } = setup();
+    const token = await signIn(app);
+    const [manager] = repository.users;
+    if (manager) manager.active = false;
+
+    await request(app)
+      .get("/auth/me")
+      .auth(token, { type: "bearer" })
+      .expect(401);
   });
 });
 
