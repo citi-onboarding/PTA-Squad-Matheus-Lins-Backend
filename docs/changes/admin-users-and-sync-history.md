@@ -18,19 +18,21 @@ Give DistriLux administrators the backend operations required by Sprint 3 task #
 
 - Added administrator-only `GET /users`, `POST /users`, `PATCH /users/:id`, and `GET /sync/runs`. HTTP validation and the generated OpenAPI use the same Zod schemas.
 - Coordinated account updates and session issuance through a lock on the affected user. The security invariant spans administrative writes and authentication and warrants [ADR-0017](../adr/0017-atomic-session-revocation.md).
-- Merged `origin/main` at `ae3ae2d`. The app composition retains the customer refresh, churn-risk, contracts, dashboard, and document triage routes and preserves dashboard query redaction and F01 route privacy.
+- Added on 2026-12-08 at the PM's request: the login email is editable through `PATCH /users/:id`, and the additive migration `20261208120000_user_active` adds `User.active` (default true) to deactivate and reactivate accounts. `canSignIn` in the authentication module is the single rule checked at sign-in, at session issuance under the user lock, and on every authenticated request.
+- Merged `origin/main` at `ae3ae2d`, and again at `c4e337c` on 2026-12-08. The app composition retains the customer refresh, churn-risk, contracts, dashboard, and document triage routes and preserves dashboard query redaction and F01 route privacy.
 
 ## Resulting behavior
 
-- Administrators can list accounts ordered by name and ID, create accounts with normalized email and a securely hashed password, and update the supported account fields individually. Seller access is constrained to the stored ERP portfolio. Invalid input, duplicate email, unknown users, missing portfolios, and self-demotion receive safe Problem Details.
-- Changes to role or portfolio and accepted password replacements revoke the affected user's sessions atomically. Profile-only edits, unchanged assignments, and rejected updates preserve sessions. Sign-in with a superseded password fails even if verification started before the update.
+- Administrators can list accounts with active accounts first, then by name and ID, filtered by `status=active|inactive|all`, create accounts with normalized email and a securely hashed password, and update the supported account fields individually. Seller access is constrained to the stored ERP portfolio. Invalid input, duplicate email, unknown users, missing portfolios, self-demotion, and self-deactivation receive safe Problem Details.
+- A test account becomes the real person's account by changing its email and setting a new password: the old email stops signing in and the seller code and portfolio stay the same. An email used by another account answers HTTP 409 and changes nothing. A deactivated account stays listed, its sessions end, and its sign-in answers exactly like wrong credentials; reactivation restores sign-in with the same password and portfolio.
+- Changes to role, portfolio, or email, deactivations, and accepted password replacements revoke the affected user's sessions atomically. Profile-only edits, unchanged assignments, and rejected updates preserve sessions. Sign-in with a superseded password fails even if verification started before the update.
 - Literal case-insensitive email lookup handles legacy casing and special characters in login and account creation. The seed preserves matching legacy accounts and stops before writing when a planned identity is ambiguous. Administrative writes authorize before parsing JSON, reject U+0000 in names, and return HTTP 422 before querying a seller code containing U+0000.
 - ERP history returns 50 records per page with descending start time and ID, stable page metadata for a fixed dataset, and sanitized errors. It reads stored ERP attempts and excludes historical load records. Existing signed-in roles keep access to `GET /sync/status`.
 
 ## Impact
 
 - **API and privacy** — Existing login, profile, logout and sync status contracts are retained. Affected users sign in again after a security-sensitive edit. Public account responses and logs exclude credentials and internal diagnostics.
-- **Database and deployment** — F01 uses the existing schema and dependencies. The merged main brought three additive migrations for churn risk, contracts, and document triage. Roll out the F01 write and sign-in paths together. Reverting F01 removes its four endpoints and new revocation behavior. Previously revoked sessions stay revoked.
+- **Database and deployment** — F01 adds one additive migration, `20261208120000_user_active`; existing accounts stay active. Deploy it before the 2026-12-10 homologation so the test accounts can be handed over. The merged main brought three additive migrations for churn risk, contracts, and document triage. Roll out the F01 write and sign-in paths together. Reverting F01 removes its four endpoints and new revocation behavior. Previously revoked sessions stay revoked.
 - **Rollout scope** — The backend change is ready for PR review. The OpenSpec change remains active, and the ERP-only history interpretation remains subject to formal PM alignment. Formal PM and Tech Lead approval has not been recorded.
 
 ## Validations executed
@@ -50,6 +52,17 @@ Validation used Node.js 22.23.1, pnpm 12.5.1, and disposable `postgres:17-alpine
 | `pnpm test:integration src/app/admin-users.integration.test.ts src/app/sync-runs.integration.test.ts` | `Test Files 2 passed (2)`, `Tests 66 passed (66)`. The dedicated F01 total was 143.                                                                        |
 | `pnpm exec openspec validate admin-users-and-sync-history --strict --no-interactive`                  | `Change 'admin-users-and-sync-history' is valid`.                                                                                                          |
 | `pnpm test:container`                                                                                 | `Production container smoke test passed.` All 10 migrations applied, and liveness, readiness, OpenAPI, and Swagger UI responded successfully.              |
+
+After the 2026-12-08 additions and the merge of `origin/main` at `c4e337c`, the gates were run again:
+
+| Command                 | Observed result                                                                                                                                                           |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm format:check`     | `All matched files use Prettier code style!`                                                                                                                              |
+| `pnpm verify`           | Typecheck, lint, OpenAPI and skills checks exited 0. Vitest reported `Tests 1165 passed (1165)` and 3 architecture tests. Strict OpenSpec reported `26 passed, 0 failed`. |
+| `pnpm test:coverage`    | 1,165 tests passed. Statements 96.85%, branches 93.33%, functions 97.72%, lines 96.92%.                                                                                   |
+| `pnpm build`            | Exit 0.                                                                                                                                                                   |
+| `pnpm test:integration` | `Test Files 23 passed \| 1 skipped (24)`, `Tests 371 passed \| 11 skipped (382)`. All 12 migrations applied, including `20261208120000_user_active`.                      |
+| `pnpm test:container`   | `Production container smoke test passed.` All 12 migrations applied.                                                                                                      |
 
 The 11 live ERP cases were skipped in `src/shared/erp/erp-client.integration.test.ts` with `ERP_API_KEY` unset. The targeted correction-phase results available from before the merge are recorded in [tasks.md](../../openspec/changes/admin-users-and-sync-history/tasks.md). Original baseline Red, Green, and Refactor command logs were unavailable during consolidation.
 

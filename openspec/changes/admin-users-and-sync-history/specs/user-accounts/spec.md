@@ -124,13 +124,19 @@ An account whose resulting role is `SELLER` SHALL have a nonblank code equal to 
 
 ### Requirement: List public administrative accounts in name order
 
-`GET /users` SHALL return HTTP 200 with `{ items }`, containing all accounts ordered by `name` ascending under the database collation, with `id` ascending for ties. The public account used by list, create, and update SHALL contain exactly `id`, `name`, `email`, `role`, and nullable `sellerCode`. Administrative account responses, errors, and request logs SHALL protect passwords, hashes, tokens, personal data in logs, and internal diagnostics (F01, US-001, RN-08, RN-14).
+`GET /users` SHALL return HTTP 200 with `{ items }`, containing the accounts ordered with active accounts first, then by `name` ascending under the database collation, with `id` ascending for ties. An optional `status` query parameter SHALL filter the list: `active`, `inactive`, or `all` (the default); any other value SHALL receive HTTP 400 Problem Details. The public account used by list, create, and update SHALL contain exactly `id`, `name`, `email`, `role`, nullable `sellerCode`, and `active`. Administrative account responses, errors, and request logs SHALL protect passwords, hashes, tokens, personal data in logs, and internal diagnostics (F01, US-001, RN-08, RN-14).
 
 #### Scenario: List users independently of insert order
 
 - **GIVEN** accounts saved out of name order, including two with the same name
 - **WHEN** an administrator lists users
 - **THEN** the result is HTTP 200 with only the public account fields ordered by name and then ID
+
+#### Scenario: List active accounts first and filter by status
+
+- **GIVEN** active and deactivated accounts whose names interleave
+- **WHEN** an administrator lists users without `status`, with `status=active`, and with `status=inactive`
+- **THEN** the unfiltered list shows every active account by name before every deactivated account by name, and each filtered list shows only the accounts in that status
 
 #### Scenario: Return an empty collection
 
@@ -146,7 +152,7 @@ An account whose resulting role is `SELLER` SHALL have a nonblank code equal to 
 
 ### Requirement: Apply explicit partial account updates
 
-`PATCH /users/:id` SHALL accept a positive integer user ID and a nonempty JSON object containing only `name`, `role`, `sellerCode`, and `password`. Editable values follow the create validation, including the eight-character minimum for a supplied password. A successful request SHALL return HTTP 200 with the updated public account. It SHALL preserve omitted values, subject to the seller portfolio invariant, and SHALL change the password only when explicitly supplied. The API SHALL reject a missing account with HTTP 404 and reject self-demotion from `ADMIN` with HTTP 403 Problem Details and a safe explanation. A rejected update SHALL make no partial change (F01, US-001, RN-08).
+`PATCH /users/:id` SHALL accept a positive integer user ID and a nonempty JSON object containing only `name`, `email`, `role`, `sellerCode`, `active`, and `password`. Editable values follow the create validation, including the eight-character minimum for a supplied password; a new `email` SHALL be trimmed and lowercased as at sign-in, and an email already used by another account SHALL receive HTTP 409 with no change. A successful request SHALL return HTTP 200 with the updated public account. It SHALL preserve omitted values, subject to the seller portfolio invariant, and SHALL change the password only when explicitly supplied. The API SHALL reject a missing account with HTTP 404 and reject self-demotion from `ADMIN` or self-deactivation with HTTP 422 Problem Details and a safe explanation. A rejected update SHALL make no partial change (F01, US-001, RN-08).
 
 #### Scenario: Edit only the submitted field
 
@@ -168,4 +174,36 @@ An account whose resulting role is `SELLER` SHALL have a nonblank code equal to 
 
 - **GIVEN** an active administrator
 - **WHEN** they patch their own account with a non-`ADMIN` role and other otherwise valid edits
-- **THEN** the API returns HTTP 403 Problem Details, the account retains its existing fields, and its sessions remain usable
+- **THEN** the API returns HTTP 422 Problem Details, the account retains its existing fields, and its sessions remain usable
+
+#### Scenario: Change the login email of a test account
+
+- **GIVEN** a seller test account with a portfolio and an open session
+- **WHEN** an administrator patches it with the real seller's email in mixed case with surrounding spaces and a new password
+- **THEN** the account keeps its ID and seller code, stores the email trimmed and lowercased, the open session receives HTTP 401, the new email signs in with the new password and sees the same portfolio, and the old email no longer signs in
+
+#### Scenario: Reject an email used by another account
+
+- **WHEN** an administrator patches an account with an email that another account already uses, in any capitalization
+- **THEN** the API returns HTTP 409 Problem Details and makes no change to the account or its sessions
+
+### Requirement: Deactivate and reactivate accounts instead of deleting them
+
+Every account SHALL have `active`, true by default and true for every account that existed before the field. `PATCH /users/:id` with `active: false` SHALL deactivate the account and revoke its sessions in the same transaction; `active: true` SHALL reactivate it with its current password, role, and seller code. A deactivated account SHALL stay listed and keep its history. An administrator SHALL NOT deactivate their own account (F01, US-001, RN-08).
+
+#### Scenario: Deactivate an account
+
+- **GIVEN** a seller with open sessions
+- **WHEN** an administrator patches the seller with `active: false`
+- **THEN** the response is HTTP 200 with `active: false`, the seller's sessions receive HTTP 401, and the account is still listed
+
+#### Scenario: Reactivate an account
+
+- **GIVEN** a deactivated seller
+- **WHEN** an administrator patches the seller with `active: true`
+- **THEN** the seller signs in with the same password and sees the same portfolio
+
+#### Scenario: Refuse self-deactivation
+
+- **WHEN** an administrator patches their own account with `active: false`
+- **THEN** the API returns HTTP 422 Problem Details with the reason, and the account and its sessions are unchanged

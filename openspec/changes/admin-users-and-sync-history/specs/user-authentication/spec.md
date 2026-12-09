@@ -19,7 +19,7 @@ Sign-in SHALL trim and lowercase a submitted email and use literal equality with
 
 ### Requirement: Revoke sessions when administrative changes affect account security
 
-After a successful administrative update, all prior sessions of the affected account SHALL be invalid if its role or seller code effectively changed or a password was explicitly set. A password replacement SHALL use a salted one-way hash and the same password verification as sign-in. A replacement equal to the current password SHALL be rejected with HTTP 400 so a successful replacement always invalidates the previous credential. A profile-only update and an assignment that repeats the current role or code without setting a password SHALL preserve sessions. An account update and its required revocation SHALL take effect atomically. An authenticated request that already passed the session check can finish under the existing request lifecycle. Every subsequent authentication with a revoked token SHALL fail with HTTP 401 (F01, US-001, RN-08, RN-14).
+After a successful administrative update, all prior sessions of the affected account SHALL be invalid if its role, seller code, or email effectively changed, it was deactivated, or a password was explicitly set. A password replacement SHALL use a salted one-way hash and the same password verification as sign-in. A replacement equal to the current password SHALL be rejected with HTTP 400 so a successful replacement always invalidates the previous credential. A profile-only update and an assignment that repeats the current role or code without setting a password SHALL preserve sessions. An account update and its required revocation SHALL take effect atomically. An authenticated request that already passed the session check can finish under the existing request lifecycle. Every subsequent authentication with a revoked token SHALL fail with HTTP 401 (F01, US-001, RN-08, RN-14).
 
 #### Scenario: Revoke all sessions after a role or portfolio change
 
@@ -56,3 +56,19 @@ After a successful administrative update, all prior sessions of the affected acc
 - **GIVEN** an account with active sessions and a revocation that fails while applying a security-sensitive update
 - **WHEN** an administrator submits that update
 - **THEN** the request fails with safe HTTP 500 Problem Details, the account retains its prior values, and its existing sessions remain usable
+
+### Requirement: Deactivated accounts cannot sign in or keep a session
+
+The authentication module SHALL treat a deactivated account, in one place, as unable to sign in and unable to authenticate a session, for the portal and the app alike. Sign-in with a deactivated account's correct email and password SHALL receive the same HTTP 401 as wrong credentials, without revealing that the account exists, and SHALL create no session. A session of an account deactivated after it was opened SHALL receive HTTP 401 on its next request (F01, US-001, RN-08).
+
+#### Scenario: Sign-in of a deactivated account
+
+- **GIVEN** a deactivated account
+- **WHEN** it signs in with its correct email and password
+- **THEN** the API returns the same HTTP 401 Problem Details as for a wrong password, and no session is created
+
+#### Scenario: Session opened before the deactivation
+
+- **GIVEN** a session opened while the account was active
+- **WHEN** the account is deactivated and the session makes its next request
+- **THEN** the request receives HTTP 401

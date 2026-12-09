@@ -71,6 +71,10 @@ At the response boundary, use an allowlist of known ERP failure reasons and vali
 
 Revocation changes a security invariant relied on by all authenticated capabilities, warrants an ADR, and extends ADR-0005. During Consolidation, record the policy, transaction and session issuance coordination, compatibility effects, and approval status in a new ADR. Keep the accepted ADR-0005 intact. Eduardo Feliciano authorized the technical direction for SDD. No formal PM or Tech Lead approval has been recorded.
 
+### D7. Editable login email and deactivation (PM, 2026-12-08)
+
+The published test accounts (`@distrilux.test`) must become the real people's accounts before the 2026-12-10 homologation, keeping their seller code and history. `PATCH /users/:id` therefore also accepts `email`, normalized as at sign-in and checked under the user lock against every other account (`LOWER(email)`), with the unique index as the last guard (HTTP 409 either way). A new `User.active` column (default true, one additive migration) deactivates an account instead of deleting it, so orders, contacts, and documents stay linked. A changed email or a deactivation revokes the sessions in the same transaction as D4. `canSignIn` in the authentication module is the one rule for a usable account: sign-in answers a deactivated account exactly like an unknown one, session issuance re-checks it under the lock, and every authenticated request rejects it. Self-demotion and self-deactivation answer HTTP 422, as the task's error table requires. `GET /users` lists active accounts first and accepts `status=active|inactive|all`.
+
 ## Risks / Trade-offs
 
 - Concurrent login and PATCH can contend on one user row. Keep the transaction short and keep initial login password verification outside the critical section.

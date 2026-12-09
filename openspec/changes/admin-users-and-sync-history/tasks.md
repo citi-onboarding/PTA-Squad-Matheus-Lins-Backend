@@ -37,3 +37,10 @@
 - [x] 5.1 Run `pnpm format:check`, `pnpm verify` (including typecheck, lint, tests, architecture, strict OpenSpec validation, OpenAPI and skills checks), `pnpm test:coverage`, `pnpm test:integration`, and `pnpm build`. The merged main introduced migrations, so also run the container smoke test. See the change summary for observed output.
 - [x] 5.2 Prepare the templated change summary and the ADR for security-sensitive session revocation using the real implementation and verification evidence. Record the actual approval status and update both indexes.
 - [x] 5.3 Review and prepare the pull request evidence. Keep the change active for PR review. Archiving after merge requires its own explicit confirmation.
+
+## 6. PM additions of 2026-12-08 (implemented in the PM review)
+
+- [x] 6.1 Merge `origin/main`: mount `/history-load` on the shared `routes` router and renumber this change's ADR from 0015 to 0017.
+- [x] 6.2 Spec: editable email in `PATCH /users/:id` (normalized, HTTP 409 when used by another account, sessions revoked), `User.active` with deactivation and reactivation, sign-in and sessions refused for a deactivated account, active accounts listed first with the `status` filter, and HTTP 422 for self-demotion and self-deactivation; design D7 and ADR 0017 updated.
+- [x] 6.3 Red: PostgreSQL integration tests for the test-account email change, the duplicate email, deactivation, reactivation, the deactivated sign-in and session, self-deactivation, and the list order and filter; the existing projection and self-demotion assertions moved to the new contract. `Tests 16 failed | 54 passed (70)`.
+- [x] 6.4 Green: migration `20261208120000_user_active`, the account schemas, service, repository, and routes, and `canSignIn` in the authentication module; unit tests for the deactivated sign-in and session. `Tests 70 passed (70)` (integration) and `Tests 72 passed (72)` (unit); the migration matches the schema (`prisma migrate diff` empty).

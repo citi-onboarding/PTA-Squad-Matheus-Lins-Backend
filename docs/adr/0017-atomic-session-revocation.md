@@ -18,9 +18,9 @@ This decision extends ADR-0005 across account administration and every authentic
 
 ## Decision
 
-- Acquire a PostgreSQL row lock on the target user before deriving and persisting an administrative update. An effective role or seller-code change, or an accepted replacement password, sets `revokedAt` on all of that user's unrevoked sessions in the same transaction. A revocation failure rolls back the account update.
+- Acquire a PostgreSQL row lock on the target user before deriving and persisting an administrative update. An effective role, seller-code, or login-email change, a deactivation, or an accepted replacement password sets `revokedAt` on all of that user's unrevoked sessions in the same transaction. A revocation failure rolls back the account update.
 - Preserve sessions for profile-only edits and identical role or seller-code assignments. Reject replacement with the current password and preserve the account and sessions in that case.
-- Verify the password before acquiring the same user-row lock during sign-in. Under the lock, compare the current password hash to the verified snapshot before inserting the session and use the current public user projection. A superseded hash returns the existing invalid-credentials response. A session issued before the administrative transaction commits is covered by its revocation.
+- Verify the password before acquiring the same user-row lock during sign-in. Under the lock, compare the current password hash to the verified snapshot and check that the account is still active before inserting the session, and use the current public user projection. A superseded hash returns the existing invalid-credentials response. A session issued before the administrative transaction commits is covered by its revocation.
 - Keep the opaque Bearer token, idle timeout, logout, and authentication response shapes defined by ADR-0005. The guarantee applies to authentication checks after the administrative transaction commits.
 
 ## Consequences
