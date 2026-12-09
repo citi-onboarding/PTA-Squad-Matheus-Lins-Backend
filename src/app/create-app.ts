@@ -23,6 +23,10 @@ import { PrismaChurnRiskRepository } from "../modules/churn-risks/churn-risks.re
 import type { ChurnRiskRepository } from "../modules/churn-risks/churn-risks.repository.js";
 import { createChurnRisksRouter } from "../modules/churn-risks/churn-risks.routes.js";
 import { ChurnRiskService } from "../modules/churn-risks/churn-risks.service.js";
+import { PrismaContractNoticeRepository } from "../modules/contracts/contract-notices.repository.js";
+import type { ContractNoticeRepository } from "../modules/contracts/contract-notices.repository.js";
+import { createContractNoticesRouter } from "../modules/contracts/contract-notices.routes.js";
+import { ContractNoticeService } from "../modules/contracts/contract-notices.service.js";
 import { PrismaContractRepository } from "../modules/contracts/contracts.repository.js";
 import type { ContractRepository } from "../modules/contracts/contracts.repository.js";
 import { createContractsRouter } from "../modules/contracts/contracts.routes.js";
@@ -122,6 +126,8 @@ interface CreateAppOptions {
   churnRiskRepository?: ChurnRiskRepository;
   /** Overrides the Prisma repository behind the contract routes, for tests. */
   contractRepository?: ContractRepository;
+  /** Overrides the Prisma repository behind the contract notice routes, for tests. */
+  contractNoticeRepository?: ContractNoticeRepository;
   /** Overrides the Prisma repository behind the dashboard routes, for tests. */
   dashboardRepository?: DashboardRepository;
   /** Overrides the Prisma repository behind the document routes, for tests. */
@@ -151,6 +157,7 @@ export function createApp({
   orderTrackingRepository = new PrismaOrderTrackingRepository(database),
   churnRiskRepository = new PrismaChurnRiskRepository(database),
   contractRepository = new PrismaContractRepository(database),
+  contractNoticeRepository = new PrismaContractNoticeRepository(database),
   dashboardRepository = new PrismaDashboardRepository(database),
   documentRepository = new PrismaDocumentRepository(database),
   aiFetch = fetch,
@@ -353,6 +360,14 @@ export function createApp({
     "/contracts",
     createContractsRouter({
       service: new ContractService(contractRepository),
+      requireAuth: authenticated,
+      now: clock,
+    }),
+  );
+  routes.use(
+    "/contract-notices",
+    createContractNoticesRouter({
+      service: new ContractNoticeService(contractNoticeRepository),
       requireAuth: authenticated,
       now: clock,
     }),
