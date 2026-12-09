@@ -105,6 +105,13 @@ export interface FinishedRun {
   customerCode: string | null;
 }
 
+/** The stored PDF with who uploaded it, for the file route (F18, card #20). */
+export interface DocumentFile {
+  fileName: string;
+  content: Buffer;
+  uploadedByUserId: number;
+}
+
 export interface DocumentRepository extends TriageQueries {
   create(document: NewDocument): Promise<number>;
   /** What every agent run cost so far, for AI_BUDGET_USD (F23). */
@@ -112,6 +119,8 @@ export interface DocumentRepository extends TriageQueries {
   /** Newest first; `uploadedByUserId` null lists every document. */
   list(uploadedByUserId: number | null): Promise<DocumentSummary[]>;
   findById(id: number): Promise<DocumentDetail | null>;
+  /** The stored PDF; the only read that loads the content for a person. */
+  findFile(id: number): Promise<DocumentFile | null>;
   findForRun(id: number): Promise<DocumentForRun | null>;
   /** Opens a run and moves the document to PROCESSING. */
   startRun(input: {
@@ -193,6 +202,20 @@ export class PrismaDocumentRepository implements DocumentRepository {
       orderBy: [{ uploadedAt: "desc" }, { id: "desc" }],
       select: summarySelect,
     });
+  }
+
+  async findFile(id: number): Promise<DocumentFile | null> {
+    const document = await this.database.document.findUnique({
+      where: { id },
+      select: { fileName: true, content: true, uploadedByUserId: true },
+    });
+    return (
+      document && {
+        fileName: document.fileName,
+        content: Buffer.from(document.content),
+        uploadedByUserId: document.uploadedByUserId,
+      }
+    );
   }
 
   async findById(id: number): Promise<DocumentDetail | null> {

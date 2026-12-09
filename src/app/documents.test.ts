@@ -30,6 +30,7 @@ import type {
   AgentRunRecord,
   CustomerChoice,
   DocumentDetail,
+  DocumentFile,
   DocumentForRun,
   DocumentRepository,
   DocumentSummary,
@@ -193,6 +194,16 @@ class InMemoryDocumentRepository implements DocumentRepository {
     });
   }
 
+  findFile(id: number): Promise<DocumentFile | null> {
+    const document = this.documents.get(id);
+    if (!document) return Promise.resolve(null);
+    return Promise.resolve({
+      fileName: document.fileName,
+      content: Buffer.from(document.content),
+      uploadedByUserId: document.uploadedByUserId,
+    });
+  }
+
   findForRun(id: number): Promise<DocumentForRun | null> {
     const document = this.documents.get(id);
     const uploader = Object.values(actors).find(
@@ -305,6 +316,37 @@ class InMemoryDocumentRepository implements DocumentRepository {
     };
   }
 }
+
+/**
+ * The parts of a problem that must match between two 404s; only the request
+ * id and the requested path differ. Takes a parsed body or the raw bytes.
+ */
+const problemOf = (body: Record<string, unknown> | Buffer) => {
+  const problem = Buffer.isBuffer(body)
+    ? (JSON.parse(body.toString("utf8")) as Record<string, unknown>)
+    : body;
+  return {
+    type: problem.type,
+    title: problem.title,
+    status: problem.status,
+    detail: problem.detail,
+  };
+};
+
+/** Collects a response body as bytes, whatever its content type. */
+const binary = (
+  response: request.Response,
+  done: (error: Error | null, body: Buffer) => void,
+) => {
+  const stream = response as unknown as NodeJS.ReadableStream;
+  const chunks: Buffer[] = [];
+  stream.on("data", (chunk: Buffer) => {
+    chunks.push(chunk);
+  });
+  stream.on("end", () => {
+    done(null, Buffer.concat(chunks));
+  });
+};
 
 /**
  * F19 #18 and F20 #19: a readable order or contract now gets a second call
@@ -430,6 +472,11 @@ function setup(
         content,
         { filename: fileName, contentType },
       ),
+    /** The stored PDF, read as raw bytes. */
+    file: (id: number | string) =>
+      authorized(actor, request(app).get(`/documents/${String(id)}/file`))
+        .buffer(true)
+        .parse(binary),
     confirm: (id: number | string, body: unknown) =>
       authorized(
         actor,
@@ -616,13 +663,6 @@ describe("F23 / RN-08 document access by role", () => {
     const foreign = await as("seller").get("/documents/1").expect(404);
     const unknown = await as("seller").get("/documents/99").expect(404);
 
-    // Same problem; only the request id and the requested path differ.
-    const problemOf = (body: Record<string, unknown>) => ({
-      type: body.type,
-      title: body.title,
-      status: body.status,
-      detail: body.detail,
-    });
     expect(problemOf(foreign.body as Record<string, unknown>)).toEqual(
       problemOf(unknown.body as Record<string, unknown>),
     );
@@ -1360,5 +1400,98 @@ describe("F18 / US-018 unreadable files", () => {
       customerOptions: [],
     });
     expect(document.runs[0]?.error).toBe("Não foi possível ler este arquivo");
+  });
+});
+
+describe("F18 / US-018 / RN-08 / RN-10 download the stored PDF", () => {
+  it("returns the uploader the same bytes as an inline PDF that shared caches never keep", async () => {
+    const { as } = setup();
+    const pdf = fictionalOrderPdf();
+    await as("seller").upload(pdf, "pedido-4471.pdf").expect(201);
+
+    const file = await as("seller").file(1).expect(200);
+
+    expect(file.headers["content-type"]).toBe("application/pdf");
+    expect(file.headers["content-length"]).toBe(String(pdf.length));
+    expect(file.headers["content-disposition"]).toBe(
+      "inline; filename=\"pedido-4471.pdf\"; filename*=UTF-8''pedido-4471.pdf",
+    );
+    expect(file.headers["cache-control"]).toBe("private, no-store");
+    expect(file.headers["x-content-type-options"]).toBe("nosniff");
+    expect(Buffer.compare(file.body as Buffer, pdf)).toBe(0);
+  });
+
+  it("returns the manager a seller's file", async () => {
+    const { as } = setup();
+    const pdf = fictionalOrderPdf();
+    await as("seller").upload(pdf).expect(201);
+
+    const file = await as("manager").file(1).expect(200);
+
+    expect(Buffer.compare(file.body as Buffer, pdf)).toBe(0);
+  });
+
+  it("answers 404 to a seller asking for another seller's file, the same as an unknown id", async () => {
+    const { as } = setup();
+    await as("otherSeller").upload(fictionalOrderPdf()).expect(201);
+
+    const foreign = await as("seller").file(1).expect(404);
+    const unknown = await as("seller").file(99).expect(404);
+
+    expect(foreign.headers["content-type"]).toMatch(
+      /^application\/problem\+json/,
+    );
+    expect(problemOf(foreign.body as Buffer)).toEqual(
+      problemOf(unknown.body as Buffer),
+    );
+  });
+
+  it.each(["finance", "admin"] as const)("answers 403 to %s", async (actor) => {
+    const { as } = setup();
+    await as("seller").upload(fictionalOrderPdf()).expect(201);
+
+    await as(actor).file(1).expect(403);
+  });
+
+  it("answers 401 without a session", async () => {
+    const { app } = setup();
+
+    await request(app).get("/documents/1/file").expect(401);
+  });
+
+  it("answers 400 to an invalid id", async () => {
+    const { as } = setup();
+
+    await as("seller").file("abc").expect(400);
+  });
+
+  it("returns the file of a document still processing and of one that failed", async () => {
+    const { as, repository, runScheduled } = setup([], { withoutKey: true });
+    const pdf = fictionalOrderPdf();
+    await as("seller").upload(pdf).expect(201);
+    await runScheduled();
+    await as("seller").upload(pdf).expect(201);
+    const processing = repository.documents.get(2);
+    if (processing) processing.status = "PROCESSING";
+
+    const failed = await as("seller").file(1).expect(200);
+    const inProgress = await as("seller").file(2).expect(200);
+
+    expect(repository.documents.get(1)?.status).toBe("FAILED");
+    expect(Buffer.compare(failed.body as Buffer, pdf)).toBe(0);
+    expect(Buffer.compare(inProgress.body as Buffer, pdf)).toBe(0);
+  });
+
+  it("names an accented file in UTF-8 with an ASCII-only fallback", async () => {
+    const { as } = setup();
+    await as("seller")
+      .upload(fictionalOrderPdf(), "Pedido reposição.pdf")
+      .expect(201);
+
+    const file = await as("seller").file(1).expect(200);
+
+    expect(file.headers["content-disposition"]).toBe(
+      "inline; filename=\"Pedido reposi__o.pdf\"; filename*=UTF-8''Pedido%20reposi%C3%A7%C3%A3o.pdf",
+    );
   });
 });
