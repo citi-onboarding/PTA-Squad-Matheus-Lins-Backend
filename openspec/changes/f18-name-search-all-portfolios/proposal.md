@@ -11,6 +11,10 @@ portfolio, while the seller still gains no access to it. Seen in the browser
 check of the web triage screen with `PC-2026-1187.pdf` ("CONSTRUTORA SÃO
 FRANCISCO S.A.", customer of another seller).
 
+Scope: an addendum to web card #20 (triage screen), not a separate card or
+feature, as the manager decided on 2026-12-09; it still reaches `main` through
+its own pull request, as every change does.
+
 ## What Changes
 
 - The name lookup of the triage searches every portfolio for a seller's

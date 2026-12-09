@@ -3,7 +3,7 @@ change_id: f18-name-search-all-portfolios
 date: 2026-12-09
 status: in-progress
 owners: [FlavioNorberto]
-tags: [F18, US-018, RN-08, RN-10, documents, ai, portfolio]
+tags: [F18, US-018, RN-08, RN-10, card-20, documents, ai, portfolio]
 related_adrs: [ADR-0018, ADR-0015]
 openspec_change: openspec/changes/f18-name-search-all-portfolios/
 ---
@@ -17,7 +17,8 @@ company name, ended as "Cliente não identificado", because the name lookup
 searched only the uploader's portfolio. This change makes the name lookup reach
 every portfolio, so such a customer is offered and shown as outside the
 portfolio, while the seller still gains no access to it (F18, US-018, RN-08; PM
-decision of 2026-12-09).
+decision of 2026-12-09). It is an addendum to web card #20 (triage screen), not
+a separate card (manager decision of 2026-12-09).
 
 ## Change made
 
@@ -111,6 +112,17 @@ decision of 2026-12-09).
     identification already read every customer).
   - `pnpm test:container`: Not applicable; no runtime delivery, migration, or
     Docker change.
+- After merging `origin/main` (PR #30, stored PDF download) into this branch
+  (merge commit `6b2c049`; conflicts in `docs/changes/README.md` and
+  `src/app/documents.test.ts`, resolved by keeping both sides):
+  - `pnpm format:check`: `All matched files use Prettier code style!`
+  - `pnpm verify`, exit 0: `Test Files 55 passed (55)`,
+    `Tests 1186 passed (1186)`; `pnpm test:architecture` `Tests 3 passed (3)`;
+    `pnpm spec:validate` `Totals: 28 passed, 0 failed (28 items)`;
+    `pnpm openapi:check` passed; `pnpm skills:check` ok.
+  - `pnpm test:coverage`: `Tests 1186 passed (1186)`; all files 96.85 %
+    statements, 93.33 % branches, 97.72 % functions, 96.92 % lines.
+  - `pnpm build`: succeeded.
 - Manual check against the local database: not run. The client spreadsheet
   shows `C0086` as "Construtora São Francisco S.A.", the same significant words
   as the `PC-2026-1187.pdf` header, so the rule matches it; the ERP legal name
