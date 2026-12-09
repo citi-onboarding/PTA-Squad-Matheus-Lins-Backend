@@ -106,8 +106,56 @@ export interface ErpSyncRepository {
   saveReceivables(receivables: ReceivableRecord[]): Promise<void>;
 }
 
-export class PrismaErpSyncRepository implements ErpSyncRepository {
+const syncHistoryFields = {
+  type: true,
+  entity: true,
+  startedAt: true,
+  finishedAt: true,
+  result: true,
+  itemsRead: true,
+  itemsRejected: true,
+  error: true,
+} as const;
+
+export type SyncHistoryRun = Prisma.SyncRunGetPayload<{
+  select: typeof syncHistoryFields;
+}>;
+
+export interface SyncHistoryRepository {
+  listSyncHistory(
+    page: number,
+    pageSize: number,
+  ): Promise<{
+    runs: SyncHistoryRun[];
+    totalItems: number;
+  }>;
+}
+
+export class PrismaErpSyncRepository
+  implements ErpSyncRepository, SyncHistoryRepository
+{
   constructor(private readonly database: Database) {}
+
+  listSyncHistory(page: number, pageSize: number) {
+    return this.database.$transaction(
+      async (tx) => {
+        const where = { type: "ERP_SYNC" } as const;
+        const totalItems = await tx.syncRun.count({ where });
+        if (page > Math.ceil(totalItems / pageSize))
+          return { runs: [], totalItems };
+
+        const runs = await tx.syncRun.findMany({
+          where,
+          orderBy: [{ startedAt: "desc" }, { id: "desc" }],
+          skip: (page - 1) * pageSize,
+          take: pageSize,
+          select: syncHistoryFields,
+        });
+        return { runs, totalItems };
+      },
+      { isolationLevel: "RepeatableRead" },
+    );
+  }
 
   async startRun(entity: SyncEntity, startedAt: Date): Promise<number> {
     const run = await this.database.syncRun.create({

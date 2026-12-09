@@ -277,6 +277,7 @@ function setup() {
         name: `Order ${actor}`,
         email: `${actor}@orders.test`,
         passwordHash: "unused",
+        active: true,
         ...claims,
       },
     });

@@ -65,6 +65,8 @@ model User {
   passwordHash            String
   role                    Role
   sellerCode              String?
+  /// False for a deactivated account: no sign-in, no session (task #28).
+  active                  Boolean              @default(true)
   createdAt               DateTime             @default(now())
   sessions                Session[]
   orders                  Order[]

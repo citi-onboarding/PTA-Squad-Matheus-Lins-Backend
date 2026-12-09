@@ -1,6 +1,6 @@
-import { Role } from "../../shared/database/generated/enums.js";
 import { openApiRegistry } from "../../shared/http/openapi.js";
 import { z } from "../../shared/http/openapi-zod.js";
+import { publicUserFields } from "./user-profile.schemas.js";
 
 export const loginBodySchema = z
   .object({
@@ -9,14 +9,7 @@ export const loginBodySchema = z
   })
   .openapi("LoginBody");
 
-export const publicUserSchema = z
-  .object({
-    id: z.number().int(),
-    name: z.string(),
-    email: z.string(),
-    role: z.enum(Role),
-  })
-  .openapi("AuthUser");
+export const publicUserSchema = z.object(publicUserFields).openapi("AuthUser");
 
 export const loginResponseSchema = z
   .object({ token: z.string(), user: publicUserSchema })
