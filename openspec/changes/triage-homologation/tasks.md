@@ -1,12 +1,12 @@
 ## 1. SDD
 
-- [ ] 1.1 Review the task, proposal, design and scenario mappings against the deployed triage schemas and available source material.
+- [x] 1.1 Review the task, proposal, design and scenario mappings against the deployed triage schemas and available source material.
 - [ ] 1.2 Complete the official Must panel and reviewed 18-document key once the sources are available. Record the PM's item-target denominator for sign-off.
 
 ## 2. Red
 
-- [ ] 2.1 Write focused offline tests for preflight, schema compatibility, automatic identification, exact item matching, date scoring, elapsed time and cost.
-- [ ] 2.2 Write offline scenarios for insufficient initial and remaining allowance, unknown costs, ambiguous POST, interruption and report preservation.
+- [x] 2.1 Write focused offline tests for preflight, schema compatibility, automatic identification, exact item matching, date scoring, elapsed time and cost.
+- [x] 2.2 Write offline scenarios for insufficient initial and remaining allowance, unknown costs, ambiguous POST, interruption and report preservation.
 - [ ] 2.3 Run the narrow tests, record the expected failures, and present the planned Green behavior in Brazilian Portuguese for explicit PM approval.
 
 ## 3. Green
