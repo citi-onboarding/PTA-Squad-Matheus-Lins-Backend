@@ -21,8 +21,8 @@
 
 ## 5. Consolidation
 
-- [ ] 5.1 Write ADR 0018 (supersedes the name-scope part of ADR 0015), add the note to ADR 0015, and update the ADR index
-- [ ] 5.2 Write `docs/changes/f18-name-search-all-portfolios.md` from the template and update the index
-- [ ] 5.3 Run the repository gates (`citi-verify-scope`) and `pnpm exec openspec validate --all --strict`
+- [x] 5.1 Write ADR 0018 (supersedes ADR 0015 and restates what still holds), set ADR 0015 to superseded by ADR 0018, and update the ADR index
+- [x] 5.2 Write `docs/changes/f18-name-search-all-portfolios.md` from the template and update the index
+- [x] 5.3 Run the repository gates (`citi-verify-scope`) and `pnpm exec openspec validate --all --strict`
 - [ ] 5.4 Optional manual check with `PC-2026-1187.pdf` against the local database (spends the AI key: ask first)
 - [ ] 5.5 Archive only after `f18-triage-type-customer` is archived, and only with its own confirmation

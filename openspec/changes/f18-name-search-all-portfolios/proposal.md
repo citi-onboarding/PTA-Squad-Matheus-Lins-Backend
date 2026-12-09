@@ -24,13 +24,14 @@ FRANCISCO S.A.", customer of another seller).
     other portfolios.
 - A name still never chooses the customer: matches become options, at most
   five, as today. An option of another portfolio carries
-  `outsidePortfolio: true` and its owning seller, and never credit data.
+  `outsidePortfolio: true` and never credit data; the owning seller shows on
+  the document's customer once the option is chosen.
 - Choosing such an option keeps the customer on the document marked outside the
   portfolio, as a customer identified by CNPJ already is (ADR 0015); the seller
   still cannot read its credit or build its order.
 - The manager's document is unchanged: every portfolio, both strengths.
-- New ADR 0018 supersedes the "options by name stay in the uploader's
-  portfolio" decision of ADR 0015 and records the new rule.
+- New ADR 0018 supersedes ADR 0015: it records the new name rule and
+  restates the identification decisions that still hold.
 
 ## Capabilities
 

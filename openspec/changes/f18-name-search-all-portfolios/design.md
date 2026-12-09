@@ -58,14 +58,16 @@ Alternatives considered:
 
 ADR 0015 recorded "options by name stay in the uploader's portfolio" as a PM
 decision. This change reverses that part, which widens what a seller can learn
-about another portfolio (RN-08). ADR 0018 supersedes that bullet of ADR 0015
-and keeps its other decisions (identification fields only, no credit data,
-blocking downstream); ADR 0015 gets a note pointing to ADR 0018.
+about another portfolio (RN-08). ADR 0018 supersedes ADR 0015 as a whole and
+restates its decisions that still hold (identification fields only, no credit
+data, blocking downstream), because an accepted ADR is never edited; ADR 0015
+changes only its status and `superseded_by`.
 
 ### D3. No API or schema change
 
-`customerOptions[]` already carries `outsidePortfolio` and the owning seller,
-and choosing an option already accepts any offered option. Only the set of
+`customerOptions[]` already carries `outsidePortfolio`, the document's
+`customer` already carries the owning seller, and choosing an option already
+accepts any offered option. Only the set of
 offered options changes, so the OpenAPI contract stays; descriptions that say
 the name stays in the uploader's portfolio are corrected.
 
