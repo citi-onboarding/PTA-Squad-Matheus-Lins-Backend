@@ -81,6 +81,7 @@ describe("createApp", () => {
       role: "FINANCE" as const,
       sellerCode: null,
       passwordHash: await hashPassword("status-password"),
+      active: true,
     };
     const app = createApp({
       database: createDatabaseDouble(),
@@ -119,6 +120,7 @@ describe("createApp", () => {
       role: "SELLER" as const,
       sellerCode: "V01",
       passwordHash: await hashPassword("catalog-password"),
+      active: true,
     };
     const app = createApp({
       database: createDatabaseDouble(),

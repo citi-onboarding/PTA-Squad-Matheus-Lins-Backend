@@ -459,10 +459,6 @@ export type ProductScalarRelationFilter = {
   isNot?: Prisma.ProductWhereInput
 }
 
-export type BoolFieldUpdateOperationsInput = {
-  set?: boolean
-}
-
 export type ProductCreateNestedOneWithoutLegacyOrderLinesInput = {
   create?: Prisma.XOR<Prisma.ProductCreateWithoutLegacyOrderLinesInput, Prisma.ProductUncheckedCreateWithoutLegacyOrderLinesInput>
   connectOrCreate?: Prisma.ProductCreateOrConnectWithoutLegacyOrderLinesInput

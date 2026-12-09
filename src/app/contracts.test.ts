@@ -129,6 +129,7 @@ function setup(now: Date = NOW) {
           name,
           email: `${actor}@contracts.test`,
           passwordHash: "unused",
+          active: true,
           ...claims,
         },
       },

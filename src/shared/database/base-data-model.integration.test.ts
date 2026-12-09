@@ -17,6 +17,7 @@ const fieldsByModel = {
     "passwordHash:text",
     "role:Role",
     "sellerCode:text?",
+    "active:bool",
     "createdAt:timestamp",
   ],
   Customer: [
@@ -286,6 +287,7 @@ describe("F02 / US-002 base data model", () => {
     expect(storedSeller).toEqual({
       ...seller,
       id: expect.any(Number),
+      active: true,
       createdAt: expect.any(Date),
     });
     expect(
