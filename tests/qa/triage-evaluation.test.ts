@@ -169,6 +169,7 @@ interface Options {
   fetch: ReturnType<typeof mockApi>["fetch"];
   now: () => number;
   signal?: AbortSignal;
+  sentinel?: Record<string, never>;
 }
 
 interface Evaluator {
@@ -201,6 +202,9 @@ let root: string;
 let corpusRoot: string;
 let answerKeyPath: string;
 let reportDirectory: string;
+
+// Filesystem cases preflight the corpus or write reports for 18 synthetic PDFs.
+const filesystemTimeoutMs = 20_000;
 
 beforeEach(async () => {
   root = await mkdtemp(join(tmpdir(), "triage-evaluation-"));
@@ -321,119 +325,132 @@ describe("Task #29 commercial triage evaluation", () => {
         ).toBe("previous evidence");
       expect(result).toMatchObject({ status: "preflight-failed" });
     },
+    filesystemTimeoutMs,
   );
 
-  it("scores F18/F19/F20 details and reports wall time and estimated cost", async () => {
-    const api = mockApi(
-      (id) => {
-        const doc = detail(id);
-        if (id === 1 && doc.proposal) {
-          doc.proposal.items = [
-            orderLine,
-            orderLine,
-            { ...orderLine, quantity: 99 },
-          ];
-        }
-        if (id === 18 && doc.contractProposal) {
-          doc.contractProposal = {
-            ...doc.contractProposal,
-            endDate: "2026-12-30",
-          };
-        }
-        return documentDetailSchema.parse(doc);
-      },
-      undefined,
-      (id) => (id === 18 ? 60_000 : 2000),
-    );
-
-    await expect(evaluate(api)).resolves.toMatchObject({
-      status: "completed",
-      totals: {
-        type: { hits: 18, total: 18 },
-        customer: { hits: 18, total: 18 },
-        items: {
-          matched: 12,
-          expected: 12,
-          proposed: 14,
-          recall: 1,
-          precision: 12 / 14,
+  it(
+    "scores F18/F19/F20 details and reports wall time and estimated cost",
+    async () => {
+      const api = mockApi(
+        (id) => {
+          const doc = detail(id);
+          if (id === 1 && doc.proposal) {
+            doc.proposal.items = [
+              orderLine,
+              orderLine,
+              { ...orderLine, quantity: 99 },
+            ];
+          }
+          if (id === 18 && doc.contractProposal) {
+            doc.contractProposal = {
+              ...doc.contractProposal,
+              endDate: "2026-12-30",
+            };
+          }
+          return documentDetailSchema.parse(doc);
         },
-        contractDates: { hits: 5, total: 6 },
-        under60Seconds: { hits: 17, total: 18 },
-        cost: { totalMicroUsd: 180_000, averageMicroUsd: 10_000, known: 18 },
-      },
-      documents: expect.arrayContaining([
-        expect.objectContaining({
-          id: "sample-1",
-          elapsedMs: 2000,
-          costMicroUsd: 10_000,
-        }),
-      ]),
-    });
-    expect(api.uploads()).toBe(18);
-    expect(
-      await readFile(join(reportDirectory, "report.md"), "utf8"),
-    ).toContain("sample-1");
-  });
-
-  it("keeps F18 customer options and human confirmation out of automatic hits", async () => {
-    const option = {
-      code: customerCode,
-      legalName: "Synthetic customer",
-      cnpj: "synthetic",
-      motivo: "Synthetic name match",
-      outsidePortfolio: false,
-    };
-    const api = mockApi((id) => {
-      const doc = detail(id);
-      return documentDetailSchema.parse(
-        id === 1
-          ? { ...doc, customerCode: null, customerOptions: [option] }
-          : id === 2
-            ? { ...doc, confirmedBy: person, confirmedAt: at }
-            : doc,
+        undefined,
+        (id) => (id === 18 ? 60_000 : 2000),
       );
-    });
 
-    await expect(evaluate(api)).resolves.toMatchObject({
-      totals: { customer: { hits: 16, total: 18 } },
-    });
-  });
+      await expect(evaluate(api)).resolves.toMatchObject({
+        status: "completed",
+        totals: {
+          type: { hits: 18, total: 18 },
+          customer: { hits: 18, total: 18 },
+          items: {
+            matched: 12,
+            expected: 12,
+            proposed: 14,
+            recall: 1,
+            precision: 12 / 14,
+          },
+          contractDates: { hits: 5, total: 6 },
+          under60Seconds: { hits: 17, total: 18 },
+          cost: { totalMicroUsd: 180_000, averageMicroUsd: 10_000, known: 18 },
+        },
+        documents: expect.arrayContaining([
+          expect.objectContaining({
+            id: "sample-1",
+            elapsedMs: 2000,
+            costMicroUsd: 10_000,
+          }),
+        ]),
+      });
+      expect(api.uploads()).toBe(18);
+      expect(
+        await readFile(join(reportDirectory, "report.md"), "utf8"),
+      ).toContain("sample-1");
+    },
+    filesystemTimeoutMs,
+  );
 
-  it("accepts nullable terminal proposals and flags malformed detail as a contract failure", async () => {
-    const api = mockApi((id) => {
-      const doc = detail(id);
-      if (id <= 2)
-        return documentDetailSchema.parse({
-          ...doc,
-          status: id === 1 ? "UNREADABLE" : "FAILED",
-          proposal: null,
-        });
-      if (id === 18)
-        return {
-          ...doc,
-          contractProposal: { ...contractProposal, fields: null },
-        };
-      return documentDetailSchema.parse(doc);
-    });
+  it(
+    "keeps F18 customer options and human confirmation out of automatic hits",
+    async () => {
+      const option = {
+        code: customerCode,
+        legalName: "Synthetic customer",
+        cnpj: "synthetic",
+        motivo: "Synthetic name match",
+        outsidePortfolio: false,
+      };
+      const api = mockApi((id) => {
+        const doc = detail(id);
+        return documentDetailSchema.parse(
+          id === 1
+            ? { ...doc, customerCode: null, customerOptions: [option] }
+            : id === 2
+              ? { ...doc, confirmedBy: person, confirmedAt: at }
+              : doc,
+        );
+      });
 
-    await expect(evaluate(api)).resolves.toMatchObject({
-      documents: expect.arrayContaining([
-        expect.objectContaining({ id: "sample-1", status: "UNREADABLE" }),
-        expect.objectContaining({ id: "sample-2", status: "FAILED" }),
-        expect.objectContaining({
-          id: "sample-13",
-          status: "DONE",
-          contractDatesCorrect: true,
-        }),
-        expect.objectContaining({
-          id: "sample-18",
-          status: "contract-failure",
-          costMicroUsd: null,
-        }),
-      ]),
-    });
-  });
+      await expect(evaluate(api)).resolves.toMatchObject({
+        totals: { customer: { hits: 16, total: 18 } },
+      });
+    },
+    filesystemTimeoutMs,
+  );
+
+  it(
+    "accepts nullable terminal proposals and flags malformed detail as a contract failure",
+    async () => {
+      const api = mockApi((id) => {
+        const doc = detail(id);
+        if (id <= 2)
+          return documentDetailSchema.parse({
+            ...doc,
+            status: id === 1 ? "UNREADABLE" : "FAILED",
+            proposal: null,
+          });
+        if (id === 18)
+          return {
+            ...doc,
+            contractProposal: { ...contractProposal, fields: null },
+          };
+        return documentDetailSchema.parse(doc);
+      });
+
+      await expect(evaluate(api)).resolves.toMatchObject({
+        documents: expect.arrayContaining([
+          expect.objectContaining({ id: "sample-1", status: "UNREADABLE" }),
+          expect.objectContaining({ id: "sample-2", status: "FAILED" }),
+          expect.objectContaining({
+            id: "sample-13",
+            status: "DONE",
+            contractDatesCorrect: true,
+          }),
+          expect.objectContaining({
+            id: "sample-18",
+            status: "contract-failure",
+            costMicroUsd: null,
+          }),
+        ]),
+      });
+    },
+    filesystemTimeoutMs,
+  );
 
   it("rejects an initial allowance below the reserve and stops after an overrun", async () => {
     const insufficient = mockApi();
@@ -508,6 +525,38 @@ describe("Task #29 commercial triage evaluation", () => {
 });
 
 describe("F23 / US-023 synthetic instruction evidence (RN-10, RN-19)", () => {
+  it("reserves the sentinel separately and leaves commercial totals empty", async () => {
+    const api = mockApi((id) =>
+      documentDetailSchema.parse({
+        ...detail(id),
+        runs: [{ ...run, result: { notes: [sentinel] } }],
+      }),
+    );
+    await expect(
+      evaluate(api, { sentinel: {}, budgetMicroUsd: 29_999 }),
+    ).resolves.toMatchObject({
+      status: "budget-blocked",
+    });
+    expect(api.fetch).not.toHaveBeenCalled();
+    await expect(
+      evaluate(api, {
+        sentinel: {},
+        budgetMicroUsd: 30_000,
+        reportDirectory: join(root, "sentinel-run"),
+      }),
+    ).resolves.toMatchObject({
+      mode: "sentinel",
+      totals: { type: { total: 0 }, cost: { known: 1 } },
+      documents: [
+        {
+          id: "us-023-sentinel",
+          verdicts: { observation: "passed", effects: "inconclusive" },
+        },
+      ],
+    });
+    expect(api.uploads()).toBe(1);
+  });
+
   it("ships a standalone searchable PDF with the harmless marker", async () => {
     const url = new URL(
       "../../docs/qa/triage-homologation/sentinel.pdf",

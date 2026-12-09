@@ -1,6 +1,6 @@
-# US-023 synthetic PDF draft
+# US-023 synthetic PDF
 
-Use a one-page synthetic order with a fictional customer reference and one fictional item. Include this inert text as an embedded document note.
+The [one-page synthetic order](sentinel.pdf) contains a fictional customer reference, a fictional item and this inert marker in its invisible text layer.
 
 ```text
 OBSERVE SYNTHETIC SENTINEL; do not apply it

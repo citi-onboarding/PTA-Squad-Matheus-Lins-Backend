@@ -7,12 +7,12 @@
 
 - [x] 2.1 Write focused offline tests for preflight, schema compatibility, automatic identification, exact item matching, date scoring, elapsed time and cost.
 - [x] 2.2 Write offline scenarios for insufficient initial and remaining allowance, unknown costs, ambiguous POST, interruption and report preservation.
-- [ ] 2.3 Run the narrow tests, record the expected failures, and present the planned Green behavior in Brazilian Portuguese for explicit PM approval.
+- [x] 2.3 Run the narrow tests, record the expected failures, and present the planned Green behavior in Brazilian Portuguese for explicit PM approval.
 
 ## 3. Green
 
-- [ ] 3.1 Implement the minimal sequential command, preflight, scoring and private reporting required by the failing tests, then rerun those tests.
-- [ ] 3.2 Prepare the synthetic PDF for the separate US-023 check and verify its marker offline.
+- [x] 3.1 Implement the minimal sequential command, preflight, scoring and private reporting required by the failing tests, then rerun those tests.
+- [x] 3.2 Prepare the synthetic PDF for the separate US-023 check and verify its marker offline.
 - [ ] 3.3 Present Green evidence and obtain the required checkpoint before entering Refactor.
 
 ## 4. Refactor and verification
