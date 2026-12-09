@@ -31,6 +31,9 @@ import { PrismaDashboardRepository } from "../modules/dashboard/dashboard.reposi
 import type { DashboardRepository } from "../modules/dashboard/dashboard.repository.js";
 import { createDashboardRouter } from "../modules/dashboard/dashboard.routes.js";
 import { DashboardService } from "../modules/dashboard/dashboard.service.js";
+import { PrismaHistoryLoadReportRepository } from "../modules/history-load/history-load.report.repository.js";
+import { HistoryLoadReportService } from "../modules/history-load/history-load.report.service.js";
+import { createHistoryLoadRouter } from "../modules/history-load/history-load.routes.js";
 import { PrismaOrderSubmissionRepository } from "../modules/orders/order-submission.repository.js";
 import { OrderSubmissionService } from "../modules/orders/order-submission.service.js";
 import { PrismaOrderTrackingRepository } from "../modules/orders/order-tracking.repository.js";
@@ -296,6 +299,15 @@ export function createApp({
       tracking: new OrderTrackingService(orderTrackingRepository),
       requireAuth: authenticated,
       now: clock,
+    }),
+  );
+  app.use(
+    "/history-load",
+    createHistoryLoadRouter({
+      service: new HistoryLoadReportService(
+        new PrismaHistoryLoadReportRepository(database),
+      ),
+      requireAuth: authenticated,
     }),
   );
   app.use(

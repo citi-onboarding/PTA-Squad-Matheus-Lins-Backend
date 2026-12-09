@@ -1009,6 +1009,242 @@
           "overdueCount"
         ]
       },
+      "HistoryLoadReport": {
+        "type": "object",
+        "properties": {
+          "files": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "file": {
+                  "type": "string",
+                  "enum": [
+                    "CUSTOMERS",
+                    "ORDERS",
+                    "RECEIVABLES"
+                  ]
+                },
+                "fileName": {
+                  "type": "string"
+                },
+                "runId": {
+                  "type": "integer"
+                },
+                "startedAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "finishedAt": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "result": {
+                  "type": "string"
+                },
+                "read": {
+                  "type": "integer"
+                },
+                "loaded": {
+                  "type": "integer"
+                },
+                "corrected": {
+                  "type": "integer",
+                  "description": "Spreadsheet rows with at least one CORRECTED issue."
+                },
+                "discarded": {
+                  "type": "integer"
+                },
+                "pending": {
+                  "type": "integer"
+                },
+                "byProblem": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "treatment": {
+                        "type": "string",
+                        "enum": [
+                          "PENDING",
+                          "DISCARDED",
+                          "CORRECTED"
+                        ]
+                      },
+                      "reason": {
+                        "type": "string"
+                      },
+                      "reasonLabel": {
+                        "type": "string",
+                        "description": "The reason in Portuguese."
+                      },
+                      "count": {
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "treatment",
+                      "reason",
+                      "reasonLabel",
+                      "count"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "file",
+                "fileName",
+                "runId",
+                "startedAt",
+                "finishedAt",
+                "result",
+                "read",
+                "loaded",
+                "corrected",
+                "discarded",
+                "pending",
+                "byProblem"
+              ]
+            }
+          }
+        },
+        "required": [
+          "files"
+        ],
+        "description": "The latest history load of each file with the counts the load stored (read = loaded + discarded + pending); files is empty when no load has run (F12, US-012)."
+      },
+      "HistoryLoadProblem": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "instance": {
+            "type": "string"
+          },
+          "requestId": {
+            "type": "string"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "path",
+                "message"
+              ]
+            }
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "status",
+          "detail",
+          "instance",
+          "requestId"
+        ]
+      },
+      "HistoryLoadIssues": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer"
+                },
+                "file": {
+                  "type": "string",
+                  "enum": [
+                    "CUSTOMERS",
+                    "ORDERS",
+                    "RECEIVABLES"
+                  ]
+                },
+                "rowNumber": {
+                  "type": "integer"
+                },
+                "treatment": {
+                  "type": "string",
+                  "enum": [
+                    "PENDING",
+                    "DISCARDED",
+                    "CORRECTED"
+                  ]
+                },
+                "reason": {
+                  "type": "string"
+                },
+                "reasonLabel": {
+                  "type": "string"
+                },
+                "originalValue": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The value of the field the load stored (not the whole spreadsheet line)."
+                },
+                "correctedValue": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "file",
+                "rowNumber",
+                "treatment",
+                "reason",
+                "reasonLabel",
+                "originalValue",
+                "correctedValue"
+              ]
+            }
+          },
+          "page": {
+            "type": "integer"
+          },
+          "pageSize": {
+            "type": "integer"
+          },
+          "total": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "total"
+        ],
+        "description": "Issues of the history load: pending first, then discarded, then corrected, by file and row, 50 per page."
+      },
       "OrderDetail": {
         "type": "object",
         "properties": {
@@ -3768,6 +4004,199 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/DashboardProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/history-load/report": {
+      "get": {
+        "tags": [
+          "history-load"
+        ],
+        "summary": "History load report by file (F12, US-012); administrator only",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The latest run of each file and its problems",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HistoryLoadReport"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, malformed, unknown, revoked, or expired session",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HistoryLoadProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only the administrator can read the history load report",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HistoryLoadProblem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected error occurred",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HistoryLoadProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/history-load/issues": {
+      "get": {
+        "tags": [
+          "history-load"
+        ],
+        "summary": "History load issues, filtered and paged (F12, US-012); administrator only",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "CUSTOMERS",
+                "ORDERS",
+                "RECEIVABLES"
+              ]
+            },
+            "required": false,
+            "name": "file",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PENDING",
+                "DISCARDED",
+                "CORRECTED"
+              ]
+            },
+            "required": false,
+            "name": "treatment",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "blank_row",
+                "total_row",
+                "not_in_erp",
+                "no_single_erp_customer",
+                "customer_not_in_erp",
+                "erp_value_wins",
+                "exact_duplicate",
+                "conflicting_duplicate",
+                "erp_wins",
+                "october_not_in_erp",
+                "reversed_receivable",
+                "code_order_mismatch",
+                "no_single_order_customer",
+                "customer_code_rewritten",
+                "customer_from_order",
+                "unreadable_value",
+                "unknown_status",
+                "unreadable_quantity",
+                "no_single_erp_product",
+                "product_not_in_erp",
+                "customer_by_name",
+                "product_by_description",
+                "quantity_corrected",
+                "unknown_seller_nickname"
+              ]
+            },
+            "required": false,
+            "name": "reason",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000,
+              "default": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of issues",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HistoryLoadIssues"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A file, treatment, or reason outside the lists, or an invalid page",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HistoryLoadProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, malformed, unknown, revoked, or expired session",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HistoryLoadProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only the administrator can read the history load report",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HistoryLoadProblem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected error occurred",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HistoryLoadProblem"
                 }
               }
             }
