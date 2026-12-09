@@ -7,6 +7,14 @@ import {
 } from "./user-projection.js";
 import type { PublicAdminUser, PublicUser } from "./user-projection.js";
 
+/**
+ * The one rule for a usable account (task #28): a deactivated account can
+ * neither sign in nor authenticate a session, in the portal or the app.
+ */
+export function canSignIn(account: { active: boolean }): boolean {
+  return account.active;
+}
+
 export interface AuthUser extends PublicAdminUser {
   passwordHash: string;
 }
@@ -37,7 +45,11 @@ export interface AuthRepository {
   revokeSession(tokenHash: string, now: Date): Promise<void>;
 }
 
-const credentialSelect = { ...publicUserSelect, passwordHash: true } as const;
+const credentialSelect = {
+  ...publicUserSelect,
+  passwordHash: true,
+  active: true,
+} as const;
 const authUserSelect = { ...adminUserSelect, passwordHash: true } as const;
 
 export function usersMatchingNormalizedEmail(email: string): Prisma.Sql {
@@ -62,7 +74,7 @@ export function createPrismaAuthRepository(database: Database) {
   return {
     async findUserByEmail(email) {
       const [user] = await database.$queryRaw<AuthUser[]>`
-        SELECT id, name, email, role, "sellerCode", "passwordHash"
+        SELECT id, name, email, role, "sellerCode", active, "passwordHash"
         ${usersMatchingNormalizedEmail(email)}
         LIMIT 1
       `;
@@ -78,7 +90,9 @@ export function createPrismaAuthRepository(database: Database) {
             where: { id: userId },
             select: credentialSelect,
           });
-          if (user.passwordHash !== verifiedPasswordHash) return null;
+          // Under the lock: a deactivation committed meanwhile wins (task #28).
+          if (user.passwordHash !== verifiedPasswordHash || !canSignIn(user))
+            return null;
           await tx.session.create({
             data: { userId, tokenHash, createdAt: now, lastSeenAt: now },
           });

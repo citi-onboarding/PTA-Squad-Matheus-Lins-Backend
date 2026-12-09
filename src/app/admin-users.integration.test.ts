@@ -664,6 +664,7 @@ describe("F01 / US-001 / RN-08 / RN-14 account persistence", () => {
         email,
         role,
         sellerCode,
+        active: true,
       });
       expect(response.text).not.toContain(originalPassword);
       expect(response.text).not.toContain(stored.passwordHash);
@@ -736,6 +737,7 @@ describe("F01 / US-001 / RN-08 / RN-14 account persistence", () => {
           email,
           role,
           sellerCode,
+          active: true,
         }),
       ),
     );
@@ -809,6 +811,7 @@ describe("F01 / US-001 / RN-08 / RN-14 account persistence", () => {
       email: seller.email,
       role: seller.role,
       sellerCode: seller.sellerCode,
+      active: true,
     });
     expect(response.text).not.toContain(seller.passwordHash);
     expect(
@@ -934,7 +937,7 @@ describe("F01 / US-001 / RN-08 / RN-14 account persistence", () => {
       name: "Must Not Persist",
       password: replacementPassword,
     })
-      .expect(403)
+      .expect(422)
       .expect("Content-Type", /application\/problem\+json/);
     expect(response.body.detail).toMatch(/own|yourself|self|administrator/i);
     expect(await database.user.findUnique({ where: { id: admin.id } })).toEqual(
@@ -1199,4 +1202,171 @@ describe("F01 / US-001 / RN-08 / RN-14 session invalidation", () => {
       await login(target.email, replacementPassword).expect(200);
     },
   );
+});
+
+// Added by the PM on 2026-12-08: the login email can change, so a test
+// account becomes the real person's account, and an account is deactivated
+// instead of deleted (F01, US-001, RN-08).
+describe("F01 / US-001 / RN-08 email change and deactivation", () => {
+  function listUsers(status?: string) {
+    return request(app)
+      .get("/users")
+      .query(status === undefined ? {} : { status })
+      .auth(adminToken, { type: "bearer" });
+  }
+
+  it("turns a seller test account into the real seller's account", async () => {
+    const target = await seedSeller();
+
+    const response = await patchUser(target.id, {
+      email: "  Paty.Real@DistriLux.com.br ",
+      password: replacementPassword,
+    }).expect(200);
+
+    expect(response.body).toEqual({
+      id: target.id,
+      name: target.name,
+      email: "paty.real@distrilux.com.br",
+      role: "SELLER",
+      sellerCode: initialSellerCode,
+      active: true,
+    });
+    for (const token of targetTokens) await profile(token).expect(401);
+    await login(target.email, replacementPassword).expect(401);
+    const signedIn = await login(
+      "paty.real@distrilux.com.br",
+      replacementPassword,
+    ).expect(200);
+    await expectPortfolio(
+      signedIn.body.token,
+      customers.own.code,
+      customers.other.code,
+    );
+  });
+
+  it("refuses an email used by another account and changes nothing", async () => {
+    const target = await seedSeller();
+    const other = await seedAccount("Other", "MANAGER");
+
+    await patchUser(target.id, {
+      email: other.email.toUpperCase(),
+      name: "Must Not Persist",
+    })
+      .expect(409)
+      .expect("Content-Type", /application\/problem\+json/);
+    expect(
+      await database.user.findUnique({ where: { id: target.id } }),
+    ).toEqual(target);
+    for (const token of targetTokens) await profile(token).expect(200);
+  });
+
+  it("keeps the sessions when the same email is sent again", async () => {
+    const target = await seedSeller();
+
+    await patchUser(target.id, { email: target.email.toUpperCase() }).expect(
+      200,
+    );
+    for (const token of targetTokens) await profile(token).expect(200);
+  });
+
+  it("deactivates an account, ends its sessions, and keeps it listed", async () => {
+    const target = await seedSeller();
+
+    await patchUser(target.id, { active: false })
+      .expect(200)
+      .expect(({ body }) => {
+        expect(body).toMatchObject({ id: target.id, active: false });
+      });
+    for (const token of targetTokens) await profile(token).expect(401);
+    const list = await listUsers().expect(200);
+    expect(list.body.items).toContainEqual(
+      expect.objectContaining({ id: target.id, active: false }),
+    );
+  });
+
+  it("answers a deactivated account's sign-in like a wrong password", async () => {
+    const target = await seedSeller();
+    await patchUser(target.id, { active: false }).expect(200);
+    const sessions = await database.session.count();
+
+    const deactivated = await login(target.email, originalPassword).expect(401);
+    const wrong = await login(target.email, "Wrong-password").expect(401);
+
+    expect(deactivated.body.detail).toBe(wrong.body.detail);
+    expect(deactivated.body.title).toBe(wrong.body.title);
+    expect(await database.session.count()).toBe(sessions);
+  });
+
+  it("rejects a session of an account deactivated directly in the database", async () => {
+    const target = await seedSeller();
+    await database.user.update({
+      where: { id: target.id },
+      data: { active: false },
+    });
+
+    for (const token of targetTokens) await profile(token).expect(401);
+  });
+
+  it("reactivates an account with the same password and portfolio", async () => {
+    const target = await seedSeller();
+    await patchUser(target.id, { active: false }).expect(200);
+
+    await patchUser(target.id, { active: true })
+      .expect(200)
+      .expect(({ body }) => {
+        expect(body).toMatchObject({ id: target.id, active: true });
+      });
+    const signedIn = await login(target.email, originalPassword).expect(200);
+    await expectPortfolio(
+      signedIn.body.token,
+      customers.own.code,
+      customers.other.code,
+    );
+  });
+
+  it("refuses the administrator's own deactivation with the reason", async () => {
+    const response = await patchUser(admin.id, {
+      active: false,
+      name: "Must Not Persist",
+    })
+      .expect(422)
+      .expect("Content-Type", /application\/problem\+json/);
+
+    expect(response.body.detail).toMatch(/own|yourself|self|deactivat/i);
+    expect(await database.user.findUnique({ where: { id: admin.id } })).toEqual(
+      admin,
+    );
+    await profile(adminToken).expect(200);
+  });
+
+  it("lists active accounts first and filters by status", async () => {
+    const zulu = await seedAccount("Zulu", "MANAGER");
+    const alpha = await seedAccount("Alpha", "FINANCE");
+    const bravo = await seedAccount("Bravo", "MANAGER");
+    await patchUser(alpha.id, { active: false }).expect(200);
+
+    const ids = (response: Response) =>
+      (response.body.items as { id: number }[]).map(({ id }) => id);
+    expect(ids(await listUsers().expect(200))).toEqual([
+      admin.id,
+      bravo.id,
+      zulu.id,
+      alpha.id,
+    ]);
+    expect(ids(await listUsers("all").expect(200))).toEqual([
+      admin.id,
+      bravo.id,
+      zulu.id,
+      alpha.id,
+    ]);
+    expect(ids(await listUsers("active").expect(200))).toEqual([
+      admin.id,
+      bravo.id,
+      zulu.id,
+    ]);
+    expect(ids(await listUsers("inactive").expect(200))).toEqual([alpha.id]);
+    await listUsers("deleted")
+      .expect(400)
+      .expect("Content-Type", /application\/problem\+json/);
+  });
 });

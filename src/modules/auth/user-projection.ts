@@ -10,6 +10,7 @@ export const publicUserSelect = {
 export const adminUserSelect = {
   ...publicUserSelect,
   sellerCode: true,
+  active: true,
 } as const satisfies Prisma.UserSelect;
 
 export type PublicUser = Prisma.UserGetPayload<{

@@ -6,6 +6,7 @@ import { HttpProblem } from "../../shared/http/problem.js";
 import { unauthorized } from "../../shared/http/require-auth.js";
 import { requireRole } from "../../shared/http/require-role.js";
 import {
+  adminUserListQuerySchema,
   adminUserListSchema,
   adminUserParamsSchema,
   adminUserSchema,
@@ -17,10 +18,10 @@ import type { AdminUsersService } from "./admin-users.service.js";
 
 const accountProblems = {
   invalid: [400, "Bad Request"],
-  forbidden: [403, "Forbidden"],
   missing: [404, "Not Found"],
   duplicate: [409, "Conflict"],
   "unknown-portfolio": [422, "Unprocessable Entity"],
+  "own-account": [422, "Unprocessable Entity"],
 } as const;
 
 const mapAccountError: ErrorRequestHandler = (
@@ -116,9 +117,12 @@ export function createAdminUsersRouter(
   router.use(authorizeInvalidPath);
 
   router.use(parseBeforeAdminAccess);
-  router.get("/", async (_request, response) => {
+  router.get("/", async (request, response) => {
+    const { status } = adminUserListQuerySchema.parse(request.query);
     response.json(
-      publicResponse(adminUserListSchema, { items: await service.list() }),
+      publicResponse(adminUserListSchema, {
+        items: await service.list(status),
+      }),
     );
   });
 

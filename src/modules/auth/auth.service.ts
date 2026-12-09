@@ -1,4 +1,5 @@
 import type { AuthenticatedUser } from "../../shared/http/require-auth.js";
+import { canSignIn } from "./auth.repository.js";
 import type { AuthRepository } from "./auth.repository.js";
 import { hashPassword, verifyPassword } from "./password.js";
 import { createSessionToken, hashSessionToken } from "./session-token.js";
@@ -33,7 +34,8 @@ export class AuthService {
     const user = await this.repository.findUserByEmail(
       email.trim().toLowerCase(),
     );
-    if (!user) {
+    // A deactivated account answers like an unknown one (task #28).
+    if (!user || !canSignIn(user)) {
       this.dummyHash ??= hashPassword(createSessionToken());
       await verifyPassword(password, await this.dummyHash);
       return null;
@@ -59,7 +61,7 @@ export class AuthService {
     const session = await this.repository.findSessionByTokenHash(
       hashSessionToken(token),
     );
-    if (!session || session.revokedAt) return null;
+    if (!session || session.revokedAt || !canSignIn(session.user)) return null;
     const now = this.now();
     if (now.getTime() - session.lastSeenAt.getTime() > SESSION_IDLE_TIMEOUT_MS)
       return null;

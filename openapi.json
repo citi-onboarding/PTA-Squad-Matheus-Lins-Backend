@@ -60,6 +60,9 @@
               "string",
               "null"
             ]
+          },
+          "active": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -67,7 +70,8 @@
           "name",
           "email",
           "role",
-          "sellerCode"
+          "sellerCode",
+          "active"
         ],
         "additionalProperties": false
       },
@@ -167,6 +171,14 @@
           "password": {
             "type": "string",
             "minLength": 8
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "active": {
+            "type": "boolean",
+            "description": "False deactivates the account and ends its sessions; true reactivates it."
           }
         },
         "additionalProperties": false,
@@ -3237,13 +3249,41 @@
           }
         ],
         "summary": "List accounts as an administrator",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "active",
+                "inactive",
+                "all"
+              ],
+              "default": "all",
+              "description": "Account status to list; all by default."
+            },
+            "required": false,
+            "description": "Account status to list; all by default.",
+            "name": "status",
+            "in": "query"
+          }
+        ],
         "responses": {
           "200": {
-            "description": "Accounts ordered by name and ID",
+            "description": "Active accounts first, then by name and ID",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/AdminUserList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Unsupported account status",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdministrativeProblem"
                 }
               }
             }
@@ -3439,7 +3479,7 @@
             }
           },
           "403": {
-            "description": "Administrator access is required or self-demotion was refused",
+            "description": "Administrator access is required",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -3458,8 +3498,18 @@
               }
             }
           },
+          "409": {
+            "description": "The login email is already registered",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdministrativeProblem"
+                }
+              }
+            }
+          },
           "422": {
-            "description": "The seller code does not exist",
+            "description": "The seller code does not exist, or an administrator tried to remove their own ADMIN role or deactivate their own account",
             "content": {
               "application/problem+json": {
                 "schema": {

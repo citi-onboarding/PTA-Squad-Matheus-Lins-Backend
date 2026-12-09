@@ -97,6 +97,7 @@ function setup() {
                 role: role ?? "ADMIN",
                 sellerCode: null,
                 passwordHash: "unused",
+                active: true,
               },
             }
           : null,

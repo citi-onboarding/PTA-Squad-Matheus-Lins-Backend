@@ -89,6 +89,7 @@ function setup({
         name: "Dashboard tester",
         email: "dashboard-tester@example.test",
         passwordHash: "unused",
+        active: true,
         ...claims,
       },
     });

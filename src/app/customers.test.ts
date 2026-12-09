@@ -71,6 +71,7 @@ function setup({
         name: "Customer tester",
         email: "customer-tester@example.test",
         passwordHash: "unused",
+        active: true,
         ...claims,
       },
     });

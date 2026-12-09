@@ -22,6 +22,7 @@ const account = {
   email: "synthetic-admin@example.test",
   role: "ADMIN",
   sellerCode: null,
+  active: true,
 } as const;
 
 const createBody = {
@@ -205,7 +206,9 @@ describe("F01 / US-001 / RN-08 administrative accounts", () => {
   it.each([
     ["empty input", {}],
     ["unknown field beside a valid one", { name: "Renamed", unknown: true }],
-    ["immutable email", { email: "new@example.test" }],
+    // The email is editable since 2026-12-08 (PM), but must be valid.
+    ["invalid email", { email: "not-an-email" }],
+    ["non-boolean active", { active: "false" }],
     ["immutable id", { id: 5 }],
     ["password hash", { passwordHash: "injected" }],
     ["short password", { password: "1234567" }],

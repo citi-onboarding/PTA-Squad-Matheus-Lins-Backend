@@ -143,6 +143,7 @@ function app() {
         name: `F12 ${actor}`,
         email: `${actor}@f12-report.test`,
         passwordHash: "unused",
+        active: true,
         ...claims,
       },
     });

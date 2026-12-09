@@ -1,13 +1,14 @@
 import type { Role } from "../../shared/database/generated/enums.js";
 import type { AdminUsersRepository } from "./admin-users.repository.js";
 import type {
+  AdminUserStatus,
   CreateAdminUser,
   UpdateAdminUser,
 } from "./admin-users.schemas.js";
 import { hashPassword, verifyPassword } from "./password.js";
 
 type AccountRejection =
-  "invalid" | "forbidden" | "missing" | "duplicate" | "unknown-portfolio";
+  "invalid" | "missing" | "duplicate" | "unknown-portfolio" | "own-account";
 
 export class AdminUserError extends Error {
   constructor(
@@ -63,8 +64,8 @@ export class AdminUsersService {
     private readonly now: () => Date,
   ) {}
 
-  list() {
-    return this.repository.list();
+  list(status: AdminUserStatus) {
+    return this.repository.list(status);
   }
 
   async create({ name, email, role, sellerCode, password }: CreateAdminUser) {
@@ -92,12 +93,24 @@ export class AdminUsersService {
   async update(administratorId: number, id: number, input: UpdateAdminUser) {
     const account = await this.repository.updateUnderLock(
       id,
-      async ({ current, sellerCodeExists }) => {
+      async ({ current, sellerCodeExists, emailInUse }) => {
         const role = input.role ?? current.role;
+        const active = input.active ?? current.active;
         if (administratorId === id && role !== "ADMIN")
           throw new AdminUserError(
-            "forbidden",
+            "own-account",
             "An administrator cannot remove their own ADMIN role.",
+          );
+        if (administratorId === id && !active)
+          throw new AdminUserError(
+            "own-account",
+            "An administrator cannot deactivate their own account.",
+          );
+        const email = input.email ?? current.email;
+        if (email !== current.email && (await emailInUse(email, id)))
+          throw new AdminUserError(
+            "duplicate",
+            "The login email is already registered.",
           );
 
         const sellerCode = await resolveSellerCode(
@@ -111,21 +124,31 @@ export class AdminUsersService {
           current.passwordHash,
         );
 
+        // A new login email or a deactivation also ends the sessions (task #28).
         const revoke =
           role !== current.role ||
           sellerCode !== current.sellerCode ||
+          email !== current.email ||
+          (current.active && !active) ||
           passwordHash !== undefined;
         return {
           changes: {
             ...(input.name === undefined ? {} : { name: input.name }),
+            email,
             role,
             sellerCode,
+            active,
             ...(passwordHash === undefined ? {} : { passwordHash }),
           },
           ...(revoke ? { revokedAt: this.now() } : {}),
         };
       },
     );
+    if (account === "duplicate")
+      throw new AdminUserError(
+        "duplicate",
+        "The login email is already registered.",
+      );
     if (!account)
       throw new AdminUserError("missing", "The user account was not found.");
     return account;

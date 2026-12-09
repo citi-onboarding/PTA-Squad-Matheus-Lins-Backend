@@ -16,24 +16,37 @@ const editableFields = {
   password: z.string().min(8),
 };
 
+/** Trimmed and lowercased, as at sign-in. */
+const loginEmail = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .pipe(z.email())
+  .openapi({ format: "email" });
+
 export const createAdminUserSchema = z
   .strictObject(
     {
       ...editableFields,
       sellerCode: editableFields.sellerCode.optional(),
-      email: z
-        .string()
-        .trim()
-        .toLowerCase()
-        .pipe(z.email())
-        .openapi({ format: "email" }),
+      email: loginEmail,
     },
     { error: "Unsupported account fields." },
   )
   .openapi("CreateAdminUser");
 
 export const updateAdminUserSchema = z
-  .strictObject(editableFields, { error: "Unsupported account fields." })
+  .strictObject(
+    {
+      ...editableFields,
+      email: loginEmail,
+      active: z.boolean().openapi({
+        description:
+          "False deactivates the account and ends its sessions; true reactivates it.",
+      }),
+    },
+    { error: "Unsupported account fields." },
+  )
   .partial()
   .refine(
     (body) => Object.keys(body).length > 0,
@@ -51,10 +64,18 @@ export const adminUserParamsSchema = z.object({
   ),
 });
 
+export const adminUserListQuerySchema = z.object({
+  status: z
+    .enum(["active", "inactive", "all"])
+    .default("all")
+    .openapi({ description: "Account status to list; all by default." }),
+});
+
 export const adminUserSchema = z
   .strictObject({
     ...publicUserFields,
     sellerCode: z.string().nullable(),
+    active: z.boolean(),
   })
   .openapi("PublicAdminUser");
 
@@ -64,6 +85,9 @@ export const adminUserListSchema = z
 
 export type CreateAdminUser = z.infer<typeof createAdminUserSchema>;
 export type UpdateAdminUser = z.infer<typeof updateAdminUserSchema>;
+export type AdminUserStatus = z.infer<
+  typeof adminUserListQuerySchema
+>["status"];
 
 const adminUserAccess = {
   tags: ["users"],
@@ -81,11 +105,13 @@ openApiRegistry.registerPath({
   method: "get",
   path: "/users",
   summary: "List accounts as an administrator",
+  request: { query: adminUserListQuerySchema },
   responses: {
     200: {
-      description: "Accounts ordered by name and ID",
+      description: "Active accounts first, then by name and ID",
       content: { "application/json": { schema: adminUserListSchema } },
     },
+    400: problemResponse("Unsupported account status"),
     401: unauthorized,
     403: forbidden,
     500: internal,
@@ -140,11 +166,12 @@ openApiRegistry.registerPath({
       "Malformed JSON, invalid ID, account fields, or replacement password",
     ),
     401: unauthorized,
-    403: problemResponse(
-      "Administrator access is required or self-demotion was refused",
-    ),
+    403: forbidden,
     404: problemResponse("Account not found"),
-    422: problemResponse("The seller code does not exist"),
+    409: problemResponse("The login email is already registered"),
+    422: problemResponse(
+      "The seller code does not exist, or an administrator tried to remove their own ADMIN role or deactivate their own account",
+    ),
     500: internal,
   },
 });
