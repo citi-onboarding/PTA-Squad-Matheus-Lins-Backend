@@ -72,6 +72,11 @@ export interface AiRunRequest<A> {
   answer: z.ZodType<A>;
   /** `max_tokens` of each answer, from `AI_MAX_TOKENS`. */
   maxTokens: number;
+  /**
+   * Tighter limits for this run, so that several runs on one document share
+   * the per-document limits (F19 #18). Never above the agent's own.
+   */
+  limits?: { maxRequests?: number; maxRunCostMicroUsd?: number };
 }
 
 /** Why a run failed, when the caller must tell it apart (F18 #17, design D6). */
@@ -81,6 +86,8 @@ export type AiRunOutcome<A> = {
   model: AiModel;
   steps: AiStep[];
   usage: AiUsage;
+  /** Model requests sent, the validation retry included. */
+  requests: number;
 } & (
   | { ok: true; answer: A }
   | { ok: false; error: string; reason?: AiFailureReason }
@@ -296,6 +303,15 @@ export function createAiAgent(dependencies: AiAgentDependencies): AiAgent {
   }
 
   async function run<A>(request: AiRunRequest<A>): Promise<AiRunOutcome<A>> {
+    const requestLimit = Math.min(
+      maxRequests,
+      request.limits?.maxRequests ?? maxRequests,
+    );
+    const costLimit = Math.min(
+      maxRunCostMicroUsd,
+      request.limits?.maxRunCostMicroUsd ?? maxRunCostMicroUsd,
+    );
+    let sent = 0;
     const steps: AiStep[] = [];
     const tokens: TokenCounts = {
       input: 0,
@@ -311,6 +327,7 @@ export function createAiAgent(dependencies: AiAgentDependencies): AiAgent {
       ...ending,
       model,
       steps,
+      requests: sent,
       usage: {
         inputTokens: tokens.input + tokens.cacheWrite + tokens.cacheRead,
         outputTokens: tokens.output,
@@ -346,7 +363,10 @@ export function createAiAgent(dependencies: AiAgentDependencies): AiAgent {
       system: request.system,
       cache_control: { type: "ephemeral" },
       output_config: { effort: "low", format: zodOutputFormat(request.answer) },
-      tools: request.tools.map(anthropicToolOf),
+      // No tools at all when the run needs none (F19 extraction).
+      ...(request.tools.length > 0 && {
+        tools: request.tools.map(anthropicToolOf),
+      }),
     } satisfies Omit<Anthropic.MessageCreateParamsNonStreaming, "messages">;
     const messages: Anthropic.MessageParam[] = [documentMessage(request)];
     steps.push({
@@ -360,15 +380,15 @@ export function createAiAgent(dependencies: AiAgentDependencies): AiAgent {
     try {
       let retried = false;
       for (let requests = 1; ; requests++) {
-        if (requests > maxRequests)
+        if (requests > requestLimit)
           throw new RunFailure(
-            `The AI run reached its limit of ${String(maxRequests)} requests.`,
+            `The AI run reached its limit of ${String(requestLimit)} requests.`,
           );
         const { input_tokens: inputTokens } = await client.messages.countTokens(
           {
             model,
             system: params.system,
-            tools: params.tools,
+            ...(params.tools && { tools: params.tools }),
             messages,
           },
           { signal: deadline.signal },
@@ -377,15 +397,16 @@ export function createAiAgent(dependencies: AiAgentDependencies): AiAgent {
           throw new RunFailure(
             `The AI request would use ${String(inputTokens)} input tokens, above the limit of ${String(AI_MAX_INPUT_TOKENS)}.`,
           );
+        sent = requests;
         const message = await client.messages.create(
           { ...params, messages },
           { signal: deadline.signal },
         );
         addUsage(tokens, message.usage);
         const costMicroUsd = estimateCostMicroUsd(model, tokens);
-        if (costMicroUsd > maxRunCostMicroUsd)
+        if (costMicroUsd > costLimit)
           throw new RunFailure(
-            `The AI run passed its cost limit of US$ ${usd(maxRunCostMicroUsd)} (estimated US$ ${usd(costMicroUsd)}).`,
+            `The AI run passed its cost limit of US$ ${usd(costLimit)} (estimated US$ ${usd(costMicroUsd)}).`,
           );
         if (message.stop_reason === "refusal")
           throw new RunFailure("The AI model refused the request.");

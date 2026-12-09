@@ -1,5 +1,5 @@
 /**
- * Records real Anthropic responses for the F23 and F18 tests, with fictional
+ * Records real Anthropic responses for the F23, F18, and F19 tests, with fictional
  * PDFs. It spends money (about a cent per set on Haiku), so it runs only by
  * hand, one set at a time:
  *
@@ -16,6 +16,9 @@ import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 
 import {
+  EXTRACTION_INSTRUCTION,
+  EXTRACTION_SYSTEM_PROMPT,
+  extractionAnswerSchema,
   TRIAGE_INSTRUCTION,
   TRIAGE_SYSTEM_PROMPT,
   triageAnswerSchema,
@@ -29,6 +32,7 @@ import {
   fictionalCorruptedPdf,
   fictionalInjectionPdf,
   fictionalNameOnlyOrderPdf,
+  fictionalOrderLinesPdf,
   fictionalOrderPdf,
   fictionalScannedContractPdf,
   fictionalTriageOrderPdf,
@@ -127,6 +131,41 @@ async function triage(model: string, pdf: Buffer, apiKeyValue: string) {
   }
 }
 
+/** The F19 extraction: one call, no tools, as the portal makes it. */
+async function extract(pdf: Buffer, apiKeyValue: string) {
+  const client = new Anthropic({
+    apiKey: apiKeyValue,
+    fetch: recordingFetch,
+    maxRetries: 0,
+  });
+  await client.messages.create({
+    model: MODEL,
+    max_tokens: AI_MAX_TOKENS.extraction,
+    system: EXTRACTION_SYSTEM_PROMPT,
+    cache_control: { type: "ephemeral" },
+    output_config: {
+      effort: "low",
+      format: zodOutputFormat(extractionAnswerSchema),
+    },
+    messages: [
+      {
+        role: "user",
+        content: [
+          {
+            type: "document",
+            source: {
+              type: "base64",
+              media_type: "application/pdf",
+              data: pdf.toString("base64"),
+            },
+          },
+          { type: "text", text: EXTRACTION_INSTRUCTION },
+        ],
+      },
+    ],
+  });
+}
+
 async function record(
   name: string,
   description: string,
@@ -212,6 +251,13 @@ const sets: Record<string, () => Promise<void>> = {
       "triage-corrupted",
       "F18: a file that starts with %PDF- followed by noise.",
       () => triage(MODEL, fictionalCorruptedPdf(), apiKey),
+    );
+  },
+  f19: async () => {
+    await record(
+      "extraction-order-lines",
+      "F19: order lines with metres of cable, a repeated product, a different printed price, and an unknown item.",
+      () => extract(fictionalOrderLinesPdf(), apiKey),
     );
   },
 };

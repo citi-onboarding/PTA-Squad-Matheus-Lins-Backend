@@ -35,6 +35,8 @@ const fieldsByModel = {
     "quantity:int4",
     "unitPriceCents:int4",
     "subtotalCents:int4",
+    // F19 #18: the triage document that brought the product into the order.
+    "documentId:int4?",
   ],
   OrderStatusHistory: [
     "id:int4",
@@ -235,6 +237,7 @@ describe("F05 / US-005 order data model", () => {
     expect(rows).toEqual([
       { table: "Order", column: "customerCode", onDelete: "r" },
       { table: "Order", column: "sellerUserId", onDelete: "r" },
+      { table: "OrderItem", column: "documentId", onDelete: "n" },
       { table: "OrderItem", column: "orderId", onDelete: "r" },
       { table: "OrderItem", column: "productCode", onDelete: "r" },
       { table: "OrderStatusHistory", column: "orderId", onDelete: "r" },
@@ -386,6 +389,7 @@ describe("F05 / US-005 order data model", () => {
         quantity: 3,
         unitPriceCents: 1_990,
         subtotalCents: 5_970,
+        documentId: null,
       },
       {
         id: expect.any(Number),
@@ -394,6 +398,7 @@ describe("F05 / US-005 order data model", () => {
         quantity: 1,
         unitPriceCents: 2_500,
         subtotalCents: 2_500,
+        documentId: null,
       },
     ]);
   });

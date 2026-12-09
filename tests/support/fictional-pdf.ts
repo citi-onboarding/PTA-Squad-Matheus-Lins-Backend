@@ -249,3 +249,23 @@ export function fictionalCorruptedPdf(): Buffer {
   }
   return Buffer.concat([Buffer.from("%PDF-1.4\n"), noise]);
 }
+
+/**
+ * A fictional order with metres of cable, a repeated product, a printed price
+ * different from the catalog, and an item the catalog does not have (F19 #18).
+ */
+export const fictionalOrderLinesPdf = () =>
+  fictionalPdf([
+    [
+      "PEDIDO DE COMPRA No 4490",
+      "Cliente: Eletro Ficticia Agreste Ltda",
+      "CNPJ do cliente: 11.222.333/0001-81",
+      "Item | Codigo | Descricao | Qtd | Un | Preco unit.",
+      "1 | P0301 | Disjuntor bipolar 32 A | 2 | UN | R$ 39,00",
+      "2 | - | Cabo flexivel 2,5 mm | 200 | m | R$ 1,90",
+      "3 | P0501 | Interruptor simples | 10 | UN | R$ 12,50",
+      "4 | P0301 | Disjuntor bipolar 32 A | 3 | UN | R$ 42,00",
+      "5 | - | Parafuso de titanio sob medida | 5 | UN | -",
+      "Frete: R$ 50,00",
+    ],
+  ]);
