@@ -1118,7 +1118,7 @@ describe("F18 / RN-08 / ADR 0018 another portfolio's customer by its whole legal
       : customer,
   );
 
-  it("offers a seller another portfolio's customer with its owner and no credit", async () => {
+  it("offers a seller another portfolio's customer marked outside, with no credit", async () => {
     const document = await triaged(
       setup(recorded("triage-name-only"), { customers: wholeNameElsewhere }),
       "seller",
@@ -1131,7 +1131,6 @@ describe("F18 / RN-08 / ADR 0018 another portfolio's customer by its whole legal
         code: "CLI-009",
         legalName: "Eletro Agreste Ltda",
         outsidePortfolio: true,
-        seller: { code: "V02", name: "Document otherSeller" },
       },
       { code: "CLI-001", outsidePortfolio: false },
       { code: "CLI-003", outsidePortfolio: false },

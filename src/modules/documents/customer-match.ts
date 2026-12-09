@@ -92,16 +92,17 @@ export function matchCustomer(
     wanted.length === 0
       ? []
       : customers
-          .filter(offeredByName)
           .map((customer) => ({
             customer,
             words: significantWords(customer.legalName),
           }))
           .filter(
-            ({ words }) =>
-              wanted.every((word) => words.includes(word)) ||
+            ({ customer, words }) =>
+              (offeredByName(customer) &&
+                wanted.every((word) => words.includes(word))) ||
               // The other direction: the document writes a longer name than
               // the register; a one-word legal name would match too much.
+              // Only this one offers another portfolio (ADR 0018).
               (words.length >= 2 &&
                 words.every((word) => wanted.includes(word))),
           )

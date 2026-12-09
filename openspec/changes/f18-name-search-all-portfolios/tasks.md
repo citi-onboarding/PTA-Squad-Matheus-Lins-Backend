@@ -11,8 +11,8 @@
 
 ## 3. Green
 
-- [ ] 3.1 Implement the minimum: the identification tells own-portfolio customers from others and offers the others only on the whole-legal-name test
-- [ ] 3.2 Run the narrow tests, then `pnpm test`
+- [x] 3.1 Implement the minimum: the identification tells own-portfolio customers from others and offers the others only on the whole-legal-name test
+- [x] 3.2 Run the narrow tests, then `pnpm test`
 
 ## 4. Refactor
 
