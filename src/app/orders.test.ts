@@ -194,6 +194,7 @@ class InMemoryOrderRepository implements OrderRepository {
           description: p?.description ?? "",
           unit: p?.unit ?? "",
           subtotalCents: l.quantity * l.unitPriceCents,
+          documentId: null,
         };
       }),
       unpaidReceivables: customer.code === "C-OWN" ? unpaidOfOwn : [],
@@ -212,6 +213,11 @@ class InMemoryOrderRepository implements OrderRepository {
           }
         : view,
     );
+  }
+
+  /** The F19 confirmation is covered by its PostgreSQL test. */
+  draftForDocument<T>(): Promise<T> {
+    return Promise.reject(new Error("Not used by these tests"));
   }
 
   async editOrder<T>(
@@ -430,6 +436,7 @@ describe("F05 / US-005 / RN-05 / RN-06 items", () => {
         quantity: 2,
         unitPriceCents: 12_345,
         subtotalCents: 24_690,
+        documentId: null,
       },
     ]);
     expect(response.body.totalCents).toBe(24_690);

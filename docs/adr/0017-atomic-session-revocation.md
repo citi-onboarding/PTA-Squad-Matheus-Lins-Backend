@@ -1,5 +1,5 @@
 ---
-title: ADR-0015
+title: ADR-0017
 status: proposed
 date: 2026-12-06
 owners: [Eduardo Feliciano Santos Rocha]
@@ -8,7 +8,7 @@ supersedes: null
 superseded_by: null
 ---
 
-# 0015: Revoke sessions atomically with administrative account changes
+# 0017: Revoke sessions atomically with administrative account changes
 
 ## Context
 

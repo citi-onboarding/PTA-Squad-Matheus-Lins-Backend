@@ -1,0 +1,11 @@
+$ vitest run --exclude '**/*.integration.test.ts'
+ 
+
+ RUN  v4.1.10 C:/Users/ACER/Documents/PTA/PTA-Squad-Matheus-Lins-Backend
+
+
+ Test Files  48 passed (48)
+      Tests  960 passed (960)
+   Start at  22:58:13
+   Duration  23.32s (transform 9.13s, setup 856ms, import 84.74s, tests 38.20s, environment 17ms)
+

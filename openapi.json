@@ -1162,6 +1162,242 @@
           "overdueCount"
         ]
       },
+      "HistoryLoadReport": {
+        "type": "object",
+        "properties": {
+          "files": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "file": {
+                  "type": "string",
+                  "enum": [
+                    "CUSTOMERS",
+                    "ORDERS",
+                    "RECEIVABLES"
+                  ]
+                },
+                "fileName": {
+                  "type": "string"
+                },
+                "runId": {
+                  "type": "integer"
+                },
+                "startedAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "finishedAt": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "result": {
+                  "type": "string"
+                },
+                "read": {
+                  "type": "integer"
+                },
+                "loaded": {
+                  "type": "integer"
+                },
+                "corrected": {
+                  "type": "integer",
+                  "description": "Spreadsheet rows with at least one CORRECTED issue."
+                },
+                "discarded": {
+                  "type": "integer"
+                },
+                "pending": {
+                  "type": "integer"
+                },
+                "byProblem": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "treatment": {
+                        "type": "string",
+                        "enum": [
+                          "PENDING",
+                          "DISCARDED",
+                          "CORRECTED"
+                        ]
+                      },
+                      "reason": {
+                        "type": "string"
+                      },
+                      "reasonLabel": {
+                        "type": "string",
+                        "description": "The reason in Portuguese."
+                      },
+                      "count": {
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "treatment",
+                      "reason",
+                      "reasonLabel",
+                      "count"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "file",
+                "fileName",
+                "runId",
+                "startedAt",
+                "finishedAt",
+                "result",
+                "read",
+                "loaded",
+                "corrected",
+                "discarded",
+                "pending",
+                "byProblem"
+              ]
+            }
+          }
+        },
+        "required": [
+          "files"
+        ],
+        "description": "The latest history load of each file with the counts the load stored (read = loaded + discarded + pending); files is empty when no load has run (F12, US-012)."
+      },
+      "HistoryLoadProblem": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "instance": {
+            "type": "string"
+          },
+          "requestId": {
+            "type": "string"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "path",
+                "message"
+              ]
+            }
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "status",
+          "detail",
+          "instance",
+          "requestId"
+        ]
+      },
+      "HistoryLoadIssues": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer"
+                },
+                "file": {
+                  "type": "string",
+                  "enum": [
+                    "CUSTOMERS",
+                    "ORDERS",
+                    "RECEIVABLES"
+                  ]
+                },
+                "rowNumber": {
+                  "type": "integer"
+                },
+                "treatment": {
+                  "type": "string",
+                  "enum": [
+                    "PENDING",
+                    "DISCARDED",
+                    "CORRECTED"
+                  ]
+                },
+                "reason": {
+                  "type": "string"
+                },
+                "reasonLabel": {
+                  "type": "string"
+                },
+                "originalValue": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The value of the field the load stored (not the whole spreadsheet line)."
+                },
+                "correctedValue": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "file",
+                "rowNumber",
+                "treatment",
+                "reason",
+                "reasonLabel",
+                "originalValue",
+                "correctedValue"
+              ]
+            }
+          },
+          "page": {
+            "type": "integer"
+          },
+          "pageSize": {
+            "type": "integer"
+          },
+          "total": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "total"
+        ],
+        "description": "Issues of the history load: pending first, then discarded, then corrected, by file and row, 50 per page."
+      },
       "OrderDetail": {
         "type": "object",
         "properties": {
@@ -1286,6 +1522,13 @@
           "subtotalCents": {
             "type": "integer",
             "description": "Integer cents (BRL)."
+          },
+          "documentId": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "The triage document that brought the product into the order, or null (F19, US-019)."
           }
         },
         "required": [
@@ -1294,7 +1537,8 @@
           "unit",
           "quantity",
           "unitPriceCents",
-          "subtotalCents"
+          "subtotalCents",
+          "documentId"
         ]
       },
       "OrderProblem": {
@@ -1863,7 +2107,8 @@
                     "type": [
                       "object",
                       "null"
-                    ]
+                    ],
+                    "description": "Who chose the customer among the options, or null."
                   }
                 ]
               },
@@ -1873,6 +2118,59 @@
                   "null"
                 ],
                 "format": "date-time"
+              },
+              "orderId": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "description": "The order the document was confirmed into, or null; null again if that draft was removed (F19, US-019)."
+              },
+              "orderConfirmedBy": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/DocumentPerson"
+                  },
+                  {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "description": "Who confirmed the order proposal, or null."
+                  }
+                ]
+              },
+              "orderConfirmedAt": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time",
+                "description": "When the order proposal was confirmed; a document becomes an order only once (PM, 2026-12-08)."
+              },
+              "typeReason": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Why the document has its type, in Brazilian Portuguese."
+              },
+              "customer": {
+                "$ref": "#/components/schemas/DocumentCustomer"
+              },
+              "customerOptions": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/DocumentCustomerOption"
+                },
+                "maxItems": 5,
+                "description": "The candidate customers of the latest finished run, at most 5; a name never chooses the customer."
+              },
+              "proposal": {
+                "$ref": "#/components/schemas/OrderProposal"
+              },
+              "contractProposal": {
+                "$ref": "#/components/schemas/ContractProposal"
               },
               "runs": {
                 "type": "array",
@@ -1884,10 +2182,611 @@
             "required": [
               "confirmedBy",
               "confirmedAt",
+              "orderId",
+              "orderConfirmedBy",
+              "orderConfirmedAt",
+              "typeReason",
+              "customer",
+              "customerOptions",
+              "proposal",
+              "contractProposal",
               "runs"
             ]
           }
         ]
+      },
+      "DocumentCustomer": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "legalName": {
+            "type": "string"
+          },
+          "cnpj": {
+            "type": "string"
+          },
+          "outsidePortfolio": {
+            "type": "boolean",
+            "description": "True when the customer is outside the reader's portfolio; always false for the manager (ADR 0015)."
+          },
+          "seller": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "name": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "code",
+              "name"
+            ]
+          }
+        },
+        "required": [
+          "code",
+          "legalName",
+          "cnpj",
+          "outsidePortfolio",
+          "seller"
+        ],
+        "description": "The document's customer, identification only: never credit data (F18, US-018, ADR 0015)."
+      },
+      "DocumentCustomerOption": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "legalName": {
+            "type": "string"
+          },
+          "cnpj": {
+            "type": "string"
+          },
+          "motivo": {
+            "type": "string",
+            "description": "Why the customer was offered, in Brazilian Portuguese (field name set by task #17)."
+          },
+          "outsidePortfolio": {
+            "type": "boolean",
+            "description": "True when the customer is outside the reader's portfolio; always false for the manager (ADR 0015)."
+          }
+        },
+        "required": [
+          "code",
+          "legalName",
+          "cnpj",
+          "motivo",
+          "outsidePortfolio"
+        ]
+      },
+      "OrderProposal": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "customerCode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "productCode": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "description": {
+                  "type": "string"
+                },
+                "quantity": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "unit": {
+                  "type": "string"
+                },
+                "printedPriceCents": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "source": {
+                  "type": "object",
+                  "properties": {
+                    "page": {
+                      "type": "number"
+                    },
+                    "text": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "page",
+                    "text"
+                  ]
+                },
+                "needsReview": {
+                  "type": "boolean"
+                },
+                "reviewReason": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "productCode",
+                "description",
+                "quantity",
+                "unit",
+                "printedPriceCents",
+                "source",
+                "needsReview",
+                "reviewReason"
+              ]
+            }
+          },
+          "alerts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "CUSTOMER_NOT_ACTIVE",
+                    "CREDIT_LIMIT_EXCEEDED",
+                    "OVERDUE_RECEIVABLES",
+                    "PRODUCT_INACTIVE",
+                    "PRICE_DIFFERS",
+                    "DUPLICATE_PRODUCT"
+                  ]
+                },
+                "message": {
+                  "type": "string"
+                },
+                "productCode": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "kind",
+                "message",
+                "productCode"
+              ]
+            }
+          },
+          "totalCents": {
+            "type": "integer",
+            "description": "The proposed quantities at the ERP list price (RN-05)."
+          }
+        },
+        "required": [
+          "customerCode",
+          "items",
+          "alerts",
+          "totalCents"
+        ],
+        "description": "The order proposal of an order document, or null."
+      },
+      "ContractProposal": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "number": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "customerCode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "startDate": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "endDate": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "endDateComputed": {
+            "type": "boolean",
+            "description": "True when the portal computed the end from a term in months (start + N months − 1 day)."
+          },
+          "noticeDays": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "autoRenewal": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "paymentTermDays": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "integer"
+            }
+          },
+          "minimumMonthlyVolumeCents": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "hasAmendment": {
+            "type": "boolean"
+          },
+          "fields": {
+            "type": "object",
+            "properties": {
+              "number": {
+                "type": "object",
+                "properties": {
+                  "source": {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "properties": {
+                      "page": {
+                        "type": "number"
+                      },
+                      "text": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "page",
+                      "text"
+                    ]
+                  },
+                  "needsReview": {
+                    "type": "boolean"
+                  },
+                  "reviewReason": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "source",
+                  "needsReview",
+                  "reviewReason"
+                ]
+              },
+              "customerCode": {
+                "type": "object",
+                "properties": {
+                  "source": {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "properties": {
+                      "page": {
+                        "type": "number"
+                      },
+                      "text": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "page",
+                      "text"
+                    ]
+                  },
+                  "needsReview": {
+                    "type": "boolean"
+                  },
+                  "reviewReason": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "source",
+                  "needsReview",
+                  "reviewReason"
+                ]
+              },
+              "startDate": {
+                "type": "object",
+                "properties": {
+                  "source": {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "properties": {
+                      "page": {
+                        "type": "number"
+                      },
+                      "text": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "page",
+                      "text"
+                    ]
+                  },
+                  "needsReview": {
+                    "type": "boolean"
+                  },
+                  "reviewReason": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "source",
+                  "needsReview",
+                  "reviewReason"
+                ]
+              },
+              "endDate": {
+                "type": "object",
+                "properties": {
+                  "source": {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "properties": {
+                      "page": {
+                        "type": "number"
+                      },
+                      "text": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "page",
+                      "text"
+                    ]
+                  },
+                  "needsReview": {
+                    "type": "boolean"
+                  },
+                  "reviewReason": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "source",
+                  "needsReview",
+                  "reviewReason"
+                ]
+              },
+              "noticeDays": {
+                "type": "object",
+                "properties": {
+                  "source": {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "properties": {
+                      "page": {
+                        "type": "number"
+                      },
+                      "text": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "page",
+                      "text"
+                    ]
+                  },
+                  "needsReview": {
+                    "type": "boolean"
+                  },
+                  "reviewReason": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "source",
+                  "needsReview",
+                  "reviewReason"
+                ]
+              },
+              "autoRenewal": {
+                "type": "object",
+                "properties": {
+                  "source": {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "properties": {
+                      "page": {
+                        "type": "number"
+                      },
+                      "text": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "page",
+                      "text"
+                    ]
+                  },
+                  "needsReview": {
+                    "type": "boolean"
+                  },
+                  "reviewReason": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "source",
+                  "needsReview",
+                  "reviewReason"
+                ]
+              },
+              "paymentTermDays": {
+                "type": "object",
+                "properties": {
+                  "source": {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "properties": {
+                      "page": {
+                        "type": "number"
+                      },
+                      "text": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "page",
+                      "text"
+                    ]
+                  },
+                  "needsReview": {
+                    "type": "boolean"
+                  },
+                  "reviewReason": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "source",
+                  "needsReview",
+                  "reviewReason"
+                ]
+              },
+              "minimumMonthlyVolumeCents": {
+                "type": "object",
+                "properties": {
+                  "source": {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "properties": {
+                      "page": {
+                        "type": "number"
+                      },
+                      "text": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "page",
+                      "text"
+                    ]
+                  },
+                  "needsReview": {
+                    "type": "boolean"
+                  },
+                  "reviewReason": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "source",
+                  "needsReview",
+                  "reviewReason"
+                ]
+              }
+            },
+            "required": [
+              "number",
+              "customerCode",
+              "startDate",
+              "endDate",
+              "noticeDays",
+              "autoRenewal",
+              "paymentTermDays",
+              "minimumMonthlyVolumeCents"
+            ]
+          }
+        },
+        "required": [
+          "number",
+          "customerCode",
+          "startDate",
+          "endDate",
+          "endDateComputed",
+          "noticeDays",
+          "autoRenewal",
+          "paymentTermDays",
+          "minimumMonthlyVolumeCents",
+          "hasAmendment",
+          "fields"
+        ],
+        "description": "The contract proposal of a contract document, or null; null for a seller when the customer is in another portfolio."
       },
       "AgentRun": {
         "type": "object",
@@ -2001,6 +2900,140 @@
           "inputSummary",
           "outputSummary",
           "at"
+        ]
+      },
+      "DocumentCustomerChoice": {
+        "type": "object",
+        "properties": {
+          "customerCode": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40,
+            "description": "One of the codes in customerOptions."
+          }
+        },
+        "required": [
+          "customerCode"
+        ]
+      },
+      "ConfirmedOrder": {
+        "type": "object",
+        "properties": {
+          "completedExisting": {
+            "type": "boolean",
+            "description": "True when the items were added to the user's existing draft for the customer."
+          },
+          "order": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer"
+              },
+              "status": {
+                "type": "string"
+              },
+              "source": {
+                "type": "string"
+              },
+              "customerCode": {
+                "type": "string"
+              },
+              "totalCents": {
+                "type": "integer"
+              },
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "productCode": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "unit": {
+                      "type": "string"
+                    },
+                    "quantity": {
+                      "type": "integer"
+                    },
+                    "unitPriceCents": {
+                      "type": "integer"
+                    },
+                    "subtotalCents": {
+                      "type": "integer"
+                    },
+                    "documentId": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "description": "The document that brought the product into the draft, or null."
+                    }
+                  },
+                  "required": [
+                    "productCode",
+                    "description",
+                    "unit",
+                    "quantity",
+                    "unitPriceCents",
+                    "subtotalCents",
+                    "documentId"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "id",
+              "status",
+              "source",
+              "customerCode",
+              "totalCents",
+              "items"
+            ]
+          }
+        },
+        "required": [
+          "completedExisting",
+          "order"
+        ]
+      },
+      "OrderConfirmation": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "productCode": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "minLength": 1,
+                  "maxLength": 40
+                },
+                "quantity": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "productCode",
+                "quantity"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 200,
+            "description": "The proposal as the seller corrected it; an item without a product or a quantity is still for review (422)."
+          }
+        },
+        "required": [
+          "items"
         ]
       },
       "SyncStatus": {
@@ -3475,6 +4508,199 @@
         }
       }
     },
+    "/history-load/report": {
+      "get": {
+        "tags": [
+          "history-load"
+        ],
+        "summary": "History load report by file (F12, US-012); administrator only",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The latest run of each file and its problems",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HistoryLoadReport"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, malformed, unknown, revoked, or expired session",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HistoryLoadProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only the administrator can read the history load report",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HistoryLoadProblem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected error occurred",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HistoryLoadProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/history-load/issues": {
+      "get": {
+        "tags": [
+          "history-load"
+        ],
+        "summary": "History load issues, filtered and paged (F12, US-012); administrator only",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "CUSTOMERS",
+                "ORDERS",
+                "RECEIVABLES"
+              ]
+            },
+            "required": false,
+            "name": "file",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PENDING",
+                "DISCARDED",
+                "CORRECTED"
+              ]
+            },
+            "required": false,
+            "name": "treatment",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "blank_row",
+                "total_row",
+                "not_in_erp",
+                "no_single_erp_customer",
+                "customer_not_in_erp",
+                "erp_value_wins",
+                "exact_duplicate",
+                "conflicting_duplicate",
+                "erp_wins",
+                "october_not_in_erp",
+                "reversed_receivable",
+                "code_order_mismatch",
+                "no_single_order_customer",
+                "customer_code_rewritten",
+                "customer_from_order",
+                "unreadable_value",
+                "unknown_status",
+                "unreadable_quantity",
+                "no_single_erp_product",
+                "product_not_in_erp",
+                "customer_by_name",
+                "product_by_description",
+                "quantity_corrected",
+                "unknown_seller_nickname"
+              ]
+            },
+            "required": false,
+            "name": "reason",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000,
+              "default": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of issues",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HistoryLoadIssues"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A file, treatment, or reason outside the lists, or an invalid page",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HistoryLoadProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, malformed, unknown, revoked, or expired session",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HistoryLoadProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only the administrator can read the history load report",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HistoryLoadProblem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected error occurred",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HistoryLoadProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/orders": {
       "post": {
         "tags": [
@@ -4444,6 +5670,220 @@
           },
           "404": {
             "description": "The document does not exist or another seller uploaded it",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/documents/{id}/customer": {
+      "patch": {
+        "tags": [
+          "documents"
+        ],
+        "summary": "Choose the document's customer among the triage options (F18, US-018)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "description": "Document id."
+            },
+            "required": true,
+            "description": "Document id.",
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DocumentCustomerChoice"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The document with the chosen customer and who chose it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid id or body",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, unknown, revoked, or expired session",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Finance and administrators cannot use documents",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The document does not exist or another seller uploaded it",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentProblem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The document already has a customer",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentProblem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The customer code is not among the document's options",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/documents/{id}/order-draft": {
+      "post": {
+        "tags": [
+          "documents"
+        ],
+        "summary": "Turn an order document's proposal into a draft order (F19, US-019); nothing is sent to the ERP",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "description": "Document id."
+            },
+            "required": true,
+            "description": "Document id.",
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderConfirmation"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The created or completed draft order",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfirmedOrder"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid id or body",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, unknown, revoked, or expired session",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Finance and administrators cannot use documents",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The document does not exist, another seller uploaded it, or its customer is outside the seller's portfolio",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentProblem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The document is not an order, has no customer, or was already confirmed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentProblem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "An item is still for review, a quantity is not a positive integer, a product is inactive or unknown, more than 50 products, or the customer is not active",
             "content": {
               "application/problem+json": {
                 "schema": {

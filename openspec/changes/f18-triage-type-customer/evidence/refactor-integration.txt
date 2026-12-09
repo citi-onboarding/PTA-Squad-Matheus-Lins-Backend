@@ -1,0 +1,54 @@
+﻿$ ERP_API_KEY= pnpm exec vitest run --config vitest.integration.config.ts src/modules/documents/documents.repository.integration.test.ts
+
+ RUN  v4.1.10 C:/Users/ACER/Documents/PTA/PTA-Squad-Matheus-Lins-Backend
+
+$ prisma migrate deploy
+Loaded Prisma config from prisma.config.ts.
+Prisma schema loaded from prisma\schema.prisma.
+Datasource "db": PostgreSQL database "f23_documents", schema "public" at "localhost:32790"
+
+10 migrations found in prisma/migrations
+
+Applying migration `20261125181425_base_data_model`
+Applying migration `20261126233720_auth_sessions`
+Applying migration `20261127023316_sync_run_rejected_and_cursor`
+Applying migration `20261129203149_order_model`
+Applying migration `20261202204000_history_load`
+Applying migration `20261202210000_order_submission`
+Applying migration `20261202235000_legacy_order_lines`
+Applying migration `20261204232626_churn_risks`
+Applying migration `20261205001417_contracts`
+Applying migration `20261206120000_documents_and_agent_runs`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20261125181425_base_data_model/
+    └─ migration.sql
+  └─ 20261126233720_auth_sessions/
+    └─ migration.sql
+  └─ 20261127023316_sync_run_rejected_and_cursor/
+    └─ migration.sql
+  └─ 20261129203149_order_model/
+    └─ migration.sql
+  └─ 20261202204000_history_load/
+    └─ migration.sql
+  └─ 20261202210000_order_submission/
+    └─ migration.sql
+  └─ 20261202235000_legacy_order_lines/
+    └─ migration.sql
+  └─ 20261204232626_churn_risks/
+    └─ migration.sql
+  └─ 20261205001417_contracts/
+    └─ migration.sql
+  └─ 20261206120000_documents_and_agent_runs/
+    └─ migration.sql
+
+All migrations have been successfully applied.
+
+ Test Files  1 passed (1)
+      Tests  14 passed (14)
+   Start at  23:14:33
+   Duration  16.81s (transform 171ms, setup 32ms, import 2.22s, tests 14.21s, environment 0ms)
+
+

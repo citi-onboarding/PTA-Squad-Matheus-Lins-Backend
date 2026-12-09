@@ -1,0 +1,34 @@
+﻿$ pnpm test:coverage
+$ vitest run --coverage --exclude '**/*.integration.test.ts'
+
+ RUN  v4.1.10 C:/Users/ACER/Documents/PTA/PTA-Squad-Matheus-Lins-Backend
+      Coverage enabled with v8
+
+
+ Test Files  48 passed (48)
+      Tests  960 passed (960)
+   Start at  23:23:36
+   Duration  24.44s (transform 7.83s, setup 991ms, import 72.32s, tests 43.00s, environment 15ms)
+
+ % Coverage report from v8
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |   96.79 |    92.55 |   97.67 |   96.85 |                   
+ shared/ai         |   95.08 |    83.78 |   95.65 |   95.53 |                   
+  ai-agent.ts      |   94.91 |    83.78 |   95.45 |   95.37 | ...57,276,280,315 
+ shared/database   |       0 |      100 |       0 |       0 |                   
+  ...e-database.ts |       0 |      100 |       0 |       0 | 10-11             
+ shared/erp        |   98.66 |     96.7 |     100 |   98.61 |                   
+  erp-client.ts    |   98.07 |    95.58 |     100 |      98 | 314,327           
+ shared/http       |   96.15 |    96.42 |     100 |      96 |                   
+  require-role.ts  |      75 |       75 |     100 |      75 | 11-12             
+-------------------|---------|----------|---------|---------|-------------------
+
+=============================== Coverage summary ===============================
+Statements   : 96.79% ( 362/374 )
+Branches     : 92.55% ( 199/215 )
+Functions    : 97.67% ( 84/86 )
+Lines        : 96.85% ( 339/350 )
+================================================================================
+

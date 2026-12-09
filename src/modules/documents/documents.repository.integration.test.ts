@@ -214,6 +214,8 @@ describe("F23 / US-018 documents in PostgreSQL", () => {
       estimatedCostMicroUsd: 652,
       result: { readable: true, summary: "Pedido 4471.", notes: [] },
       error: null,
+      type: null,
+      customerCode: null,
       steps: [
         {
           kind: "READ",
@@ -372,6 +374,8 @@ describe("F23 / US-023 startup closes interrupted documents", () => {
       estimatedCostMicroUsd: 1,
       result: { readable: true, summary: "Ok.", notes: [] },
       error: null,
+      type: null,
+      customerCode: null,
       steps: [],
     });
 
@@ -416,9 +420,135 @@ describe("F23 / AI_BUDGET_USD what the agent runs cost", () => {
       estimatedCostMicroUsd: 1_539,
       result: null,
       error: "The AI run reached its limit of 6 requests.",
+      type: null,
+      customerCode: null,
       steps: [],
     });
 
     expect(await repository.totalEstimatedCostMicroUsd()).toBe(before + 1_539);
+  });
+});
+
+describe("F18 / US-018 / ADR 0015 customer identification in PostgreSQL", () => {
+  beforeAll(async () => {
+    await customer(
+      "CLI-E2E-C",
+      "Eletro Agreste Materiais ME",
+      "66777888000102",
+      "V07",
+    );
+  });
+
+  /** Opens and finishes a DONE run with the given classification. */
+  async function triagedDocument(customerCode: string | null) {
+    const documentId = await upload(users.seller, 100);
+    const runId = await repository.startRun({
+      documentId,
+      model: "claude-haiku-5-5",
+      startedAt: AT,
+    });
+    await repository.finishRun({
+      runId,
+      documentId,
+      status: "DONE",
+      finishedAt: later(101),
+      inputTokens: 4_070,
+      outputTokens: 479,
+      estimatedCostMicroUsd: 748,
+      result: { readable: true, type: "ORDER", customerOptions: [] },
+      error: null,
+      type: "ORDER",
+      customerCode,
+      steps: [],
+    });
+    return documentId;
+  }
+
+  it("lists every portfolio's customers with identification fields only and the owning seller's name", async () => {
+    const identities = await repository.listCustomerIdentities();
+
+    expect(identities).toEqual([
+      {
+        code: "CLI-E2E-A",
+        legalName: "Eletro Ficticia Agreste Ltda",
+        cnpj: "11222333000181",
+        sellerCode: "V01",
+        sellerName: "F23 seller",
+      },
+      {
+        code: "CLI-E2E-B",
+        legalName: "Construtora Ficticia Litoral S.A.",
+        cnpj: "44555666000199",
+        sellerCode: "V02",
+        sellerName: "F23 otherSeller",
+      },
+      {
+        code: "CLI-E2E-C",
+        legalName: "Eletro Agreste Materiais ME",
+        cnpj: "66777888000102",
+        sellerCode: "V07",
+        sellerName: null,
+      },
+    ]);
+  });
+
+  it("stores the type and the identified customer when the run finishes, and reads the customer back", async () => {
+    const id = await triagedDocument("CLI-E2E-B");
+
+    const detail = await repository.findById(id);
+
+    expect(detail).toMatchObject({
+      status: "DONE",
+      type: "ORDER",
+      customerCode: "CLI-E2E-B",
+      confirmedBy: null,
+      customer: {
+        code: "CLI-E2E-B",
+        legalName: "Construtora Ficticia Litoral S.A.",
+        cnpj: "44555666000199",
+        sellerCode: "V02",
+        sellerName: "F23 otherSeller",
+      },
+    });
+    expect(detail?.customer).not.toHaveProperty("creditLimitCents");
+  });
+
+  it("records the chosen customer with who chose it, once", async () => {
+    const id = await triagedDocument(null);
+
+    const first = await repository.chooseCustomer({
+      documentId: id,
+      customerCode: "CLI-E2E-C",
+      userId: users.manager,
+      at: later(110),
+    });
+    const second = await repository.chooseCustomer({
+      documentId: id,
+      customerCode: "CLI-E2E-A",
+      userId: users.seller,
+      at: later(111),
+    });
+
+    expect([first, second]).toEqual([true, false]);
+    expect(await repository.findById(id)).toMatchObject({
+      customerCode: "CLI-E2E-C",
+      confirmedBy: { id: users.manager, name: "F23 manager" },
+      confirmedAt: later(110),
+      customer: { code: "CLI-E2E-C", sellerName: null },
+    });
+  });
+
+  it("refuses a choice for a document whose customer was identified by CNPJ", async () => {
+    const id = await triagedDocument("CLI-E2E-A");
+
+    const chosen = await repository.chooseCustomer({
+      documentId: id,
+      customerCode: "CLI-E2E-C",
+      userId: users.seller,
+      at: later(120),
+    });
+
+    expect(chosen).toBe(false);
+    expect((await repository.findById(id))?.customerCode).toBe("CLI-E2E-A");
   });
 });

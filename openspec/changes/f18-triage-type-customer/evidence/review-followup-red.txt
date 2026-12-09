@@ -1,0 +1,83 @@
+﻿$ pnpm exec tsc --noEmit
+
+$ pnpm exec vitest run src/modules/documents/customer-match.test.ts
+
+ RUN  v4.1.10 C:/Users/ACER/Documents/PTA/PTA-Squad-Matheus-Lins-Backend
+
+ ❯ src/modules/documents/customer-match.test.ts (17 tests | 4 failed) 53ms
+     × identifies a customer whose CNPJ the ERP sent with punctuation 6ms
+     × ignores case, accents, punctuation, and company suffixes 3ms
+     × offers a customer whose two-word legal name is inside a longer name read in the document 3ms
+     × ranks both directions together by the difference in words, then by code 1ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/modules/documents/customer-match.test.ts > F18 / US-018 / RN-10 the customer is identified by CNPJ > identifies a customer whose CNPJ the ERP sent with punctuation
+AssertionError: expected null to be 'CLI-001' // Object.is equality
+- Expected:
+"CLI-001"
+null
+ ❯ src/modules/documents/customer-match.test.ts:118:32
+    116|     );
+    117|
+    118|     expect(match.customerCode).toBe("CLI-001");
+       |                                ^
+    119|   });
+    120|
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+ FAIL  src/modules/documents/customer-match.test.ts > F18 / US-018 customer options when the customer is uncertain > ignores case, accents, punctuation, and company suffixes
+AssertionError: expected [ 'CLI-004' ] to deeply equal [ 'CLI-004', 'CLI-003' ]
+- Expected
+  [
+    "CLI-004",
+-   "CLI-003",
+  ]
+ ❯ src/modules/documents/customer-match.test.ts:163:34
+    161|     );
+    162|
+    163|     expect(codes(match.options)).toEqual(["CLI-004", "CLI-003"]);
+       |                                  ^
+    164|   });
+    165|
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+ FAIL  src/modules/documents/customer-match.test.ts > F18 / US-018 customer options when the customer is uncertain > offers a customer whose two-word legal name is inside a longer name read in the document
+AssertionError: expected [] to deeply equal [ { code: 'CLI-003', …(4) } ]
+- Expected
+- [
+-   {
+-     "cnpj": "55666777000101",
+-     "code": "CLI-003",
+-     "legalName": "Eletro Agreste Ltda",
+-     "motivo": "Nome parecido com \"Eletro Agreste Comércio de Materiais\"",
+-     "sellerCode": "V01",
+-   },
+- ]
+ ❯ src/modules/documents/customer-match.test.ts:173:27
+    171|
+    172|     expect(match.customerCode).toBeNull();
+    173|     expect(match.options).toEqual([
+       |                           ^
+    174|       {
+    175|         code: "CLI-003",
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+ FAIL  src/modules/documents/customer-match.test.ts > F18 / US-018 customer options when the customer is uncertain > ranks both directions together by the difference in words, then by code
+AssertionError: expected [ 'CLI-004', 'CLI-006' ] to deeply equal [ 'CLI-003', 'CLI-004', 'CLI-006' ]
+- Expected
+  [
+-   "CLI-003",
+    "CLI-004",
+    "CLI-006",
+  ]
+ ❯ src/modules/documents/customer-match.test.ts:206:34
+    204|     );
+    205|
+    206|     expect(codes(match.options)).toEqual(["CLI-003", "CLI-004", "CLI-0…
+       |                                  ^
+    207|   });
+    208|
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 13 passed (17)
+   Start at  11:06:45
+   Duration  1.19s (transform 71ms, setup 40ms, import 334ms, tests 53ms, environment 0ms)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+

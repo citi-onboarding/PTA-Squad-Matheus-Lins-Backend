@@ -4,7 +4,7 @@ date: 2026-12-06
 status: in-progress
 owners: [Eduardo Feliciano Santos Rocha]
 tags: [f01, us-001, rn-08, rn-14, rn-15, auth, erp-sync]
-related_adrs: [ADR-0015]
+related_adrs: [ADR-0017]
 openspec_change: openspec/changes/admin-users-and-sync-history/
 ---
 
@@ -17,7 +17,7 @@ Give DistriLux administrators the backend operations required by Sprint 3 task #
 ## Change made
 
 - Added administrator-only `GET /users`, `POST /users`, `PATCH /users/:id`, and `GET /sync/runs`. HTTP validation and the generated OpenAPI use the same Zod schemas.
-- Coordinated account updates and session issuance through a lock on the affected user. The security invariant spans administrative writes and authentication and warrants [ADR-0015](../adr/0015-atomic-session-revocation.md).
+- Coordinated account updates and session issuance through a lock on the affected user. The security invariant spans administrative writes and authentication and warrants [ADR-0017](../adr/0017-atomic-session-revocation.md).
 - Merged `origin/main` at `ae3ae2d`. The app composition retains the customer refresh, churn-risk, contracts, dashboard, and document triage routes and preserves dashboard query redaction and F01 route privacy.
 
 ## Resulting behavior
@@ -61,7 +61,7 @@ The 11 live ERP cases were skipped in `src/shared/erp/erp-client.integration.tes
 - [User accounts specification](../../openspec/changes/admin-users-and-sync-history/specs/user-accounts/spec.md)
 - [User authentication specification](../../openspec/changes/admin-users-and-sync-history/specs/user-authentication/spec.md)
 - [ERP synchronization specification](../../openspec/changes/admin-users-and-sync-history/specs/erp-data-synchronization/spec.md)
-- [ADR-0015 — Atomic session revocation](../adr/0015-atomic-session-revocation.md)
+- [ADR-0017 — Atomic session revocation](../adr/0017-atomic-session-revocation.md)
 
 ## Usage
 

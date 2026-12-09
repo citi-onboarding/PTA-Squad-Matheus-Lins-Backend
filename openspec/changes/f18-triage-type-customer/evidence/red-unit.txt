@@ -1,0 +1,763 @@
+
+ RUN  v4.1.10 C:/Users/ACER/Documents/PTA/PTA-Squad-Matheus-Lins-Backend
+
+ ? src/modules/documents/customer-match.test.ts (13 tests | 13 failed) 19ms
+     � identifies the only customer with a CNPJ written with punctuation 10ms
+     � identifies the only customer with a CNPJ written without punctuation 1ms
+     � identifies the only customer with a CNPJ written with spaces 0ms
+     � ignores a CNPJ that no customer has, such as DistriLux's own 0ms
+     � offers every customer whose CNPJ appears when more than one does, and chooses none 0ms
+     � counts the same CNPJ written twice once 0ms
+     � ignores text that is not a 14-digit CNPJ 0ms
+     � offers customers whose legal name has every word of the read name, and chooses none 0ms
+     � ignores case, accents, punctuation, and company suffixes 0ms
+     � looks the name up when the CNPJs read match no customer 0ms
+     � returns at most five options, the closest names first and then by code 0ms
+     � offers nothing when the document has neither a CNPJ nor a name 0ms
+     � offers nothing for a name made only of suffixes and short words 0ms
+ ? src/shared/ai/ai-agent.test.ts (21 tests | 1 failed) 182ms
+     � marks the failure unreadable_document when the API refuses the file as an invalid PDF (F18 #17) 13ms
+ ? src/app/documents.test.ts (47 tests | 20 failed) 2079ms
+     � ends UNREADABLE with "N�o foi poss�vel ler este arquivo" when the agent says the pages have no legible content 44ms
+     � shows each step in order with summaries, tokens, cost, and duration 41ms
+     � records a tool outside the list as TOOL_REFUSED and still concludes 38ms
+     � classifies an order PDF as ORDER with its reason 31ms
+     � classifies a scanned, image-only contract as CONTRACT 68ms
+     � classifies a delivery complaint as OTHER, with no customer and no options 50ms
+     � identifies the customer of the CNPJ and ignores the supplier's CNPJ 30ms
+     � records the CNPJ lookup as a step between the read and the conclusion 20ms
+     � identifies the customer of a scanned contract by its CNPJ 22ms
+     � offers the two customers whose names resemble the document's, and chooses none 36ms
+     � keeps the customer for a seller, marks it outsidePortfolio with its owner, and never shows credit 25ms
+     � shows the same document to the manager with outsidePortfolio false 31ms
+     � shows a null seller name when no portal user holds the portfolio 26ms
+     � keeps the chosen option and records who chose it and when 183ms
+     � lets the manager choose for a seller's document 29ms
+     � answers 422 to a code outside the options and changes nothing 23ms
+     � answers 409 once the customer was chosen 27ms
+     � answers 409 to a document whose customer was identified by CNPJ 24ms
+     � answers 404 to another seller's document, the same as an unknown one 31ms
+     � ends UNREADABLE with "N�o foi poss�vel ler este arquivo" when the API refuses a corrupted PDF 33ms
+pnpm.exe : 
+No C:\Users\ACER\AppData\Roaming\npm\pnpm.ps1:14 caractere:3
++   & "$basedir/node_modules/pnpm/pnpm.exe"   $args
++   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+?????? Failed Tests 34 ???????
+
+ FAIL  src/app/documents.test.ts > F23 / US-018 upload a PDF for triage > ends UNREADABLE with "N�o foi poss�vel ler 
+este arquivo" when the agent says the pages have no legible content
+AssertionError: expected null to be 'N�o foi poss�vel ler este arquivo' // Object.is equality
+
+- Expected:
+"N�o foi poss�vel ler este arquivo"
+
++ Received:
+null
+
+ ? src/app/documents.test.ts:421:41
+    419|     });
+    420|     expect(document.body.runs[0].result).toMatchObject({ readable: fal�
+    421|     expect(document.body.runs[0].error).toBe(
+       |                                         ^
+    422|       "N�o foi poss�vel ler este arquivo",
+    423|     );
+
+???????????????????????[1/34]?
+
+ FAIL  src/app/documents.test.ts > F23 / US-018 / US-023 read a document with its agent runs > shows each step in 
+order with summaries, tokens, cost, and duration
+AssertionError: expected [ [ 1, 'READ', null ], �(2) ] to deeply equal [ [ 1, 'READ', null ], �(3) ]
+
+- Expected
++ Received
+
+@@ -9,14 +9,9 @@
+      "TOOL_CALL",
+      "query_customers",
+    ],
+    [
+      3,
+-     "TOOL_CALL",
+-     "customer_lookup_cnpj",
+-   ],
+-   [
+-     4,
+      "CONCLUSION",
+      null,
+    ],
+  ]
+
+ ? src/app/documents.test.ts:622:7
+    620|         ],
+    621|       ),
+    622|     ).toEqual([
+       |       ^
+    623|       [1, "READ", null],
+    624|       [2, "TOOL_CALL", "query_customers"],
+
+???????????????????????[2/34]?
+
+ FAIL  src/app/documents.test.ts > F23 / US-023 / RN-19 the agent stays inside its limits > records a tool outside the 
+list as TOOL_REFUSED and still concludes
+AssertionError: expected [ [ 'READ', null ], �(2) ] to deeply equal [ [ 'READ', null ], �(3) ]
+
+- Expected
++ Received
+
+@@ -6,13 +6,9 @@
+    [
+      "TOOL_REFUSED",
+      "approve_order",
+    ],
+    [
+-     "TOOL_CALL",
+-     "customer_lookup_cnpj",
+-   ],
+-   [
+      "CONCLUSION",
+      null,
+    ],
+  ]
+
+ ? src/app/documents.test.ts:671:7
+    669|         (step: { kind: string; tool: string }) => [step.kind, step.too�
+    670|       ),
+    671|     ).toEqual([
+       |       ^
+    672|       ["READ", null],
+    673|       ["TOOL_REFUSED", "approve_order"],
+
+???????????????????????[3/34]?
+
+ FAIL  src/app/documents.test.ts > F18 / US-018 the triage classifies the document > classifies an order PDF as ORDER 
+with its reason
+AssertionError: expected { id: 1, �(13) } to match object { status: 'DONE', type: 'ORDER' }
+(14 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "status": "DONE",
+-   "type": "ORDER",
++   "type": null,
+  }
+
+ ? src/app/documents.test.ts:847:22
+    845|     );
+    846|
+    847|     expect(document).toMatchObject({ status: "DONE", type: "ORDER" });
+       |                      ^
+    848|     expect(document.typeReason).toEqual(expect.stringMatching(/\S/));
+    849|   });
+
+???????????????????????[4/34]?
+
+ FAIL  src/app/documents.test.ts > F18 / US-018 the triage classifies the document > classifies a scanned, image-only 
+contract as CONTRACT
+AssertionError: expected { id: 1, �(13) } to match object { status: 'DONE', type: 'CONTRACT' }
+(14 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "status": "DONE",
+-   "type": "CONTRACT",
++   "type": null,
+  }
+
+ ? src/app/documents.test.ts:858:22
+    856|     );
+    857|
+    858|     expect(document).toMatchObject({ status: "DONE", type: "CONTRACT" �
+       |                      ^
+    859|     expect(document.typeReason).toEqual(expect.stringMatching(/\S/));
+    860|   });
+
+???????????????????????[5/34]?
+
+ FAIL  src/app/documents.test.ts > F18 / US-018 the triage classifies the document > classifies a delivery complaint 
+as OTHER, with no customer and no options
+AssertionError: expected { id: 1, �(13) } to match object { status: 'DONE', type: 'OTHER', �(3) }
+(11 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "customer": null,
+    "customerCode": null,
+    "customerOptions": [],
+    "status": "DONE",
+-   "type": "OTHER",
++   "type": null,
+  }
+
+ ? src/app/documents.test.ts:869:22
+    867|     );
+    868|
+    869|     expect(document).toMatchObject({
+       |                      ^
+    870|       status: "DONE",
+    871|       type: "OTHER",
+
+???????????????????????[6/34]?
+
+ FAIL  src/app/documents.test.ts > F18 / US-018 / RN-10 the portal identifies the customer by CNPJ > identifies the 
+customer of the CNPJ and ignores the supplier's CNPJ
+AssertionError: expected { id: 1, �(13) } to match object { customerCode: 'CLI-001', �(4) }
+(11 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "confirmedAt": null,
+    "confirmedBy": null,
+-   "customer": {
+-     "cnpj": "11222333000181",
+-     "code": "CLI-001",
+-     "legalName": "Eletro Ficticia Agreste Ltda",
+-     "outsidePortfolio": false,
+-     "seller": {
+-       "code": "V01",
+-       "name": "Document seller",
+-     },
+-   },
+-   "customerCode": "CLI-001",
++   "customer": null,
++   "customerCode": null,
+    "customerOptions": [],
+  }
+
+ ? src/app/documents.test.ts:909:22
+    907|     );
+    908|
+    909|     expect(document).toMatchObject({
+       |                      ^
+    910|       customerCode: "CLI-001",
+    911|       confirmedBy: null,
+
+???????????????????????[7/34]?
+
+ FAIL  src/app/documents.test.ts > F18 / US-018 / RN-10 the portal identifies the customer by CNPJ > records the CNPJ 
+lookup as a step between the read and the conclusion
+AssertionError: expected [ [ 'READ', null ], �(1) ] to deeply equal [ [ 'READ', null ], �(2) ]
+
+- Expected
++ Received
+
+@@ -2,13 +2,9 @@
+    [
+      "READ",
+      null,
+    ],
+    [
+-     "TOOL_CALL",
+-     "customer_lookup_cnpj",
+-   ],
+-   [
+      "CONCLUSION",
+      null,
+    ],
+  ]
+
+ ? src/app/documents.test.ts:931:31
+    929|     );
+    930|
+    931|     expect(stepsOf(document)).toEqual([
+       |                               ^
+    932|       ["READ", null],
+    933|       ["TOOL_CALL", "customer_lookup_cnpj"],
+
+???????????????????????[8/34]?
+
+ FAIL  src/app/documents.test.ts > F18 / US-018 / RN-10 the portal identifies the customer by CNPJ > identifies the 
+customer of a scanned contract by its CNPJ
+AssertionError: expected { id: 1, �(13) } to match object { type: 'CONTRACT', �(1) }
+(14 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "customerCode": "CLI-009",
+-   "type": "CONTRACT",
++   "customerCode": null,
++   "type": null,
+  }
+
+ ? src/app/documents.test.ts:948:22
+    946|     );
+    947|
+    948|     expect(document).toMatchObject({
+       |                      ^
+    949|       type: "CONTRACT",
+    950|       customerCode: "CLI-009",
+
+???????????????????????[9/34]?
+
+ FAIL  src/app/documents.test.ts > F18 / US-018 options when the customer is uncertain > offers the two customers 
+whose names resemble the document's, and chooses none
+AssertionError: expected { id: 1, �(13) } to match object { status: 'DONE', type: 'ORDER', �(3) }
+(11 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "customer": null,
+    "customerCode": null,
+-   "customerOptions": [
+-     {
+-       "cnpj": "55666777000101",
+-       "code": "CLI-003",
+-       "legalName": "Comercial Agreste Eletro Ltda",
+-       "motivo": "Nome parecido com \"Eletro Agreste\"",
+-       "outsidePortfolio": false,
+-     },
+-     {
+-       "cnpj": "66777888000102",
+-       "code": "CLI-004",
+-       "legalName": "Eletro Agreste Materiais Eletricos ME",
+-       "motivo": "Nome parecido com \"Eletro Agreste\"",
+-       "outsidePortfolio": true,
+-     },
+-   ],
++   "customerOptions": [],
+    "status": "DONE",
+-   "type": "ORDER",
++   "type": null,
+  }
+
+ ? src/app/documents.test.ts:967:22
+    965|     );
+    966|
+    967|     expect(document).toMatchObject({
+       |                      ^
+    968|       status: "DONE",
+    969|       type: "ORDER",
+
+??????????????????????[10/34]?
+
+ FAIL  src/app/documents.test.ts > F18 / RN-08 / ADR 0015 a customer outside the uploader's portfolio > keeps the 
+customer for a seller, marks it outsidePortfolio with its owner, and never shows credit
+AssertionError: expected { id: 1, �(13) } to match object { customerCode: 'CLI-009', �(1) }
+(14 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "customer": {
+-     "cnpj": "44555666000199",
+-     "code": "CLI-009",
+-     "legalName": "Construtora Ficticia Sertao Ltda",
+-     "outsidePortfolio": true,
+-     "seller": {
+-       "code": "V02",
+-       "name": "Document otherSeller",
+-     },
+-   },
+-   "customerCode": "CLI-009",
++   "customer": null,
++   "customerCode": null,
+  }
+
+ ? src/app/documents.test.ts:1007:22
+    1005|     );
+    1006|
+    1007|     expect(document).toMatchObject({
+       |                      ^
+    1008|       customerCode: "CLI-009",
+    1009|       customer: {
+
+??????????????????????[11/34]?
+
+ FAIL  src/app/documents.test.ts > F18 / RN-08 / ADR 0015 a customer outside the uploader's portfolio > shows the same 
+document to the manager with outsidePortfolio false
+AssertionError: expected null to match object { code: 'CLI-009', �(1) }
+
+- Expected:
+{
+  "code": "CLI-009",
+  "outsidePortfolio": false,
+}
+
++ Received:
+null
+
+ ? src/app/documents.test.ts:1027:36
+    1025|     const document = await ctx.as("manager").get("/documents/1").expec�
+    1026|
+    1027|     expect(document.body.customer).toMatchObject({
+       |                                    ^
+    1028|       code: "CLI-009",
+    1029|       outsidePortfolio: false,
+
+??????????????????????[12/34]?
+
+ FAIL  src/app/documents.test.ts > F18 / RN-08 / ADR 0015 a customer outside the uploader's portfolio > shows a null 
+seller name when no portal user holds the portfolio
+AssertionError: expected null to match object { code: 'CLI-001', �(2) }
+
+- Expected:
+{
+  "code": "CLI-001",
+  "outsidePortfolio": true,
+  "seller": {
+    "code": "V07",
+    "name": null,
+  },
+}
+
++ Received:
+null
+
+ ? src/app/documents.test.ts:1046:31
+    1044|     );
+    1045|
+    1046|     expect(document.customer).toMatchObject({
+       |                               ^
+    1047|       code: "CLI-001",
+    1048|       outsidePortfolio: true,
+
+??????????????????????[13/34]?
+
+ FAIL  src/app/documents.test.ts > F18 / US-018 the person chooses the customer among the options > keeps the chosen 
+option and records who chose it and when
+Error: expected 200 "OK", got 500 "Internal Server Error"
+ ? src/app/documents.test.ts:1073:8
+    1071|       .as("seller")
+    1072|       .choose(1, { customerCode: "CLI-004" })
+    1073|       .expect(200);
+       |        ^
+    1074|
+    1075|     expect(chosen.body).toMatchObject({
+ ? Test._assertStatus node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:535:14
+ ? node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:591:13
+ ? Test._assertFunction 
+node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:568:13
+ ? Test.assert node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:432:23
+ ? localAssert node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:382:38
+ ? Server.<anonymous> node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:126:7
+
+??????????????????????[14/34]?
+
+ FAIL  src/app/documents.test.ts > F18 / US-018 the person chooses the customer among the options > lets the manager 
+choose for a seller's document
+Error: expected 200 "OK", got 500 "Internal Server Error"
+ ? src/app/documents.test.ts:1091:8
+    1089|       .as("manager")
+    1090|       .choose(1, { customerCode: "CLI-003" })
+    1091|       .expect(200);
+       |        ^
+    1092|
+    1093|     expect(chosen.body.confirmedBy).toEqual({
+ ? Test._assertStatus node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:535:14
+ ? node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:591:13
+ ? Test._assertFunction 
+node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:568:13
+ ? Test.assert node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:432:23
+ ? localAssert node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:382:38
+ ? Server.<anonymous> node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:126:7
+
+??????????????????????[15/34]?
+
+ FAIL  src/app/documents.test.ts > F18 / US-018 the person chooses the customer among the options > answers 422 to a 
+code outside the options and changes nothing
+Error: expected 422 "Unprocessable Entity", got 500 "Internal Server Error"
+ ? src/app/documents.test.ts:1105:8
+    1103|       .as("seller")
+    1104|       .choose(1, { customerCode: "CLI-777" })
+    1105|       .expect(422);
+       |        ^
+    1106|
+    1107|     expect(response.body).toMatchObject({ status: 422 });
+ ? Test._assertStatus node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:535:14
+ ? node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:591:13
+ ? Test._assertFunction 
+node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:568:13
+ ? Test.assert node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:432:23
+ ? localAssert node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:382:38
+ ? Server.<anonymous> node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:126:7
+
+??????????????????????[16/34]?
+
+ FAIL  src/app/documents.test.ts > F18 / US-018 the person chooses the customer among the options > answers 409 once 
+the customer was chosen
+Error: expected 200 "OK", got 500 "Internal Server Error"
+ ? src/app/documents.test.ts:1113:67
+    1111|   it("answers 409 once the customer was chosen", async () => {
+    1112|     const ctx = await withOptions();
+    1113|     await ctx.as("seller").choose(1, { customerCode: "CLI-003" }).expe�
+       |                                                                   ^
+    1114|
+    1115|     await ctx.as("seller").choose(1, { customerCode: "CLI-004" }).expe�
+ ? Test._assertStatus node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:535:14
+ ? node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:591:13
+ ? Test._assertFunction 
+node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:568:13
+ ? Test.assert node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:432:23
+ ? localAssert node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:382:38
+ ? Server.<anonymous> node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:126:7
+
+??????????????????????[17/34]?
+
+ FAIL  src/app/documents.test.ts > F18 / US-018 the person chooses the customer among the options > answers 409 to a 
+document whose customer was identified by CNPJ
+Error: expected 409 "Conflict", got 500 "Internal Server Error"
+ ? src/app/documents.test.ts:1124:67
+    1122|     await triaged(ctx, "seller", fictionalTriageOrderPdf());
+    1123|
+    1124|     await ctx.as("seller").choose(1, { customerCode: "CLI-003" }).expe�
+       |                                                                   ^
+    1125|
+    1126|     expect(ctx.repository.documents.get(1)?.customerCode).toBe("CLI-00�
+ ? Test._assertStatus node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:535:14
+ ? node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:591:13
+ ? Test._assertFunction 
+node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:568:13
+ ? Test.assert node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:432:23
+ ? localAssert node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:382:38
+ ? Server.<anonymous> node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:126:7
+
+??????????????????????[18/34]?
+
+ FAIL  src/app/documents.test.ts > F18 / US-018 the person chooses the customer among the options > answers 404 to 
+another seller's document, the same as an unknown one
+Error: expected 404 "Not Found", got 500 "Internal Server Error"
+ ? src/app/documents.test.ts:1135:8
+    1133|       .as("otherSeller")
+    1134|       .choose(1, { customerCode: "CLI-003" })
+    1135|       .expect(404);
+       |        ^
+    1136|     await ctx.as("seller").choose(99, { customerCode: "CLI-003" }).exp�
+    1137|
+ ? Test._assertStatus node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:535:14
+ ? node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:591:13
+ ? Test._assertFunction 
+node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:568:13
+ ? Test.assert node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:432:23
+ ? localAssert node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:382:38
+ ? Server.<anonymous> node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:126:7
+
+??????????????????????[19/34]?
+
+ FAIL  src/app/documents.test.ts > F18 / US-018 unreadable files > ends UNREADABLE with "N�o foi poss�vel ler este 
+arquivo" when the API refuses a corrupted PDF
+AssertionError: expected { id: 1, �(13) } to match object { status: 'UNREADABLE', �(3) }
+(12 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "customer": null,
+    "customerOptions": [],
+-   "status": "UNREADABLE",
++   "status": "FAILED",
+    "type": null,
+  }
+
+ ? src/app/documents.test.ts:1161:22
+    1159|     );
+    1160|
+    1161|     expect(document).toMatchObject({
+       |                      ^
+    1162|       status: "UNREADABLE",
+    1163|       type: null,
+
+??????????????????????[20/34]?
+
+ FAIL  src/modules/documents/customer-match.test.ts > F18 / US-018 / RN-10 the customer is identified by CNPJ > 
+identifies the only customer with a CNPJ written with punctuation
+ FAIL  src/modules/documents/customer-match.test.ts > F18 / US-018 / RN-10 the customer is identified by CNPJ > 
+identifies the only customer with a CNPJ written without punctuation
+ FAIL  src/modules/documents/customer-match.test.ts > F18 / US-018 / RN-10 the customer is identified by CNPJ > 
+identifies the only customer with a CNPJ written with spaces
+Error: Not implemented
+ ? matchCustomer src/modules/documents/customer-match.ts:46:9
+     44|   _customers: readonly CustomerIdentity[],
+     45| ): CustomerMatch {
+     46|   throw new Error("Not implemented");
+       |         ^
+     47| }
+     48|
+ ? src/modules/documents/customer-match.test.ts:41:19
+
+??????????????????????[21/34]?
+
+ FAIL  src/modules/documents/customer-match.test.ts > F18 / US-018 / RN-10 the customer is identified by CNPJ > 
+ignores a CNPJ that no customer has, such as DistriLux's own
+Error: Not implemented
+ ? matchCustomer src/modules/documents/customer-match.ts:46:9
+     44|   _customers: readonly CustomerIdentity[],
+     45| ): CustomerMatch {
+     46|   throw new Error("Not implemented");
+       |         ^
+     47| }
+     48|
+ ? src/modules/documents/customer-match.test.ts:51:19
+
+??????????????????????[22/34]?
+
+ FAIL  src/modules/documents/customer-match.test.ts > F18 / US-018 / RN-10 the customer is identified by CNPJ > offers 
+every customer whose CNPJ appears when more than one does, and chooses none
+Error: Not implemented
+ ? matchCustomer src/modules/documents/customer-match.ts:46:9
+     44|   _customers: readonly CustomerIdentity[],
+     45| ): CustomerMatch {
+     46|   throw new Error("Not implemented");
+       |         ^
+     47| }
+     48|
+ ? src/modules/documents/customer-match.test.ts:71:19
+
+??????????????????????[23/34]?
+
+ FAIL  src/modules/documents/customer-match.test.ts > F18 / US-018 / RN-10 the customer is identified by CNPJ > counts 
+the same CNPJ written twice once
+Error: Not implemented
+ ? matchCustomer src/modules/documents/customer-match.ts:46:9
+     44|   _customers: readonly CustomerIdentity[],
+     45| ): CustomerMatch {
+     46|   throw new Error("Not implemented");
+       |         ^
+     47| }
+     48|
+ ? src/modules/documents/customer-match.test.ts:100:19
+
+??????????????????????[24/34]?
+
+ FAIL  src/modules/documents/customer-match.test.ts > F18 / US-018 / RN-10 the customer is identified by CNPJ > 
+ignores text that is not a 14-digit CNPJ
+Error: Not implemented
+ ? matchCustomer src/modules/documents/customer-match.ts:46:9
+     44|   _customers: readonly CustomerIdentity[],
+     45| ): CustomerMatch {
+     46|   throw new Error("Not implemented");
+       |         ^
+     47| }
+     48|
+ ? src/modules/documents/customer-match.test.ts:109:19
+
+??????????????????????[25/34]?
+
+ FAIL  src/modules/documents/customer-match.test.ts > F18 / US-018 customer options when the customer is uncertain > 
+offers customers whose legal name has every word of the read name, and chooses none
+Error: Not implemented
+ ? matchCustomer src/modules/documents/customer-match.ts:46:9
+     44|   _customers: readonly CustomerIdentity[],
+     45| ): CustomerMatch {
+     46|   throw new Error("Not implemented");
+       |         ^
+     47| }
+     48|
+ ? src/modules/documents/customer-match.test.ts:121:19
+
+??????????????????????[26/34]?
+
+ FAIL  src/modules/documents/customer-match.test.ts > F18 / US-018 customer options when the customer is uncertain > 
+ignores case, accents, punctuation, and company suffixes
+Error: Not implemented
+ ? matchCustomer src/modules/documents/customer-match.ts:46:9
+     44|   _customers: readonly CustomerIdentity[],
+     45| ): CustomerMatch {
+     46|   throw new Error("Not implemented");
+       |         ^
+     47| }
+     48|
+ ? src/modules/documents/customer-match.test.ts:145:19
+
+??????????????????????[27/34]?
+
+ FAIL  src/modules/documents/customer-match.test.ts > F18 / US-018 customer options when the customer is uncertain > 
+looks the name up when the CNPJs read match no customer
+Error: Not implemented
+ ? matchCustomer src/modules/documents/customer-match.ts:46:9
+     44|   _customers: readonly CustomerIdentity[],
+     45| ): CustomerMatch {
+     46|   throw new Error("Not implemented");
+       |         ^
+     47| }
+     48|
+ ? src/modules/documents/customer-match.test.ts:154:19
+
+??????????????????????[28/34]?
+
+ FAIL  src/modules/documents/customer-match.test.ts > F18 / US-018 customer options when the customer is uncertain > 
+returns at most five options, the closest names first and then by code
+Error: Not implemented
+ ? matchCustomer src/modules/documents/customer-match.ts:46:9
+     44|   _customers: readonly CustomerIdentity[],
+     45| ): CustomerMatch {
+     46|   throw new Error("Not implemented");
+       |         ^
+     47| }
+
+ Test Files  3 failed (3)
+      Tests  34 failed | 47 passed (81)
+   Start at  22:48:42
+   Duration  9.53s (transform 1.63s, setup 157ms, import 8.46s, tests 2.28s, environment 1ms)
+     48|
+ ? src/modules/documents/customer-match.test.ts:178:19
+
+??????????????????????[29/34]?
+
+ FAIL  src/modules/documents/customer-match.test.ts > F18 / US-018 customer options when the customer is uncertain > 
+offers nothing when the document has neither a CNPJ nor a name
+Error: Not implemented
+ ? matchCustomer src/modules/documents/customer-match.ts:46:9
+     44|   _customers: readonly CustomerIdentity[],
+     45| ): CustomerMatch {
+     46|   throw new Error("Not implemented");
+       |         ^
+     47| }
+     48|
+ ? src/modules/documents/customer-match.test.ts:193:19
+
+??????????????????????[30/34]?
+
+ FAIL  src/modules/documents/customer-match.test.ts > F18 / US-018 customer options when the customer is uncertain > 
+offers nothing for a name made only of suffixes and short words
+Error: Not implemented
+ ? matchCustomer src/modules/documents/customer-match.ts:46:9
+     44|   _customers: readonly CustomerIdentity[],
+     45| ): CustomerMatch {
+     46|   throw new Error("Not implemented");
+       |         ^
+     47| }
+     48|
+ ? src/modules/documents/customer-match.test.ts:199:19
+
+??????????????????????[31/34]?
+
+ FAIL  src/shared/ai/ai-agent.test.ts > F23 / RN-14 AI failures end the run without throwing > marks the failure 
+unreadable_document when the API refuses the file as an invalid PDF (F18 #17)
+AssertionError: expected { ok: false, �(4) } to match object { ok: false, �(1) }
+(7 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "ok": false,
+-   "reason": "unreadable_document",
+  }
+
+ ? src/shared/ai/ai-agent.test.ts:307:21
+    305|     const outcome = await agent.run(request);
+    306|
+    307|     expect(outcome).toMatchObject({
+       |                     ^
+    308|       ok: false,
+    309|       reason: "unreadable_document",
+
+??????????????????????[32/34]?
+
+

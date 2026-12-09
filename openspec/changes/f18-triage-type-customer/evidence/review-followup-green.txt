@@ -1,0 +1,23 @@
+﻿$ pnpm exec vitest run src/modules/documents/customer-match.test.ts
+
+ RUN  v4.1.10 C:/Users/ACER/Documents/PTA/PTA-Squad-Matheus-Lins-Backend
+
+
+ Test Files  1 passed (1)
+      Tests  17 passed (17)
+   Start at  11:08:24
+   Duration  2.08s (transform 108ms, setup 48ms, import 1.30s, tests 37ms, environment 0ms)
+
+
+$ pnpm exec vitest run src/app/documents.test.ts
+
+ RUN  v4.1.10 C:/Users/ACER/Documents/PTA/PTA-Squad-Matheus-Lins-Backend
+
+
+ Test Files  1 passed (1)
+      Tests  47 passed (47)
+   Start at  11:08:27
+   Duration  10.36s (transform 1.34s, setup 39ms, import 7.94s, tests 2.04s, environment 0ms)
+
+
+

@@ -35,6 +35,9 @@ import { PrismaDashboardRepository } from "../modules/dashboard/dashboard.reposi
 import type { DashboardRepository } from "../modules/dashboard/dashboard.repository.js";
 import { createDashboardRouter } from "../modules/dashboard/dashboard.routes.js";
 import { DashboardService } from "../modules/dashboard/dashboard.service.js";
+import { PrismaHistoryLoadReportRepository } from "../modules/history-load/history-load.report.repository.js";
+import { HistoryLoadReportService } from "../modules/history-load/history-load.report.service.js";
+import { createHistoryLoadRouter } from "../modules/history-load/history-load.routes.js";
 import { PrismaOrderSubmissionRepository } from "../modules/orders/order-submission.repository.js";
 import { OrderSubmissionService } from "../modules/orders/order-submission.service.js";
 import { PrismaOrderTrackingRepository } from "../modules/orders/order-tracking.repository.js";
@@ -47,6 +50,7 @@ import { OrderDraftService } from "../modules/orders/orders.service.js";
 import { PrismaDocumentRepository } from "../modules/documents/documents.repository.js";
 import type { DocumentRepository } from "../modules/documents/documents.repository.js";
 import { createDocumentsRouter } from "../modules/documents/documents.routes.js";
+import { createDocumentOrderDrafting } from "./document-order-drafting.js";
 import { DocumentService } from "../modules/documents/documents.service.js";
 import { PrismaErpSyncRepository } from "../modules/erp-sync/erp-sync.repository.js";
 import type { SyncHistoryRepository } from "../modules/erp-sync/erp-sync.repository.js";
@@ -337,6 +341,15 @@ export function createApp({
     }),
   );
   routes.use(
+    "/history-load",
+    createHistoryLoadRouter({
+      service: new HistoryLoadReportService(
+        new PrismaHistoryLoadReportRepository(database),
+      ),
+      requireAuth: authenticated,
+    }),
+  );
+  routes.use(
     "/contracts",
     createContractsRouter({
       service: new ContractService(contractRepository),
@@ -379,6 +392,7 @@ export function createApp({
           },
         }),
         now: clock,
+        drafts: createDocumentOrderDrafting(orderRepository),
         // In the API process, after the answer (design D6). The run records its
         // own failures; this only catches a database failure while recording.
         schedule:

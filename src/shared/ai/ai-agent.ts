@@ -1,6 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
-import type { z } from "zod";
+import { z } from "zod";
 
 import { estimateCostMicroUsd } from "./ai-pricing.js";
 import type { TokenCounts } from "./ai-pricing.js";
@@ -72,13 +72,26 @@ export interface AiRunRequest<A> {
   answer: z.ZodType<A>;
   /** `max_tokens` of each answer, from `AI_MAX_TOKENS`. */
   maxTokens: number;
+  /**
+   * Tighter limits for this run, so that several runs on one document share
+   * the per-document limits (F19 #18). Never above the agent's own.
+   */
+  limits?: { maxRequests?: number; maxRunCostMicroUsd?: number };
 }
+
+/** Why a run failed, when the caller must tell it apart (F18 #17, design D6). */
+export type AiFailureReason = "unreadable_document";
 
 export type AiRunOutcome<A> = {
   model: AiModel;
   steps: AiStep[];
   usage: AiUsage;
-} & ({ ok: true; answer: A } | { ok: false; error: string });
+  /** Model requests sent, the validation retry included. */
+  requests: number;
+} & (
+  | { ok: true; answer: A }
+  | { ok: false; error: string; reason?: AiFailureReason }
+);
 
 export interface AiAgentDependencies {
   /** Unset means the AI is not configured: runs fail without a request. */
@@ -160,6 +173,36 @@ function readAnswer<A>(
 }
 
 class RunFailure extends Error {}
+
+/** The error envelope of the Anthropic API; any other shape reads as unknown. */
+const apiErrorBodySchema = z.object({
+  error: z.object({
+    type: z.string(),
+    message: z.string().optional(),
+  }),
+});
+
+/** The validated `error` of an API error body, or undefined. */
+function apiErrorOf(
+  body: unknown,
+): z.infer<typeof apiErrorBodySchema>["error"] | undefined {
+  const parsed = apiErrorBodySchema.safeParse(body);
+  return parsed.success ? parsed.data.error : undefined;
+}
+
+/**
+ * The API refuses a file it cannot process as a PDF with a 400
+ * `invalid_request_error` whose message names the PDF (design D6).
+ */
+function reasonOf(error: unknown): AiFailureReason | undefined {
+  if (!(error instanceof Anthropic.APIError) || error.status !== 400)
+    return undefined;
+  const apiError = apiErrorOf(error.error);
+  return apiError?.type === "invalid_request_error" &&
+    /\bpdf\b/i.test(apiError.message ?? "")
+    ? "unreadable_document"
+    : undefined;
+}
 
 /** The first user turn: the PDF once, then the instruction (design D3). */
 function documentMessage<A>(request: AiRunRequest<A>): Anthropic.MessageParam {
@@ -254,13 +297,21 @@ export function createAiAgent(dependencies: AiAgentDependencies): AiAgent {
     else if (error instanceof Anthropic.APIConnectionError)
       text = "The Anthropic API could not be reached.";
     else if (error instanceof Anthropic.APIError) {
-      const body = error.error as { error?: { type?: string } } | undefined;
-      text = `Anthropic API error ${String(error.status)}: ${body?.error?.type ?? "unknown"}`;
+      text = `Anthropic API error ${String(error.status)}: ${apiErrorOf(error.error)?.type ?? "unknown"}`;
     } else text = "The AI run failed unexpectedly.";
     return apiKey ? text.replaceAll(apiKey, "[redacted]") : text;
   }
 
   async function run<A>(request: AiRunRequest<A>): Promise<AiRunOutcome<A>> {
+    const requestLimit = Math.min(
+      maxRequests,
+      request.limits?.maxRequests ?? maxRequests,
+    );
+    const costLimit = Math.min(
+      maxRunCostMicroUsd,
+      request.limits?.maxRunCostMicroUsd ?? maxRunCostMicroUsd,
+    );
+    let sent = 0;
     const steps: AiStep[] = [];
     const tokens: TokenCounts = {
       input: 0,
@@ -269,11 +320,14 @@ export function createAiAgent(dependencies: AiAgentDependencies): AiAgent {
       output: 0,
     };
     const finish = (
-      ending: { ok: true; answer: A } | { ok: false; error: string },
+      ending:
+        | { ok: true; answer: A }
+        | { ok: false; error: string; reason?: AiFailureReason },
     ): AiRunOutcome<A> => ({
       ...ending,
       model,
       steps,
+      requests: sent,
       usage: {
         inputTokens: tokens.input + tokens.cacheWrite + tokens.cacheRead,
         outputTokens: tokens.output,
@@ -309,7 +363,10 @@ export function createAiAgent(dependencies: AiAgentDependencies): AiAgent {
       system: request.system,
       cache_control: { type: "ephemeral" },
       output_config: { effort: "low", format: zodOutputFormat(request.answer) },
-      tools: request.tools.map(anthropicToolOf),
+      // No tools at all when the run needs none (F19 extraction).
+      ...(request.tools.length > 0 && {
+        tools: request.tools.map(anthropicToolOf),
+      }),
     } satisfies Omit<Anthropic.MessageCreateParamsNonStreaming, "messages">;
     const messages: Anthropic.MessageParam[] = [documentMessage(request)];
     steps.push({
@@ -323,15 +380,15 @@ export function createAiAgent(dependencies: AiAgentDependencies): AiAgent {
     try {
       let retried = false;
       for (let requests = 1; ; requests++) {
-        if (requests > maxRequests)
+        if (requests > requestLimit)
           throw new RunFailure(
-            `The AI run reached its limit of ${String(maxRequests)} requests.`,
+            `The AI run reached its limit of ${String(requestLimit)} requests.`,
           );
         const { input_tokens: inputTokens } = await client.messages.countTokens(
           {
             model,
             system: params.system,
-            tools: params.tools,
+            ...(params.tools && { tools: params.tools }),
             messages,
           },
           { signal: deadline.signal },
@@ -340,15 +397,16 @@ export function createAiAgent(dependencies: AiAgentDependencies): AiAgent {
           throw new RunFailure(
             `The AI request would use ${String(inputTokens)} input tokens, above the limit of ${String(AI_MAX_INPUT_TOKENS)}.`,
           );
+        sent = requests;
         const message = await client.messages.create(
           { ...params, messages },
           { signal: deadline.signal },
         );
         addUsage(tokens, message.usage);
         const costMicroUsd = estimateCostMicroUsd(model, tokens);
-        if (costMicroUsd > maxRunCostMicroUsd)
+        if (costMicroUsd > costLimit)
           throw new RunFailure(
-            `The AI run passed its cost limit of US$ ${usd(maxRunCostMicroUsd)} (estimated US$ ${usd(costMicroUsd)}).`,
+            `The AI run passed its cost limit of US$ ${usd(costLimit)} (estimated US$ ${usd(costMicroUsd)}).`,
           );
         if (message.stop_reason === "refusal")
           throw new RunFailure("The AI model refused the request.");
@@ -377,7 +435,12 @@ export function createAiAgent(dependencies: AiAgentDependencies): AiAgent {
         });
       }
     } catch (error) {
-      return finish({ ok: false, error: describe(error, deadline.signal) });
+      const reason = reasonOf(error);
+      return finish({
+        ok: false,
+        error: describe(error, deadline.signal),
+        ...(reason && { reason }),
+      });
     } finally {
       clearTimeout(timer);
     }
