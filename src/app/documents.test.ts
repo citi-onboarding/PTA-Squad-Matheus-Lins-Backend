@@ -307,12 +307,33 @@ class InMemoryDocumentRepository implements DocumentRepository {
 }
 
 /**
- * F19 #18: a readable order now gets a second call that reads its lines.
- * These tests check the classification, so each order answer is followed by
- * an extraction with no lines; what they verify does not change.
+ * F19 #18 and F20 #19: a readable order or contract now gets a second call
+ * that reads its lines or terms. These tests check the classification, so
+ * each such answer is followed by an extraction that found nothing; what they
+ * verify does not change.
  */
-function emptyExtraction(response: RecordedResponse): RecordedResponse {
-  const extraction = withAnswerText(response, JSON.stringify({ lines: [] }));
+/** F20 #19: a contract answer that found nothing. */
+const nothingRead = { value: "", page: 0, text: "" };
+const emptyContract = {
+  number: nothingRead,
+  startDate: nothingRead,
+  endDate: nothingRead,
+  termMonths: nothingRead,
+  noticeDays: nothingRead,
+  autoRenewal: nothingRead,
+  paymentTermDays: nothingRead,
+  minimumMonthlyVolume: nothingRead,
+  amendments: [],
+};
+
+function emptyExtraction(
+  response: RecordedResponse,
+  type: "ORDER" | "CONTRACT",
+): RecordedResponse {
+  const extraction = withAnswerText(
+    response,
+    JSON.stringify(type === "ORDER" ? { lines: [] } : emptyContract),
+  );
   // No usage, so the tokens and the cost these tests check stay the same.
   extraction.body.usage = { input_tokens: 0, output_tokens: 0 };
   return extraction;
@@ -330,8 +351,9 @@ function withEmptyExtractions(
     } catch {
       // Not a JSON answer: nothing to extract.
     }
-    return answer.readable === true && answer.type === "ORDER"
-      ? [response, emptyExtraction(response)]
+    return answer.readable === true &&
+      (answer.type === "ORDER" || answer.type === "CONTRACT")
+      ? [response, emptyExtraction(response, answer.type)]
       : [response];
   });
 }

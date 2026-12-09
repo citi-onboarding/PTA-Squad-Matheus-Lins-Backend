@@ -1780,6 +1780,9 @@
               "proposal": {
                 "$ref": "#/components/schemas/OrderProposal"
               },
+              "contractProposal": {
+                "$ref": "#/components/schemas/ContractProposal"
+              },
               "runs": {
                 "type": "array",
                 "items": {
@@ -1797,6 +1800,7 @@
               "customer",
               "customerOptions",
               "proposal",
+              "contractProposal",
               "runs"
             ]
           }
@@ -2001,6 +2005,399 @@
           "totalCents"
         ],
         "description": "The order proposal of an order document, or null."
+      },
+      "ContractProposal": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "number": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "customerCode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "startDate": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "endDate": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "endDateComputed": {
+            "type": "boolean",
+            "description": "True when the portal computed the end from a term in months (start + N months − 1 day)."
+          },
+          "noticeDays": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "autoRenewal": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "paymentTermDays": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "integer"
+            }
+          },
+          "minimumMonthlyVolumeCents": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "hasAmendment": {
+            "type": "boolean"
+          },
+          "fields": {
+            "type": "object",
+            "properties": {
+              "number": {
+                "type": "object",
+                "properties": {
+                  "source": {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "properties": {
+                      "page": {
+                        "type": "number"
+                      },
+                      "text": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "page",
+                      "text"
+                    ]
+                  },
+                  "needsReview": {
+                    "type": "boolean"
+                  },
+                  "reviewReason": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "source",
+                  "needsReview",
+                  "reviewReason"
+                ]
+              },
+              "customerCode": {
+                "type": "object",
+                "properties": {
+                  "source": {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "properties": {
+                      "page": {
+                        "type": "number"
+                      },
+                      "text": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "page",
+                      "text"
+                    ]
+                  },
+                  "needsReview": {
+                    "type": "boolean"
+                  },
+                  "reviewReason": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "source",
+                  "needsReview",
+                  "reviewReason"
+                ]
+              },
+              "startDate": {
+                "type": "object",
+                "properties": {
+                  "source": {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "properties": {
+                      "page": {
+                        "type": "number"
+                      },
+                      "text": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "page",
+                      "text"
+                    ]
+                  },
+                  "needsReview": {
+                    "type": "boolean"
+                  },
+                  "reviewReason": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "source",
+                  "needsReview",
+                  "reviewReason"
+                ]
+              },
+              "endDate": {
+                "type": "object",
+                "properties": {
+                  "source": {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "properties": {
+                      "page": {
+                        "type": "number"
+                      },
+                      "text": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "page",
+                      "text"
+                    ]
+                  },
+                  "needsReview": {
+                    "type": "boolean"
+                  },
+                  "reviewReason": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "source",
+                  "needsReview",
+                  "reviewReason"
+                ]
+              },
+              "noticeDays": {
+                "type": "object",
+                "properties": {
+                  "source": {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "properties": {
+                      "page": {
+                        "type": "number"
+                      },
+                      "text": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "page",
+                      "text"
+                    ]
+                  },
+                  "needsReview": {
+                    "type": "boolean"
+                  },
+                  "reviewReason": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "source",
+                  "needsReview",
+                  "reviewReason"
+                ]
+              },
+              "autoRenewal": {
+                "type": "object",
+                "properties": {
+                  "source": {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "properties": {
+                      "page": {
+                        "type": "number"
+                      },
+                      "text": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "page",
+                      "text"
+                    ]
+                  },
+                  "needsReview": {
+                    "type": "boolean"
+                  },
+                  "reviewReason": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "source",
+                  "needsReview",
+                  "reviewReason"
+                ]
+              },
+              "paymentTermDays": {
+                "type": "object",
+                "properties": {
+                  "source": {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "properties": {
+                      "page": {
+                        "type": "number"
+                      },
+                      "text": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "page",
+                      "text"
+                    ]
+                  },
+                  "needsReview": {
+                    "type": "boolean"
+                  },
+                  "reviewReason": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "source",
+                  "needsReview",
+                  "reviewReason"
+                ]
+              },
+              "minimumMonthlyVolumeCents": {
+                "type": "object",
+                "properties": {
+                  "source": {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "properties": {
+                      "page": {
+                        "type": "number"
+                      },
+                      "text": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "page",
+                      "text"
+                    ]
+                  },
+                  "needsReview": {
+                    "type": "boolean"
+                  },
+                  "reviewReason": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "source",
+                  "needsReview",
+                  "reviewReason"
+                ]
+              }
+            },
+            "required": [
+              "number",
+              "customerCode",
+              "startDate",
+              "endDate",
+              "noticeDays",
+              "autoRenewal",
+              "paymentTermDays",
+              "minimumMonthlyVolumeCents"
+            ]
+          }
+        },
+        "required": [
+          "number",
+          "customerCode",
+          "startDate",
+          "endDate",
+          "endDateComputed",
+          "noticeDays",
+          "autoRenewal",
+          "paymentTermDays",
+          "minimumMonthlyVolumeCents",
+          "hasAmendment",
+          "fields"
+        ],
+        "description": "The contract proposal of a contract document, or null; null for a seller when the customer is in another portfolio."
       },
       "AgentRun": {
         "type": "object",

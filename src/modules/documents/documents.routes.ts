@@ -97,6 +97,7 @@ function detailBody(document: DocumentView) {
     customer: document.customer,
     customerOptions: document.customerOptions,
     proposal: document.proposal,
+    contractProposal: document.contractProposal,
     runs: document.runs.map((run) => ({
       id: run.id,
       model: run.model,
