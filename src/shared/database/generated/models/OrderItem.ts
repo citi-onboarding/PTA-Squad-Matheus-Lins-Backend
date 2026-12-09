@@ -32,6 +32,7 @@ export type OrderItemAvgAggregateOutputType = {
   quantity: number | null
   unitPriceCents: number | null
   subtotalCents: number | null
+  documentId: number | null
 }
 
 export type OrderItemSumAggregateOutputType = {
@@ -40,6 +41,7 @@ export type OrderItemSumAggregateOutputType = {
   quantity: number | null
   unitPriceCents: number | null
   subtotalCents: number | null
+  documentId: number | null
 }
 
 export type OrderItemMinAggregateOutputType = {
@@ -49,6 +51,7 @@ export type OrderItemMinAggregateOutputType = {
   quantity: number | null
   unitPriceCents: number | null
   subtotalCents: number | null
+  documentId: number | null
 }
 
 export type OrderItemMaxAggregateOutputType = {
@@ -58,6 +61,7 @@ export type OrderItemMaxAggregateOutputType = {
   quantity: number | null
   unitPriceCents: number | null
   subtotalCents: number | null
+  documentId: number | null
 }
 
 export type OrderItemCountAggregateOutputType = {
@@ -67,6 +71,7 @@ export type OrderItemCountAggregateOutputType = {
   quantity: number
   unitPriceCents: number
   subtotalCents: number
+  documentId: number
   _all: number
 }
 
@@ -77,6 +82,7 @@ export type OrderItemAvgAggregateInputType = {
   quantity?: true
   unitPriceCents?: true
   subtotalCents?: true
+  documentId?: true
 }
 
 export type OrderItemSumAggregateInputType = {
@@ -85,6 +91,7 @@ export type OrderItemSumAggregateInputType = {
   quantity?: true
   unitPriceCents?: true
   subtotalCents?: true
+  documentId?: true
 }
 
 export type OrderItemMinAggregateInputType = {
@@ -94,6 +101,7 @@ export type OrderItemMinAggregateInputType = {
   quantity?: true
   unitPriceCents?: true
   subtotalCents?: true
+  documentId?: true
 }
 
 export type OrderItemMaxAggregateInputType = {
@@ -103,6 +111,7 @@ export type OrderItemMaxAggregateInputType = {
   quantity?: true
   unitPriceCents?: true
   subtotalCents?: true
+  documentId?: true
 }
 
 export type OrderItemCountAggregateInputType = {
@@ -112,6 +121,7 @@ export type OrderItemCountAggregateInputType = {
   quantity?: true
   unitPriceCents?: true
   subtotalCents?: true
+  documentId?: true
   _all?: true
 }
 
@@ -208,6 +218,7 @@ export type OrderItemGroupByOutputType = {
   quantity: number
   unitPriceCents: number
   subtotalCents: number
+  documentId: number | null
   _count: OrderItemCountAggregateOutputType | null
   _avg: OrderItemAvgAggregateOutputType | null
   _sum: OrderItemSumAggregateOutputType | null
@@ -240,8 +251,10 @@ export type OrderItemWhereInput = {
   quantity?: Prisma.IntFilter<"OrderItem"> | number
   unitPriceCents?: Prisma.IntFilter<"OrderItem"> | number
   subtotalCents?: Prisma.IntFilter<"OrderItem"> | number
+  documentId?: Prisma.IntNullableFilter<"OrderItem"> | number | null
   order?: Prisma.XOR<Prisma.OrderScalarRelationFilter, Prisma.OrderWhereInput>
   product?: Prisma.XOR<Prisma.ProductScalarRelationFilter, Prisma.ProductWhereInput>
+  document?: Prisma.XOR<Prisma.DocumentNullableScalarRelationFilter, Prisma.DocumentWhereInput> | null
 }
 
 export type OrderItemOrderByWithRelationInput = {
@@ -251,8 +264,10 @@ export type OrderItemOrderByWithRelationInput = {
   quantity?: Prisma.SortOrder
   unitPriceCents?: Prisma.SortOrder
   subtotalCents?: Prisma.SortOrder
+  documentId?: Prisma.SortOrderInput | Prisma.SortOrder
   order?: Prisma.OrderOrderByWithRelationInput
   product?: Prisma.ProductOrderByWithRelationInput
+  document?: Prisma.DocumentOrderByWithRelationInput
 }
 
 export type OrderItemWhereUniqueInput = Prisma.AtLeast<{
@@ -266,8 +281,10 @@ export type OrderItemWhereUniqueInput = Prisma.AtLeast<{
   quantity?: Prisma.IntFilter<"OrderItem"> | number
   unitPriceCents?: Prisma.IntFilter<"OrderItem"> | number
   subtotalCents?: Prisma.IntFilter<"OrderItem"> | number
+  documentId?: Prisma.IntNullableFilter<"OrderItem"> | number | null
   order?: Prisma.XOR<Prisma.OrderScalarRelationFilter, Prisma.OrderWhereInput>
   product?: Prisma.XOR<Prisma.ProductScalarRelationFilter, Prisma.ProductWhereInput>
+  document?: Prisma.XOR<Prisma.DocumentNullableScalarRelationFilter, Prisma.DocumentWhereInput> | null
 }, "id" | "orderId_productCode">
 
 export type OrderItemOrderByWithAggregationInput = {
@@ -277,6 +294,7 @@ export type OrderItemOrderByWithAggregationInput = {
   quantity?: Prisma.SortOrder
   unitPriceCents?: Prisma.SortOrder
   subtotalCents?: Prisma.SortOrder
+  documentId?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.OrderItemCountOrderByAggregateInput
   _avg?: Prisma.OrderItemAvgOrderByAggregateInput
   _max?: Prisma.OrderItemMaxOrderByAggregateInput
@@ -294,6 +312,7 @@ export type OrderItemScalarWhereWithAggregatesInput = {
   quantity?: Prisma.IntWithAggregatesFilter<"OrderItem"> | number
   unitPriceCents?: Prisma.IntWithAggregatesFilter<"OrderItem"> | number
   subtotalCents?: Prisma.IntWithAggregatesFilter<"OrderItem"> | number
+  documentId?: Prisma.IntNullableWithAggregatesFilter<"OrderItem"> | number | null
 }
 
 export type OrderItemCreateInput = {
@@ -302,6 +321,7 @@ export type OrderItemCreateInput = {
   subtotalCents: number
   order: Prisma.OrderCreateNestedOneWithoutItemsInput
   product: Prisma.ProductCreateNestedOneWithoutOrderItemsInput
+  document?: Prisma.DocumentCreateNestedOneWithoutOrderItemsInput
 }
 
 export type OrderItemUncheckedCreateInput = {
@@ -311,6 +331,7 @@ export type OrderItemUncheckedCreateInput = {
   quantity: number
   unitPriceCents: number
   subtotalCents: number
+  documentId?: number | null
 }
 
 export type OrderItemUpdateInput = {
@@ -319,6 +340,7 @@ export type OrderItemUpdateInput = {
   subtotalCents?: Prisma.IntFieldUpdateOperationsInput | number
   order?: Prisma.OrderUpdateOneRequiredWithoutItemsNestedInput
   product?: Prisma.ProductUpdateOneRequiredWithoutOrderItemsNestedInput
+  document?: Prisma.DocumentUpdateOneWithoutOrderItemsNestedInput
 }
 
 export type OrderItemUncheckedUpdateInput = {
@@ -328,6 +350,7 @@ export type OrderItemUncheckedUpdateInput = {
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   unitPriceCents?: Prisma.IntFieldUpdateOperationsInput | number
   subtotalCents?: Prisma.IntFieldUpdateOperationsInput | number
+  documentId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
 }
 
 export type OrderItemCreateManyInput = {
@@ -337,6 +360,7 @@ export type OrderItemCreateManyInput = {
   quantity: number
   unitPriceCents: number
   subtotalCents: number
+  documentId?: number | null
 }
 
 export type OrderItemUpdateManyMutationInput = {
@@ -352,6 +376,7 @@ export type OrderItemUncheckedUpdateManyInput = {
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   unitPriceCents?: Prisma.IntFieldUpdateOperationsInput | number
   subtotalCents?: Prisma.IntFieldUpdateOperationsInput | number
+  documentId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
 }
 
 export type OrderItemListRelationFilter = {
@@ -376,6 +401,7 @@ export type OrderItemCountOrderByAggregateInput = {
   quantity?: Prisma.SortOrder
   unitPriceCents?: Prisma.SortOrder
   subtotalCents?: Prisma.SortOrder
+  documentId?: Prisma.SortOrder
 }
 
 export type OrderItemAvgOrderByAggregateInput = {
@@ -384,6 +410,7 @@ export type OrderItemAvgOrderByAggregateInput = {
   quantity?: Prisma.SortOrder
   unitPriceCents?: Prisma.SortOrder
   subtotalCents?: Prisma.SortOrder
+  documentId?: Prisma.SortOrder
 }
 
 export type OrderItemMaxOrderByAggregateInput = {
@@ -393,6 +420,7 @@ export type OrderItemMaxOrderByAggregateInput = {
   quantity?: Prisma.SortOrder
   unitPriceCents?: Prisma.SortOrder
   subtotalCents?: Prisma.SortOrder
+  documentId?: Prisma.SortOrder
 }
 
 export type OrderItemMinOrderByAggregateInput = {
@@ -402,6 +430,7 @@ export type OrderItemMinOrderByAggregateInput = {
   quantity?: Prisma.SortOrder
   unitPriceCents?: Prisma.SortOrder
   subtotalCents?: Prisma.SortOrder
+  documentId?: Prisma.SortOrder
 }
 
 export type OrderItemSumOrderByAggregateInput = {
@@ -410,6 +439,7 @@ export type OrderItemSumOrderByAggregateInput = {
   quantity?: Prisma.SortOrder
   unitPriceCents?: Prisma.SortOrder
   subtotalCents?: Prisma.SortOrder
+  documentId?: Prisma.SortOrder
 }
 
 export type OrderItemCreateNestedManyWithoutProductInput = {
@@ -496,11 +526,54 @@ export type OrderItemUncheckedUpdateManyWithoutOrderNestedInput = {
   deleteMany?: Prisma.OrderItemScalarWhereInput | Prisma.OrderItemScalarWhereInput[]
 }
 
+export type OrderItemCreateNestedManyWithoutDocumentInput = {
+  create?: Prisma.XOR<Prisma.OrderItemCreateWithoutDocumentInput, Prisma.OrderItemUncheckedCreateWithoutDocumentInput> | Prisma.OrderItemCreateWithoutDocumentInput[] | Prisma.OrderItemUncheckedCreateWithoutDocumentInput[]
+  connectOrCreate?: Prisma.OrderItemCreateOrConnectWithoutDocumentInput | Prisma.OrderItemCreateOrConnectWithoutDocumentInput[]
+  createMany?: Prisma.OrderItemCreateManyDocumentInputEnvelope
+  connect?: Prisma.OrderItemWhereUniqueInput | Prisma.OrderItemWhereUniqueInput[]
+}
+
+export type OrderItemUncheckedCreateNestedManyWithoutDocumentInput = {
+  create?: Prisma.XOR<Prisma.OrderItemCreateWithoutDocumentInput, Prisma.OrderItemUncheckedCreateWithoutDocumentInput> | Prisma.OrderItemCreateWithoutDocumentInput[] | Prisma.OrderItemUncheckedCreateWithoutDocumentInput[]
+  connectOrCreate?: Prisma.OrderItemCreateOrConnectWithoutDocumentInput | Prisma.OrderItemCreateOrConnectWithoutDocumentInput[]
+  createMany?: Prisma.OrderItemCreateManyDocumentInputEnvelope
+  connect?: Prisma.OrderItemWhereUniqueInput | Prisma.OrderItemWhereUniqueInput[]
+}
+
+export type OrderItemUpdateManyWithoutDocumentNestedInput = {
+  create?: Prisma.XOR<Prisma.OrderItemCreateWithoutDocumentInput, Prisma.OrderItemUncheckedCreateWithoutDocumentInput> | Prisma.OrderItemCreateWithoutDocumentInput[] | Prisma.OrderItemUncheckedCreateWithoutDocumentInput[]
+  connectOrCreate?: Prisma.OrderItemCreateOrConnectWithoutDocumentInput | Prisma.OrderItemCreateOrConnectWithoutDocumentInput[]
+  upsert?: Prisma.OrderItemUpsertWithWhereUniqueWithoutDocumentInput | Prisma.OrderItemUpsertWithWhereUniqueWithoutDocumentInput[]
+  createMany?: Prisma.OrderItemCreateManyDocumentInputEnvelope
+  set?: Prisma.OrderItemWhereUniqueInput | Prisma.OrderItemWhereUniqueInput[]
+  disconnect?: Prisma.OrderItemWhereUniqueInput | Prisma.OrderItemWhereUniqueInput[]
+  delete?: Prisma.OrderItemWhereUniqueInput | Prisma.OrderItemWhereUniqueInput[]
+  connect?: Prisma.OrderItemWhereUniqueInput | Prisma.OrderItemWhereUniqueInput[]
+  update?: Prisma.OrderItemUpdateWithWhereUniqueWithoutDocumentInput | Prisma.OrderItemUpdateWithWhereUniqueWithoutDocumentInput[]
+  updateMany?: Prisma.OrderItemUpdateManyWithWhereWithoutDocumentInput | Prisma.OrderItemUpdateManyWithWhereWithoutDocumentInput[]
+  deleteMany?: Prisma.OrderItemScalarWhereInput | Prisma.OrderItemScalarWhereInput[]
+}
+
+export type OrderItemUncheckedUpdateManyWithoutDocumentNestedInput = {
+  create?: Prisma.XOR<Prisma.OrderItemCreateWithoutDocumentInput, Prisma.OrderItemUncheckedCreateWithoutDocumentInput> | Prisma.OrderItemCreateWithoutDocumentInput[] | Prisma.OrderItemUncheckedCreateWithoutDocumentInput[]
+  connectOrCreate?: Prisma.OrderItemCreateOrConnectWithoutDocumentInput | Prisma.OrderItemCreateOrConnectWithoutDocumentInput[]
+  upsert?: Prisma.OrderItemUpsertWithWhereUniqueWithoutDocumentInput | Prisma.OrderItemUpsertWithWhereUniqueWithoutDocumentInput[]
+  createMany?: Prisma.OrderItemCreateManyDocumentInputEnvelope
+  set?: Prisma.OrderItemWhereUniqueInput | Prisma.OrderItemWhereUniqueInput[]
+  disconnect?: Prisma.OrderItemWhereUniqueInput | Prisma.OrderItemWhereUniqueInput[]
+  delete?: Prisma.OrderItemWhereUniqueInput | Prisma.OrderItemWhereUniqueInput[]
+  connect?: Prisma.OrderItemWhereUniqueInput | Prisma.OrderItemWhereUniqueInput[]
+  update?: Prisma.OrderItemUpdateWithWhereUniqueWithoutDocumentInput | Prisma.OrderItemUpdateWithWhereUniqueWithoutDocumentInput[]
+  updateMany?: Prisma.OrderItemUpdateManyWithWhereWithoutDocumentInput | Prisma.OrderItemUpdateManyWithWhereWithoutDocumentInput[]
+  deleteMany?: Prisma.OrderItemScalarWhereInput | Prisma.OrderItemScalarWhereInput[]
+}
+
 export type OrderItemCreateWithoutProductInput = {
   quantity: number
   unitPriceCents: number
   subtotalCents: number
   order: Prisma.OrderCreateNestedOneWithoutItemsInput
+  document?: Prisma.DocumentCreateNestedOneWithoutOrderItemsInput
 }
 
 export type OrderItemUncheckedCreateWithoutProductInput = {
@@ -509,6 +582,7 @@ export type OrderItemUncheckedCreateWithoutProductInput = {
   quantity: number
   unitPriceCents: number
   subtotalCents: number
+  documentId?: number | null
 }
 
 export type OrderItemCreateOrConnectWithoutProductInput = {
@@ -547,6 +621,7 @@ export type OrderItemScalarWhereInput = {
   quantity?: Prisma.IntFilter<"OrderItem"> | number
   unitPriceCents?: Prisma.IntFilter<"OrderItem"> | number
   subtotalCents?: Prisma.IntFilter<"OrderItem"> | number
+  documentId?: Prisma.IntNullableFilter<"OrderItem"> | number | null
 }
 
 export type OrderItemCreateWithoutOrderInput = {
@@ -554,6 +629,7 @@ export type OrderItemCreateWithoutOrderInput = {
   unitPriceCents: number
   subtotalCents: number
   product: Prisma.ProductCreateNestedOneWithoutOrderItemsInput
+  document?: Prisma.DocumentCreateNestedOneWithoutOrderItemsInput
 }
 
 export type OrderItemUncheckedCreateWithoutOrderInput = {
@@ -562,6 +638,7 @@ export type OrderItemUncheckedCreateWithoutOrderInput = {
   quantity: number
   unitPriceCents: number
   subtotalCents: number
+  documentId?: number | null
 }
 
 export type OrderItemCreateOrConnectWithoutOrderInput = {
@@ -590,12 +667,56 @@ export type OrderItemUpdateManyWithWhereWithoutOrderInput = {
   data: Prisma.XOR<Prisma.OrderItemUpdateManyMutationInput, Prisma.OrderItemUncheckedUpdateManyWithoutOrderInput>
 }
 
+export type OrderItemCreateWithoutDocumentInput = {
+  quantity: number
+  unitPriceCents: number
+  subtotalCents: number
+  order: Prisma.OrderCreateNestedOneWithoutItemsInput
+  product: Prisma.ProductCreateNestedOneWithoutOrderItemsInput
+}
+
+export type OrderItemUncheckedCreateWithoutDocumentInput = {
+  id?: number
+  orderId: number
+  productCode: string
+  quantity: number
+  unitPriceCents: number
+  subtotalCents: number
+}
+
+export type OrderItemCreateOrConnectWithoutDocumentInput = {
+  where: Prisma.OrderItemWhereUniqueInput
+  create: Prisma.XOR<Prisma.OrderItemCreateWithoutDocumentInput, Prisma.OrderItemUncheckedCreateWithoutDocumentInput>
+}
+
+export type OrderItemCreateManyDocumentInputEnvelope = {
+  data: Prisma.OrderItemCreateManyDocumentInput | Prisma.OrderItemCreateManyDocumentInput[]
+  skipDuplicates?: boolean
+}
+
+export type OrderItemUpsertWithWhereUniqueWithoutDocumentInput = {
+  where: Prisma.OrderItemWhereUniqueInput
+  update: Prisma.XOR<Prisma.OrderItemUpdateWithoutDocumentInput, Prisma.OrderItemUncheckedUpdateWithoutDocumentInput>
+  create: Prisma.XOR<Prisma.OrderItemCreateWithoutDocumentInput, Prisma.OrderItemUncheckedCreateWithoutDocumentInput>
+}
+
+export type OrderItemUpdateWithWhereUniqueWithoutDocumentInput = {
+  where: Prisma.OrderItemWhereUniqueInput
+  data: Prisma.XOR<Prisma.OrderItemUpdateWithoutDocumentInput, Prisma.OrderItemUncheckedUpdateWithoutDocumentInput>
+}
+
+export type OrderItemUpdateManyWithWhereWithoutDocumentInput = {
+  where: Prisma.OrderItemScalarWhereInput
+  data: Prisma.XOR<Prisma.OrderItemUpdateManyMutationInput, Prisma.OrderItemUncheckedUpdateManyWithoutDocumentInput>
+}
+
 export type OrderItemCreateManyProductInput = {
   id?: number
   orderId: number
   quantity: number
   unitPriceCents: number
   subtotalCents: number
+  documentId?: number | null
 }
 
 export type OrderItemUpdateWithoutProductInput = {
@@ -603,6 +724,7 @@ export type OrderItemUpdateWithoutProductInput = {
   unitPriceCents?: Prisma.IntFieldUpdateOperationsInput | number
   subtotalCents?: Prisma.IntFieldUpdateOperationsInput | number
   order?: Prisma.OrderUpdateOneRequiredWithoutItemsNestedInput
+  document?: Prisma.DocumentUpdateOneWithoutOrderItemsNestedInput
 }
 
 export type OrderItemUncheckedUpdateWithoutProductInput = {
@@ -611,6 +733,7 @@ export type OrderItemUncheckedUpdateWithoutProductInput = {
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   unitPriceCents?: Prisma.IntFieldUpdateOperationsInput | number
   subtotalCents?: Prisma.IntFieldUpdateOperationsInput | number
+  documentId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
 }
 
 export type OrderItemUncheckedUpdateManyWithoutProductInput = {
@@ -619,6 +742,7 @@ export type OrderItemUncheckedUpdateManyWithoutProductInput = {
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   unitPriceCents?: Prisma.IntFieldUpdateOperationsInput | number
   subtotalCents?: Prisma.IntFieldUpdateOperationsInput | number
+  documentId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
 }
 
 export type OrderItemCreateManyOrderInput = {
@@ -627,6 +751,7 @@ export type OrderItemCreateManyOrderInput = {
   quantity: number
   unitPriceCents: number
   subtotalCents: number
+  documentId?: number | null
 }
 
 export type OrderItemUpdateWithoutOrderInput = {
@@ -634,6 +759,7 @@ export type OrderItemUpdateWithoutOrderInput = {
   unitPriceCents?: Prisma.IntFieldUpdateOperationsInput | number
   subtotalCents?: Prisma.IntFieldUpdateOperationsInput | number
   product?: Prisma.ProductUpdateOneRequiredWithoutOrderItemsNestedInput
+  document?: Prisma.DocumentUpdateOneWithoutOrderItemsNestedInput
 }
 
 export type OrderItemUncheckedUpdateWithoutOrderInput = {
@@ -642,10 +768,47 @@ export type OrderItemUncheckedUpdateWithoutOrderInput = {
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   unitPriceCents?: Prisma.IntFieldUpdateOperationsInput | number
   subtotalCents?: Prisma.IntFieldUpdateOperationsInput | number
+  documentId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
 }
 
 export type OrderItemUncheckedUpdateManyWithoutOrderInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
+  productCode?: Prisma.StringFieldUpdateOperationsInput | string
+  quantity?: Prisma.IntFieldUpdateOperationsInput | number
+  unitPriceCents?: Prisma.IntFieldUpdateOperationsInput | number
+  subtotalCents?: Prisma.IntFieldUpdateOperationsInput | number
+  documentId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+}
+
+export type OrderItemCreateManyDocumentInput = {
+  id?: number
+  orderId: number
+  productCode: string
+  quantity: number
+  unitPriceCents: number
+  subtotalCents: number
+}
+
+export type OrderItemUpdateWithoutDocumentInput = {
+  quantity?: Prisma.IntFieldUpdateOperationsInput | number
+  unitPriceCents?: Prisma.IntFieldUpdateOperationsInput | number
+  subtotalCents?: Prisma.IntFieldUpdateOperationsInput | number
+  order?: Prisma.OrderUpdateOneRequiredWithoutItemsNestedInput
+  product?: Prisma.ProductUpdateOneRequiredWithoutOrderItemsNestedInput
+}
+
+export type OrderItemUncheckedUpdateWithoutDocumentInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  orderId?: Prisma.IntFieldUpdateOperationsInput | number
+  productCode?: Prisma.StringFieldUpdateOperationsInput | string
+  quantity?: Prisma.IntFieldUpdateOperationsInput | number
+  unitPriceCents?: Prisma.IntFieldUpdateOperationsInput | number
+  subtotalCents?: Prisma.IntFieldUpdateOperationsInput | number
+}
+
+export type OrderItemUncheckedUpdateManyWithoutDocumentInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  orderId?: Prisma.IntFieldUpdateOperationsInput | number
   productCode?: Prisma.StringFieldUpdateOperationsInput | string
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   unitPriceCents?: Prisma.IntFieldUpdateOperationsInput | number
@@ -661,8 +824,10 @@ export type OrderItemSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   quantity?: boolean
   unitPriceCents?: boolean
   subtotalCents?: boolean
+  documentId?: boolean
   order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>
   product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  document?: boolean | Prisma.OrderItem$documentArgs<ExtArgs>
 }, ExtArgs["result"]["orderItem"]>
 
 export type OrderItemSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -672,8 +837,10 @@ export type OrderItemSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ext
   quantity?: boolean
   unitPriceCents?: boolean
   subtotalCents?: boolean
+  documentId?: boolean
   order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>
   product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  document?: boolean | Prisma.OrderItem$documentArgs<ExtArgs>
 }, ExtArgs["result"]["orderItem"]>
 
 export type OrderItemSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -683,8 +850,10 @@ export type OrderItemSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ext
   quantity?: boolean
   unitPriceCents?: boolean
   subtotalCents?: boolean
+  documentId?: boolean
   order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>
   product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  document?: boolean | Prisma.OrderItem$documentArgs<ExtArgs>
 }, ExtArgs["result"]["orderItem"]>
 
 export type OrderItemSelectScalar = {
@@ -694,20 +863,24 @@ export type OrderItemSelectScalar = {
   quantity?: boolean
   unitPriceCents?: boolean
   subtotalCents?: boolean
+  documentId?: boolean
 }
 
-export type OrderItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "orderId" | "productCode" | "quantity" | "unitPriceCents" | "subtotalCents", ExtArgs["result"]["orderItem"]>
+export type OrderItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "orderId" | "productCode" | "quantity" | "unitPriceCents" | "subtotalCents" | "documentId", ExtArgs["result"]["orderItem"]>
 export type OrderItemInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>
   product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  document?: boolean | Prisma.OrderItem$documentArgs<ExtArgs>
 }
 export type OrderItemIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>
   product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  document?: boolean | Prisma.OrderItem$documentArgs<ExtArgs>
 }
 export type OrderItemIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>
   product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  document?: boolean | Prisma.OrderItem$documentArgs<ExtArgs>
 }
 
 export type $OrderItemPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -715,6 +888,7 @@ export type $OrderItemPayload<ExtArgs extends runtime.Types.Extensions.InternalA
   objects: {
     order: Prisma.$OrderPayload<ExtArgs>
     product: Prisma.$ProductPayload<ExtArgs>
+    document: Prisma.$DocumentPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
@@ -723,6 +897,10 @@ export type $OrderItemPayload<ExtArgs extends runtime.Types.Extensions.InternalA
     quantity: number
     unitPriceCents: number
     subtotalCents: number
+    /**
+     * The triage document that brought the product into the order (F19, US-019).
+     */
+    documentId: number | null
   }, ExtArgs["result"]["orderItem"]>
   composites: {}
 }
@@ -1119,6 +1297,7 @@ export interface Prisma__OrderItemClient<T, Null = never, ExtArgs extends runtim
   readonly [Symbol.toStringTag]: "PrismaPromise"
   order<T extends Prisma.OrderDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrderDefaultArgs<ExtArgs>>): Prisma.Prisma__OrderClient<runtime.Types.Result.GetResult<Prisma.$OrderPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   product<T extends Prisma.ProductDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProductDefaultArgs<ExtArgs>>): Prisma.Prisma__ProductClient<runtime.Types.Result.GetResult<Prisma.$ProductPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  document<T extends Prisma.OrderItem$documentArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrderItem$documentArgs<ExtArgs>>): Prisma.Prisma__DocumentClient<runtime.Types.Result.GetResult<Prisma.$DocumentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1154,6 +1333,7 @@ export interface OrderItemFieldRefs {
   readonly quantity: Prisma.FieldRef<"OrderItem", 'Int'>
   readonly unitPriceCents: Prisma.FieldRef<"OrderItem", 'Int'>
   readonly subtotalCents: Prisma.FieldRef<"OrderItem", 'Int'>
+  readonly documentId: Prisma.FieldRef<"OrderItem", 'Int'>
 }
     
 
@@ -1552,6 +1732,25 @@ export type OrderItemDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Int
    * Limit how many OrderItems to delete.
    */
   limit?: number
+}
+
+/**
+ * OrderItem.document
+ */
+export type OrderItem$documentArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Document
+   */
+  select?: Prisma.DocumentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Document
+   */
+  omit?: Prisma.DocumentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DocumentInclude<ExtArgs> | null
+  where?: Prisma.DocumentWhereInput
 }
 
 /**

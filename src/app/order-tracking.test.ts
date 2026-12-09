@@ -268,6 +268,7 @@ class InMemoryTrackingStore
           quantity: 3,
           unitPriceCents: 12_345,
           subtotalCents: 37_035,
+          documentId: null,
         },
       ],
       unpaidReceivables: [],
@@ -282,6 +283,11 @@ class InMemoryTrackingStore
         },
       },
     });
+  }
+
+  /** The F19 confirmation is covered by its PostgreSQL test. */
+  draftForDocument<T>(): Promise<T> {
+    return Promise.reject(new Error("Not used by these tests"));
   }
 
   async editOrder<T>(

@@ -249,3 +249,48 @@ export function fictionalCorruptedPdf(): Buffer {
   }
   return Buffer.concat([Buffer.from("%PDF-1.4\n"), noise]);
 }
+
+/**
+ * A fictional order with metres of cable, a repeated product, a printed price
+ * different from the catalog, and an item the catalog does not have (F19 #18).
+ */
+export const fictionalOrderLinesPdf = () =>
+  fictionalPdf([
+    [
+      "PEDIDO DE COMPRA No 4490",
+      "Cliente: Eletro Ficticia Agreste Ltda",
+      "CNPJ do cliente: 11.222.333/0001-81",
+      "Item | Codigo | Descricao | Qtd | Un | Preco unit.",
+      "1 | P0301 | Disjuntor bipolar 32 A | 2 | UN | R$ 39,00",
+      "2 | - | Cabo flexivel 2,5 mm | 200 | m | R$ 1,90",
+      "3 | P0501 | Interruptor simples | 10 | UN | R$ 12,50",
+      "4 | P0301 | Disjuntor bipolar 32 A | 3 | UN | R$ 42,00",
+      "5 | - | Parafuso de titanio sob medida | 5 | UN | -",
+      "Frete: R$ 50,00",
+    ],
+  ]);
+
+/**
+ * A fictional supply contract whose term counts from the signature, with
+ * dates in words and an amendment on the second page (F20 #19).
+ */
+export const fictionalContractTermsPdf = () =>
+  fictionalPdf([
+    [
+      "CONTRATO DE FORNECIMENTO No CF-2025-019",
+      "Contratante: Construtora Ficticia Ipojuca Ltda",
+      "CNPJ: 11.222.333/0001-81",
+      "Contratada: DistriLux Distribuidora Ficticia",
+      "Clausula 1 - Vigencia de 12 (doze) meses contados da assinatura,",
+      "em dez de dezembro de dois mil e vinte e cinco.",
+      "Clausula 2 - Aviso previo de 30 (trinta) dias para nao renovar.",
+      "Clausula 3 - O contrato nao sera renovado automaticamente.",
+      "Clausula 4 - Pagamento em 28 e 56 dias apos a fatura.",
+      "Clausula 5 - Volume minimo mensal de R$ 40.000,00 (quarenta mil reais).",
+    ],
+    [
+      "PRIMEIRO TERMO ADITIVO AO CONTRATO CF-2025-019",
+      "Assinado em 15 de setembro de 2026.",
+      "Clausula unica - O prazo de pagamento passa a ser de 30 e 60 dias.",
+    ],
+  ]);

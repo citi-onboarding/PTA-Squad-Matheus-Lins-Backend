@@ -45,6 +45,8 @@ export interface OrderItemDetail {
   quantity: number;
   unitPriceCents: number;
   subtotalCents: number;
+  /** The triage document that brought the product, or null (F19 #18). */
+  documentId: number | null;
 }
 
 export interface OrderDetail {
@@ -152,6 +154,68 @@ export class OrderDraftService {
       at: now,
     });
     return { created, order: await this.detail(principal, orderId, now) };
+  }
+
+  /**
+   * Creates or completes the user's draft for the customer from a confirmed
+   * document proposal (F19 #18), in one transaction with the F05 rules: list
+   * prices, one line per product summing quantities, at most 50 items.
+   */
+  async draftFromDocument(
+    principal: OrderPrincipal,
+    input: {
+      customerCode: string;
+      documentId: number;
+      items: readonly { productCode: string; quantity: number }[];
+    },
+    now: Date,
+  ): Promise<{ completedExisting: boolean; order: OrderDetail }> {
+    if (!canCreateOrders(principal.role)) throw forbidden();
+    const customer = await this.repository.findCustomer(input.customerCode);
+    if (!customer) throw notFound("customer");
+    if (!canAccessCustomer(principal, customer.sellerCode)) throw forbidden();
+    if (customer.status !== "ACTIVE") throw customerNotActive();
+
+    const drafted = await this.repository.draftForDocument(
+      {
+        customerCode: input.customerCode,
+        userId: principal.id,
+        documentId: input.documentId,
+        at: now,
+      },
+      async (snapshot, created) => {
+        const lines = [...snapshot.lines];
+        for (const item of input.items) {
+          const product = await activeProduct(snapshot, item.productCode);
+          const line = lineOf(
+            planAdd(
+              lines,
+              item.productCode,
+              item.quantity,
+              product.listPriceCents,
+            ),
+          );
+          await snapshot.saveLine(line, input.documentId);
+          const index = lines.findIndex(
+            (current) => current.productCode === line.productCode,
+          );
+          if (index === -1) lines.push(line);
+          else lines[index] = line;
+        }
+        await snapshot.finish({ userId: principal.id, at: now, reopen: true });
+        return { orderId: snapshot.order.id, created };
+      },
+    );
+    // A PDF becomes an order once, even after its draft is gone (PM, 2026-12-08).
+    if (drafted === null)
+      throw new OrderRuleError(
+        "NOT_EDITABLE",
+        "The document was already confirmed.",
+      );
+    return {
+      completedExisting: !drafted.created,
+      order: await this.detail(principal, drafted.orderId, now),
+    };
   }
 
   async getOrder(

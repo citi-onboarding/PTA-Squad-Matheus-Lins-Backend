@@ -9,10 +9,12 @@ import type { DocumentSummary } from "./documents.repository.js";
 import {
   MAX_DOCUMENT_BYTES,
   documentCreatedSchema,
+  confirmedOrderSchema,
   documentCustomerChoiceSchema,
   documentDetailSchema,
   documentListSchema,
   documentParamsSchema,
+  orderConfirmationSchema,
   uploadedFileNameSchema,
 } from "./documents.schemas.js";
 import type { DocumentService } from "./documents.service.js";
@@ -88,9 +90,14 @@ function detailBody(document: DocumentView) {
     ...summaryBody(document),
     confirmedBy: document.confirmedBy,
     confirmedAt: document.confirmedAt?.toISOString() ?? null,
+    orderId: document.orderId,
+    orderConfirmedBy: document.orderConfirmedBy,
+    orderConfirmedAt: document.orderConfirmedAt?.toISOString() ?? null,
     typeReason: document.typeReason,
     customer: document.customer,
     customerOptions: document.customerOptions,
+    proposal: document.proposal,
+    contractProposal: document.contractProposal,
     runs: document.runs.map((run) => ({
       id: run.id,
       model: run.model,
@@ -152,6 +159,17 @@ export function createDocumentsRouter({
         await service.chooseCustomer(principal(request), id, customerCode),
       ),
     );
+  });
+
+  router.post("/:id/order-draft", async (request, response) => {
+    const { id } = documentParamsSchema.parse(request.params);
+    const { items } = orderConfirmationSchema.parse(request.body);
+    const confirmed = await service.confirmOrder(principal(request), id, items);
+    // Serialized through the contract; a mismatch is our fault (500).
+    const result = confirmedOrderSchema.safeParse(confirmed);
+    if (!result.success)
+      throw new Error("Invalid order confirmation response.");
+    response.json(result.data);
   });
 
   return router;
