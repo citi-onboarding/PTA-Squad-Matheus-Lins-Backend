@@ -78,6 +78,10 @@ const notAnOption = () =>
     "The customer is not among the document's options.",
   );
 
+/** A seller sees what they uploaded; the manager sees every document (RN-08). */
+const canSee = (user: CustomerPrincipal, uploadedByUserId: number) =>
+  user.role === "MANAGER" || uploadedByUserId === user.id;
+
 /** The run error of every UNREADABLE document (F18 #17). */
 export const UNREADABLE_MESSAGE = "Não foi possível ler este arquivo";
 
@@ -261,6 +265,16 @@ export class DocumentService {
     });
   }
 
+  /** The stored PDF, with the detail's visibility rule (F18, RN-08). */
+  async file(
+    user: CustomerPrincipal,
+    id: number,
+  ): Promise<{ fileName: string; content: Buffer }> {
+    const file = await this.dependencies.repository.findFile(id);
+    if (!file || !canSee(user, file.uploadedByUserId)) throw notFound();
+    return { fileName: file.fileName, content: file.content };
+  }
+
   /**
    * The person chooses the customer among the latest run's options (F18 #17):
    * 404, then 409, then 422.
@@ -292,11 +306,7 @@ export class DocumentService {
     id: number,
   ): Promise<DocumentDetail> {
     const document = await this.dependencies.repository.findById(id);
-    if (
-      !document ||
-      (user.role !== "MANAGER" && document.uploadedBy.id !== user.id)
-    )
-      throw notFound();
+    if (!document || !canSee(user, document.uploadedBy.id)) throw notFound();
     return document;
   }
 
