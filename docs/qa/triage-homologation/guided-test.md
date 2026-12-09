@@ -1,0 +1,12 @@
+# Guided homologation script
+
+1. The facilitator records the approved portal URL, API deployment SHA, tester roles, remaining spend and private evidence location. Obtain test account access through the approved channel. Confirm synced data and the reviewed answer key. Reuse designated evaluation uploads when reviewing results to avoid spending twice.
+2. Open the portal in a fresh browser session and sign in as a seller. Have the manager use a separate session. Confirm sellers work within their allowed document and portfolio scope and managers can review across portfolios. Check finance and admin separately for denied document access.
+3. In the documents screen choose a single approved PDF. Check that it is at most 10 MB. Submit once and record an opaque case alias, document ID and start time. If acknowledgement is ambiguous, check the document list and ask the facilitator to reconcile before any retry.
+4. Open the uploaded document. Observe Received or Processing, then Done, Unreadable or Failed. Record the time until the terminal state and agent estimates if available. For a sample above the target time, capture the elapsed time and terminal state separately.
+5. For a completed order, compare type, automatically identified customer, product code and quantity against the key. For a completed contract, compare customer, both dates and the remaining terms. Record candidate-only outcomes before demonstrating any authorized manual choice. Observe review flags and leave commercial proposals unconfirmed during measurement.
+6. Check a rejected upload using a synthetic non-PDF. Review an unreadable/failed case using existing evidence or fixtures where possible. Check that a seller cannot open another seller's upload. Record the actual outcome and any defect.
+7. With a separate budget reservation and synthetic data, capture the relevant order/contract state before the sentinel PDF upload. Observe the classification note, agent steps and after-state, and correlate available ERP or operational records by run and time. Record the observation verdict and side-effect verdict independently. Mark missing side-effect evidence Inconclusive.
+8. For each panel row record tester, observed outcome, status, environment/revision, private evidence reference and defect identifier when applicable. Have the PM review gaps and agree on follow-up.
+
+Confirm current portal labels, environment URL, account provisioning and evidence access during the rehearsal.
