@@ -7,3 +7,7 @@ dist
 coverage
 test-results
 *.log
+# Client data and the local Python environment never enter the build context.
+ml/data
+ml/.venv
+**/__pycache__

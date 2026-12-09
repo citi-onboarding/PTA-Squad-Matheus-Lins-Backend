@@ -1,0 +1,109 @@
+{
+  "version": "churn-logreg-2026-12-08",
+  "intercept": -3.7962061306845722,
+  "features": [
+    {
+      "name": "recency_days",
+      "transform": "identity",
+      "median": 11.0,
+      "mean": 20.319602272727273,
+      "scale": 31.743290483988957,
+      "coefficient": 0.9880646647923129
+    },
+    {
+      "name": "purchase_count_3m",
+      "transform": "log1p",
+      "median": 1.791759469228055,
+      "mean": 1.7450261906988125,
+      "scale": 0.5244105413768795,
+      "coefficient": -0.40851594867274654
+    },
+    {
+      "name": "purchase_count_6m",
+      "transform": "log1p",
+      "median": 2.4849066497880004,
+      "mean": 2.40654010462725,
+      "scale": 0.43117693400373447,
+      "coefficient": -0.36795363718133195
+    },
+    {
+      "name": "purchase_count_12m",
+      "transform": "log1p",
+      "median": 3.1354942159291497,
+      "mean": 3.129125850887419,
+      "scale": 0.12930445261575424,
+      "coefficient": -0.5072512453730953
+    },
+    {
+      "name": "purchase_value_cents_3m",
+      "transform": "log1p",
+      "median": 14.64598595056519,
+      "mean": 14.066957967897146,
+      "scale": 2.8046734237651125,
+      "coefficient": 0.2617567544367152
+    },
+    {
+      "name": "purchase_value_cents_6m",
+      "transform": "log1p",
+      "median": 15.40223054291338,
+      "mean": 15.180343820506819,
+      "scale": 1.7450697994528168,
+      "coefficient": 0.14916771364751247
+    },
+    {
+      "name": "purchase_value_cents_12m",
+      "transform": "log1p",
+      "median": 16.35959123983036,
+      "mean": 16.339132598633263,
+      "scale": 0.2560282414047977,
+      "coefficient": 0.4841280370622787
+    },
+    {
+      "name": "purchase_value_change_pct_3m",
+      "transform": "clip_pct",
+      "median": 16.950598,
+      "mean": 39.36350532741477,
+      "scale": 98.41784505293387,
+      "coefficient": -0.06543143236427498
+    },
+    {
+      "name": "purchase_value_change_pct_6m",
+      "transform": "clip_pct",
+      "median": 55.217424,
+      "mean": 56.563294134232954,
+      "scale": 31.55676587150811,
+      "coefficient": 0.29815183101360077
+    },
+    {
+      "name": "payment_delay_mean_days_12m",
+      "transform": "identity",
+      "median": 1.0172415,
+      "mean": 1.1866625042613637,
+      "scale": 1.6272398432033466,
+      "coefficient": -0.38087155254017035
+    },
+    {
+      "name": "payment_delay_max_days_12m",
+      "transform": "identity",
+      "median": 20.0,
+      "mean": 19.975852272727273,
+      "scale": 5.012001149603938,
+      "coefficient": 0.38227838513228857
+    },
+    {
+      "name": "late_payment_pct_12m",
+      "transform": "identity",
+      "median": 11.651584,
+      "mean": 12.152957087357954,
+      "scale": 5.447039289094156,
+      "coefficient": 0.13586373880449767
+    }
+  ],
+  "cutoffs": {
+    "high": 0.39,
+    "medium": 0.05184659090909091
+  },
+  "order_coverage_start": "2025-01-01",
+  "payment_coverage_start": "2025-01-01",
+  "validation_month": "2026-05"
+}

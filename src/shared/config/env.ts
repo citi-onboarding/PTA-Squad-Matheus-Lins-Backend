@@ -48,6 +48,16 @@ const envSchema = z.object({
     .enum(["true", "false"])
     .default("true")
     .transform((value) => value === "true"),
+  /**
+   * Connection of the churn scoring role (ADR 0017). Unset, the weekly
+   * scoring stays off.
+   */
+  CHURN_DATABASE_URL: z.preprocess(
+    emptyAsUnset,
+    z.url().startsWith("postgresql://").optional(),
+  ),
+  /** Python that runs `python -m churn_model score`; the image sets its venv. */
+  CHURN_PYTHON: z.string().min(1).default("python3"),
 });
 
 export type Environment = z.infer<typeof envSchema> & { corsOrigins: string[] };
