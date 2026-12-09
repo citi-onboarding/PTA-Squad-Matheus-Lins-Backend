@@ -326,6 +326,30 @@ openApiRegistry.registerPath({
 });
 
 openApiRegistry.registerPath({
+  method: "get",
+  path: "/documents/{id}/file",
+  tags: ["documents"],
+  summary:
+    "Download the stored PDF, inline and never cached by shared caches (F18, US-018)",
+  security,
+  request: { params: documentParamsSchema },
+  responses: {
+    200: {
+      description: "The PDF exactly as uploaded, in any document status",
+      content: {
+        "application/pdf": {
+          schema: z.string().openapi({ type: "string", format: "binary" }),
+        },
+      },
+    },
+    400: problem("Invalid id"),
+    401: problem("Missing, unknown, revoked, or expired session"),
+    403: problem(roles),
+    404: problem("The document does not exist or another seller uploaded it"),
+  },
+});
+
+openApiRegistry.registerPath({
   method: "patch",
   path: "/documents/{id}/customer",
   tags: ["documents"],
