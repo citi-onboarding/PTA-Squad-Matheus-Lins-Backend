@@ -183,6 +183,9 @@ class InMemoryDocumentRepository implements DocumentRepository {
       confirmedBy:
         confirmer === null ? null : { id: confirmer, name: nameOf(confirmer) },
       confirmedAt: document.confirmedAt,
+      orderId: null,
+      orderConfirmedBy: null,
+      orderConfirmedAt: null,
       customer:
         this.customers.find(
           (customer) => customer.code === document.customerCode,
@@ -280,6 +283,15 @@ class InMemoryDocumentRepository implements DocumentRepository {
     return Promise.resolve([]);
   }
 
+  // F19 #18: the order proposal and its confirmation are covered in PostgreSQL.
+  listCatalog() {
+    return Promise.resolve([]);
+  }
+
+  customerCredit() {
+    return Promise.resolve(null);
+  }
+
   totalEstimatedCostMicroUsd() {
     return Promise.resolve(
       [...this.documents.values()]
@@ -336,6 +348,58 @@ const binary = (
   });
 };
 
+/**
+ * F19 #18 and F20 #19: a readable order or contract now gets a second call
+ * that reads its lines or terms. These tests check the classification, so
+ * each such answer is followed by an extraction that found nothing; what they
+ * verify does not change.
+ */
+/** F20 #19: a contract answer that found nothing. */
+const nothingRead = { value: "", page: 0, text: "" };
+const emptyContract = {
+  number: nothingRead,
+  startDate: nothingRead,
+  endDate: nothingRead,
+  termMonths: nothingRead,
+  noticeDays: nothingRead,
+  autoRenewal: nothingRead,
+  paymentTermDays: nothingRead,
+  minimumMonthlyVolume: nothingRead,
+  amendments: [],
+};
+
+function emptyExtraction(
+  response: RecordedResponse,
+  type: "ORDER" | "CONTRACT",
+): RecordedResponse {
+  const extraction = withAnswerText(
+    response,
+    JSON.stringify(type === "ORDER" ? { lines: [] } : emptyContract),
+  );
+  // No usage, so the tokens and the cost these tests check stay the same.
+  extraction.body.usage = { input_tokens: 0, output_tokens: 0 };
+  return extraction;
+}
+
+function withEmptyExtractions(
+  responses: RecordedResponse[],
+): RecordedResponse[] {
+  return responses.flatMap((response) => {
+    const blocks = (response.body.content ?? []) as { text?: string }[];
+    const text = blocks.find((block) => block.text !== undefined)?.text;
+    let answer: { readable?: unknown; type?: unknown } = {};
+    try {
+      answer = JSON.parse(text ?? "{}") as typeof answer;
+    } catch {
+      // Not a JSON answer: nothing to extract.
+    }
+    return answer.readable === true &&
+      (answer.type === "ORDER" || answer.type === "CONTRACT")
+      ? [response, emptyExtraction(response, answer.type)]
+      : [response];
+  });
+}
+
 function setup(
   responses: RecordedResponse[] = [],
   {
@@ -378,7 +442,7 @@ function setup(
     revokeSession: () => Promise.resolve(),
   };
   const repository = new InMemoryDocumentRepository(customers);
-  const anthropic = recordedAnthropic(responses);
+  const anthropic = recordedAnthropic(withEmptyExtractions(responses));
   const pending: (() => Promise<void>)[] = [];
   const app = createApp({
     database: {} as Database,
