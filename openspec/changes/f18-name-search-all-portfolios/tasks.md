@@ -16,8 +16,8 @@
 
 ## 4. Refactor
 
-- [ ] 4.1 Clarify names and comments (ADR 0015 references in code, OpenAPI descriptions) without changing behavior
-- [ ] 4.2 Run `pnpm typecheck`, `pnpm lint`, and `pnpm test`
+- [x] 4.1 Clarify names and comments (ADR 0015 references in code, OpenAPI descriptions) without changing behavior
+- [x] 4.2 Run `pnpm typecheck`, `pnpm lint`, and `pnpm test`
 
 ## 5. Consolidation
 

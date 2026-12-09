@@ -1076,12 +1076,12 @@ describe("F18 / US-018 options when the customer is uncertain", () => {
   });
 });
 
-describe("F18 / RN-08 / ADR 0015 a name stays within the uploader's portfolio", () => {
+describe("F18 / RN-08 / ADR 0018 a partial name stays within the uploader's portfolio", () => {
   const foundByName = (document: Awaited<ReturnType<typeof triaged>>) =>
     document.runs[0]?.steps.find((step) => step.tool === "customer_lookup_name")
       ?.outputSummary;
 
-  it("does not offer a seller a customer of another portfolio by name", async () => {
+  it("does not offer a seller another portfolio's customer for a partial name", async () => {
     const document = await triaged(
       setup(recorded("triage-name-only")),
       "seller",

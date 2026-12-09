@@ -29,7 +29,7 @@ const customers = [
   customer("CLI-005", "Agreste Tintas EIRELI", "77888999000103"),
 ];
 
-/** Every portfolio may be offered by name, as for the manager's document. */
+/** Every customer is in the uploader's portfolio, as for the manager's document. */
 const anyPortfolio = () => true;
 
 const codes = (options: { code: string }[]) =>
@@ -236,7 +236,7 @@ describe("F18 / RN-08 / ADR 0018 another portfolio is offered only by its whole 
 });
 
 describe("F18 / US-018 customer options when the customer is uncertain", () => {
-  it("looks the name up only among the customers the uploader may see", () => {
+  it("offers a partial name only among the customers the uploader may see", () => {
     const match = matchCustomer(
       { cnpjs: [], customerName: "Eletro Agreste" },
       customers,
