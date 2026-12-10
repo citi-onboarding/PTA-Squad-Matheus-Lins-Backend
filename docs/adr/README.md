@@ -23,6 +23,7 @@ Skip it for routine implementation details, formatting choices, or a local and r
 
 | Number                                                      | Title                                                                                                                 | Status   | Superseded by |
 | ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | -------- | ------------- |
+| [0019](0019-revenue-by-category-from-origin-order-items.md) | Revenue by category allocates each receivable over the items of its origin order, within its own source               | Proposed | —             |
 | [0017](0017-atomic-session-revocation.md)                   | Revoke sessions atomically with administrative account changes                                                        | Proposed | —             |
 | [0016](0016-document-to-draft-order-through-an-app-port.md) | An order document becomes a draft order through a port that the app wires to the order rules                          | Proposed | —             |
 | [0015](0015-triage-customer-outside-portfolio.md)           | The triage identifies a customer from any portfolio and shows a seller only its identification                        | Accepted | —             |

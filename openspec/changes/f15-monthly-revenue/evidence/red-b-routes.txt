@@ -1,0 +1,380 @@
+$ pnpm exec vitest run src/app/dashboard.test.ts --reporter=verbose
+
+ RUN  v4.1.10 C:/Users/ACER/Documents/PTA/PTA-Squad-Matheus-Lins-Backend
+
+ ✓ src/app/dashboard.test.ts > F13 / F14 / RN-08 dashboard access > rejects a request without a session on /dashboard/weekly-revenue 86ms
+ ✓ src/app/dashboard.test.ts > F13 / F14 / RN-08 dashboard access > rejects a request without a session on /dashboard/overdue-customers 32ms
+ ✓ src/app/dashboard.test.ts > F13 / F14 / RN-08 dashboard access > denies the seller role on /dashboard/weekly-revenue 23ms
+ ✓ src/app/dashboard.test.ts > F13 / F14 / RN-08 dashboard access > denies the admin role on /dashboard/weekly-revenue 26ms
+ ✓ src/app/dashboard.test.ts > F13 / F14 / RN-08 dashboard access > denies the seller role on /dashboard/overdue-customers 21ms
+ ✓ src/app/dashboard.test.ts > F13 / F14 / RN-08 dashboard access > denies the admin role on /dashboard/overdue-customers 26ms
+ ✓ src/app/dashboard.test.ts > F13 / F14 / RN-08 dashboard access > allows the manager role on /dashboard/weekly-revenue 36ms
+ ✓ src/app/dashboard.test.ts > F13 / F14 / RN-08 dashboard access > allows the finance role on /dashboard/weekly-revenue 20ms
+ ✓ src/app/dashboard.test.ts > F13 / F14 / RN-08 dashboard access > allows the manager role on /dashboard/overdue-customers 22ms
+ ✓ src/app/dashboard.test.ts > F13 / F14 / RN-08 dashboard access > allows the finance role on /dashboard/overdue-customers 20ms
+ ✓ src/app/dashboard.test.ts > F13 / US-013 / RN-13 / RN-17 weekly revenue route > returns the requested week compared with the previous one 24ms
+ ✓ src/app/dashboard.test.ts > F13 / US-013 / RN-13 / RN-17 weekly revenue route > uses the current Recife week without a week parameter 27ms
+ ✓ src/app/dashboard.test.ts > F13 / US-013 / RN-13 / RN-17 weekly revenue route > returns null percentage and sync time when there is none 17ms
+ ✓ src/app/dashboard.test.ts > F13 / US-013 / RN-13 / RN-17 weekly revenue route > rejects the invalid query week=2026-02-30 18ms
+ ✓ src/app/dashboard.test.ts > F13 / US-013 / RN-13 / RN-17 weekly revenue route > rejects the invalid query week=30%2F11%2F2026 20ms
+ ✓ src/app/dashboard.test.ts > F13 / US-013 / RN-13 / RN-17 weekly revenue route > rejects the invalid query week=2026-11-30T00:00:00Z 20ms
+ ✓ src/app/dashboard.test.ts > F13 / US-013 / RN-13 / RN-17 weekly revenue route > rejects the invalid query week= 28ms
+ ✓ src/app/dashboard.test.ts > F13 / US-013 / RN-13 / RN-17 weekly revenue route > rejects the invalid query week=2026-11-30&week=2026-12-07 18ms
+ ✓ src/app/dashboard.test.ts > F14 / US-014 / RN-01 overdue customers route > returns the overdue customers with amount, delay, and seller 17ms
+ ✓ src/app/dashboard.test.ts > F14 / US-014 / RN-01 overdue customers route > filters the portfolio for "?sellerCode=Ana%20Souza" 17ms
+ ✓ src/app/dashboard.test.ts > F14 / US-014 / RN-01 overdue customers route > filters the portfolio for "?sellerCode=%20Ana%20Souza%20" 17ms
+ ✓ src/app/dashboard.test.ts > F14 / US-014 / RN-01 overdue customers route > filters the portfolio for "" 25ms
+ ✓ src/app/dashboard.test.ts > F14 / US-014 / RN-01 overdue customers route > returns an empty list for an unknown seller 16ms
+ ✓ src/app/dashboard.test.ts > F14 / US-014 / RN-01 overdue customers route > rejects the invalid query sellerCode= 16ms
+ ✓ src/app/dashboard.test.ts > F14 / US-014 / RN-01 overdue customers route > rejects the invalid query sellerCode=%20%20 16ms
+ ✓ src/app/dashboard.test.ts > F14 / US-014 / RN-01 overdue customers route > rejects the invalid query sellerCode=A&sellerCode=B 17ms
+ ✓ src/app/dashboard.test.ts > F13 / F14 dashboard privacy and OpenAPI > logs the dashboard path without the seller filter 24ms
+ ✓ src/app/dashboard.test.ts > F13 / F14 dashboard privacy and OpenAPI > returns safe 500 Problem Details when /dashboard/weekly-revenue fails to read 18ms
+ ✓ src/app/dashboard.test.ts > F13 / F14 dashboard privacy and OpenAPI > returns safe 500 Problem Details when /dashboard/overdue-customers fails to read 17ms
+ ✓ src/app/dashboard.test.ts > F13 / F14 dashboard privacy and OpenAPI > publishes the validated contract for /dashboard/weekly-revenue 18ms
+ ✓ src/app/dashboard.test.ts > F13 / F14 dashboard privacy and OpenAPI > publishes the validated contract for /dashboard/overdue-customers 19ms
+ ✓ src/app/dashboard.test.ts > F15 / RN-08 monthly revenue access > rejects a request without a session on /dashboard/monthly-revenue 23ms
+ ✓ src/app/dashboard.test.ts > F15 / RN-08 monthly revenue access > rejects a request without a session on /dashboard/monthly-revenue/2026-11 16ms
+ ✓ src/app/dashboard.test.ts > F15 / RN-08 monthly revenue access > denies the seller role on /dashboard/monthly-revenue 17ms
+ ✓ src/app/dashboard.test.ts > F15 / RN-08 monthly revenue access > denies the admin role on /dashboard/monthly-revenue 17ms
+ ✓ src/app/dashboard.test.ts > F15 / RN-08 monthly revenue access > denies the seller role on /dashboard/monthly-revenue/2026-11 16ms
+ ✓ src/app/dashboard.test.ts > F15 / RN-08 monthly revenue access > denies the admin role on /dashboard/monthly-revenue/2026-11 22ms
+ × src/app/dashboard.test.ts > F15 / RN-08 monthly revenue access > allows the manager role on /dashboard/monthly-revenue 20ms
+   → expected 200 "OK", got 404 "Not Found"
+ × src/app/dashboard.test.ts > F15 / RN-08 monthly revenue access > allows the finance role on /dashboard/monthly-revenue 17ms
+   → expected 200 "OK", got 404 "Not Found"
+ × src/app/dashboard.test.ts > F15 / RN-08 monthly revenue access > allows the manager role on /dashboard/monthly-revenue/2026-11 19ms
+   → expected 200 "OK", got 404 "Not Found"
+ × src/app/dashboard.test.ts > F15 / RN-08 monthly revenue access > allows the finance role on /dashboard/monthly-revenue/2026-11 18ms
+   → expected 200 "OK", got 404 "Not Found"
+ × src/app/dashboard.test.ts > F15 / US-015 / RN-13 / RN-17 monthly revenue route > returns every month of the range with its source and the last sync 25ms
+   → expected 200 "OK", got 404 "Not Found"
+ × src/app/dashboard.test.ts > F15 / US-015 / RN-13 / RN-17 monthly revenue route > uses January 2025 to the current Recife month without a range 19ms
+   → expected 200 "OK", got 404 "Not Found"
+ × src/app/dashboard.test.ts > F15 / US-015 / RN-13 / RN-17 monthly revenue route > completes a range given only by its start 19ms
+   → expected 200 "OK", got 404 "Not Found"
+ × src/app/dashboard.test.ts > F15 / US-015 / RN-13 / RN-17 monthly revenue route > accepts the current month as a one-month range 17ms
+   → expected 200 "OK", got 404 "Not Found"
+ × src/app/dashboard.test.ts > F15 / US-015 / RN-13 / RN-17 monthly revenue route > returns a null sync time when there is none 16ms
+   → expected 200 "OK", got 404 "Not Found"
+ × src/app/dashboard.test.ts > F15 / US-015 / RN-13 / RN-17 monthly revenue route > rejects the invalid query from=2026-13 23ms
+   → expected 400 "Bad Request", got 404 "Not Found"
+ × src/app/dashboard.test.ts > F15 / US-015 / RN-13 / RN-17 monthly revenue route > rejects the invalid query to=2026-1 18ms
+   → expected 400 "Bad Request", got 404 "Not Found"
+ × src/app/dashboard.test.ts > F15 / US-015 / RN-13 / RN-17 monthly revenue route > rejects the invalid query from=10%2F2026 18ms
+   → expected 400 "Bad Request", got 404 "Not Found"
+ × src/app/dashboard.test.ts > F15 / US-015 / RN-13 / RN-17 monthly revenue route > rejects the invalid query from=2026-10-01 17ms
+   → expected 400 "Bad Request", got 404 "Not Found"
+ × src/app/dashboard.test.ts > F15 / US-015 / RN-13 / RN-17 monthly revenue route > rejects the invalid query from= 19ms
+   → expected 400 "Bad Request", got 404 "Not Found"
+ × src/app/dashboard.test.ts > F15 / US-015 / RN-13 / RN-17 monthly revenue route > rejects the invalid query from=2026-11&to=2026-08 25ms
+   → expected 400 "Bad Request", got 404 "Not Found"
+ × src/app/dashboard.test.ts > F15 / US-015 / RN-13 / RN-17 monthly revenue route > rejects the invalid query from=2024-12 18ms
+   → expected 400 "Bad Request", got 404 "Not Found"
+ × src/app/dashboard.test.ts > F15 / US-015 / RN-13 / RN-17 monthly revenue route > rejects the invalid query to=2027-01 18ms
+   → expected 400 "Bad Request", got 404 "Not Found"
+ × src/app/dashboard.test.ts > F15 / US-015 / RN-13 / RN-17 monthly revenue route > rejects the invalid query from=2026-08&from=2026-09 19ms
+   → expected 400 "Bad Request", got 404 "Not Found"
+ × src/app/dashboard.test.ts > F15 / US-015 / RN-13 / RN-17 month detail route > returns the month by seller and by category, each adding up to the total 18ms
+   → expected 200 "OK", got 404 "Not Found"
+ × src/app/dashboard.test.ts > F15 / US-015 / RN-13 / RN-17 month detail route > returns an empty month 25ms
+   → expected 200 "OK", got 404 "Not Found"
+ × src/app/dashboard.test.ts > F15 / US-015 / RN-13 / RN-17 month detail route > accepts the current month 18ms
+   → expected 200 "OK", got 404 "Not Found"
+ × src/app/dashboard.test.ts > F15 / US-015 / RN-13 / RN-17 month detail route > rejects the invalid month 2026-13 18ms
+   → expected 400 "Bad Request", got 404 "Not Found"
+ × src/app/dashboard.test.ts > F15 / US-015 / RN-13 / RN-17 month detail route > rejects the invalid month 2026-1 18ms
+   → expected 400 "Bad Request", got 404 "Not Found"
+ × src/app/dashboard.test.ts > F15 / US-015 / RN-13 / RN-17 month detail route > rejects the invalid month 10-2026 19ms
+   → expected 400 "Bad Request", got 404 "Not Found"
+ × src/app/dashboard.test.ts > F15 / US-015 / RN-13 / RN-17 month detail route > rejects the invalid month 2024-12 25ms
+   → expected 400 "Bad Request", got 404 "Not Found"
+ × src/app/dashboard.test.ts > F15 / US-015 / RN-13 / RN-17 month detail route > rejects the invalid month 2027-01 18ms
+   → expected 400 "Bad Request", got 404 "Not Found"
+ × src/app/dashboard.test.ts > F15 monthly revenue errors and OpenAPI > returns safe 500 Problem Details when /dashboard/monthly-revenue fails to read 19ms
+   → expected 500 "Internal Server Error", got 404 "Not Found"
+ × src/app/dashboard.test.ts > F15 monthly revenue errors and OpenAPI > returns safe 500 Problem Details when /dashboard/monthly-revenue/2026-11 fails to read 18ms
+   → expected 500 "Internal Server Error", got 404 "Not Found"
+ × src/app/dashboard.test.ts > F15 monthly revenue errors and OpenAPI > publishes the validated contract for /dashboard/monthly-revenue with the from parameter 24ms
+   → expected undefined to match object { …(2) }
+ × src/app/dashboard.test.ts > F15 monthly revenue errors and OpenAPI > publishes the validated contract for /dashboard/monthly-revenue with the to parameter 27ms
+   → expected undefined to match object { …(2) }
+ × src/app/dashboard.test.ts > F15 monthly revenue errors and OpenAPI > publishes the validated contract for /dashboard/monthly-revenue/{month} with the month parameter 22ms
+   → expected undefined to match object { …(2) }
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 31 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/app/dashboard.test.ts > F15 / RN-08 monthly revenue access > allows the manager role on /dashboard/monthly-revenue
+ FAIL  src/app/dashboard.test.ts > F15 / RN-08 monthly revenue access > allows the finance role on /dashboard/monthly-revenue
+ FAIL  src/app/dashboard.test.ts > F15 / RN-08 monthly revenue access > allows the manager role on /dashboard/monthly-revenue/2026-11
+ FAIL  src/app/dashboard.test.ts > F15 / RN-08 monthly revenue access > allows the finance role on /dashboard/monthly-revenue/2026-11
+Error: expected 200 "OK", got 404 "Not Found"
+ ❯ src/app/dashboard.test.ts:472:36
+    470|     ]),
+    471|   )("allows the %s role on %s", async (actor, path) => {
+    472|     await setup().get(path, actor).expect(200);
+       |                                    ^
+    473|   });
+    474| });
+ ❯ Test._assertStatus node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:535:14
+ ❯ node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:591:13
+ ❯ Test._assertFunction node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:568:13
+ ❯ Test.assert node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:432:23
+ ❯ localAssert node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:382:38
+ ❯ Server.<anonymous> node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:126:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/31]⎯
+
+ FAIL  src/app/dashboard.test.ts > F15 / US-015 / RN-13 / RN-17 monthly revenue route > returns every month of the range with its source and the last sync
+Error: expected 200 "OK", got 404 "Not Found"
+ ❯ src/app/dashboard.test.ts:479:69
+    477|   it("returns every month of the range with its source and the last sy…
+    478|     const { get, readMonthlyRevenue } = setup();
+    479|     await get("/dashboard/monthly-revenue?from=2026-08&to=2026-11").ex…
+       |                                                                     ^
+    480|       200,
+    481|       {
+ ❯ Test._assertStatus node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:535:14
+ ❯ node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:591:13
+ ❯ Test._assertFunction node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:568:13
+ ❯ Test.assert node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:432:23
+ ❯ localAssert node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:382:38
+ ❯ Server.<anonymous> node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:126:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/31]⎯
+
+ FAIL  src/app/dashboard.test.ts > F15 / US-015 / RN-13 / RN-17 monthly revenue route > uses January 2025 to the current Recife month without a range
+Error: expected 200 "OK", got 404 "Not Found"
+ ❯ src/app/dashboard.test.ts:499:62
+    497|   it("uses January 2025 to the current Recife month without a range", …
+    498|     const { get, readMonthlyRevenue } = setup();
+    499|     const response = await get("/dashboard/monthly-revenue").expect(20…
+       |                                                              ^
+    500|     const months = response.body.months.map(
+    501|       ({ month }: { month: string }) => month,
+ ❯ Test._assertStatus node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:535:14
+ ❯ node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:591:13
+ ❯ Test._assertFunction node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:568:13
+ ❯ Test.assert node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:432:23
+ ❯ localAssert node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:382:38
+ ❯ Server.<anonymous> node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:126:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/31]⎯
+
+ FAIL  src/app/dashboard.test.ts > F15 / US-015 / RN-13 / RN-17 monthly revenue route > completes a range given only by its start
+Error: expected 200 "OK", got 404 "Not Found"
+ ❯ src/app/dashboard.test.ts:515:8
+    513|     const response = await setup()
+    514|       .get("/dashboard/monthly-revenue?from=2026-11")
+    515|       .expect(200);
+       |        ^
+    516|     expect(
+    517|       response.body.months.map(({ month }: { month: string }) => month…
+ ❯ Test._assertStatus node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:535:14
+ ❯ node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:591:13
+ ❯ Test._assertFunction node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:568:13
+ ❯ Test.assert node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:432:23
+ ❯ localAssert node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:382:38
+ ❯ Server.<anonymous> node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:126:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/31]⎯
+
+ FAIL  src/app/dashboard.test.ts > F15 / US-015 / RN-13 / RN-17 monthly revenue route > accepts the current month as a one-month range
+Error: expected 200 "OK", got 404 "Not Found"
+ ❯ src/app/dashboard.test.ts:524:8
+    522|     const response = await setup()
+    523|       .get("/dashboard/monthly-revenue?from=2026-12&to=2026-12")
+    524|       .expect(200);
+       |        ^
+    525|     expect(response.body.months).toEqual([
+    526|       { month: "2026-12", totalCents: 0, source: "ERP" },
+ ❯ Test._assertStatus node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:535:14
+ ❯ node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:591:13
+ ❯ Test._assertFunction node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:568:13
+ ❯ Test.assert node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:432:23
+ ❯ localAssert node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:382:38
+ ❯ Server.<anonymous> node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:126:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/31]⎯
+
+ FAIL  src/app/dashboard.test.ts > F15 / US-015 / RN-13 / RN-17 monthly revenue route > returns a null sync time when there is none
+Error: expected 200 "OK", got 404 "Not Found"
+ ❯ src/app/dashboard.test.ts:535:8
+    533|     })
+    534|       .get("/dashboard/monthly-revenue?from=2026-11")
+    535|       .expect(200);
+       |        ^
+    536|     expect(response.body.lastSyncAt).toBeNull();
+    537|   });
+ ❯ Test._assertStatus node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:535:14
+ ❯ node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:591:13
+ ❯ Test._assertFunction node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:568:13
+ ❯ Test.assert node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:432:23
+ ❯ localAssert node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:382:38
+ ❯ Server.<anonymous> node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:126:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/31]⎯
+
+ FAIL  src/app/dashboard.test.ts > F15 / US-015 / RN-13 / RN-17 monthly revenue route > rejects the invalid query from=2026-13
+ FAIL  src/app/dashboard.test.ts > F15 / US-015 / RN-13 / RN-17 monthly revenue route > rejects the invalid query to=2026-1
+ FAIL  src/app/dashboard.test.ts > F15 / US-015 / RN-13 / RN-17 monthly revenue route > rejects the invalid query from=10%2F2026
+ FAIL  src/app/dashboard.test.ts > F15 / US-015 / RN-13 / RN-17 monthly revenue route > rejects the invalid query from=2026-10-01
+ FAIL  src/app/dashboard.test.ts > F15 / US-015 / RN-13 / RN-17 monthly revenue route > rejects the invalid query from=
+ FAIL  src/app/dashboard.test.ts > F15 / US-015 / RN-13 / RN-17 monthly revenue route > rejects the invalid query from=2026-11&to=2026-08
+ FAIL  src/app/dashboard.test.ts > F15 / US-015 / RN-13 / RN-17 monthly revenue route > rejects the invalid query from=2024-12
+ FAIL  src/app/dashboard.test.ts > F15 / US-015 / RN-13 / RN-17 monthly revenue route > rejects the invalid query to=2027-01
+ FAIL  src/app/dashboard.test.ts > F15 / US-015 / RN-13 / RN-17 monthly revenue route > rejects the invalid query from=2026-08&from=2026-09
+Error: expected 400 "Bad Request", got 404 "Not Found"
+ ❯ src/app/dashboard.test.ts:552:8
+    550|     const { get, readMonthlyRevenue } = setup();
+    551|     await get(`/dashboard/monthly-revenue?${query}`)
+    552|       .expect(400)
+       |        ^
+    553|       .expect("Content-Type", /application\/problem\+json/);
+    554|     expect(readMonthlyRevenue).not.toHaveBeenCalled();
+ ❯ Test._assertStatus node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:535:14
+ ❯ node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:591:13
+ ❯ Test._assertFunction node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:568:13
+ ❯ Test.assert node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:432:23
+ ❯ localAssert node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:382:38
+ ❯ Server.<anonymous> node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:126:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/31]⎯
+
+ FAIL  src/app/dashboard.test.ts > F15 / US-015 / RN-13 / RN-17 month detail route > returns the month by seller and by category, each adding up to the total
+Error: expected 200 "OK", got 404 "Not Found"
+ ❯ src/app/dashboard.test.ts:561:53
+    559|   it("returns the month by seller and by category, each adding up to t…
+    560|     const { get, readMonthReceivables } = setup();
+    561|     await get("/dashboard/monthly-revenue/2026-11").expect(200, {
+       |                                                     ^
+    562|       month: "2026-11",
+    563|       totalCents: 15_000,
+ ❯ Test._assertStatus node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:535:14
+ ❯ node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:591:13
+ ❯ Test._assertFunction node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:568:13
+ ❯ Test.assert node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:432:23
+ ❯ localAssert node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:382:38
+ ❯ Server.<anonymous> node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:126:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/31]⎯
+
+ FAIL  src/app/dashboard.test.ts > F15 / US-015 / RN-13 / RN-17 month detail route > returns an empty month
+Error: expected 200 "OK", got 404 "Not Found"
+ ❯ src/app/dashboard.test.ts:591:8
+    589|     await setup({ month: [] })
+    590|       .get("/dashboard/monthly-revenue/2025-01")
+    591|       .expect(200, {
+       |        ^
+    592|         month: "2025-01",
+    593|         totalCents: 0,
+ ❯ Test._assertStatus node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:535:14
+ ❯ node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:591:13
+ ❯ Test._assertFunction node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:568:13
+ ❯ Test.assert node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:432:23
+ ❯ localAssert node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:382:38
+ ❯ Server.<anonymous> node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:126:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/31]⎯
+
+ FAIL  src/app/dashboard.test.ts > F15 / US-015 / RN-13 / RN-17 month detail route > accepts the current month
+Error: expected 200 "OK", got 404 "Not Found"
+ ❯ src/app/dashboard.test.ts:600:61
+    598|
+    599|   it("accepts the current month", async () => {
+    600|     await setup().get("/dashboard/monthly-revenue/2026-12").expect(200…
+       |                                                             ^
+    601|   });
+    602|
+ ❯ Test._assertStatus node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:535:14
+ ❯ node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:591:13
+ ❯ Test._assertFunction node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:568:13
+ ❯ Test.assert node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:432:23
+ ❯ localAssert node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:382:38
+ ❯ Server.<anonymous> node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:126:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/31]⎯
+
+ FAIL  src/app/dashboard.test.ts > F15 / US-015 / RN-13 / RN-17 month detail route > rejects the invalid month 2026-13
+ FAIL  src/app/dashboard.test.ts > F15 / US-015 / RN-13 / RN-17 month detail route > rejects the invalid month 2026-1
+ FAIL  src/app/dashboard.test.ts > F15 / US-015 / RN-13 / RN-17 month detail route > rejects the invalid month 10-2026
+ FAIL  src/app/dashboard.test.ts > F15 / US-015 / RN-13 / RN-17 month detail route > rejects the invalid month 2024-12
+ FAIL  src/app/dashboard.test.ts > F15 / US-015 / RN-13 / RN-17 month detail route > rejects the invalid month 2027-01
+Error: expected 400 "Bad Request", got 404 "Not Found"
+ ❯ src/app/dashboard.test.ts:608:10
+    606|       const { get, readMonthReceivables } = setup();
+    607|       await get(`/dashboard/monthly-revenue/${month}`)
+    608|         .expect(400)
+       |          ^
+    609|         .expect("Content-Type", /application\/problem\+json/);
+    610|       expect(readMonthReceivables).not.toHaveBeenCalled();
+ ❯ Test._assertStatus node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:535:14
+ ❯ node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:591:13
+ ❯ Test._assertFunction node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:568:13
+ ❯ Test.assert node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:432:23
+ ❯ localAssert node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:382:38
+ ❯ Server.<anonymous> node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:126:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/31]⎯
+
+ FAIL  src/app/dashboard.test.ts > F15 monthly revenue errors and OpenAPI > returns safe 500 Problem Details when /dashboard/monthly-revenue fails to read
+ FAIL  src/app/dashboard.test.ts > F15 monthly revenue errors and OpenAPI > returns safe 500 Problem Details when /dashboard/monthly-revenue/2026-11 fails to read
+Error: expected 500 "Internal Server Error", got 404 "Not Found"
+ ❯ src/app/dashboard.test.ts:624:10
+    622|       });
+    623|       const response = await get(path)
+    624|         .expect(500)
+       |          ^
+    625|         .expect("Content-Type", /application\/problem\+json/);
+    626|       expect(response.body).toMatchObject({
+ ❯ Test._assertStatus node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:535:14
+ ❯ node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:591:13
+ ❯ Test._assertFunction node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:568:13
+ ❯ Test.assert node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:432:23
+ ❯ localAssert node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:382:38
+ ❯ Server.<anonymous> node_modules/.pnpm/supertest@7.3.2_supports-color@7.2.0/node_modules/supertest/lib/test.js:126:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/31]⎯
+
+ FAIL  src/app/dashboard.test.ts > F15 monthly revenue errors and OpenAPI > publishes the validated contract for /dashboard/monthly-revenue with the from parameter
+ FAIL  src/app/dashboard.test.ts > F15 monthly revenue errors and OpenAPI > publishes the validated contract for /dashboard/monthly-revenue with the to parameter
+ FAIL  src/app/dashboard.test.ts > F15 monthly revenue errors and OpenAPI > publishes the validated contract for /dashboard/monthly-revenue/{month} with the month parameter
+AssertionError: expected undefined to match object { …(2) }
+
+- Expected:
+{
+  "responses": {
+    "200": {
+      "content": {
+        "application/json": {
+          "schema": Any<Object>,
+        },
+      },
+    },
+  },
+  "security": [
+    {
+      "bearerAuth": [],
+    },
+  ],
+}
+
++ Received:
+undefined
+
+ ❯ src/app/dashboard.test.ts:645:25
+    643|       const response = await setup().raw("/openapi.json").expect(200);
+    644|       const operation = response.body.paths[path]?.get;
+    645|       expect(operation).toMatchObject({
+       |                         ^
+    646|         security: [{ bearerAuth: [] }],
+    647|         responses: {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/31]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  31 failed | 37 passed (68)
+   Start at  22:38:25
+   Duration  5.90s (transform 897ms, setup 45ms, import 3.81s, tests 1.45s, environment 0ms)
+
