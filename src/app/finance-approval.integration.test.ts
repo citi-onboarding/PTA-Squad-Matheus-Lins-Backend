@@ -133,6 +133,7 @@ beforeEach(async () => {
     database.customer.update({
       where: { code: CUSTOMER_CODE },
       data: {
+        legalName: "Fixture Electrical Supply",
         status: "ACTIVE",
         creditLimitCents: LIMIT_CENTS,
         erpUpdatedAt: STORED_AT,

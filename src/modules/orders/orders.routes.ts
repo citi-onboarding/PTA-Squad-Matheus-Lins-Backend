@@ -11,6 +11,7 @@ import {
   submitOrderParamsSchema,
 } from "./order-submission.schemas.js";
 import {
+  financeAlertsSchema,
   financeQueueSchema,
   financeRefusalBodySchema,
   forwardToFinanceBodySchema,
@@ -330,5 +331,30 @@ export function createFinanceRouter({
     response.json(result.data);
   });
   router.use(orderProblems);
+  return router;
+}
+
+export function createFinanceAlertsRouter({
+  finance,
+  requireAuth,
+  now,
+}: FinanceRouterDependencies): Router {
+  const router = Router();
+  router.get(
+    "/awaiting-finance",
+    requireAuth,
+    requireRole("MANAGER"),
+    async (_request, response) => {
+      const items = await finance.alerts(now());
+      const result = financeAlertsSchema.safeParse({
+        items: items.map((item) => ({
+          ...item,
+          forwardedAt: item.forwardedAt.toISOString(),
+        })),
+      });
+      if (!result.success) throw new Error("Invalid finance alerts response.");
+      response.json(result.data);
+    },
+  );
   return router;
 }

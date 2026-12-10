@@ -52,6 +52,7 @@ import type { OrderRepository } from "../modules/orders/orders.repository.js";
 import { PrismaOrderFinanceRepository } from "../modules/orders/order-finance.repository.js";
 import { OrderFinanceService } from "../modules/orders/order-finance.service.js";
 import {
+  createFinanceAlertsRouter,
   createFinanceRouter,
   createOrdersRouter,
 } from "../modules/orders/orders.routes.js";
@@ -344,6 +345,14 @@ export function createApp({
   });
   const finance = new OrderFinanceService(
     new PrismaOrderFinanceRepository(database),
+  );
+  routes.use(
+    "/alerts",
+    createFinanceAlertsRouter({
+      finance,
+      requireAuth: authenticated,
+      now: clock,
+    }),
   );
   routes.use(
     "/finance",
