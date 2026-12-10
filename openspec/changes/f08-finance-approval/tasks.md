@@ -9,7 +9,7 @@
 - [x] 2.1 Developer writes the PostgreSQL integration tests with the simulated ERP (F07 style): forward, queue, approval with ERP send, double approval, inactive customer, price review, retry after failed approved send, refusal, detail fields, item change while awaiting, listing filter
 - [x] 2.2 Developer writes the 400, 403, 404, and 409 cases in the same PostgreSQL test file (no in-memory route fake needed)
 - [x] 2.3 Run the narrow tests and confirm they fail for the expected reasons; typecheck clean
-- [ ] 2.4 Checkpoint with the PM on the Red tests
+- [x] 2.4 Checkpoint with the PM on the Red tests (PM accepted the tests and design D3 on 2026-12-10)
 
 ## 3. Green
 

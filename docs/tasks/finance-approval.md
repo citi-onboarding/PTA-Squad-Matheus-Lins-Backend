@@ -118,3 +118,5 @@ None. Who approves, the maximum amount, and expiry were answered in the
 2026-12-10 (design D3): an ERP refusal returns an approved order to `DRAFT`
 (F07); the credit bypass applies only to the replay of the approved send (same
 key and items), so a reopened draft passes the credit rule again.
+
+The PM accepted design D3 on 2026-12-10.
