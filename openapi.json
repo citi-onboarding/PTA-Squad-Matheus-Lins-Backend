@@ -1527,7 +1527,8 @@
               "SUBMIT_ERROR",
               "AWAITING_FINANCE",
               "APPROVED",
-              "REJECTED"
+              "REJECTED",
+              "CANCELLED"
             ]
           },
           "items": {
@@ -1742,6 +1743,17 @@
         "required": [
           "quantity"
         ]
+      },
+      "CancelOrderBody": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Why the order is cancelled; at most 500 characters. Kept as the history note."
+          }
+        },
+        "additionalProperties": false
       },
       "SubmittedOrder": {
         "type": "object",
@@ -2003,7 +2015,8 @@
               "SUBMIT_ERROR",
               "AWAITING_FINANCE",
               "APPROVED",
-              "REJECTED"
+              "REJECTED",
+              "CANCELLED"
             ]
           },
           "erpOrderNumber": {
@@ -2112,6 +2125,7 @@
               "AWAITING_FINANCE",
               "APPROVED",
               "REJECTED",
+              "CANCELLED",
               null
             ]
           },
@@ -2125,7 +2139,8 @@
               "SUBMIT_ERROR",
               "AWAITING_FINANCE",
               "APPROVED",
-              "REJECTED"
+              "REJECTED",
+              "CANCELLED"
             ]
           },
           "at": {
@@ -5389,7 +5404,8 @@
                 "SUBMIT_ERROR",
                 "AWAITING_FINANCE",
                 "APPROVED",
-                "REJECTED"
+                "REJECTED",
+                "CANCELLED"
               ],
               "description": "One of the order statuses the portal shows."
             },
@@ -5853,6 +5869,103 @@
           },
           "422": {
             "description": "Customer not ACTIVE, product inactive, a 51st item, or an amount above the supported maximum",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/orders/{id}/cancel": {
+      "post": {
+        "tags": [
+          "orders"
+        ],
+        "summary": "Cancel a DRAFT or CREDIT_BLOCKED order; CANCELLED is final",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "description": "Order id."
+            },
+            "required": true,
+            "description": "Order id.",
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelOrderBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The order, now CANCELLED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid order ID, or a reason longer than 500 characters",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, unknown, revoked, or expired session",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Finance and admins cannot cancel, or the customer left the seller's portfolio",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The order does not exist or belongs to another seller",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderProblem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Only DRAFT or CREDIT_BLOCKED orders can be cancelled",
             "content": {
               "application/problem+json": {
                 "schema": {

@@ -20,6 +20,7 @@ import { OrderSubmissionError } from "./order-submission.service.js";
 import type { OrderSubmissionService } from "./order-submission.service.js";
 import {
   addOrderItemBodySchema,
+  cancelOrderBodySchema,
   changeOrderItemBodySchema,
   createOrderBodySchema,
   orderDetailSchema,
@@ -264,6 +265,26 @@ export function createOrdersRouter({
       const at = now();
       await finance.refuse(user, id, reason, at);
       response.json(body(await service.getOrder(user, id, at)));
+    },
+  );
+
+  // Task #38 (F08, RN-12): cancel a draft or credit-blocked order.
+  router.post(
+    "/:id/cancel",
+    requireRole("SELLER", "MANAGER"),
+    async (request, response) => {
+      const { id } = orderParamsSchema.parse(request.params);
+      const { reason } = cancelOrderBodySchema.parse(request.body ?? {});
+      response.json(
+        body(
+          await service.cancel(
+            principal(request),
+            id,
+            reason?.length ? reason : null,
+            now(),
+          ),
+        ),
+      );
     },
   );
 

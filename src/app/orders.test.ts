@@ -261,6 +261,8 @@ class InMemoryOrderRepository implements OrderRepository {
         }
         return Promise.resolve();
       },
+      // Task #38: cancelling is covered by its PostgreSQL test.
+      cancel: () => Promise.reject(new Error("Not used by these tests")),
     });
   }
 }

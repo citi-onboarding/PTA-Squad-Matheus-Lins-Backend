@@ -191,3 +191,37 @@ openApiRegistry.registerPath({
   request: { params: orderItemParamsSchema },
   responses: { 200: detail("The updated order"), ...editErrors },
 });
+
+/** Task #38 (F08, RN-12): the optional reason to cancel an order. */
+export const cancelOrderBodySchema = z
+  .strictObject({
+    reason: z.string().trim().max(500).optional().openapi({
+      description:
+        "Why the order is cancelled; at most 500 characters. Kept as the history note.",
+    }),
+  })
+  .openapi("CancelOrderBody");
+
+openApiRegistry.registerPath({
+  method: "post",
+  path: "/orders/{id}/cancel",
+  tags: ["orders"],
+  summary: "Cancel a DRAFT or CREDIT_BLOCKED order; CANCELLED is final",
+  security,
+  request: {
+    params: orderParamsSchema,
+    body: {
+      content: { "application/json": { schema: cancelOrderBodySchema } },
+    },
+  },
+  responses: {
+    200: detail("The order, now CANCELLED"),
+    ...common,
+    400: problem("Invalid order ID, or a reason longer than 500 characters"),
+    403: problem(
+      "Finance and admins cannot cancel, or the customer left the seller's portfolio",
+    ),
+    404: problem("The order does not exist or belongs to another seller"),
+    409: problem("Only DRAFT or CREDIT_BLOCKED orders can be cancelled"),
+  },
+});
