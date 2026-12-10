@@ -21,7 +21,7 @@ The deployable API has asynchronous multipart upload and detail polling. Task #1
 - The API returns estimated agent usage. SDK retries can differ from logical model-request counts. Verify effective deployed limits and budget before live runs and route any mismatch to the product owner.
 - The official denominator is pending. Show both ratios and leave the acceptance decision open. Zero denominators have no meaningful percentage.
 - Missing terminal results reduce metric coverage and are shown explicitly. Known cost averages include their sample size.
-- Portal labels, official Must inventory and before/after evidence access need confirmation during rehearsal.
+- The Must matrix uses the local PRD v1.1 baseline. Reconcile it with the release guide, later project decisions and CITi kit. Verify portal labels and access to before/after evidence during rehearsal.
 
 ## Migration Plan
 
@@ -29,4 +29,4 @@ No migration. Run against an authorized deployment of main and record its SHA. S
 
 ## Open Questions
 
-The PM needs to confirm the 90% denominator before commercial sign-off. QA needs the approved corpus and Must criteria before homologation can be completed.
+The PM needs to confirm the 90% denominator before commercial sign-off. QA needs the approved corpus, a reviewed answer key and confirmation of the session criteria before homologation can be completed.

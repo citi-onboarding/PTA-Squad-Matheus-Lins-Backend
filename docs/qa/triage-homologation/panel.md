@@ -2,7 +2,7 @@
 
 Session date: 2026-12-10. Record the environment, deployed revision, tester and evidence location at the session.
 
-Official Must inventory is pending the PRD and Sprint 3 release guide. The rows below are rehearsal candidates derived from local contracts and the supplied card. Confirm priorities and add one row per official acceptance criterion before PM sign-off.
+Use the [Must matrix](must-matrix.md) for the 83 baseline criteria from PRD v1.1, sections 6.2 and 11.1. Reconcile the matrix with the Sprint 3 release guide, later DocuData decisions and the official CITi kit when available. Use the rows below for the focused triage session and attach its results to the corresponding Must criteria.
 
 | Story        | Criterion                                  | Preconditions                                            | How to test                                                               | Expected result                                                                                                                                                             | Tester     | Observed result | Status  | Evidence | Defect |
 | ------------ | ------------------------------------------ | -------------------------------------------------------- | ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | --------------- | ------- | -------- | ------ |

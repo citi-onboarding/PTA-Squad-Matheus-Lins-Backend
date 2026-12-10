@@ -55,12 +55,24 @@ Prepare the December 10 homologation and deliver evidence by December 11. Measur
 
 ## Context and references
 
-- Task #29 brief supplied in chat. PRD sections 3.3, 6.2, 13.3, 13.4 and 15.1 require the original source.
+- Task #29 brief supplied in chat. The local official PRD v1.1 confirms the targets and Must baseline in sections 3.3, 6.2 and 11.1 and the acceptance deliverables in sections 13.3, 13.4 and 15.1.
 - Local references are tasks #17–#19 ([F18](triage-type-customer.md), [F19](order-from-pdf.md), [F20](contract-from-pdf.md)), [F23](agent-foundation.md), and the corresponding delta specs.
 - Applicable rules include RN-08, RN-10, RN-14 and RN-19. The guidance for items and prices comes from F19 and RN-05/RN-06. Contract dates follow F20.
-- Original DocuData meetings/card, Sprint 3 release guide, PRD, materials ZIP, commercial corpus and official homologation kit were not located in the available workspace.
+- Original DocuData meetings/card, Sprint 3 release guide, materials ZIP, commercial corpus and official homologation kit were not located in the available workspace.
 
 ## Pending decisions
 
 - PM sign-off only. Which denominator governs the 90% goal: expected lines (recall), proposed lines (precision), or both? Report both while awaiting the official criterion.
 - Operational inputs for homologation are the official Must criteria, commercial documents and reviewed answer key, approved environment and credentials, deployed revision, effective provider limits, remaining balance and published-round count. Assign the testers and provide the authorized evidence location before the session.
+
+## Original delivery checklist
+
+- [x] Task template and active OpenSpec change.
+- [ ] Reviewed answer key for 12 orders and six contracts. Template ready. Commercial corpus pending.
+- [x] Evaluation command with private JSON and Markdown reports.
+- [x] Synthetic adversarial PDF. Live US-023 observation and effects verdicts pending.
+- [x] PRD-based Must panel, guided script and assisted implementation script. Rehearsal and official kit reconciliation pending.
+- [ ] Final authorized commercial round on the deployed revision of main.
+- [x] Red evidence recorded and Green-to-Refactor checkpoint explicitly approved on December 9, 2026.
+- [ ] Change summary and pull request with green CI. [Summary and local validations](../changes/triage-homologation.md) are complete. Track remote checks on the pull request.
+- [ ] After merge and explicit archive approval, archive the change, mark the summary shipped and reconcile indexes.

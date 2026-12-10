@@ -1,7 +1,7 @@
 ## 1. SDD
 
 - [x] 1.1 Review the task, proposal, design and scenario mappings against the deployed triage schemas and available source material.
-- [ ] 1.2 Complete the official Must panel and reviewed 18-document key once the sources are available. Record the PM's item-target denominator for sign-off.
+- [ ] 1.2 Reconcile the PRD-based Must panel with the release guide and official kit, and complete the reviewed 18-document key once the corpus is available. Record the PM's item-target denominator for sign-off.
 
 ## 2. Red
 
@@ -13,15 +13,16 @@
 
 - [x] 3.1 Implement the minimal sequential command, preflight, scoring and private reporting required by the failing tests, then rerun those tests.
 - [x] 3.2 Prepare the synthetic PDF for the separate US-023 check and verify its marker offline.
-- [ ] 3.3 Present Green evidence and obtain the required checkpoint before entering Refactor.
+- [x] 3.3 Present Green evidence and obtain the required checkpoint before entering Refactor.
 
 ## 4. Refactor and verification
 
-- [ ] 4.1 Review readability and remove duplication only where needed. Record and rerun the narrow tests.
-- [ ] 4.2 Run format check, verify (including typecheck and strict OpenSpec validation), coverage and build. Record any applicable integration/container gates based on the final diff.
+- [x] 4.1 Review readability and remove duplication only where needed. The existing separation of command, evaluator, corpus and reporting was retained. The narrow suite passed 15 tests. See [Refactor evidence](evidence/refactor.md).
+- [x] 4.2 Run format check, verify, coverage and build. See [validation output](../../../docs/changes/triage-homologation.md#validations-executed).
 
 ## 5. Consolidation and shipment
 
 - [ ] 5.1 Run the guided and assisted rehearsal and record testers, results, defects and restricted evidence. Execute the authorized commercial round against main and record the separate US-023 verdicts.
-- [ ] 5.2 Write the change summary and evaluate the ADR decision. Prepare the PR with Red/Green/Refactor evidence and green CI.
-- [ ] 5.3 After merge, obtain immediate archive confirmation, archive the change, mark the summary shipped and update the relevant indexes.
+- [x] 5.2 Write the change summary and evaluate the ADR decision.
+- [ ] 5.3 Confirm green CI for the PR with Red, Green and Refactor evidence.
+- [ ] 5.4 After merge, obtain immediate archive confirmation, archive the change, mark the summary shipped and update the relevant indexes.
