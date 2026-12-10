@@ -736,6 +736,104 @@
           "items"
         ]
       },
+      "ContractNoticeList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ContractNotice"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "ContractNotice": {
+        "type": "object",
+        "properties": {
+          "contractId": {
+            "type": "integer"
+          },
+          "number": {
+            "type": "string"
+          },
+          "customerCode": {
+            "type": "string"
+          },
+          "customerName": {
+            "type": "string"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date",
+            "example": "2027-03-31"
+          },
+          "noticeDeadline": {
+            "type": "string",
+            "format": "date",
+            "example": "2027-03-31",
+            "description": "RN-11: endDate minus noticeDays."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "NOTICE_DUE",
+              "NOTICE_OVERDUE"
+            ],
+            "description": "NOTICE_DUE: 0 to 30 days to the notice deadline. NOTICE_OVERDUE: the deadline passed and the term has not ended."
+          }
+        },
+        "required": [
+          "contractId",
+          "number",
+          "customerCode",
+          "customerName",
+          "endDate",
+          "noticeDeadline",
+          "status"
+        ]
+      },
+      "ContractNoticeHandled": {
+        "type": "object",
+        "properties": {
+          "handledBy": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ]
+          },
+          "handledAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "handledBy",
+          "handledAt"
+        ]
+      },
+      "HandleContractNoticeBody": {
+        "type": "object",
+        "properties": {
+          "note": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Optional; trimmed, at most 500 characters.",
+            "example": "Liguei para o cliente"
+          }
+        }
+      },
       "CustomerSearchResult": {
         "type": "object",
         "properties": {
@@ -4262,6 +4360,167 @@
           },
           "404": {
             "description": "The contract does not exist",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContractProblem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected error occurred",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContractProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/contract-notices": {
+      "get": {
+        "tags": [
+          "contracts"
+        ],
+        "summary": "List the contracts whose notice is due or overdue and not handled",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "NOTICE_DUE and NOTICE_OVERDUE contracts without a handling for their current deadline, by the closest deadline, then number",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContractNoticeList"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, malformed, unknown, revoked, or expired session",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContractProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only the manager can access contract notices",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContractProblem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected error occurred",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContractProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/contract-notices/{contractId}/handled": {
+      "post": {
+        "tags": [
+          "contracts"
+        ],
+        "summary": "Mark the contract's current notice as handled",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "example": 7
+            },
+            "required": true,
+            "name": "contractId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HandleContractNoticeBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Who handled the notice, and when",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContractNoticeHandled"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The id is not a positive integer or the note is too long",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContractProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, malformed, unknown, revoked, or expired session",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContractProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only the manager can access contract notices",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContractProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The contract does not exist",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContractProblem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The notice deadline was already handled, or the contract is not in the queue",
             "content": {
               "application/problem+json": {
                 "schema": {

@@ -50,15 +50,15 @@ const contractView = {
 type ContractRow = Prisma.ContractGetPayload<typeof contractView>;
 
 /** A `@db.Date` column holds UTC midnight of the calendar date. */
-function toDateColumn(date: string): Date {
+export function toDateColumn(date: string): Date {
   return new Date(`${date}T00:00:00.000Z`);
 }
 
-function fromDateColumn(date: Date): string {
+export function fromDateColumn(date: Date): string {
   return date.toISOString().slice(0, 10);
 }
 
-function prismaErrorCode(error: unknown): string | undefined {
+export function prismaErrorCode(error: unknown): string | undefined {
   if (typeof error !== "object" || error === null || !("code" in error))
     return undefined;
   return typeof error.code === "string" ? error.code : undefined;

@@ -103,7 +103,8 @@ export class ContractService {
   }
 }
 
-function compare(a: string, b: string): number {
+/** Ascending order of two strings, such as `YYYY-MM-DD` dates or numbers. */
+export function compare(a: string, b: string): number {
   if (a < b) return -1;
   return a > b ? 1 : 0;
 }
