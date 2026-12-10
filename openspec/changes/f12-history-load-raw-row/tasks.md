@@ -35,7 +35,7 @@
 - [x] 5.2 Run `pnpm load:history` locally twice and compare the report.
 - [x] 5.3 Run citi-verify-scope.
 - [x] 5.4 Run citi-close-change and citi-review-change.
-- [ ] 5.5 Run citi-prepare-pr; open the PR against `develop` only with explicit
+- [x] 5.5 Run citi-prepare-pr; open the PR against `develop` only with explicit
       confirmation; watch CI.
 - [ ] 5.6 At the merge to `main`: `db:migrate:deploy` and `pnpm load:history`
       in the published environment (task owner or manager), then
