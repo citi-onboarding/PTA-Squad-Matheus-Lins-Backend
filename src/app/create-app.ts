@@ -49,7 +49,12 @@ import type { OrderTrackingRepository } from "../modules/orders/order-tracking.r
 import { OrderTrackingService } from "../modules/orders/order-tracking.service.js";
 import { PrismaOrderRepository } from "../modules/orders/orders.repository.js";
 import type { OrderRepository } from "../modules/orders/orders.repository.js";
-import { createOrdersRouter } from "../modules/orders/orders.routes.js";
+import { PrismaOrderFinanceRepository } from "../modules/orders/order-finance.repository.js";
+import { OrderFinanceService } from "../modules/orders/order-finance.service.js";
+import {
+  createFinanceRouter,
+  createOrdersRouter,
+} from "../modules/orders/orders.routes.js";
 import { OrderDraftService } from "../modules/orders/orders.service.js";
 import { PrismaDocumentRepository } from "../modules/documents/documents.repository.js";
 import type { DocumentRepository } from "../modules/documents/documents.repository.js";
@@ -337,11 +342,19 @@ export function createApp({
     now: clock,
     replayWindowSeconds: environment.ERP_ORDER_REPLAY_WINDOW_SECONDS,
   });
+  const finance = new OrderFinanceService(
+    new PrismaOrderFinanceRepository(database),
+  );
+  routes.use(
+    "/finance",
+    createFinanceRouter({ finance, requireAuth: authenticated, now: clock }),
+  );
   routes.use(
     "/orders",
     createOrdersRouter({
       service: new OrderDraftService(orderRepository),
       submission,
+      finance,
       tracking: new OrderTrackingService(orderTrackingRepository),
       requireAuth: authenticated,
       now: clock,

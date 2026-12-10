@@ -242,6 +242,7 @@ export type UserWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   sessions?: Prisma.SessionListRelationFilter
   orders?: Prisma.OrderListRelationFilter
+  financeDecisions?: Prisma.OrderListRelationFilter
   orderChanges?: Prisma.OrderStatusHistoryListRelationFilter
   uploadedDocuments?: Prisma.DocumentListRelationFilter
   confirmedDocuments?: Prisma.DocumentListRelationFilter
@@ -263,6 +264,7 @@ export type UserOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   sessions?: Prisma.SessionOrderByRelationAggregateInput
   orders?: Prisma.OrderOrderByRelationAggregateInput
+  financeDecisions?: Prisma.OrderOrderByRelationAggregateInput
   orderChanges?: Prisma.OrderStatusHistoryOrderByRelationAggregateInput
   uploadedDocuments?: Prisma.DocumentOrderByRelationAggregateInput
   confirmedDocuments?: Prisma.DocumentOrderByRelationAggregateInput
@@ -287,6 +289,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   sessions?: Prisma.SessionListRelationFilter
   orders?: Prisma.OrderListRelationFilter
+  financeDecisions?: Prisma.OrderListRelationFilter
   orderChanges?: Prisma.OrderStatusHistoryListRelationFilter
   uploadedDocuments?: Prisma.DocumentListRelationFilter
   confirmedDocuments?: Prisma.DocumentListRelationFilter
@@ -337,6 +340,7 @@ export type UserCreateInput = {
   createdAt?: Date | string
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   orders?: Prisma.OrderCreateNestedManyWithoutSellerInput
+  financeDecisions?: Prisma.OrderCreateNestedManyWithoutFinanceDecisionByInput
   orderChanges?: Prisma.OrderStatusHistoryCreateNestedManyWithoutUserInput
   uploadedDocuments?: Prisma.DocumentCreateNestedManyWithoutUploadedByInput
   confirmedDocuments?: Prisma.DocumentCreateNestedManyWithoutConfirmedByInput
@@ -358,6 +362,7 @@ export type UserUncheckedCreateInput = {
   createdAt?: Date | string
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutSellerInput
+  financeDecisions?: Prisma.OrderUncheckedCreateNestedManyWithoutFinanceDecisionByInput
   orderChanges?: Prisma.OrderStatusHistoryUncheckedCreateNestedManyWithoutUserInput
   uploadedDocuments?: Prisma.DocumentUncheckedCreateNestedManyWithoutUploadedByInput
   confirmedDocuments?: Prisma.DocumentUncheckedCreateNestedManyWithoutConfirmedByInput
@@ -378,6 +383,7 @@ export type UserUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   orders?: Prisma.OrderUpdateManyWithoutSellerNestedInput
+  financeDecisions?: Prisma.OrderUpdateManyWithoutFinanceDecisionByNestedInput
   orderChanges?: Prisma.OrderStatusHistoryUpdateManyWithoutUserNestedInput
   uploadedDocuments?: Prisma.DocumentUpdateManyWithoutUploadedByNestedInput
   confirmedDocuments?: Prisma.DocumentUpdateManyWithoutConfirmedByNestedInput
@@ -399,6 +405,7 @@ export type UserUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   orders?: Prisma.OrderUncheckedUpdateManyWithoutSellerNestedInput
+  financeDecisions?: Prisma.OrderUncheckedUpdateManyWithoutFinanceDecisionByNestedInput
   orderChanges?: Prisma.OrderStatusHistoryUncheckedUpdateManyWithoutUserNestedInput
   uploadedDocuments?: Prisma.DocumentUncheckedUpdateManyWithoutUploadedByNestedInput
   confirmedDocuments?: Prisma.DocumentUncheckedUpdateManyWithoutConfirmedByNestedInput
@@ -540,12 +547,28 @@ export type UserCreateNestedOneWithoutOrdersInput = {
   connect?: Prisma.UserWhereUniqueInput
 }
 
+export type UserCreateNestedOneWithoutFinanceDecisionsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutFinanceDecisionsInput, Prisma.UserUncheckedCreateWithoutFinanceDecisionsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutFinanceDecisionsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
 export type UserUpdateOneRequiredWithoutOrdersNestedInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutOrdersInput, Prisma.UserUncheckedCreateWithoutOrdersInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutOrdersInput
   upsert?: Prisma.UserUpsertWithoutOrdersInput
   connect?: Prisma.UserWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutOrdersInput, Prisma.UserUpdateWithoutOrdersInput>, Prisma.UserUncheckedUpdateWithoutOrdersInput>
+}
+
+export type UserUpdateOneWithoutFinanceDecisionsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutFinanceDecisionsInput, Prisma.UserUncheckedCreateWithoutFinanceDecisionsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutFinanceDecisionsInput
+  upsert?: Prisma.UserUpsertWithoutFinanceDecisionsInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutFinanceDecisionsInput, Prisma.UserUpdateWithoutFinanceDecisionsInput>, Prisma.UserUncheckedUpdateWithoutFinanceDecisionsInput>
 }
 
 export type UserCreateNestedOneWithoutOrderChangesInput = {
@@ -677,6 +700,7 @@ export type UserCreateWithoutSessionsInput = {
   active?: boolean
   createdAt?: Date | string
   orders?: Prisma.OrderCreateNestedManyWithoutSellerInput
+  financeDecisions?: Prisma.OrderCreateNestedManyWithoutFinanceDecisionByInput
   orderChanges?: Prisma.OrderStatusHistoryCreateNestedManyWithoutUserInput
   uploadedDocuments?: Prisma.DocumentCreateNestedManyWithoutUploadedByInput
   confirmedDocuments?: Prisma.DocumentCreateNestedManyWithoutConfirmedByInput
@@ -697,6 +721,7 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   active?: boolean
   createdAt?: Date | string
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutSellerInput
+  financeDecisions?: Prisma.OrderUncheckedCreateNestedManyWithoutFinanceDecisionByInput
   orderChanges?: Prisma.OrderStatusHistoryUncheckedCreateNestedManyWithoutUserInput
   uploadedDocuments?: Prisma.DocumentUncheckedCreateNestedManyWithoutUploadedByInput
   confirmedDocuments?: Prisma.DocumentUncheckedCreateNestedManyWithoutConfirmedByInput
@@ -732,6 +757,7 @@ export type UserUpdateWithoutSessionsInput = {
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orders?: Prisma.OrderUpdateManyWithoutSellerNestedInput
+  financeDecisions?: Prisma.OrderUpdateManyWithoutFinanceDecisionByNestedInput
   orderChanges?: Prisma.OrderStatusHistoryUpdateManyWithoutUserNestedInput
   uploadedDocuments?: Prisma.DocumentUpdateManyWithoutUploadedByNestedInput
   confirmedDocuments?: Prisma.DocumentUpdateManyWithoutConfirmedByNestedInput
@@ -752,6 +778,7 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orders?: Prisma.OrderUncheckedUpdateManyWithoutSellerNestedInput
+  financeDecisions?: Prisma.OrderUncheckedUpdateManyWithoutFinanceDecisionByNestedInput
   orderChanges?: Prisma.OrderStatusHistoryUncheckedUpdateManyWithoutUserNestedInput
   uploadedDocuments?: Prisma.DocumentUncheckedUpdateManyWithoutUploadedByNestedInput
   confirmedDocuments?: Prisma.DocumentUncheckedUpdateManyWithoutConfirmedByNestedInput
@@ -771,6 +798,7 @@ export type UserCreateWithoutOrdersInput = {
   active?: boolean
   createdAt?: Date | string
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  financeDecisions?: Prisma.OrderCreateNestedManyWithoutFinanceDecisionByInput
   orderChanges?: Prisma.OrderStatusHistoryCreateNestedManyWithoutUserInput
   uploadedDocuments?: Prisma.DocumentCreateNestedManyWithoutUploadedByInput
   confirmedDocuments?: Prisma.DocumentCreateNestedManyWithoutConfirmedByInput
@@ -791,6 +819,7 @@ export type UserUncheckedCreateWithoutOrdersInput = {
   active?: boolean
   createdAt?: Date | string
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  financeDecisions?: Prisma.OrderUncheckedCreateNestedManyWithoutFinanceDecisionByInput
   orderChanges?: Prisma.OrderStatusHistoryUncheckedCreateNestedManyWithoutUserInput
   uploadedDocuments?: Prisma.DocumentUncheckedCreateNestedManyWithoutUploadedByInput
   confirmedDocuments?: Prisma.DocumentUncheckedCreateNestedManyWithoutConfirmedByInput
@@ -804,6 +833,52 @@ export type UserUncheckedCreateWithoutOrdersInput = {
 export type UserCreateOrConnectWithoutOrdersInput = {
   where: Prisma.UserWhereUniqueInput
   create: Prisma.XOR<Prisma.UserCreateWithoutOrdersInput, Prisma.UserUncheckedCreateWithoutOrdersInput>
+}
+
+export type UserCreateWithoutFinanceDecisionsInput = {
+  name: string
+  email: string
+  passwordHash: string
+  role: $Enums.Role
+  sellerCode?: string | null
+  active?: boolean
+  createdAt?: Date | string
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  orders?: Prisma.OrderCreateNestedManyWithoutSellerInput
+  orderChanges?: Prisma.OrderStatusHistoryCreateNestedManyWithoutUserInput
+  uploadedDocuments?: Prisma.DocumentCreateNestedManyWithoutUploadedByInput
+  confirmedDocuments?: Prisma.DocumentCreateNestedManyWithoutConfirmedByInput
+  orderConfirmedDocuments?: Prisma.DocumentCreateNestedManyWithoutOrderConfirmedByInput
+  forwardedDocuments?: Prisma.DocumentCreateNestedManyWithoutForwardedByInput
+  churnContacts?: Prisma.ChurnContactCreateNestedManyWithoutUserInput
+  contracts?: Prisma.ContractCreateNestedManyWithoutCreatedByInput
+  contractNoticeHandlings?: Prisma.ContractNoticeHandlingCreateNestedManyWithoutHandledByInput
+}
+
+export type UserUncheckedCreateWithoutFinanceDecisionsInput = {
+  id?: number
+  name: string
+  email: string
+  passwordHash: string
+  role: $Enums.Role
+  sellerCode?: string | null
+  active?: boolean
+  createdAt?: Date | string
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  orders?: Prisma.OrderUncheckedCreateNestedManyWithoutSellerInput
+  orderChanges?: Prisma.OrderStatusHistoryUncheckedCreateNestedManyWithoutUserInput
+  uploadedDocuments?: Prisma.DocumentUncheckedCreateNestedManyWithoutUploadedByInput
+  confirmedDocuments?: Prisma.DocumentUncheckedCreateNestedManyWithoutConfirmedByInput
+  orderConfirmedDocuments?: Prisma.DocumentUncheckedCreateNestedManyWithoutOrderConfirmedByInput
+  forwardedDocuments?: Prisma.DocumentUncheckedCreateNestedManyWithoutForwardedByInput
+  churnContacts?: Prisma.ChurnContactUncheckedCreateNestedManyWithoutUserInput
+  contracts?: Prisma.ContractUncheckedCreateNestedManyWithoutCreatedByInput
+  contractNoticeHandlings?: Prisma.ContractNoticeHandlingUncheckedCreateNestedManyWithoutHandledByInput
+}
+
+export type UserCreateOrConnectWithoutFinanceDecisionsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutFinanceDecisionsInput, Prisma.UserUncheckedCreateWithoutFinanceDecisionsInput>
 }
 
 export type UserUpsertWithoutOrdersInput = {
@@ -826,6 +901,7 @@ export type UserUpdateWithoutOrdersInput = {
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  financeDecisions?: Prisma.OrderUpdateManyWithoutFinanceDecisionByNestedInput
   orderChanges?: Prisma.OrderStatusHistoryUpdateManyWithoutUserNestedInput
   uploadedDocuments?: Prisma.DocumentUpdateManyWithoutUploadedByNestedInput
   confirmedDocuments?: Prisma.DocumentUpdateManyWithoutConfirmedByNestedInput
@@ -846,6 +922,59 @@ export type UserUncheckedUpdateWithoutOrdersInput = {
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  financeDecisions?: Prisma.OrderUncheckedUpdateManyWithoutFinanceDecisionByNestedInput
+  orderChanges?: Prisma.OrderStatusHistoryUncheckedUpdateManyWithoutUserNestedInput
+  uploadedDocuments?: Prisma.DocumentUncheckedUpdateManyWithoutUploadedByNestedInput
+  confirmedDocuments?: Prisma.DocumentUncheckedUpdateManyWithoutConfirmedByNestedInput
+  orderConfirmedDocuments?: Prisma.DocumentUncheckedUpdateManyWithoutOrderConfirmedByNestedInput
+  forwardedDocuments?: Prisma.DocumentUncheckedUpdateManyWithoutForwardedByNestedInput
+  churnContacts?: Prisma.ChurnContactUncheckedUpdateManyWithoutUserNestedInput
+  contracts?: Prisma.ContractUncheckedUpdateManyWithoutCreatedByNestedInput
+  contractNoticeHandlings?: Prisma.ContractNoticeHandlingUncheckedUpdateManyWithoutHandledByNestedInput
+}
+
+export type UserUpsertWithoutFinanceDecisionsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutFinanceDecisionsInput, Prisma.UserUncheckedUpdateWithoutFinanceDecisionsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutFinanceDecisionsInput, Prisma.UserUncheckedCreateWithoutFinanceDecisionsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutFinanceDecisionsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutFinanceDecisionsInput, Prisma.UserUncheckedUpdateWithoutFinanceDecisionsInput>
+}
+
+export type UserUpdateWithoutFinanceDecisionsInput = {
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  sellerCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  orders?: Prisma.OrderUpdateManyWithoutSellerNestedInput
+  orderChanges?: Prisma.OrderStatusHistoryUpdateManyWithoutUserNestedInput
+  uploadedDocuments?: Prisma.DocumentUpdateManyWithoutUploadedByNestedInput
+  confirmedDocuments?: Prisma.DocumentUpdateManyWithoutConfirmedByNestedInput
+  orderConfirmedDocuments?: Prisma.DocumentUpdateManyWithoutOrderConfirmedByNestedInput
+  forwardedDocuments?: Prisma.DocumentUpdateManyWithoutForwardedByNestedInput
+  churnContacts?: Prisma.ChurnContactUpdateManyWithoutUserNestedInput
+  contracts?: Prisma.ContractUpdateManyWithoutCreatedByNestedInput
+  contractNoticeHandlings?: Prisma.ContractNoticeHandlingUpdateManyWithoutHandledByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutFinanceDecisionsInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  sellerCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  orders?: Prisma.OrderUncheckedUpdateManyWithoutSellerNestedInput
   orderChanges?: Prisma.OrderStatusHistoryUncheckedUpdateManyWithoutUserNestedInput
   uploadedDocuments?: Prisma.DocumentUncheckedUpdateManyWithoutUploadedByNestedInput
   confirmedDocuments?: Prisma.DocumentUncheckedUpdateManyWithoutConfirmedByNestedInput
@@ -866,6 +995,7 @@ export type UserCreateWithoutOrderChangesInput = {
   createdAt?: Date | string
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   orders?: Prisma.OrderCreateNestedManyWithoutSellerInput
+  financeDecisions?: Prisma.OrderCreateNestedManyWithoutFinanceDecisionByInput
   uploadedDocuments?: Prisma.DocumentCreateNestedManyWithoutUploadedByInput
   confirmedDocuments?: Prisma.DocumentCreateNestedManyWithoutConfirmedByInput
   orderConfirmedDocuments?: Prisma.DocumentCreateNestedManyWithoutOrderConfirmedByInput
@@ -886,6 +1016,7 @@ export type UserUncheckedCreateWithoutOrderChangesInput = {
   createdAt?: Date | string
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutSellerInput
+  financeDecisions?: Prisma.OrderUncheckedCreateNestedManyWithoutFinanceDecisionByInput
   uploadedDocuments?: Prisma.DocumentUncheckedCreateNestedManyWithoutUploadedByInput
   confirmedDocuments?: Prisma.DocumentUncheckedCreateNestedManyWithoutConfirmedByInput
   orderConfirmedDocuments?: Prisma.DocumentUncheckedCreateNestedManyWithoutOrderConfirmedByInput
@@ -921,6 +1052,7 @@ export type UserUpdateWithoutOrderChangesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   orders?: Prisma.OrderUpdateManyWithoutSellerNestedInput
+  financeDecisions?: Prisma.OrderUpdateManyWithoutFinanceDecisionByNestedInput
   uploadedDocuments?: Prisma.DocumentUpdateManyWithoutUploadedByNestedInput
   confirmedDocuments?: Prisma.DocumentUpdateManyWithoutConfirmedByNestedInput
   orderConfirmedDocuments?: Prisma.DocumentUpdateManyWithoutOrderConfirmedByNestedInput
@@ -941,6 +1073,7 @@ export type UserUncheckedUpdateWithoutOrderChangesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   orders?: Prisma.OrderUncheckedUpdateManyWithoutSellerNestedInput
+  financeDecisions?: Prisma.OrderUncheckedUpdateManyWithoutFinanceDecisionByNestedInput
   uploadedDocuments?: Prisma.DocumentUncheckedUpdateManyWithoutUploadedByNestedInput
   confirmedDocuments?: Prisma.DocumentUncheckedUpdateManyWithoutConfirmedByNestedInput
   orderConfirmedDocuments?: Prisma.DocumentUncheckedUpdateManyWithoutOrderConfirmedByNestedInput
@@ -960,6 +1093,7 @@ export type UserCreateWithoutUploadedDocumentsInput = {
   createdAt?: Date | string
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   orders?: Prisma.OrderCreateNestedManyWithoutSellerInput
+  financeDecisions?: Prisma.OrderCreateNestedManyWithoutFinanceDecisionByInput
   orderChanges?: Prisma.OrderStatusHistoryCreateNestedManyWithoutUserInput
   confirmedDocuments?: Prisma.DocumentCreateNestedManyWithoutConfirmedByInput
   orderConfirmedDocuments?: Prisma.DocumentCreateNestedManyWithoutOrderConfirmedByInput
@@ -980,6 +1114,7 @@ export type UserUncheckedCreateWithoutUploadedDocumentsInput = {
   createdAt?: Date | string
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutSellerInput
+  financeDecisions?: Prisma.OrderUncheckedCreateNestedManyWithoutFinanceDecisionByInput
   orderChanges?: Prisma.OrderStatusHistoryUncheckedCreateNestedManyWithoutUserInput
   confirmedDocuments?: Prisma.DocumentUncheckedCreateNestedManyWithoutConfirmedByInput
   orderConfirmedDocuments?: Prisma.DocumentUncheckedCreateNestedManyWithoutOrderConfirmedByInput
@@ -1004,6 +1139,7 @@ export type UserCreateWithoutConfirmedDocumentsInput = {
   createdAt?: Date | string
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   orders?: Prisma.OrderCreateNestedManyWithoutSellerInput
+  financeDecisions?: Prisma.OrderCreateNestedManyWithoutFinanceDecisionByInput
   orderChanges?: Prisma.OrderStatusHistoryCreateNestedManyWithoutUserInput
   uploadedDocuments?: Prisma.DocumentCreateNestedManyWithoutUploadedByInput
   orderConfirmedDocuments?: Prisma.DocumentCreateNestedManyWithoutOrderConfirmedByInput
@@ -1024,6 +1160,7 @@ export type UserUncheckedCreateWithoutConfirmedDocumentsInput = {
   createdAt?: Date | string
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutSellerInput
+  financeDecisions?: Prisma.OrderUncheckedCreateNestedManyWithoutFinanceDecisionByInput
   orderChanges?: Prisma.OrderStatusHistoryUncheckedCreateNestedManyWithoutUserInput
   uploadedDocuments?: Prisma.DocumentUncheckedCreateNestedManyWithoutUploadedByInput
   orderConfirmedDocuments?: Prisma.DocumentUncheckedCreateNestedManyWithoutOrderConfirmedByInput
@@ -1048,6 +1185,7 @@ export type UserCreateWithoutOrderConfirmedDocumentsInput = {
   createdAt?: Date | string
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   orders?: Prisma.OrderCreateNestedManyWithoutSellerInput
+  financeDecisions?: Prisma.OrderCreateNestedManyWithoutFinanceDecisionByInput
   orderChanges?: Prisma.OrderStatusHistoryCreateNestedManyWithoutUserInput
   uploadedDocuments?: Prisma.DocumentCreateNestedManyWithoutUploadedByInput
   confirmedDocuments?: Prisma.DocumentCreateNestedManyWithoutConfirmedByInput
@@ -1068,6 +1206,7 @@ export type UserUncheckedCreateWithoutOrderConfirmedDocumentsInput = {
   createdAt?: Date | string
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutSellerInput
+  financeDecisions?: Prisma.OrderUncheckedCreateNestedManyWithoutFinanceDecisionByInput
   orderChanges?: Prisma.OrderStatusHistoryUncheckedCreateNestedManyWithoutUserInput
   uploadedDocuments?: Prisma.DocumentUncheckedCreateNestedManyWithoutUploadedByInput
   confirmedDocuments?: Prisma.DocumentUncheckedCreateNestedManyWithoutConfirmedByInput
@@ -1092,6 +1231,7 @@ export type UserCreateWithoutForwardedDocumentsInput = {
   createdAt?: Date | string
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   orders?: Prisma.OrderCreateNestedManyWithoutSellerInput
+  financeDecisions?: Prisma.OrderCreateNestedManyWithoutFinanceDecisionByInput
   orderChanges?: Prisma.OrderStatusHistoryCreateNestedManyWithoutUserInput
   uploadedDocuments?: Prisma.DocumentCreateNestedManyWithoutUploadedByInput
   confirmedDocuments?: Prisma.DocumentCreateNestedManyWithoutConfirmedByInput
@@ -1112,6 +1252,7 @@ export type UserUncheckedCreateWithoutForwardedDocumentsInput = {
   createdAt?: Date | string
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutSellerInput
+  financeDecisions?: Prisma.OrderUncheckedCreateNestedManyWithoutFinanceDecisionByInput
   orderChanges?: Prisma.OrderStatusHistoryUncheckedCreateNestedManyWithoutUserInput
   uploadedDocuments?: Prisma.DocumentUncheckedCreateNestedManyWithoutUploadedByInput
   confirmedDocuments?: Prisma.DocumentUncheckedCreateNestedManyWithoutConfirmedByInput
@@ -1147,6 +1288,7 @@ export type UserUpdateWithoutUploadedDocumentsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   orders?: Prisma.OrderUpdateManyWithoutSellerNestedInput
+  financeDecisions?: Prisma.OrderUpdateManyWithoutFinanceDecisionByNestedInput
   orderChanges?: Prisma.OrderStatusHistoryUpdateManyWithoutUserNestedInput
   confirmedDocuments?: Prisma.DocumentUpdateManyWithoutConfirmedByNestedInput
   orderConfirmedDocuments?: Prisma.DocumentUpdateManyWithoutOrderConfirmedByNestedInput
@@ -1167,6 +1309,7 @@ export type UserUncheckedUpdateWithoutUploadedDocumentsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   orders?: Prisma.OrderUncheckedUpdateManyWithoutSellerNestedInput
+  financeDecisions?: Prisma.OrderUncheckedUpdateManyWithoutFinanceDecisionByNestedInput
   orderChanges?: Prisma.OrderStatusHistoryUncheckedUpdateManyWithoutUserNestedInput
   confirmedDocuments?: Prisma.DocumentUncheckedUpdateManyWithoutConfirmedByNestedInput
   orderConfirmedDocuments?: Prisma.DocumentUncheckedUpdateManyWithoutOrderConfirmedByNestedInput
@@ -1197,6 +1340,7 @@ export type UserUpdateWithoutConfirmedDocumentsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   orders?: Prisma.OrderUpdateManyWithoutSellerNestedInput
+  financeDecisions?: Prisma.OrderUpdateManyWithoutFinanceDecisionByNestedInput
   orderChanges?: Prisma.OrderStatusHistoryUpdateManyWithoutUserNestedInput
   uploadedDocuments?: Prisma.DocumentUpdateManyWithoutUploadedByNestedInput
   orderConfirmedDocuments?: Prisma.DocumentUpdateManyWithoutOrderConfirmedByNestedInput
@@ -1217,6 +1361,7 @@ export type UserUncheckedUpdateWithoutConfirmedDocumentsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   orders?: Prisma.OrderUncheckedUpdateManyWithoutSellerNestedInput
+  financeDecisions?: Prisma.OrderUncheckedUpdateManyWithoutFinanceDecisionByNestedInput
   orderChanges?: Prisma.OrderStatusHistoryUncheckedUpdateManyWithoutUserNestedInput
   uploadedDocuments?: Prisma.DocumentUncheckedUpdateManyWithoutUploadedByNestedInput
   orderConfirmedDocuments?: Prisma.DocumentUncheckedUpdateManyWithoutOrderConfirmedByNestedInput
@@ -1247,6 +1392,7 @@ export type UserUpdateWithoutOrderConfirmedDocumentsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   orders?: Prisma.OrderUpdateManyWithoutSellerNestedInput
+  financeDecisions?: Prisma.OrderUpdateManyWithoutFinanceDecisionByNestedInput
   orderChanges?: Prisma.OrderStatusHistoryUpdateManyWithoutUserNestedInput
   uploadedDocuments?: Prisma.DocumentUpdateManyWithoutUploadedByNestedInput
   confirmedDocuments?: Prisma.DocumentUpdateManyWithoutConfirmedByNestedInput
@@ -1267,6 +1413,7 @@ export type UserUncheckedUpdateWithoutOrderConfirmedDocumentsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   orders?: Prisma.OrderUncheckedUpdateManyWithoutSellerNestedInput
+  financeDecisions?: Prisma.OrderUncheckedUpdateManyWithoutFinanceDecisionByNestedInput
   orderChanges?: Prisma.OrderStatusHistoryUncheckedUpdateManyWithoutUserNestedInput
   uploadedDocuments?: Prisma.DocumentUncheckedUpdateManyWithoutUploadedByNestedInput
   confirmedDocuments?: Prisma.DocumentUncheckedUpdateManyWithoutConfirmedByNestedInput
@@ -1297,6 +1444,7 @@ export type UserUpdateWithoutForwardedDocumentsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   orders?: Prisma.OrderUpdateManyWithoutSellerNestedInput
+  financeDecisions?: Prisma.OrderUpdateManyWithoutFinanceDecisionByNestedInput
   orderChanges?: Prisma.OrderStatusHistoryUpdateManyWithoutUserNestedInput
   uploadedDocuments?: Prisma.DocumentUpdateManyWithoutUploadedByNestedInput
   confirmedDocuments?: Prisma.DocumentUpdateManyWithoutConfirmedByNestedInput
@@ -1317,6 +1465,7 @@ export type UserUncheckedUpdateWithoutForwardedDocumentsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   orders?: Prisma.OrderUncheckedUpdateManyWithoutSellerNestedInput
+  financeDecisions?: Prisma.OrderUncheckedUpdateManyWithoutFinanceDecisionByNestedInput
   orderChanges?: Prisma.OrderStatusHistoryUncheckedUpdateManyWithoutUserNestedInput
   uploadedDocuments?: Prisma.DocumentUncheckedUpdateManyWithoutUploadedByNestedInput
   confirmedDocuments?: Prisma.DocumentUncheckedUpdateManyWithoutConfirmedByNestedInput
@@ -1336,6 +1485,7 @@ export type UserCreateWithoutChurnContactsInput = {
   createdAt?: Date | string
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   orders?: Prisma.OrderCreateNestedManyWithoutSellerInput
+  financeDecisions?: Prisma.OrderCreateNestedManyWithoutFinanceDecisionByInput
   orderChanges?: Prisma.OrderStatusHistoryCreateNestedManyWithoutUserInput
   uploadedDocuments?: Prisma.DocumentCreateNestedManyWithoutUploadedByInput
   confirmedDocuments?: Prisma.DocumentCreateNestedManyWithoutConfirmedByInput
@@ -1356,6 +1506,7 @@ export type UserUncheckedCreateWithoutChurnContactsInput = {
   createdAt?: Date | string
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutSellerInput
+  financeDecisions?: Prisma.OrderUncheckedCreateNestedManyWithoutFinanceDecisionByInput
   orderChanges?: Prisma.OrderStatusHistoryUncheckedCreateNestedManyWithoutUserInput
   uploadedDocuments?: Prisma.DocumentUncheckedCreateNestedManyWithoutUploadedByInput
   confirmedDocuments?: Prisma.DocumentUncheckedCreateNestedManyWithoutConfirmedByInput
@@ -1391,6 +1542,7 @@ export type UserUpdateWithoutChurnContactsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   orders?: Prisma.OrderUpdateManyWithoutSellerNestedInput
+  financeDecisions?: Prisma.OrderUpdateManyWithoutFinanceDecisionByNestedInput
   orderChanges?: Prisma.OrderStatusHistoryUpdateManyWithoutUserNestedInput
   uploadedDocuments?: Prisma.DocumentUpdateManyWithoutUploadedByNestedInput
   confirmedDocuments?: Prisma.DocumentUpdateManyWithoutConfirmedByNestedInput
@@ -1411,6 +1563,7 @@ export type UserUncheckedUpdateWithoutChurnContactsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   orders?: Prisma.OrderUncheckedUpdateManyWithoutSellerNestedInput
+  financeDecisions?: Prisma.OrderUncheckedUpdateManyWithoutFinanceDecisionByNestedInput
   orderChanges?: Prisma.OrderStatusHistoryUncheckedUpdateManyWithoutUserNestedInput
   uploadedDocuments?: Prisma.DocumentUncheckedUpdateManyWithoutUploadedByNestedInput
   confirmedDocuments?: Prisma.DocumentUncheckedUpdateManyWithoutConfirmedByNestedInput
@@ -1430,6 +1583,7 @@ export type UserCreateWithoutContractsInput = {
   createdAt?: Date | string
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   orders?: Prisma.OrderCreateNestedManyWithoutSellerInput
+  financeDecisions?: Prisma.OrderCreateNestedManyWithoutFinanceDecisionByInput
   orderChanges?: Prisma.OrderStatusHistoryCreateNestedManyWithoutUserInput
   uploadedDocuments?: Prisma.DocumentCreateNestedManyWithoutUploadedByInput
   confirmedDocuments?: Prisma.DocumentCreateNestedManyWithoutConfirmedByInput
@@ -1450,6 +1604,7 @@ export type UserUncheckedCreateWithoutContractsInput = {
   createdAt?: Date | string
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutSellerInput
+  financeDecisions?: Prisma.OrderUncheckedCreateNestedManyWithoutFinanceDecisionByInput
   orderChanges?: Prisma.OrderStatusHistoryUncheckedCreateNestedManyWithoutUserInput
   uploadedDocuments?: Prisma.DocumentUncheckedCreateNestedManyWithoutUploadedByInput
   confirmedDocuments?: Prisma.DocumentUncheckedCreateNestedManyWithoutConfirmedByInput
@@ -1485,6 +1640,7 @@ export type UserUpdateWithoutContractsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   orders?: Prisma.OrderUpdateManyWithoutSellerNestedInput
+  financeDecisions?: Prisma.OrderUpdateManyWithoutFinanceDecisionByNestedInput
   orderChanges?: Prisma.OrderStatusHistoryUpdateManyWithoutUserNestedInput
   uploadedDocuments?: Prisma.DocumentUpdateManyWithoutUploadedByNestedInput
   confirmedDocuments?: Prisma.DocumentUpdateManyWithoutConfirmedByNestedInput
@@ -1505,6 +1661,7 @@ export type UserUncheckedUpdateWithoutContractsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   orders?: Prisma.OrderUncheckedUpdateManyWithoutSellerNestedInput
+  financeDecisions?: Prisma.OrderUncheckedUpdateManyWithoutFinanceDecisionByNestedInput
   orderChanges?: Prisma.OrderStatusHistoryUncheckedUpdateManyWithoutUserNestedInput
   uploadedDocuments?: Prisma.DocumentUncheckedUpdateManyWithoutUploadedByNestedInput
   confirmedDocuments?: Prisma.DocumentUncheckedUpdateManyWithoutConfirmedByNestedInput
@@ -1524,6 +1681,7 @@ export type UserCreateWithoutContractNoticeHandlingsInput = {
   createdAt?: Date | string
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   orders?: Prisma.OrderCreateNestedManyWithoutSellerInput
+  financeDecisions?: Prisma.OrderCreateNestedManyWithoutFinanceDecisionByInput
   orderChanges?: Prisma.OrderStatusHistoryCreateNestedManyWithoutUserInput
   uploadedDocuments?: Prisma.DocumentCreateNestedManyWithoutUploadedByInput
   confirmedDocuments?: Prisma.DocumentCreateNestedManyWithoutConfirmedByInput
@@ -1544,6 +1702,7 @@ export type UserUncheckedCreateWithoutContractNoticeHandlingsInput = {
   createdAt?: Date | string
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutSellerInput
+  financeDecisions?: Prisma.OrderUncheckedCreateNestedManyWithoutFinanceDecisionByInput
   orderChanges?: Prisma.OrderStatusHistoryUncheckedCreateNestedManyWithoutUserInput
   uploadedDocuments?: Prisma.DocumentUncheckedCreateNestedManyWithoutUploadedByInput
   confirmedDocuments?: Prisma.DocumentUncheckedCreateNestedManyWithoutConfirmedByInput
@@ -1579,6 +1738,7 @@ export type UserUpdateWithoutContractNoticeHandlingsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   orders?: Prisma.OrderUpdateManyWithoutSellerNestedInput
+  financeDecisions?: Prisma.OrderUpdateManyWithoutFinanceDecisionByNestedInput
   orderChanges?: Prisma.OrderStatusHistoryUpdateManyWithoutUserNestedInput
   uploadedDocuments?: Prisma.DocumentUpdateManyWithoutUploadedByNestedInput
   confirmedDocuments?: Prisma.DocumentUpdateManyWithoutConfirmedByNestedInput
@@ -1599,6 +1759,7 @@ export type UserUncheckedUpdateWithoutContractNoticeHandlingsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   orders?: Prisma.OrderUncheckedUpdateManyWithoutSellerNestedInput
+  financeDecisions?: Prisma.OrderUncheckedUpdateManyWithoutFinanceDecisionByNestedInput
   orderChanges?: Prisma.OrderStatusHistoryUncheckedUpdateManyWithoutUserNestedInput
   uploadedDocuments?: Prisma.DocumentUncheckedUpdateManyWithoutUploadedByNestedInput
   confirmedDocuments?: Prisma.DocumentUncheckedUpdateManyWithoutConfirmedByNestedInput
@@ -1616,6 +1777,7 @@ export type UserUncheckedUpdateWithoutContractNoticeHandlingsInput = {
 export type UserCountOutputType = {
   sessions: number
   orders: number
+  financeDecisions: number
   orderChanges: number
   uploadedDocuments: number
   confirmedDocuments: number
@@ -1629,6 +1791,7 @@ export type UserCountOutputType = {
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   sessions?: boolean | UserCountOutputTypeCountSessionsArgs
   orders?: boolean | UserCountOutputTypeCountOrdersArgs
+  financeDecisions?: boolean | UserCountOutputTypeCountFinanceDecisionsArgs
   orderChanges?: boolean | UserCountOutputTypeCountOrderChangesArgs
   uploadedDocuments?: boolean | UserCountOutputTypeCountUploadedDocumentsArgs
   confirmedDocuments?: boolean | UserCountOutputTypeCountConfirmedDocumentsArgs
@@ -1660,6 +1823,13 @@ export type UserCountOutputTypeCountSessionsArgs<ExtArgs extends runtime.Types.E
  * UserCountOutputType without action
  */
 export type UserCountOutputTypeCountOrdersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.OrderWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountFinanceDecisionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.OrderWhereInput
 }
 
@@ -1731,6 +1901,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   createdAt?: boolean
   sessions?: boolean | Prisma.User$sessionsArgs<ExtArgs>
   orders?: boolean | Prisma.User$ordersArgs<ExtArgs>
+  financeDecisions?: boolean | Prisma.User$financeDecisionsArgs<ExtArgs>
   orderChanges?: boolean | Prisma.User$orderChangesArgs<ExtArgs>
   uploadedDocuments?: boolean | Prisma.User$uploadedDocumentsArgs<ExtArgs>
   confirmedDocuments?: boolean | Prisma.User$confirmedDocumentsArgs<ExtArgs>
@@ -1779,6 +1950,7 @@ export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = run
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   sessions?: boolean | Prisma.User$sessionsArgs<ExtArgs>
   orders?: boolean | Prisma.User$ordersArgs<ExtArgs>
+  financeDecisions?: boolean | Prisma.User$financeDecisionsArgs<ExtArgs>
   orderChanges?: boolean | Prisma.User$orderChangesArgs<ExtArgs>
   uploadedDocuments?: boolean | Prisma.User$uploadedDocumentsArgs<ExtArgs>
   confirmedDocuments?: boolean | Prisma.User$confirmedDocumentsArgs<ExtArgs>
@@ -1797,6 +1969,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   objects: {
     sessions: Prisma.$SessionPayload<ExtArgs>[]
     orders: Prisma.$OrderPayload<ExtArgs>[]
+    financeDecisions: Prisma.$OrderPayload<ExtArgs>[]
     orderChanges: Prisma.$OrderStatusHistoryPayload<ExtArgs>[]
     uploadedDocuments: Prisma.$DocumentPayload<ExtArgs>[]
     confirmedDocuments: Prisma.$DocumentPayload<ExtArgs>[]
@@ -2214,6 +2387,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   readonly [Symbol.toStringTag]: "PrismaPromise"
   sessions<T extends Prisma.User$sessionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$sessionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   orders<T extends Prisma.User$ordersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$ordersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrderPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  financeDecisions<T extends Prisma.User$financeDecisionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$financeDecisionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrderPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   orderChanges<T extends Prisma.User$orderChangesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$orderChangesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrderStatusHistoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   uploadedDocuments<T extends Prisma.User$uploadedDocumentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$uploadedDocumentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DocumentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   confirmedDocuments<T extends Prisma.User$confirmedDocumentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$confirmedDocumentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DocumentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -2679,6 +2853,30 @@ export type User$sessionsArgs<ExtArgs extends runtime.Types.Extensions.InternalA
  * User.orders
  */
 export type User$ordersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Order
+   */
+  select?: Prisma.OrderSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Order
+   */
+  omit?: Prisma.OrderOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.OrderInclude<ExtArgs> | null
+  where?: Prisma.OrderWhereInput
+  orderBy?: Prisma.OrderOrderByWithRelationInput | Prisma.OrderOrderByWithRelationInput[]
+  cursor?: Prisma.OrderWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.OrderScalarFieldEnum | Prisma.OrderScalarFieldEnum[]
+}
+
+/**
+ * User.financeDecisions
+ */
+export type User$financeDecisionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
    * Select specific fields to fetch from the Order
    */

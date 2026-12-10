@@ -281,6 +281,8 @@ class InMemoryTrackingStore
           id: order.sellerUserId,
           name: nameOf(order.sellerUserId),
         },
+        forwardJustification: null,
+        refusalReason: null,
       },
     });
   }
@@ -539,7 +541,6 @@ describe("F09 / US-009 order listing filters", () => {
 
   it.each([
     ["an unknown status", "status=EXPIRED"],
-    ["a status outside the five listed", "status=AWAITING_FINANCE"],
     ["an empty q after trimming", "q=%20%20"],
     ["a q longer than 100 characters", `q=${"a".repeat(101)}`],
   ])("answers 400 for %s", async (_case, query) => {
