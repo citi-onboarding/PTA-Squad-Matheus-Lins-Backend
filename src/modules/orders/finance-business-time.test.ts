@@ -1,18 +1,6 @@
-import { existsSync } from "node:fs";
-
 import { describe, expect, it } from "vitest";
 
-const modulePath = "./finance-business-time.js";
-interface FinanceBusinessTime {
-  elapsedBusinessMilliseconds?: (forwardedAt: Date, now: Date) => number;
-}
-
-// Reach the behavior assertions in Red while the production module is absent.
-const { elapsedBusinessMilliseconds }: FinanceBusinessTime = existsSync(
-  new URL("./finance-business-time.ts", import.meta.url),
-)
-  ? ((await import(modulePath)) as FinanceBusinessTime)
-  : {};
+import { elapsedBusinessMilliseconds } from "./finance-business-time.js";
 
 const DAY = 86_400_000;
 const HOUR = 3_600_000;
@@ -36,7 +24,7 @@ describe("F17 / US-017 / RN-12 Recife business time", () => {
     ],
   ])("counts time %s", (_label, now, expected) => {
     expect(
-      elapsedBusinessMilliseconds?.(
+      elapsedBusinessMilliseconds(
         new Date("2026-12-07T15:00:00-03:00"),
         new Date(now),
       ),
@@ -51,7 +39,7 @@ describe("F17 / US-017 / RN-12 Recife business time", () => {
     ["on Wednesday morning", "2026-12-16T08:00:00-03:00", 3 * DAY - 7 * HOUR],
   ])("counts a Friday forward %s", (_label, now, expected) => {
     expect(
-      elapsedBusinessMilliseconds?.(
+      elapsedBusinessMilliseconds(
         new Date("2026-12-11T15:00:00-03:00"),
         new Date(now),
       ),
@@ -64,34 +52,22 @@ describe("F17 / US-017 / RN-12 Recife business time", () => {
   ])("starts a %s forward at Monday 00:00 in Recife", (_label, forwardedAt) => {
     const start = new Date(forwardedAt);
     expect(
-      elapsedBusinessMilliseconds?.(
-        start,
-        new Date("2026-12-14T02:59:59.999Z"),
-      ),
+      elapsedBusinessMilliseconds(start, new Date("2026-12-14T02:59:59.999Z")),
     ).toBe(0);
     expect(
-      elapsedBusinessMilliseconds?.(
-        start,
-        new Date("2026-12-14T03:00:00.001Z"),
-      ),
+      elapsedBusinessMilliseconds(start, new Date("2026-12-14T03:00:00.001Z")),
     ).toBe(1);
     expect(
-      elapsedBusinessMilliseconds?.(
-        start,
-        new Date("2026-12-15T03:00:00.000Z"),
-      ),
+      elapsedBusinessMilliseconds(start, new Date("2026-12-15T03:00:00.000Z")),
     ).toBe(DAY);
     expect(
-      elapsedBusinessMilliseconds?.(
-        start,
-        new Date("2026-12-15T03:00:00.001Z"),
-      ),
+      elapsedBusinessMilliseconds(start, new Date("2026-12-15T03:00:00.001Z")),
     ).toBe(DAY + 1);
   });
 
   it("uses Friday in Recife when the forwarding instant is already Saturday in UTC", () => {
     expect(
-      elapsedBusinessMilliseconds?.(
+      elapsedBusinessMilliseconds(
         new Date("2026-12-12T02:00:00Z"),
         new Date("2026-12-15T02:00:00.001Z"),
       ),

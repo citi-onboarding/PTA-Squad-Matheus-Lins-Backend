@@ -10,11 +10,11 @@
 ## 3. Green
 
 - [x] 3.1 Add the minimal order read projection, business-day rule, manager route, and validated response. Regenerate OpenAPI and run the tests from Red.
-- [ ] 3.2 Present the results and obtain approval for Refactor.
+- [x] 3.2 Present the results and obtain approval for Refactor.
 
 ## 4. Refactor
 
-- [ ] 4.1 Simplify the implementation where needed and rerun the affected tests.
+- [x] 4.1 Simplify the implementation where needed and rerun the affected tests.
 
 ## 5. Consolidation
 

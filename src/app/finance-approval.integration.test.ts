@@ -40,6 +40,7 @@ import { createApp } from "./create-app.js";
 const NOW = new Date("2026-12-10T15:00:00.000Z");
 const STORED_AT = new Date("2026-12-01T15:00:00.000Z");
 const QUANTITY = 2;
+const CUSTOMER_NAME = "Fixture Electrical Supply";
 const TOTAL_CENTS = QUANTITY * INITIAL_PRICE_CENTS; // 2_000
 const LIMIT_CENTS = 1_500; // below the total: the order exceeds by 500
 const NEW_PRICE = 1_200;
@@ -99,7 +100,7 @@ beforeAll(async () => {
   await database.customer.create({
     data: {
       code: CUSTOMER_CODE,
-      legalName: "Fixture Electrical Supply",
+      legalName: CUSTOMER_NAME,
       cnpj: "90000000000001",
       city: "Recife",
       state: "PE",
@@ -133,7 +134,7 @@ beforeEach(async () => {
     database.customer.update({
       where: { code: CUSTOMER_CODE },
       data: {
-        legalName: "Fixture Electrical Supply",
+        legalName: CUSTOMER_NAME,
         status: "ACTIVE",
         creditLimitCents: LIMIT_CENTS,
         erpUpdatedAt: STORED_AT,
@@ -313,7 +314,7 @@ describe("F08 / US-008 the finance queue", { timeout: 60_000 }, () => {
         {
           id,
           customerCode: CUSTOMER_CODE,
-          customerName: "Fixture Electrical Supply",
+          customerName: CUSTOMER_NAME,
           sellerName: "seller",
           totalCents: TOTAL_CENTS,
           availableLimitCents: LIMIT_CENTS,
@@ -573,7 +574,7 @@ describe("F17 / US-017 / RN-08 / RN-12 finance alerts", () => {
           [second.id, "other-seller"],
         ].map(([orderId, sellerName]) => ({
           orderId,
-          customerName: "Fixture Electrical Supply",
+          customerName: CUSTOMER_NAME,
           sellerName,
           totalCents: TOTAL_CENTS,
           forwardedAt: olderEntry.toISOString(),
