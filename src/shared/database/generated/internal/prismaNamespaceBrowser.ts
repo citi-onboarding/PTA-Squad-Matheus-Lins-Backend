@@ -68,7 +68,8 @@ export const ModelName = {
   AgentStep: 'AgentStep',
   ChurnRisk: 'ChurnRisk',
   ChurnContact: 'ChurnContact',
-  Contract: 'Contract'
+  Contract: 'Contract',
+  ContractNoticeHandling: 'ContractNoticeHandling'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -373,6 +374,18 @@ export const ContractScalarFieldEnum = {
 } as const
 
 export type ContractScalarFieldEnum = (typeof ContractScalarFieldEnum)[keyof typeof ContractScalarFieldEnum]
+
+
+export const ContractNoticeHandlingScalarFieldEnum = {
+  id: 'id',
+  contractId: 'contractId',
+  noticeDeadline: 'noticeDeadline',
+  handledByUserId: 'handledByUserId',
+  handledAt: 'handledAt',
+  note: 'note'
+} as const
+
+export type ContractNoticeHandlingScalarFieldEnum = (typeof ContractNoticeHandlingScalarFieldEnum)[keyof typeof ContractNoticeHandlingScalarFieldEnum]
 
 
 export const SortOrder = {
