@@ -68,6 +68,10 @@ safe-match rules for the acceptance review.
     `customer_not_in_erp`); padding happens only in `titulos.csv`, when the
     row's order confirms the customer.
 
+  The PM accepted both as they are on 2026-12-10. Neither touches a row of
+  the real files: the real `titulos.csv` has no customer code outside the
+  formats, and the real customer register has no 3-digit code.
+
 ## Validations executed
 
 All on 2026-12-09, Windows, Node 26 with
