@@ -246,8 +246,10 @@ export type UserWhereInput = {
   uploadedDocuments?: Prisma.DocumentListRelationFilter
   confirmedDocuments?: Prisma.DocumentListRelationFilter
   orderConfirmedDocuments?: Prisma.DocumentListRelationFilter
+  forwardedDocuments?: Prisma.DocumentListRelationFilter
   churnContacts?: Prisma.ChurnContactListRelationFilter
   contracts?: Prisma.ContractListRelationFilter
+  contractNoticeHandlings?: Prisma.ContractNoticeHandlingListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -265,8 +267,10 @@ export type UserOrderByWithRelationInput = {
   uploadedDocuments?: Prisma.DocumentOrderByRelationAggregateInput
   confirmedDocuments?: Prisma.DocumentOrderByRelationAggregateInput
   orderConfirmedDocuments?: Prisma.DocumentOrderByRelationAggregateInput
+  forwardedDocuments?: Prisma.DocumentOrderByRelationAggregateInput
   churnContacts?: Prisma.ChurnContactOrderByRelationAggregateInput
   contracts?: Prisma.ContractOrderByRelationAggregateInput
+  contractNoticeHandlings?: Prisma.ContractNoticeHandlingOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -287,8 +291,10 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   uploadedDocuments?: Prisma.DocumentListRelationFilter
   confirmedDocuments?: Prisma.DocumentListRelationFilter
   orderConfirmedDocuments?: Prisma.DocumentListRelationFilter
+  forwardedDocuments?: Prisma.DocumentListRelationFilter
   churnContacts?: Prisma.ChurnContactListRelationFilter
   contracts?: Prisma.ContractListRelationFilter
+  contractNoticeHandlings?: Prisma.ContractNoticeHandlingListRelationFilter
 }, "id" | "email">
 
 export type UserOrderByWithAggregationInput = {
@@ -335,8 +341,10 @@ export type UserCreateInput = {
   uploadedDocuments?: Prisma.DocumentCreateNestedManyWithoutUploadedByInput
   confirmedDocuments?: Prisma.DocumentCreateNestedManyWithoutConfirmedByInput
   orderConfirmedDocuments?: Prisma.DocumentCreateNestedManyWithoutOrderConfirmedByInput
+  forwardedDocuments?: Prisma.DocumentCreateNestedManyWithoutForwardedByInput
   churnContacts?: Prisma.ChurnContactCreateNestedManyWithoutUserInput
   contracts?: Prisma.ContractCreateNestedManyWithoutCreatedByInput
+  contractNoticeHandlings?: Prisma.ContractNoticeHandlingCreateNestedManyWithoutHandledByInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -354,8 +362,10 @@ export type UserUncheckedCreateInput = {
   uploadedDocuments?: Prisma.DocumentUncheckedCreateNestedManyWithoutUploadedByInput
   confirmedDocuments?: Prisma.DocumentUncheckedCreateNestedManyWithoutConfirmedByInput
   orderConfirmedDocuments?: Prisma.DocumentUncheckedCreateNestedManyWithoutOrderConfirmedByInput
+  forwardedDocuments?: Prisma.DocumentUncheckedCreateNestedManyWithoutForwardedByInput
   churnContacts?: Prisma.ChurnContactUncheckedCreateNestedManyWithoutUserInput
   contracts?: Prisma.ContractUncheckedCreateNestedManyWithoutCreatedByInput
+  contractNoticeHandlings?: Prisma.ContractNoticeHandlingUncheckedCreateNestedManyWithoutHandledByInput
 }
 
 export type UserUpdateInput = {
@@ -372,8 +382,10 @@ export type UserUpdateInput = {
   uploadedDocuments?: Prisma.DocumentUpdateManyWithoutUploadedByNestedInput
   confirmedDocuments?: Prisma.DocumentUpdateManyWithoutConfirmedByNestedInput
   orderConfirmedDocuments?: Prisma.DocumentUpdateManyWithoutOrderConfirmedByNestedInput
+  forwardedDocuments?: Prisma.DocumentUpdateManyWithoutForwardedByNestedInput
   churnContacts?: Prisma.ChurnContactUpdateManyWithoutUserNestedInput
   contracts?: Prisma.ContractUpdateManyWithoutCreatedByNestedInput
+  contractNoticeHandlings?: Prisma.ContractNoticeHandlingUpdateManyWithoutHandledByNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -391,8 +403,10 @@ export type UserUncheckedUpdateInput = {
   uploadedDocuments?: Prisma.DocumentUncheckedUpdateManyWithoutUploadedByNestedInput
   confirmedDocuments?: Prisma.DocumentUncheckedUpdateManyWithoutConfirmedByNestedInput
   orderConfirmedDocuments?: Prisma.DocumentUncheckedUpdateManyWithoutOrderConfirmedByNestedInput
+  forwardedDocuments?: Prisma.DocumentUncheckedUpdateManyWithoutForwardedByNestedInput
   churnContacts?: Prisma.ChurnContactUncheckedUpdateManyWithoutUserNestedInput
   contracts?: Prisma.ContractUncheckedUpdateManyWithoutCreatedByNestedInput
+  contractNoticeHandlings?: Prisma.ContractNoticeHandlingUncheckedUpdateManyWithoutHandledByNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -568,6 +582,12 @@ export type UserCreateNestedOneWithoutOrderConfirmedDocumentsInput = {
   connect?: Prisma.UserWhereUniqueInput
 }
 
+export type UserCreateNestedOneWithoutForwardedDocumentsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutForwardedDocumentsInput, Prisma.UserUncheckedCreateWithoutForwardedDocumentsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutForwardedDocumentsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
 export type UserUpdateOneRequiredWithoutUploadedDocumentsNestedInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutUploadedDocumentsInput, Prisma.UserUncheckedCreateWithoutUploadedDocumentsInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutUploadedDocumentsInput
@@ -594,6 +614,16 @@ export type UserUpdateOneWithoutOrderConfirmedDocumentsNestedInput = {
   delete?: Prisma.UserWhereInput | boolean
   connect?: Prisma.UserWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutOrderConfirmedDocumentsInput, Prisma.UserUpdateWithoutOrderConfirmedDocumentsInput>, Prisma.UserUncheckedUpdateWithoutOrderConfirmedDocumentsInput>
+}
+
+export type UserUpdateOneWithoutForwardedDocumentsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutForwardedDocumentsInput, Prisma.UserUncheckedCreateWithoutForwardedDocumentsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutForwardedDocumentsInput
+  upsert?: Prisma.UserUpsertWithoutForwardedDocumentsInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutForwardedDocumentsInput, Prisma.UserUpdateWithoutForwardedDocumentsInput>, Prisma.UserUncheckedUpdateWithoutForwardedDocumentsInput>
 }
 
 export type UserCreateNestedOneWithoutChurnContactsInput = {
@@ -624,6 +654,20 @@ export type UserUpdateOneRequiredWithoutContractsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutContractsInput, Prisma.UserUpdateWithoutContractsInput>, Prisma.UserUncheckedUpdateWithoutContractsInput>
 }
 
+export type UserCreateNestedOneWithoutContractNoticeHandlingsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutContractNoticeHandlingsInput, Prisma.UserUncheckedCreateWithoutContractNoticeHandlingsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutContractNoticeHandlingsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutContractNoticeHandlingsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutContractNoticeHandlingsInput, Prisma.UserUncheckedCreateWithoutContractNoticeHandlingsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutContractNoticeHandlingsInput
+  upsert?: Prisma.UserUpsertWithoutContractNoticeHandlingsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutContractNoticeHandlingsInput, Prisma.UserUpdateWithoutContractNoticeHandlingsInput>, Prisma.UserUncheckedUpdateWithoutContractNoticeHandlingsInput>
+}
+
 export type UserCreateWithoutSessionsInput = {
   name: string
   email: string
@@ -637,8 +681,10 @@ export type UserCreateWithoutSessionsInput = {
   uploadedDocuments?: Prisma.DocumentCreateNestedManyWithoutUploadedByInput
   confirmedDocuments?: Prisma.DocumentCreateNestedManyWithoutConfirmedByInput
   orderConfirmedDocuments?: Prisma.DocumentCreateNestedManyWithoutOrderConfirmedByInput
+  forwardedDocuments?: Prisma.DocumentCreateNestedManyWithoutForwardedByInput
   churnContacts?: Prisma.ChurnContactCreateNestedManyWithoutUserInput
   contracts?: Prisma.ContractCreateNestedManyWithoutCreatedByInput
+  contractNoticeHandlings?: Prisma.ContractNoticeHandlingCreateNestedManyWithoutHandledByInput
 }
 
 export type UserUncheckedCreateWithoutSessionsInput = {
@@ -655,8 +701,10 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   uploadedDocuments?: Prisma.DocumentUncheckedCreateNestedManyWithoutUploadedByInput
   confirmedDocuments?: Prisma.DocumentUncheckedCreateNestedManyWithoutConfirmedByInput
   orderConfirmedDocuments?: Prisma.DocumentUncheckedCreateNestedManyWithoutOrderConfirmedByInput
+  forwardedDocuments?: Prisma.DocumentUncheckedCreateNestedManyWithoutForwardedByInput
   churnContacts?: Prisma.ChurnContactUncheckedCreateNestedManyWithoutUserInput
   contracts?: Prisma.ContractUncheckedCreateNestedManyWithoutCreatedByInput
+  contractNoticeHandlings?: Prisma.ContractNoticeHandlingUncheckedCreateNestedManyWithoutHandledByInput
 }
 
 export type UserCreateOrConnectWithoutSessionsInput = {
@@ -688,8 +736,10 @@ export type UserUpdateWithoutSessionsInput = {
   uploadedDocuments?: Prisma.DocumentUpdateManyWithoutUploadedByNestedInput
   confirmedDocuments?: Prisma.DocumentUpdateManyWithoutConfirmedByNestedInput
   orderConfirmedDocuments?: Prisma.DocumentUpdateManyWithoutOrderConfirmedByNestedInput
+  forwardedDocuments?: Prisma.DocumentUpdateManyWithoutForwardedByNestedInput
   churnContacts?: Prisma.ChurnContactUpdateManyWithoutUserNestedInput
   contracts?: Prisma.ContractUpdateManyWithoutCreatedByNestedInput
+  contractNoticeHandlings?: Prisma.ContractNoticeHandlingUpdateManyWithoutHandledByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSessionsInput = {
@@ -706,8 +756,10 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   uploadedDocuments?: Prisma.DocumentUncheckedUpdateManyWithoutUploadedByNestedInput
   confirmedDocuments?: Prisma.DocumentUncheckedUpdateManyWithoutConfirmedByNestedInput
   orderConfirmedDocuments?: Prisma.DocumentUncheckedUpdateManyWithoutOrderConfirmedByNestedInput
+  forwardedDocuments?: Prisma.DocumentUncheckedUpdateManyWithoutForwardedByNestedInput
   churnContacts?: Prisma.ChurnContactUncheckedUpdateManyWithoutUserNestedInput
   contracts?: Prisma.ContractUncheckedUpdateManyWithoutCreatedByNestedInput
+  contractNoticeHandlings?: Prisma.ContractNoticeHandlingUncheckedUpdateManyWithoutHandledByNestedInput
 }
 
 export type UserCreateWithoutOrdersInput = {
@@ -723,8 +775,10 @@ export type UserCreateWithoutOrdersInput = {
   uploadedDocuments?: Prisma.DocumentCreateNestedManyWithoutUploadedByInput
   confirmedDocuments?: Prisma.DocumentCreateNestedManyWithoutConfirmedByInput
   orderConfirmedDocuments?: Prisma.DocumentCreateNestedManyWithoutOrderConfirmedByInput
+  forwardedDocuments?: Prisma.DocumentCreateNestedManyWithoutForwardedByInput
   churnContacts?: Prisma.ChurnContactCreateNestedManyWithoutUserInput
   contracts?: Prisma.ContractCreateNestedManyWithoutCreatedByInput
+  contractNoticeHandlings?: Prisma.ContractNoticeHandlingCreateNestedManyWithoutHandledByInput
 }
 
 export type UserUncheckedCreateWithoutOrdersInput = {
@@ -741,8 +795,10 @@ export type UserUncheckedCreateWithoutOrdersInput = {
   uploadedDocuments?: Prisma.DocumentUncheckedCreateNestedManyWithoutUploadedByInput
   confirmedDocuments?: Prisma.DocumentUncheckedCreateNestedManyWithoutConfirmedByInput
   orderConfirmedDocuments?: Prisma.DocumentUncheckedCreateNestedManyWithoutOrderConfirmedByInput
+  forwardedDocuments?: Prisma.DocumentUncheckedCreateNestedManyWithoutForwardedByInput
   churnContacts?: Prisma.ChurnContactUncheckedCreateNestedManyWithoutUserInput
   contracts?: Prisma.ContractUncheckedCreateNestedManyWithoutCreatedByInput
+  contractNoticeHandlings?: Prisma.ContractNoticeHandlingUncheckedCreateNestedManyWithoutHandledByInput
 }
 
 export type UserCreateOrConnectWithoutOrdersInput = {
@@ -774,8 +830,10 @@ export type UserUpdateWithoutOrdersInput = {
   uploadedDocuments?: Prisma.DocumentUpdateManyWithoutUploadedByNestedInput
   confirmedDocuments?: Prisma.DocumentUpdateManyWithoutConfirmedByNestedInput
   orderConfirmedDocuments?: Prisma.DocumentUpdateManyWithoutOrderConfirmedByNestedInput
+  forwardedDocuments?: Prisma.DocumentUpdateManyWithoutForwardedByNestedInput
   churnContacts?: Prisma.ChurnContactUpdateManyWithoutUserNestedInput
   contracts?: Prisma.ContractUpdateManyWithoutCreatedByNestedInput
+  contractNoticeHandlings?: Prisma.ContractNoticeHandlingUpdateManyWithoutHandledByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOrdersInput = {
@@ -792,8 +850,10 @@ export type UserUncheckedUpdateWithoutOrdersInput = {
   uploadedDocuments?: Prisma.DocumentUncheckedUpdateManyWithoutUploadedByNestedInput
   confirmedDocuments?: Prisma.DocumentUncheckedUpdateManyWithoutConfirmedByNestedInput
   orderConfirmedDocuments?: Prisma.DocumentUncheckedUpdateManyWithoutOrderConfirmedByNestedInput
+  forwardedDocuments?: Prisma.DocumentUncheckedUpdateManyWithoutForwardedByNestedInput
   churnContacts?: Prisma.ChurnContactUncheckedUpdateManyWithoutUserNestedInput
   contracts?: Prisma.ContractUncheckedUpdateManyWithoutCreatedByNestedInput
+  contractNoticeHandlings?: Prisma.ContractNoticeHandlingUncheckedUpdateManyWithoutHandledByNestedInput
 }
 
 export type UserCreateWithoutOrderChangesInput = {
@@ -809,8 +869,10 @@ export type UserCreateWithoutOrderChangesInput = {
   uploadedDocuments?: Prisma.DocumentCreateNestedManyWithoutUploadedByInput
   confirmedDocuments?: Prisma.DocumentCreateNestedManyWithoutConfirmedByInput
   orderConfirmedDocuments?: Prisma.DocumentCreateNestedManyWithoutOrderConfirmedByInput
+  forwardedDocuments?: Prisma.DocumentCreateNestedManyWithoutForwardedByInput
   churnContacts?: Prisma.ChurnContactCreateNestedManyWithoutUserInput
   contracts?: Prisma.ContractCreateNestedManyWithoutCreatedByInput
+  contractNoticeHandlings?: Prisma.ContractNoticeHandlingCreateNestedManyWithoutHandledByInput
 }
 
 export type UserUncheckedCreateWithoutOrderChangesInput = {
@@ -827,8 +889,10 @@ export type UserUncheckedCreateWithoutOrderChangesInput = {
   uploadedDocuments?: Prisma.DocumentUncheckedCreateNestedManyWithoutUploadedByInput
   confirmedDocuments?: Prisma.DocumentUncheckedCreateNestedManyWithoutConfirmedByInput
   orderConfirmedDocuments?: Prisma.DocumentUncheckedCreateNestedManyWithoutOrderConfirmedByInput
+  forwardedDocuments?: Prisma.DocumentUncheckedCreateNestedManyWithoutForwardedByInput
   churnContacts?: Prisma.ChurnContactUncheckedCreateNestedManyWithoutUserInput
   contracts?: Prisma.ContractUncheckedCreateNestedManyWithoutCreatedByInput
+  contractNoticeHandlings?: Prisma.ContractNoticeHandlingUncheckedCreateNestedManyWithoutHandledByInput
 }
 
 export type UserCreateOrConnectWithoutOrderChangesInput = {
@@ -860,8 +924,10 @@ export type UserUpdateWithoutOrderChangesInput = {
   uploadedDocuments?: Prisma.DocumentUpdateManyWithoutUploadedByNestedInput
   confirmedDocuments?: Prisma.DocumentUpdateManyWithoutConfirmedByNestedInput
   orderConfirmedDocuments?: Prisma.DocumentUpdateManyWithoutOrderConfirmedByNestedInput
+  forwardedDocuments?: Prisma.DocumentUpdateManyWithoutForwardedByNestedInput
   churnContacts?: Prisma.ChurnContactUpdateManyWithoutUserNestedInput
   contracts?: Prisma.ContractUpdateManyWithoutCreatedByNestedInput
+  contractNoticeHandlings?: Prisma.ContractNoticeHandlingUpdateManyWithoutHandledByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOrderChangesInput = {
@@ -878,8 +944,10 @@ export type UserUncheckedUpdateWithoutOrderChangesInput = {
   uploadedDocuments?: Prisma.DocumentUncheckedUpdateManyWithoutUploadedByNestedInput
   confirmedDocuments?: Prisma.DocumentUncheckedUpdateManyWithoutConfirmedByNestedInput
   orderConfirmedDocuments?: Prisma.DocumentUncheckedUpdateManyWithoutOrderConfirmedByNestedInput
+  forwardedDocuments?: Prisma.DocumentUncheckedUpdateManyWithoutForwardedByNestedInput
   churnContacts?: Prisma.ChurnContactUncheckedUpdateManyWithoutUserNestedInput
   contracts?: Prisma.ContractUncheckedUpdateManyWithoutCreatedByNestedInput
+  contractNoticeHandlings?: Prisma.ContractNoticeHandlingUncheckedUpdateManyWithoutHandledByNestedInput
 }
 
 export type UserCreateWithoutUploadedDocumentsInput = {
@@ -895,8 +963,10 @@ export type UserCreateWithoutUploadedDocumentsInput = {
   orderChanges?: Prisma.OrderStatusHistoryCreateNestedManyWithoutUserInput
   confirmedDocuments?: Prisma.DocumentCreateNestedManyWithoutConfirmedByInput
   orderConfirmedDocuments?: Prisma.DocumentCreateNestedManyWithoutOrderConfirmedByInput
+  forwardedDocuments?: Prisma.DocumentCreateNestedManyWithoutForwardedByInput
   churnContacts?: Prisma.ChurnContactCreateNestedManyWithoutUserInput
   contracts?: Prisma.ContractCreateNestedManyWithoutCreatedByInput
+  contractNoticeHandlings?: Prisma.ContractNoticeHandlingCreateNestedManyWithoutHandledByInput
 }
 
 export type UserUncheckedCreateWithoutUploadedDocumentsInput = {
@@ -913,8 +983,10 @@ export type UserUncheckedCreateWithoutUploadedDocumentsInput = {
   orderChanges?: Prisma.OrderStatusHistoryUncheckedCreateNestedManyWithoutUserInput
   confirmedDocuments?: Prisma.DocumentUncheckedCreateNestedManyWithoutConfirmedByInput
   orderConfirmedDocuments?: Prisma.DocumentUncheckedCreateNestedManyWithoutOrderConfirmedByInput
+  forwardedDocuments?: Prisma.DocumentUncheckedCreateNestedManyWithoutForwardedByInput
   churnContacts?: Prisma.ChurnContactUncheckedCreateNestedManyWithoutUserInput
   contracts?: Prisma.ContractUncheckedCreateNestedManyWithoutCreatedByInput
+  contractNoticeHandlings?: Prisma.ContractNoticeHandlingUncheckedCreateNestedManyWithoutHandledByInput
 }
 
 export type UserCreateOrConnectWithoutUploadedDocumentsInput = {
@@ -935,8 +1007,10 @@ export type UserCreateWithoutConfirmedDocumentsInput = {
   orderChanges?: Prisma.OrderStatusHistoryCreateNestedManyWithoutUserInput
   uploadedDocuments?: Prisma.DocumentCreateNestedManyWithoutUploadedByInput
   orderConfirmedDocuments?: Prisma.DocumentCreateNestedManyWithoutOrderConfirmedByInput
+  forwardedDocuments?: Prisma.DocumentCreateNestedManyWithoutForwardedByInput
   churnContacts?: Prisma.ChurnContactCreateNestedManyWithoutUserInput
   contracts?: Prisma.ContractCreateNestedManyWithoutCreatedByInput
+  contractNoticeHandlings?: Prisma.ContractNoticeHandlingCreateNestedManyWithoutHandledByInput
 }
 
 export type UserUncheckedCreateWithoutConfirmedDocumentsInput = {
@@ -953,8 +1027,10 @@ export type UserUncheckedCreateWithoutConfirmedDocumentsInput = {
   orderChanges?: Prisma.OrderStatusHistoryUncheckedCreateNestedManyWithoutUserInput
   uploadedDocuments?: Prisma.DocumentUncheckedCreateNestedManyWithoutUploadedByInput
   orderConfirmedDocuments?: Prisma.DocumentUncheckedCreateNestedManyWithoutOrderConfirmedByInput
+  forwardedDocuments?: Prisma.DocumentUncheckedCreateNestedManyWithoutForwardedByInput
   churnContacts?: Prisma.ChurnContactUncheckedCreateNestedManyWithoutUserInput
   contracts?: Prisma.ContractUncheckedCreateNestedManyWithoutCreatedByInput
+  contractNoticeHandlings?: Prisma.ContractNoticeHandlingUncheckedCreateNestedManyWithoutHandledByInput
 }
 
 export type UserCreateOrConnectWithoutConfirmedDocumentsInput = {
@@ -975,8 +1051,10 @@ export type UserCreateWithoutOrderConfirmedDocumentsInput = {
   orderChanges?: Prisma.OrderStatusHistoryCreateNestedManyWithoutUserInput
   uploadedDocuments?: Prisma.DocumentCreateNestedManyWithoutUploadedByInput
   confirmedDocuments?: Prisma.DocumentCreateNestedManyWithoutConfirmedByInput
+  forwardedDocuments?: Prisma.DocumentCreateNestedManyWithoutForwardedByInput
   churnContacts?: Prisma.ChurnContactCreateNestedManyWithoutUserInput
   contracts?: Prisma.ContractCreateNestedManyWithoutCreatedByInput
+  contractNoticeHandlings?: Prisma.ContractNoticeHandlingCreateNestedManyWithoutHandledByInput
 }
 
 export type UserUncheckedCreateWithoutOrderConfirmedDocumentsInput = {
@@ -993,13 +1071,59 @@ export type UserUncheckedCreateWithoutOrderConfirmedDocumentsInput = {
   orderChanges?: Prisma.OrderStatusHistoryUncheckedCreateNestedManyWithoutUserInput
   uploadedDocuments?: Prisma.DocumentUncheckedCreateNestedManyWithoutUploadedByInput
   confirmedDocuments?: Prisma.DocumentUncheckedCreateNestedManyWithoutConfirmedByInput
+  forwardedDocuments?: Prisma.DocumentUncheckedCreateNestedManyWithoutForwardedByInput
   churnContacts?: Prisma.ChurnContactUncheckedCreateNestedManyWithoutUserInput
   contracts?: Prisma.ContractUncheckedCreateNestedManyWithoutCreatedByInput
+  contractNoticeHandlings?: Prisma.ContractNoticeHandlingUncheckedCreateNestedManyWithoutHandledByInput
 }
 
 export type UserCreateOrConnectWithoutOrderConfirmedDocumentsInput = {
   where: Prisma.UserWhereUniqueInput
   create: Prisma.XOR<Prisma.UserCreateWithoutOrderConfirmedDocumentsInput, Prisma.UserUncheckedCreateWithoutOrderConfirmedDocumentsInput>
+}
+
+export type UserCreateWithoutForwardedDocumentsInput = {
+  name: string
+  email: string
+  passwordHash: string
+  role: $Enums.Role
+  sellerCode?: string | null
+  active?: boolean
+  createdAt?: Date | string
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  orders?: Prisma.OrderCreateNestedManyWithoutSellerInput
+  orderChanges?: Prisma.OrderStatusHistoryCreateNestedManyWithoutUserInput
+  uploadedDocuments?: Prisma.DocumentCreateNestedManyWithoutUploadedByInput
+  confirmedDocuments?: Prisma.DocumentCreateNestedManyWithoutConfirmedByInput
+  orderConfirmedDocuments?: Prisma.DocumentCreateNestedManyWithoutOrderConfirmedByInput
+  churnContacts?: Prisma.ChurnContactCreateNestedManyWithoutUserInput
+  contracts?: Prisma.ContractCreateNestedManyWithoutCreatedByInput
+  contractNoticeHandlings?: Prisma.ContractNoticeHandlingCreateNestedManyWithoutHandledByInput
+}
+
+export type UserUncheckedCreateWithoutForwardedDocumentsInput = {
+  id?: number
+  name: string
+  email: string
+  passwordHash: string
+  role: $Enums.Role
+  sellerCode?: string | null
+  active?: boolean
+  createdAt?: Date | string
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  orders?: Prisma.OrderUncheckedCreateNestedManyWithoutSellerInput
+  orderChanges?: Prisma.OrderStatusHistoryUncheckedCreateNestedManyWithoutUserInput
+  uploadedDocuments?: Prisma.DocumentUncheckedCreateNestedManyWithoutUploadedByInput
+  confirmedDocuments?: Prisma.DocumentUncheckedCreateNestedManyWithoutConfirmedByInput
+  orderConfirmedDocuments?: Prisma.DocumentUncheckedCreateNestedManyWithoutOrderConfirmedByInput
+  churnContacts?: Prisma.ChurnContactUncheckedCreateNestedManyWithoutUserInput
+  contracts?: Prisma.ContractUncheckedCreateNestedManyWithoutCreatedByInput
+  contractNoticeHandlings?: Prisma.ContractNoticeHandlingUncheckedCreateNestedManyWithoutHandledByInput
+}
+
+export type UserCreateOrConnectWithoutForwardedDocumentsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutForwardedDocumentsInput, Prisma.UserUncheckedCreateWithoutForwardedDocumentsInput>
 }
 
 export type UserUpsertWithoutUploadedDocumentsInput = {
@@ -1026,8 +1150,10 @@ export type UserUpdateWithoutUploadedDocumentsInput = {
   orderChanges?: Prisma.OrderStatusHistoryUpdateManyWithoutUserNestedInput
   confirmedDocuments?: Prisma.DocumentUpdateManyWithoutConfirmedByNestedInput
   orderConfirmedDocuments?: Prisma.DocumentUpdateManyWithoutOrderConfirmedByNestedInput
+  forwardedDocuments?: Prisma.DocumentUpdateManyWithoutForwardedByNestedInput
   churnContacts?: Prisma.ChurnContactUpdateManyWithoutUserNestedInput
   contracts?: Prisma.ContractUpdateManyWithoutCreatedByNestedInput
+  contractNoticeHandlings?: Prisma.ContractNoticeHandlingUpdateManyWithoutHandledByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutUploadedDocumentsInput = {
@@ -1044,8 +1170,10 @@ export type UserUncheckedUpdateWithoutUploadedDocumentsInput = {
   orderChanges?: Prisma.OrderStatusHistoryUncheckedUpdateManyWithoutUserNestedInput
   confirmedDocuments?: Prisma.DocumentUncheckedUpdateManyWithoutConfirmedByNestedInput
   orderConfirmedDocuments?: Prisma.DocumentUncheckedUpdateManyWithoutOrderConfirmedByNestedInput
+  forwardedDocuments?: Prisma.DocumentUncheckedUpdateManyWithoutForwardedByNestedInput
   churnContacts?: Prisma.ChurnContactUncheckedUpdateManyWithoutUserNestedInput
   contracts?: Prisma.ContractUncheckedUpdateManyWithoutCreatedByNestedInput
+  contractNoticeHandlings?: Prisma.ContractNoticeHandlingUncheckedUpdateManyWithoutHandledByNestedInput
 }
 
 export type UserUpsertWithoutConfirmedDocumentsInput = {
@@ -1072,8 +1200,10 @@ export type UserUpdateWithoutConfirmedDocumentsInput = {
   orderChanges?: Prisma.OrderStatusHistoryUpdateManyWithoutUserNestedInput
   uploadedDocuments?: Prisma.DocumentUpdateManyWithoutUploadedByNestedInput
   orderConfirmedDocuments?: Prisma.DocumentUpdateManyWithoutOrderConfirmedByNestedInput
+  forwardedDocuments?: Prisma.DocumentUpdateManyWithoutForwardedByNestedInput
   churnContacts?: Prisma.ChurnContactUpdateManyWithoutUserNestedInput
   contracts?: Prisma.ContractUpdateManyWithoutCreatedByNestedInput
+  contractNoticeHandlings?: Prisma.ContractNoticeHandlingUpdateManyWithoutHandledByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutConfirmedDocumentsInput = {
@@ -1090,8 +1220,10 @@ export type UserUncheckedUpdateWithoutConfirmedDocumentsInput = {
   orderChanges?: Prisma.OrderStatusHistoryUncheckedUpdateManyWithoutUserNestedInput
   uploadedDocuments?: Prisma.DocumentUncheckedUpdateManyWithoutUploadedByNestedInput
   orderConfirmedDocuments?: Prisma.DocumentUncheckedUpdateManyWithoutOrderConfirmedByNestedInput
+  forwardedDocuments?: Prisma.DocumentUncheckedUpdateManyWithoutForwardedByNestedInput
   churnContacts?: Prisma.ChurnContactUncheckedUpdateManyWithoutUserNestedInput
   contracts?: Prisma.ContractUncheckedUpdateManyWithoutCreatedByNestedInput
+  contractNoticeHandlings?: Prisma.ContractNoticeHandlingUncheckedUpdateManyWithoutHandledByNestedInput
 }
 
 export type UserUpsertWithoutOrderConfirmedDocumentsInput = {
@@ -1118,8 +1250,10 @@ export type UserUpdateWithoutOrderConfirmedDocumentsInput = {
   orderChanges?: Prisma.OrderStatusHistoryUpdateManyWithoutUserNestedInput
   uploadedDocuments?: Prisma.DocumentUpdateManyWithoutUploadedByNestedInput
   confirmedDocuments?: Prisma.DocumentUpdateManyWithoutConfirmedByNestedInput
+  forwardedDocuments?: Prisma.DocumentUpdateManyWithoutForwardedByNestedInput
   churnContacts?: Prisma.ChurnContactUpdateManyWithoutUserNestedInput
   contracts?: Prisma.ContractUpdateManyWithoutCreatedByNestedInput
+  contractNoticeHandlings?: Prisma.ContractNoticeHandlingUpdateManyWithoutHandledByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOrderConfirmedDocumentsInput = {
@@ -1136,8 +1270,60 @@ export type UserUncheckedUpdateWithoutOrderConfirmedDocumentsInput = {
   orderChanges?: Prisma.OrderStatusHistoryUncheckedUpdateManyWithoutUserNestedInput
   uploadedDocuments?: Prisma.DocumentUncheckedUpdateManyWithoutUploadedByNestedInput
   confirmedDocuments?: Prisma.DocumentUncheckedUpdateManyWithoutConfirmedByNestedInput
+  forwardedDocuments?: Prisma.DocumentUncheckedUpdateManyWithoutForwardedByNestedInput
   churnContacts?: Prisma.ChurnContactUncheckedUpdateManyWithoutUserNestedInput
   contracts?: Prisma.ContractUncheckedUpdateManyWithoutCreatedByNestedInput
+  contractNoticeHandlings?: Prisma.ContractNoticeHandlingUncheckedUpdateManyWithoutHandledByNestedInput
+}
+
+export type UserUpsertWithoutForwardedDocumentsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutForwardedDocumentsInput, Prisma.UserUncheckedUpdateWithoutForwardedDocumentsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutForwardedDocumentsInput, Prisma.UserUncheckedCreateWithoutForwardedDocumentsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutForwardedDocumentsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutForwardedDocumentsInput, Prisma.UserUncheckedUpdateWithoutForwardedDocumentsInput>
+}
+
+export type UserUpdateWithoutForwardedDocumentsInput = {
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  sellerCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  orders?: Prisma.OrderUpdateManyWithoutSellerNestedInput
+  orderChanges?: Prisma.OrderStatusHistoryUpdateManyWithoutUserNestedInput
+  uploadedDocuments?: Prisma.DocumentUpdateManyWithoutUploadedByNestedInput
+  confirmedDocuments?: Prisma.DocumentUpdateManyWithoutConfirmedByNestedInput
+  orderConfirmedDocuments?: Prisma.DocumentUpdateManyWithoutOrderConfirmedByNestedInput
+  churnContacts?: Prisma.ChurnContactUpdateManyWithoutUserNestedInput
+  contracts?: Prisma.ContractUpdateManyWithoutCreatedByNestedInput
+  contractNoticeHandlings?: Prisma.ContractNoticeHandlingUpdateManyWithoutHandledByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutForwardedDocumentsInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  sellerCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  orders?: Prisma.OrderUncheckedUpdateManyWithoutSellerNestedInput
+  orderChanges?: Prisma.OrderStatusHistoryUncheckedUpdateManyWithoutUserNestedInput
+  uploadedDocuments?: Prisma.DocumentUncheckedUpdateManyWithoutUploadedByNestedInput
+  confirmedDocuments?: Prisma.DocumentUncheckedUpdateManyWithoutConfirmedByNestedInput
+  orderConfirmedDocuments?: Prisma.DocumentUncheckedUpdateManyWithoutOrderConfirmedByNestedInput
+  churnContacts?: Prisma.ChurnContactUncheckedUpdateManyWithoutUserNestedInput
+  contracts?: Prisma.ContractUncheckedUpdateManyWithoutCreatedByNestedInput
+  contractNoticeHandlings?: Prisma.ContractNoticeHandlingUncheckedUpdateManyWithoutHandledByNestedInput
 }
 
 export type UserCreateWithoutChurnContactsInput = {
@@ -1154,7 +1340,9 @@ export type UserCreateWithoutChurnContactsInput = {
   uploadedDocuments?: Prisma.DocumentCreateNestedManyWithoutUploadedByInput
   confirmedDocuments?: Prisma.DocumentCreateNestedManyWithoutConfirmedByInput
   orderConfirmedDocuments?: Prisma.DocumentCreateNestedManyWithoutOrderConfirmedByInput
+  forwardedDocuments?: Prisma.DocumentCreateNestedManyWithoutForwardedByInput
   contracts?: Prisma.ContractCreateNestedManyWithoutCreatedByInput
+  contractNoticeHandlings?: Prisma.ContractNoticeHandlingCreateNestedManyWithoutHandledByInput
 }
 
 export type UserUncheckedCreateWithoutChurnContactsInput = {
@@ -1172,7 +1360,9 @@ export type UserUncheckedCreateWithoutChurnContactsInput = {
   uploadedDocuments?: Prisma.DocumentUncheckedCreateNestedManyWithoutUploadedByInput
   confirmedDocuments?: Prisma.DocumentUncheckedCreateNestedManyWithoutConfirmedByInput
   orderConfirmedDocuments?: Prisma.DocumentUncheckedCreateNestedManyWithoutOrderConfirmedByInput
+  forwardedDocuments?: Prisma.DocumentUncheckedCreateNestedManyWithoutForwardedByInput
   contracts?: Prisma.ContractUncheckedCreateNestedManyWithoutCreatedByInput
+  contractNoticeHandlings?: Prisma.ContractNoticeHandlingUncheckedCreateNestedManyWithoutHandledByInput
 }
 
 export type UserCreateOrConnectWithoutChurnContactsInput = {
@@ -1205,7 +1395,9 @@ export type UserUpdateWithoutChurnContactsInput = {
   uploadedDocuments?: Prisma.DocumentUpdateManyWithoutUploadedByNestedInput
   confirmedDocuments?: Prisma.DocumentUpdateManyWithoutConfirmedByNestedInput
   orderConfirmedDocuments?: Prisma.DocumentUpdateManyWithoutOrderConfirmedByNestedInput
+  forwardedDocuments?: Prisma.DocumentUpdateManyWithoutForwardedByNestedInput
   contracts?: Prisma.ContractUpdateManyWithoutCreatedByNestedInput
+  contractNoticeHandlings?: Prisma.ContractNoticeHandlingUpdateManyWithoutHandledByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutChurnContactsInput = {
@@ -1223,7 +1415,9 @@ export type UserUncheckedUpdateWithoutChurnContactsInput = {
   uploadedDocuments?: Prisma.DocumentUncheckedUpdateManyWithoutUploadedByNestedInput
   confirmedDocuments?: Prisma.DocumentUncheckedUpdateManyWithoutConfirmedByNestedInput
   orderConfirmedDocuments?: Prisma.DocumentUncheckedUpdateManyWithoutOrderConfirmedByNestedInput
+  forwardedDocuments?: Prisma.DocumentUncheckedUpdateManyWithoutForwardedByNestedInput
   contracts?: Prisma.ContractUncheckedUpdateManyWithoutCreatedByNestedInput
+  contractNoticeHandlings?: Prisma.ContractNoticeHandlingUncheckedUpdateManyWithoutHandledByNestedInput
 }
 
 export type UserCreateWithoutContractsInput = {
@@ -1240,7 +1434,9 @@ export type UserCreateWithoutContractsInput = {
   uploadedDocuments?: Prisma.DocumentCreateNestedManyWithoutUploadedByInput
   confirmedDocuments?: Prisma.DocumentCreateNestedManyWithoutConfirmedByInput
   orderConfirmedDocuments?: Prisma.DocumentCreateNestedManyWithoutOrderConfirmedByInput
+  forwardedDocuments?: Prisma.DocumentCreateNestedManyWithoutForwardedByInput
   churnContacts?: Prisma.ChurnContactCreateNestedManyWithoutUserInput
+  contractNoticeHandlings?: Prisma.ContractNoticeHandlingCreateNestedManyWithoutHandledByInput
 }
 
 export type UserUncheckedCreateWithoutContractsInput = {
@@ -1258,7 +1454,9 @@ export type UserUncheckedCreateWithoutContractsInput = {
   uploadedDocuments?: Prisma.DocumentUncheckedCreateNestedManyWithoutUploadedByInput
   confirmedDocuments?: Prisma.DocumentUncheckedCreateNestedManyWithoutConfirmedByInput
   orderConfirmedDocuments?: Prisma.DocumentUncheckedCreateNestedManyWithoutOrderConfirmedByInput
+  forwardedDocuments?: Prisma.DocumentUncheckedCreateNestedManyWithoutForwardedByInput
   churnContacts?: Prisma.ChurnContactUncheckedCreateNestedManyWithoutUserInput
+  contractNoticeHandlings?: Prisma.ContractNoticeHandlingUncheckedCreateNestedManyWithoutHandledByInput
 }
 
 export type UserCreateOrConnectWithoutContractsInput = {
@@ -1291,7 +1489,9 @@ export type UserUpdateWithoutContractsInput = {
   uploadedDocuments?: Prisma.DocumentUpdateManyWithoutUploadedByNestedInput
   confirmedDocuments?: Prisma.DocumentUpdateManyWithoutConfirmedByNestedInput
   orderConfirmedDocuments?: Prisma.DocumentUpdateManyWithoutOrderConfirmedByNestedInput
+  forwardedDocuments?: Prisma.DocumentUpdateManyWithoutForwardedByNestedInput
   churnContacts?: Prisma.ChurnContactUpdateManyWithoutUserNestedInput
+  contractNoticeHandlings?: Prisma.ContractNoticeHandlingUpdateManyWithoutHandledByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutContractsInput = {
@@ -1309,7 +1509,103 @@ export type UserUncheckedUpdateWithoutContractsInput = {
   uploadedDocuments?: Prisma.DocumentUncheckedUpdateManyWithoutUploadedByNestedInput
   confirmedDocuments?: Prisma.DocumentUncheckedUpdateManyWithoutConfirmedByNestedInput
   orderConfirmedDocuments?: Prisma.DocumentUncheckedUpdateManyWithoutOrderConfirmedByNestedInput
+  forwardedDocuments?: Prisma.DocumentUncheckedUpdateManyWithoutForwardedByNestedInput
   churnContacts?: Prisma.ChurnContactUncheckedUpdateManyWithoutUserNestedInput
+  contractNoticeHandlings?: Prisma.ContractNoticeHandlingUncheckedUpdateManyWithoutHandledByNestedInput
+}
+
+export type UserCreateWithoutContractNoticeHandlingsInput = {
+  name: string
+  email: string
+  passwordHash: string
+  role: $Enums.Role
+  sellerCode?: string | null
+  active?: boolean
+  createdAt?: Date | string
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  orders?: Prisma.OrderCreateNestedManyWithoutSellerInput
+  orderChanges?: Prisma.OrderStatusHistoryCreateNestedManyWithoutUserInput
+  uploadedDocuments?: Prisma.DocumentCreateNestedManyWithoutUploadedByInput
+  confirmedDocuments?: Prisma.DocumentCreateNestedManyWithoutConfirmedByInput
+  orderConfirmedDocuments?: Prisma.DocumentCreateNestedManyWithoutOrderConfirmedByInput
+  forwardedDocuments?: Prisma.DocumentCreateNestedManyWithoutForwardedByInput
+  churnContacts?: Prisma.ChurnContactCreateNestedManyWithoutUserInput
+  contracts?: Prisma.ContractCreateNestedManyWithoutCreatedByInput
+}
+
+export type UserUncheckedCreateWithoutContractNoticeHandlingsInput = {
+  id?: number
+  name: string
+  email: string
+  passwordHash: string
+  role: $Enums.Role
+  sellerCode?: string | null
+  active?: boolean
+  createdAt?: Date | string
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  orders?: Prisma.OrderUncheckedCreateNestedManyWithoutSellerInput
+  orderChanges?: Prisma.OrderStatusHistoryUncheckedCreateNestedManyWithoutUserInput
+  uploadedDocuments?: Prisma.DocumentUncheckedCreateNestedManyWithoutUploadedByInput
+  confirmedDocuments?: Prisma.DocumentUncheckedCreateNestedManyWithoutConfirmedByInput
+  orderConfirmedDocuments?: Prisma.DocumentUncheckedCreateNestedManyWithoutOrderConfirmedByInput
+  forwardedDocuments?: Prisma.DocumentUncheckedCreateNestedManyWithoutForwardedByInput
+  churnContacts?: Prisma.ChurnContactUncheckedCreateNestedManyWithoutUserInput
+  contracts?: Prisma.ContractUncheckedCreateNestedManyWithoutCreatedByInput
+}
+
+export type UserCreateOrConnectWithoutContractNoticeHandlingsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutContractNoticeHandlingsInput, Prisma.UserUncheckedCreateWithoutContractNoticeHandlingsInput>
+}
+
+export type UserUpsertWithoutContractNoticeHandlingsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutContractNoticeHandlingsInput, Prisma.UserUncheckedUpdateWithoutContractNoticeHandlingsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutContractNoticeHandlingsInput, Prisma.UserUncheckedCreateWithoutContractNoticeHandlingsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutContractNoticeHandlingsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutContractNoticeHandlingsInput, Prisma.UserUncheckedUpdateWithoutContractNoticeHandlingsInput>
+}
+
+export type UserUpdateWithoutContractNoticeHandlingsInput = {
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  sellerCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  orders?: Prisma.OrderUpdateManyWithoutSellerNestedInput
+  orderChanges?: Prisma.OrderStatusHistoryUpdateManyWithoutUserNestedInput
+  uploadedDocuments?: Prisma.DocumentUpdateManyWithoutUploadedByNestedInput
+  confirmedDocuments?: Prisma.DocumentUpdateManyWithoutConfirmedByNestedInput
+  orderConfirmedDocuments?: Prisma.DocumentUpdateManyWithoutOrderConfirmedByNestedInput
+  forwardedDocuments?: Prisma.DocumentUpdateManyWithoutForwardedByNestedInput
+  churnContacts?: Prisma.ChurnContactUpdateManyWithoutUserNestedInput
+  contracts?: Prisma.ContractUpdateManyWithoutCreatedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutContractNoticeHandlingsInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  sellerCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  orders?: Prisma.OrderUncheckedUpdateManyWithoutSellerNestedInput
+  orderChanges?: Prisma.OrderStatusHistoryUncheckedUpdateManyWithoutUserNestedInput
+  uploadedDocuments?: Prisma.DocumentUncheckedUpdateManyWithoutUploadedByNestedInput
+  confirmedDocuments?: Prisma.DocumentUncheckedUpdateManyWithoutConfirmedByNestedInput
+  orderConfirmedDocuments?: Prisma.DocumentUncheckedUpdateManyWithoutOrderConfirmedByNestedInput
+  forwardedDocuments?: Prisma.DocumentUncheckedUpdateManyWithoutForwardedByNestedInput
+  churnContacts?: Prisma.ChurnContactUncheckedUpdateManyWithoutUserNestedInput
+  contracts?: Prisma.ContractUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 
@@ -1324,8 +1620,10 @@ export type UserCountOutputType = {
   uploadedDocuments: number
   confirmedDocuments: number
   orderConfirmedDocuments: number
+  forwardedDocuments: number
   churnContacts: number
   contracts: number
+  contractNoticeHandlings: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1335,8 +1633,10 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   uploadedDocuments?: boolean | UserCountOutputTypeCountUploadedDocumentsArgs
   confirmedDocuments?: boolean | UserCountOutputTypeCountConfirmedDocumentsArgs
   orderConfirmedDocuments?: boolean | UserCountOutputTypeCountOrderConfirmedDocumentsArgs
+  forwardedDocuments?: boolean | UserCountOutputTypeCountForwardedDocumentsArgs
   churnContacts?: boolean | UserCountOutputTypeCountChurnContactsArgs
   contracts?: boolean | UserCountOutputTypeCountContractsArgs
+  contractNoticeHandlings?: boolean | UserCountOutputTypeCountContractNoticeHandlingsArgs
 }
 
 /**
@@ -1394,6 +1694,13 @@ export type UserCountOutputTypeCountOrderConfirmedDocumentsArgs<ExtArgs extends 
 /**
  * UserCountOutputType without action
  */
+export type UserCountOutputTypeCountForwardedDocumentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.DocumentWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
 export type UserCountOutputTypeCountChurnContactsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.ChurnContactWhereInput
 }
@@ -1403,6 +1710,13 @@ export type UserCountOutputTypeCountChurnContactsArgs<ExtArgs extends runtime.Ty
  */
 export type UserCountOutputTypeCountContractsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.ContractWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountContractNoticeHandlingsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ContractNoticeHandlingWhereInput
 }
 
 
@@ -1421,8 +1735,10 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   uploadedDocuments?: boolean | Prisma.User$uploadedDocumentsArgs<ExtArgs>
   confirmedDocuments?: boolean | Prisma.User$confirmedDocumentsArgs<ExtArgs>
   orderConfirmedDocuments?: boolean | Prisma.User$orderConfirmedDocumentsArgs<ExtArgs>
+  forwardedDocuments?: boolean | Prisma.User$forwardedDocumentsArgs<ExtArgs>
   churnContacts?: boolean | Prisma.User$churnContactsArgs<ExtArgs>
   contracts?: boolean | Prisma.User$contractsArgs<ExtArgs>
+  contractNoticeHandlings?: boolean | Prisma.User$contractNoticeHandlingsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -1467,8 +1783,10 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   uploadedDocuments?: boolean | Prisma.User$uploadedDocumentsArgs<ExtArgs>
   confirmedDocuments?: boolean | Prisma.User$confirmedDocumentsArgs<ExtArgs>
   orderConfirmedDocuments?: boolean | Prisma.User$orderConfirmedDocumentsArgs<ExtArgs>
+  forwardedDocuments?: boolean | Prisma.User$forwardedDocumentsArgs<ExtArgs>
   churnContacts?: boolean | Prisma.User$churnContactsArgs<ExtArgs>
   contracts?: boolean | Prisma.User$contractsArgs<ExtArgs>
+  contractNoticeHandlings?: boolean | Prisma.User$contractNoticeHandlingsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -1483,8 +1801,10 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     uploadedDocuments: Prisma.$DocumentPayload<ExtArgs>[]
     confirmedDocuments: Prisma.$DocumentPayload<ExtArgs>[]
     orderConfirmedDocuments: Prisma.$DocumentPayload<ExtArgs>[]
+    forwardedDocuments: Prisma.$DocumentPayload<ExtArgs>[]
     churnContacts: Prisma.$ChurnContactPayload<ExtArgs>[]
     contracts: Prisma.$ContractPayload<ExtArgs>[]
+    contractNoticeHandlings: Prisma.$ContractNoticeHandlingPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
@@ -1898,8 +2218,10 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   uploadedDocuments<T extends Prisma.User$uploadedDocumentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$uploadedDocumentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DocumentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   confirmedDocuments<T extends Prisma.User$confirmedDocumentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$confirmedDocumentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DocumentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   orderConfirmedDocuments<T extends Prisma.User$orderConfirmedDocumentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$orderConfirmedDocumentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DocumentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  forwardedDocuments<T extends Prisma.User$forwardedDocumentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$forwardedDocumentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DocumentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   churnContacts<T extends Prisma.User$churnContactsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$churnContactsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ChurnContactPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   contracts<T extends Prisma.User$contractsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$contractsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ContractPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  contractNoticeHandlings<T extends Prisma.User$contractNoticeHandlingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$contractNoticeHandlingsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ContractNoticeHandlingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2474,6 +2796,30 @@ export type User$orderConfirmedDocumentsArgs<ExtArgs extends runtime.Types.Exten
 }
 
 /**
+ * User.forwardedDocuments
+ */
+export type User$forwardedDocumentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Document
+   */
+  select?: Prisma.DocumentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Document
+   */
+  omit?: Prisma.DocumentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DocumentInclude<ExtArgs> | null
+  where?: Prisma.DocumentWhereInput
+  orderBy?: Prisma.DocumentOrderByWithRelationInput | Prisma.DocumentOrderByWithRelationInput[]
+  cursor?: Prisma.DocumentWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.DocumentScalarFieldEnum | Prisma.DocumentScalarFieldEnum[]
+}
+
+/**
  * User.churnContacts
  */
 export type User$churnContactsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2519,6 +2865,30 @@ export type User$contractsArgs<ExtArgs extends runtime.Types.Extensions.Internal
   take?: number
   skip?: number
   distinct?: Prisma.ContractScalarFieldEnum | Prisma.ContractScalarFieldEnum[]
+}
+
+/**
+ * User.contractNoticeHandlings
+ */
+export type User$contractNoticeHandlingsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ContractNoticeHandling
+   */
+  select?: Prisma.ContractNoticeHandlingSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ContractNoticeHandling
+   */
+  omit?: Prisma.ContractNoticeHandlingOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ContractNoticeHandlingInclude<ExtArgs> | null
+  where?: Prisma.ContractNoticeHandlingWhereInput
+  orderBy?: Prisma.ContractNoticeHandlingOrderByWithRelationInput | Prisma.ContractNoticeHandlingOrderByWithRelationInput[]
+  cursor?: Prisma.ContractNoticeHandlingWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ContractNoticeHandlingScalarFieldEnum | Prisma.ContractNoticeHandlingScalarFieldEnum[]
 }
 
 /**

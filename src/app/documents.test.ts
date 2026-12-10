@@ -32,9 +32,11 @@ import type {
   DocumentDetail,
   DocumentFile,
   DocumentForRun,
+  DocumentForward,
   DocumentRepository,
   DocumentSummary,
   FinishedRun,
+  ForwardDestination,
   NewDocument,
 } from "../modules/documents/documents.repository.js";
 import type { Database } from "../shared/database/create-database.js";
@@ -68,6 +70,11 @@ interface StoredDocument extends NewDocument {
   confirmedByUserId: number | null;
   confirmedAt: Date | null;
   runs: AgentRunRecord[];
+  /** F24 #41: the single forward of an OTHER document. */
+  forwardedTo: ForwardDestination | null;
+  forwardedByUserId: number | null;
+  forwardedAt: Date | null;
+  forwardNote: string | null;
 }
 
 /**
@@ -139,8 +146,57 @@ class InMemoryDocumentRepository implements DocumentRepository {
       confirmedByUserId: null,
       confirmedAt: null,
       runs: [],
+      forwardedTo: null,
+      forwardedByUserId: null,
+      forwardedAt: null,
+      forwardNote: null,
     });
     return Promise.resolve(id);
+  }
+
+  /** F24 #41: forwards only a DONE OTHER document that was never forwarded. */
+  forward(input: DocumentForward) {
+    const document = this.documents.get(input.documentId);
+    if (
+      document?.status !== "DONE" ||
+      document.type !== "OTHER" ||
+      document.forwardedAt !== null
+    )
+      return Promise.resolve(false);
+    Object.assign(document, {
+      forwardedTo: input.to,
+      forwardedByUserId: input.userId,
+      forwardedAt: input.at,
+      forwardNote: input.note,
+    });
+    return Promise.resolve(true);
+  }
+
+  /** F24 #41: the documents forwarded to one destination, newest first. */
+  listInbox(to: ForwardDestination) {
+    return Promise.resolve(
+      [...this.documents.values()]
+        .filter((document) => document.forwardedTo === to)
+        .sort(
+          (a, b) =>
+            (b.forwardedAt?.getTime() ?? 0) - (a.forwardedAt?.getTime() ?? 0),
+        )
+        .map((document) => ({
+          id: document.id,
+          fileName: document.fileName,
+          forwardedBy: {
+            id: document.forwardedByUserId ?? 0,
+            name: nameOf(document.forwardedByUserId ?? 0),
+          },
+          forwardedAt: document.forwardedAt ?? new Date(0),
+          note: document.forwardNote,
+          result:
+            [...document.runs]
+              .reverse()
+              .find((run) => run.finishedAt !== null && run.result !== null)
+              ?.result ?? null,
+        })),
+    );
   }
 
   listCustomerIdentities() {
@@ -191,6 +247,20 @@ class InMemoryDocumentRepository implements DocumentRepository {
           (customer) => customer.code === document.customerCode,
         ) ?? null,
       runs: structuredClone(document.runs),
+      forwarded:
+        document.forwardedTo === null ||
+        document.forwardedByUserId === null ||
+        document.forwardedAt === null
+          ? null
+          : {
+              to: document.forwardedTo,
+              by: {
+                id: document.forwardedByUserId,
+                name: nameOf(document.forwardedByUserId),
+              },
+              at: document.forwardedAt,
+              note: document.forwardNote,
+            },
     });
   }
 
@@ -486,6 +556,12 @@ function setup(
       authorized(
         actor,
         request(app).patch(`/documents/${String(id)}/customer`),
+      ).send(body as object),
+    /** F24 #41: forwards an OTHER document. */
+    forward: (id: number | string, body: unknown) =>
+      authorized(
+        actor,
+        request(app).post(`/documents/${String(id)}/forward`),
       ).send(body as object),
   });
   /** Runs the agent work the uploads scheduled, in order. */
@@ -1493,5 +1569,259 @@ describe("F18 / US-018 / RN-08 / RN-10 download the stored PDF", () => {
     expect(file.headers["content-disposition"]).toBe(
       "inline; filename=\"Pedido reposi__o.pdf\"; filename*=UTF-8''Pedido%20reposi%C3%A7%C3%A3o.pdf",
     );
+  });
+});
+
+/** The summary of the recorded "outro" answer (F18 #17). */
+const COMPLAINT_SUMMARY =
+  "Reclamação de entrega: a entrega de ontem chegou com 3 caixas avariadas. O remetente pede contato do setor de logística.";
+
+/** Derived: the recorded "outro" answer with other fields (F24 #41). */
+function otherAnswer(changes: Record<string, unknown>): RecordedResponse {
+  const [response] = recorded("triage-other") as [RecordedResponse];
+  const blocks = response.body.content as { type: string; text?: string }[];
+  const answer = JSON.parse(
+    blocks.find((block) => block.type === "text")?.text ?? "{}",
+  ) as Record<string, unknown>;
+  return withAnswerText(response, JSON.stringify({ ...answer, ...changes }));
+}
+
+/** Uploads and triages one "outro" PDF as `actor`; answers its id. */
+async function otherDocument(ctx: ReturnType<typeof setup>, actor: Actor) {
+  await triaged(ctx, actor, fictionalComplaintPdf());
+  return ctx.repository.documents.size;
+}
+
+const twoOtherRuns = () => [
+  ...recorded("triage-other"),
+  ...recorded("triage-other"),
+];
+
+describe("F24 / US-024 the triage suggests a destination for an OTHER document", () => {
+  it("shows the summary and the suggestion, with one model request", async () => {
+    const ctx = setup(recorded("triage-other"));
+
+    const document = await triaged(ctx, "seller", fictionalComplaintPdf());
+
+    expect(document).toMatchObject({ status: "DONE", type: "OTHER" });
+    expect(document.other).toEqual({
+      summary: COMPLAINT_SUMMARY,
+      suggestion: { to: "MANAGER", reason: expect.stringMatching(/\S/) },
+      forwarded: null,
+    });
+    expect(ctx.anthropic.requests).toHaveLength(1);
+  });
+
+  it("cuts a stored summary over 300 characters with an ellipsis", async () => {
+    const long = "Reclamação de entrega com caixas avariadas. ".repeat(10);
+    const ctx = setup([otherAnswer({ summary: long.slice(0, 400) })]);
+
+    const document = await triaged(ctx, "seller", fictionalComplaintPdf());
+    const { summary } = document.other as { summary: string };
+
+    expect(summary).toHaveLength(300);
+    expect(summary.endsWith("…")).toBe(true);
+    expect(long.startsWith(summary.slice(0, 299))).toBe(true);
+  });
+
+  it("has no suggestion when the run stored none", async () => {
+    const ctx = setup([otherAnswer({ forward: undefined })]);
+
+    const document = await triaged(ctx, "seller", fictionalComplaintPdf());
+
+    expect(document.other).toMatchObject({
+      summary: COMPLAINT_SUMMARY,
+      suggestion: null,
+    });
+  });
+
+  it("is null for an ORDER document", async () => {
+    const document = await triaged(
+      setup(fullOrderRun()),
+      "seller",
+      fictionalOrderPdf(),
+    );
+
+    expect(document).toMatchObject({ type: "ORDER", other: null });
+  });
+});
+
+describe("F24 / US-024 the uploader or the manager forwards an OTHER document once", () => {
+  it("forwards to the manager with a note and shows who and when", async () => {
+    const ctx = setup(recorded("triage-other"));
+    const id = await otherDocument(ctx, "seller");
+
+    const forwarded = await ctx
+      .as("seller")
+      .forward(id, { to: "MANAGER", note: "Ver com a logística." })
+      .expect(201);
+    const detail = await ctx.as("seller").get(`/documents/${String(id)}`);
+
+    const expected = {
+      to: "MANAGER",
+      byName: "Document seller",
+      at: "2026-12-06T12:00:00.000Z",
+    };
+    expect(forwarded.body).toEqual(expected);
+    expect((detail.body as { other: unknown }).other).toMatchObject({
+      forwarded: expected,
+    });
+  });
+
+  it("lets the manager forward a seller's document", async () => {
+    const ctx = setup(recorded("triage-other"));
+    const id = await otherDocument(ctx, "seller");
+
+    const forwarded = await ctx
+      .as("manager")
+      .forward(id, { to: "FINANCE" })
+      .expect(201);
+
+    expect(forwarded.body).toMatchObject({
+      to: "FINANCE",
+      byName: "Document manager",
+    });
+  });
+
+  it("answers 409 to a second forward and keeps the first", async () => {
+    const ctx = setup(recorded("triage-other"));
+    const id = await otherDocument(ctx, "seller");
+    await ctx.as("seller").forward(id, { to: "MANAGER" }).expect(201);
+
+    await ctx.as("manager").forward(id, { to: "FINANCE" }).expect(409);
+
+    const detail = await ctx.as("seller").get(`/documents/${String(id)}`);
+    expect((detail.body as { other: unknown }).other).toMatchObject({
+      forwarded: { to: "MANAGER", byName: "Document seller" },
+    });
+  });
+
+  it("answers 409 to an ORDER document and to one not yet DONE", async () => {
+    const ctx = setup(fullOrderRun());
+    await triaged(ctx, "seller", fictionalOrderPdf());
+    await ctx.as("seller").upload(fictionalComplaintPdf()).expect(201);
+
+    await ctx.as("seller").forward(1, { to: "MANAGER" }).expect(409);
+    await ctx.as("seller").forward(2, { to: "MANAGER" }).expect(409);
+  });
+
+  it("answers 404 to a seller forwarding another seller's document, the same as an unknown id", async () => {
+    const ctx = setup(recorded("triage-other"));
+    const id = await otherDocument(ctx, "otherSeller");
+
+    const foreign = await ctx
+      .as("seller")
+      .forward(id, { to: "MANAGER" })
+      .expect(404);
+    const unknown = await ctx
+      .as("seller")
+      .forward(99, { to: "MANAGER" })
+      .expect(404);
+
+    expect(problemOf(foreign.body as Record<string, unknown>)).toEqual(
+      problemOf(unknown.body as Record<string, unknown>),
+    );
+  });
+
+  it.each([
+    ["a destination outside the list", { to: "SELLER" }],
+    ["no destination", { note: "Sem destino." }],
+    ["a note over 500 characters", { to: "MANAGER", note: "a".repeat(501) }],
+  ])("answers 400 to %s and stores nothing", async (_case, body) => {
+    const ctx = setup(recorded("triage-other"));
+    const id = await otherDocument(ctx, "seller");
+
+    await ctx.as("seller").forward(id, body).expect(400);
+
+    expect(ctx.repository.documents.get(id)?.forwardedAt).toBeNull();
+  });
+
+  it.each(["finance", "admin"] as const)("answers 403 to %s", async (actor) => {
+    const ctx = setup(recorded("triage-other"));
+    const id = await otherDocument(ctx, "seller");
+
+    const refused = await ctx
+      .as(actor)
+      .forward(id, { to: "MANAGER" })
+      .expect(403);
+
+    expect((refused.body as { detail: string }).detail).toBe(
+      "Você não tem acesso a esta página",
+    );
+    expect(ctx.repository.documents.get(id)?.forwardedAt).toBeNull();
+  });
+
+  it("answers 401 without a session to the forward and the inbox", async () => {
+    const { app } = setup();
+
+    await request(app)
+      .post("/documents/1/forward")
+      .send({ to: "MANAGER" })
+      .expect(401);
+    await request(app).get("/documents/inbox").expect(401);
+  });
+});
+
+describe("F24 / US-024 finance and the manager read their inbox", () => {
+  it("lists a document forwarded to the manager only in the manager's inbox", async () => {
+    const ctx = setup(recorded("triage-other"));
+    const id = await otherDocument(ctx, "seller");
+    await ctx
+      .as("seller")
+      .forward(id, { to: "MANAGER", note: "Ver com a logística." })
+      .expect(201);
+
+    const manager = await ctx.as("manager").get("/documents/inbox").expect(200);
+    const finance = await ctx.as("finance").get("/documents/inbox").expect(200);
+
+    expect(manager.body).toEqual({
+      items: [
+        {
+          id,
+          fileName: "pedido-4471.pdf",
+          summary: COMPLAINT_SUMMARY,
+          forwardedByName: "Document seller",
+          forwardedAt: "2026-12-06T12:00:00.000Z",
+          note: "Ver com a logística.",
+        },
+      ],
+    });
+    expect(finance.body).toEqual({ items: [] });
+  });
+
+  it("lists a document forwarded to finance only in finance's inbox, a blank note as null", async () => {
+    const ctx = setup(recorded("triage-other"));
+    const id = await otherDocument(ctx, "seller");
+    await ctx
+      .as("seller")
+      .forward(id, { to: "FINANCE", note: "   " })
+      .expect(201);
+
+    const finance = await ctx.as("finance").get("/documents/inbox").expect(200);
+    const manager = await ctx.as("manager").get("/documents/inbox").expect(200);
+
+    expect(finance.body).toMatchObject({ items: [{ id, note: null }] });
+    expect(manager.body).toEqual({ items: [] });
+  });
+
+  it("lists the most recent forward first", async () => {
+    const ctx = setup(twoOtherRuns());
+    const first = await otherDocument(ctx, "seller");
+    const second = await otherDocument(ctx, "seller");
+    await ctx.as("seller").forward(first, { to: "FINANCE" }).expect(201);
+    ctx.clock.time = new Date("2026-12-06T13:00:00.000Z");
+    await ctx.as("seller").forward(second, { to: "FINANCE" }).expect(201);
+
+    const inbox = await ctx.as("finance").get("/documents/inbox").expect(200);
+
+    expect(
+      (inbox.body as { items: { id: number }[] }).items.map((item) => item.id),
+    ).toEqual([second, first]);
+  });
+
+  it.each(["seller", "admin"] as const)("answers 403 to %s", async (actor) => {
+    const { as } = setup();
+
+    await as(actor).get("/documents/inbox").expect(403);
   });
 });
