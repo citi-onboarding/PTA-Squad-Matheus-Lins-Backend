@@ -521,3 +521,115 @@ describe(
     });
   },
 );
+
+describe("F17 / US-017 / RN-08 / RN-12 finance alerts", () => {
+  const path = "/alerts/awaiting-finance";
+  const olderEntry = new Date("2026-12-07T14:00:00.000Z");
+  const oneBusinessDayAgo = new Date("2026-12-09T15:00:00.000Z");
+  const recentEntry = new Date("2026-12-10T14:00:00.000Z");
+
+  async function recordFinanceEntry(orderId: number, at: Date) {
+    await database.orderStatusHistory.create({
+      data: {
+        orderId,
+        from: "CREDIT_BLOCKED",
+        to: "AWAITING_FINANCE",
+        userId: seller.id,
+        at,
+      },
+    });
+  }
+
+  it("answers 401 without a session", async () => {
+    expectProblem(await request(app).get(path), 401);
+  });
+
+  it.each(["seller", "finance", "admin"] as const)(
+    "answers 403 to %s",
+    async (role) => {
+      expectProblem(
+        await as(request(app).get(path), { seller, finance, admin }[role]),
+        403,
+      );
+    },
+  );
+
+  it("returns the exact response contract for qualifying orders across sellers", async () => {
+    const first = await order("AWAITING_FINANCE");
+    const second = await order("AWAITING_FINANCE", {
+      sellerUserId: otherSeller.id,
+    });
+    await recordFinanceEntry(first.id, olderEntry);
+    await recordFinanceEntry(second.id, olderEntry);
+
+    const response = await as(request(app).get(path), manager);
+
+    expect(response.status, response.text).toBe(200);
+    expect(response.body).toEqual({
+      items: expect.arrayContaining(
+        [
+          [first.id, "seller"],
+          [second.id, "other-seller"],
+        ].map(([orderId, sellerName]) => ({
+          orderId,
+          customerName: "Fixture Electrical Supply",
+          sellerName,
+          totalCents: TOTAL_CENTS,
+          forwardedAt: olderEntry.toISOString(),
+          businessDaysWaiting: 3,
+        })),
+      ),
+    });
+    expect(response.body.items).toHaveLength(2);
+  });
+
+  it("includes only currently awaiting orders strictly beyond one business day", async () => {
+    const atThreshold = await order("AWAITING_FINANCE");
+    const overdue = await order("AWAITING_FINANCE");
+    const rejected = await order("REJECTED");
+    await recordFinanceEntry(atThreshold.id, oneBusinessDayAgo);
+    await recordFinanceEntry(
+      overdue.id,
+      new Date(oneBusinessDayAgo.getTime() - 1),
+    );
+    await recordFinanceEntry(rejected.id, olderEntry);
+
+    const response = await as(request(app).get(path), manager);
+
+    expect(response.status, response.text).toBe(200);
+    expect(response.body.items).toEqual([
+      expect.objectContaining({ orderId: overdue.id, businessDaysWaiting: 1 }),
+    ]);
+  });
+
+  it("uses the latest finance entry for both age and the recorded timestamp", async () => {
+    const recent = await order("AWAITING_FINANCE");
+    const overdue = await order("AWAITING_FINANCE");
+    const latestOverdueEntry = new Date("2026-12-08T14:00:00.000Z");
+    for (const entry of [recent, overdue]) {
+      await recordFinanceEntry(entry.id, olderEntry);
+    }
+    await recordFinanceEntry(recent.id, recentEntry);
+    await recordFinanceEntry(overdue.id, latestOverdueEntry);
+
+    const response = await as(request(app).get(path), manager);
+
+    expect(response.status, response.text).toBe(200);
+    expect(response.body.items).toEqual([
+      expect.objectContaining({
+        orderId: overdue.id,
+        forwardedAt: latestOverdueEntry.toISOString(),
+        businessDaysWaiting: 2,
+      }),
+    ]);
+  });
+
+  it("returns an empty list for an old order with no finance history", async () => {
+    await order("AWAITING_FINANCE", { createdAt: olderEntry });
+
+    const response = await as(request(app).get(path), manager);
+
+    expect(response.status, response.text).toBe(200);
+    expect(response.body).toEqual({ items: [] });
+  });
+});

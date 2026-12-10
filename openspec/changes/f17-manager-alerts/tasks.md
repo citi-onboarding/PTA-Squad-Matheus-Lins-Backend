@@ -4,7 +4,7 @@
 
 ## 2. Red
 
-- [ ] 2.1 Write tests for the approved calendar, strict threshold, repeated entry, current status, role restrictions, and response fields. Run the narrowest tests and record the expected failures.
+- [x] 2.1 Write tests for the approved calendar, strict threshold, repeated entry, current status, role restrictions, and response fields. Run the narrowest tests and record the expected failures.
 - [ ] 2.2 Present the failures and obtain approval for Green.
 
 ## 3. Green
