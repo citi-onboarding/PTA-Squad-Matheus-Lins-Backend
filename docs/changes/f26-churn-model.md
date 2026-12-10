@@ -79,6 +79,15 @@ date in `ChurnRisk` (task #25, US-026).
   of 9 (56%) and missed the goal. The overdue open title and the 5 times the
   usual interval were chosen on the training Sundays only, by stability in
   both training halves, and meet the goal.
+- **Deviation from the task text and the goal accepted: PM validation of
+  2026-12-10.** The early rule replaces "cut-offs chosen on validation" and the
+  model built on the #13 variables. The goal counts as met, including the tie
+  with the rule counted on the same Sundays.
+- **Combination fixed in the code: PM decision of 2026-12-10.** The search
+  over the 11 combinations ran once, outside `train`. The code fixes its
+  result, `train` only recomputes the band probabilities, and the spec says
+  so. Debt: make `train` search the combinations and write their table to
+  the report, before the first retraining.
 - **Homologation adjustments: owner decision of 2026-12-08, after the first
   training on the real history.**
   - A variable explains a band only when its value reads in the band's
@@ -235,5 +244,9 @@ See `ml/README.md`, section "Churn model and weekly scoring". In short:
   - The API log carries the codes of the skipped customers.
   - The `train` command has tests for its refusals.
   - The goal in the spec now includes the precision condition.
+- **Debt: the combination search.** `OVERDUE_TITLE` and
+  `INTERVAL_RATIO_CUTOFF` in `ml/churn_model/training.py` hold the result of
+  the ADR 0019 search. Before a retraining, add the search to `train` with its
+  tests, or rerun it by hand and record the result in a new ADR.
 - **Dropped feature.** The 12-month variation is left out of the model: no
   training row has 24 months of history.

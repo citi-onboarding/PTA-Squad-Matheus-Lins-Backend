@@ -23,7 +23,7 @@ Skip it for routine implementation details, formatting choices, or a local and r
 
 | Number                                                      | Title                                                                                                                 | Status   | Superseded by |
 | ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | -------- | ------------- |
-| [0019](0019-churn-early-rule-with-signals.md)               | The churn model is an early rule on days without buying with payment and purchase signals                             | Proposed | —             |
+| [0019](0019-churn-early-rule-with-signals.md)               | The churn model is an early rule on days without buying with payment and purchase signals                             | Accepted | —             |
 | [0018](0018-weekly-churn-scoring-in-the-api.md)             | The weekly churn scoring runs as Python inside the API image, started by the API scheduler                            | Proposed | —             |
 | [0017](0017-atomic-session-revocation.md)                   | Revoke sessions atomically with administrative account changes                                                        | Proposed | —             |
 | [0016](0016-document-to-draft-order-through-an-app-port.md) | An order document becomes a draft order through a port that the app wires to the order rules                          | Proposed | —             |

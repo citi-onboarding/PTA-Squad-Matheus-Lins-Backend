@@ -44,6 +44,11 @@
   extended training Sundays only: the combination with the most events found
   30 days ahead whose precision was at least the rule's in both training
   halves.
+- That choice was made once, outside the `train` command; its table is in ADR 0019. The code fixes the overdue title and the 5 times
+  (`OVERDUE_TITLE`, `INTERVAL_RATIO_CUTOFF` in `training.py`), and `train`
+  only recomputes the band probabilities. Making `train` search the
+  combinations again is debt, recorded in the change summary (PM decision of
+  2026-12-10).
 - The band probabilities are the training rates of reaching 90 days. The
   cut-offs, the band probabilities, the coverage start dates and
   `modelVersion` (`churn-signals-<training date>`) go to

@@ -178,10 +178,13 @@ Every scored customer SHALL get exactly one band (ADR 0019):
 The 54 days SHALL be fixed by the goal: 90 − 30 − 6, the last weekly reference
 that still warns 30 days ahead. The delay cut-off SHALL be given to training
 as the team's choice, 2 days by default, and never chosen on validation. The
-overdue open title and the interval ratio cut-off of 5 SHALL come from the
-training Sundays only: among the combinations whose precision was at least the
-rule's in both training halves, the one finding the most events 30 days ahead
-(ADR 0019). The probability of each band SHALL be its rate, on the training
+overdue open title and the interval ratio cut-off of 5 SHALL be fixed in the
+code, as chosen once on the training Sundays only by the analysis recorded in
+ADR 0019: among the combinations whose precision was at least the rule's in
+both training halves, the one finding the most events 30 days ahead. The
+`train` command SHALL keep that combination and SHALL NOT choose it again;
+choosing it again on a retraining is a manual step recorded in a new ADR. The
+probability of each band SHALL be its rate, on the training
 Sundays, of reaching 90 days without buying. The cut-offs, the use of the
 overdue open title, the number of titles of the delay, the band probabilities
 and the model version SHALL be stored with the model and shown in the report.

@@ -193,7 +193,9 @@ skipped for insufficient history. A second run in the same week writes no row
 - **Target for every segment.** The 90-day target applies to every segment,
   construction companies included (confirmed on 2026-12-02).
 - **Next step.** Retrain when the ERP holds at least six more months of
-  purchases and titles, to confirm the result on more events.
+  purchases and titles, to confirm the result on more events. `train` keeps
+  the overdue title and the 5 times fixed: before retraining, search the
+  combinations again (see ADR 0019).
 
 ## Reproduce
 

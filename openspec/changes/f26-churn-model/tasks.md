@@ -165,4 +165,17 @@ combination chosen on training, which meets the goal (ADR 0019).
       24.4% for the rule.
 - [x] 11.5 Rewrite ADR 0019 and the validation report; update the design,
       `docs/changes/f26-churn-model.md` and `ml/README.md`.
-- [ ] 11.6 Review the change and update the PR with explicit confirmation.
+- [x] 11.6 Review the change and update the PR with explicit confirmation.
+      Reviewed by the PM on 2026-12-09; `main` merged again (docs index
+      conflict only).
+
+## 12. PM validation (2026-12-10)
+
+- [x] 12.1 Record the PM validation: the deviation from the task text (the
+      early rule instead of cut-offs chosen on validation and the #13
+      variables) and the goal as met, tie with the weekly rule included. ADR
+      0019 accepted.
+- [x] 12.2 State in the spec, the design, ADR 0019, `ml/README.md`, the
+      validation report and the change summary that the combination is fixed
+      in the code and `train` does not search it again; record the search in
+      `train` as debt.
