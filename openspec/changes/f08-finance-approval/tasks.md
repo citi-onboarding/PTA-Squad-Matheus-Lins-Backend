@@ -1,6 +1,6 @@
 ## 1. SDD
 
-- [x] 1.1 Fill in the task with `citi-task-spec` (presented in the conversation)
+- [x] 1.1 Fill in `docs/tasks/finance-approval.md` with `citi-task-spec`
 - [x] 1.2 Write the proposal, the `finance-approval` and `order-tracking` delta specs, the design, and these tasks with `openspec-propose`
 - [x] 1.3 Run `openspec validate f08-finance-approval --strict`
 

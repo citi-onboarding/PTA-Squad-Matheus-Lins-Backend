@@ -91,6 +91,7 @@ finance approve it (sent to the ERP) or refuse it.
 
 ## Related artifacts
 
+- Task: [finance-approval.md](../tasks/finance-approval.md)
 - Proposal: [proposal.md](../../openspec/changes/f08-finance-approval/proposal.md)
 - Specs: [finance-approval](../../openspec/changes/f08-finance-approval/specs/finance-approval/spec.md),
   [order-tracking](../../openspec/changes/f08-finance-approval/specs/order-tracking/spec.md)
