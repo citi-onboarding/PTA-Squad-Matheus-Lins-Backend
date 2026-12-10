@@ -404,6 +404,7 @@ describe("F12 / US-012 after the load", () => {
       reasonLabel: expect.not.stringMatching(stored.reason),
       originalValue: stored.originalValue,
       correctedValue: stored.correctedValue,
+      rawRow: stored.rawRow,
     });
   });
 
@@ -451,5 +452,132 @@ describe("F12 / US-012 after the load", () => {
     expect(
       body.components.schemas.HistoryLoadProblem.properties,
     ).toHaveProperty("errors");
+  });
+});
+
+// F12 (US-012, task #33): every pending and discarded issue keeps its raw row.
+describe("F12 / US-012 each issue keeps its original row (RN-16)", () => {
+  const TASK_LINE =
+    "894010;C9999;40480;3/3;100,00;02/01/2025;01/04/2025;;Em aberto";
+
+  beforeAll(async () => {
+    await runLoad();
+    await runLoad();
+  });
+
+  it("returns the whole line of the pending receivable whose customer is not in the ERP", async () => {
+    const { body } = await get(
+      "/history-load/issues?file=RECEIVABLES&reason=customer_not_in_erp",
+    ).expect(200);
+
+    expect(body.items).toEqual([
+      expect.objectContaining({
+        treatment: "PENDING",
+        reasonLabel: "Cliente não está no ERP",
+        originalValue: "C9999",
+        rawRow: TASK_LINE,
+      }),
+    ]);
+  });
+
+  it("keeps the row of every pending or discarded issue of the three files, joined by ;", async () => {
+    for (const [file, header] of [
+      ["CUSTOMERS", CUSTOMER_HEADER],
+      ["ORDERS", ORDER_HEADER],
+      ["RECEIVABLES", RECEIVABLE_HEADER.split(";")],
+    ] as const) {
+      const issues = await db().historyLoadIssue.findMany({
+        where: { file, treatment: { in: ["PENDING", "DISCARDED"] } },
+      });
+      expect(issues.length).toBeGreaterThan(0);
+      for (const issue of issues)
+        expect(issue.rawRow?.split(";")).toHaveLength(header.length);
+    }
+    const unmatched = await db().historyLoadIssue.findFirstOrThrow({
+      where: { file: "CUSTOMERS", treatment: "PENDING" },
+      orderBy: { rowNumber: "desc" },
+    });
+    expect(unmatched.rawRow).toContain("Empresa Sem Cadastro Ltda");
+    const duplicate = await db().historyLoadIssue.findFirstOrThrow({
+      where: { file: "ORDERS", reason: "exact_duplicate" },
+    });
+    expect(duplicate.rawRow).toContain("Empresa Beta Ltda");
+    expect(duplicate.rawRow).toContain("Cancelado");
+  });
+
+  it("keeps no raw row for corrected issues", async () => {
+    const corrected = await db().historyLoadIssue.findMany({
+      where: { treatment: "CORRECTED" },
+    });
+
+    expect(corrected.length).toBeGreaterThan(0);
+    for (const issue of corrected) expect(issue.rawRow).toBeNull();
+  });
+
+  it("gives the same counts on a second run, with no duplicated issue", async () => {
+    for (const entity of [
+      "legacy-customers",
+      "legacy-orders",
+      "legacy-receivables",
+    ]) {
+      const [last, previous] = await db().syncRun.findMany({
+        where: { type: "HISTORY_LOAD", entity },
+        orderBy: { id: "desc" },
+        take: 2,
+      });
+      const counts = (run: typeof last) => [
+        run?.itemsRead,
+        run?.itemsLoaded,
+        run?.itemsDiscarded,
+        run?.itemsPending,
+      ];
+      expect(counts(last)).toEqual(counts(previous));
+    }
+    const issues = await db().historyLoadIssue.findMany({
+      select: { file: true, rowNumber: true, reason: true },
+    });
+    const keys = issues.map(
+      ({ file, rowNumber, reason }) => `${file}:${String(rowNumber)}:${reason}`,
+    );
+    expect(new Set(keys).size).toBe(keys.length);
+  });
+
+  it("fills the raw row of issues stored without one when the load runs again", async () => {
+    const before = await db().historyLoadIssue.findMany({
+      where: { treatment: { in: ["PENDING", "DISCARDED"] } },
+      select: { id: true },
+      orderBy: { id: "asc" },
+    });
+    await db().historyLoadIssue.updateMany({ data: { rawRow: null } });
+
+    await runLoad();
+
+    const after = await db().historyLoadIssue.findMany({
+      where: { treatment: { in: ["PENDING", "DISCARDED"] } },
+      select: { id: true, rawRow: true },
+      orderBy: { id: "asc" },
+    });
+    expect(after.map(({ id }) => id)).toEqual(before.map(({ id }) => id));
+    for (const issue of after) expect(issue.rawRow).not.toBeNull();
+  });
+
+  it("returns a null raw row for an issue stored without one", async () => {
+    await db().historyLoadIssue.create({
+      data: {
+        file: "RECEIVABLES",
+        rowNumber: 9_999,
+        treatment: "PENDING",
+        reason: "unknown_status",
+        originalValue: "Quitado?",
+      },
+    });
+
+    const { body } = await get(
+      "/history-load/issues?file=RECEIVABLES&reason=unknown_status",
+    ).expect(200);
+
+    expect(body.items).toEqual([
+      expect.objectContaining({ rowNumber: 9_999, rawRow: null }),
+    ]);
   });
 });

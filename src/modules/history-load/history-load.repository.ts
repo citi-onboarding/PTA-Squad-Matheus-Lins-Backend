@@ -128,6 +128,7 @@ async function replaceIssues(
     reason: issue.reason,
     originalValue: issue.originalValue ?? null,
     correctedValue: issue.correctedValue ?? null,
+    rawRow: issue.rawRow ?? null,
   });
   const fresh = issues.filter((issue) => !storedByKey.has(key(issue)));
   for (const batch of batches(fresh)) {
@@ -141,7 +142,8 @@ async function replaceIssues(
       current &&
       (current.treatment !== next.treatment ||
         current.originalValue !== next.originalValue ||
-        current.correctedValue !== next.correctedValue)
+        current.correctedValue !== next.correctedValue ||
+        current.rawRow !== next.rawRow)
     ) {
       await client.historyLoadIssue.update({
         where: { id: current.id },
