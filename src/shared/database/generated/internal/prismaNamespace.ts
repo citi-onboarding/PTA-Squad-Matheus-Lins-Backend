@@ -2089,7 +2089,11 @@ export const DocumentScalarFieldEnum = {
   confirmedAt: 'confirmedAt',
   orderId: 'orderId',
   orderConfirmedAt: 'orderConfirmedAt',
-  orderConfirmedByUserId: 'orderConfirmedByUserId'
+  orderConfirmedByUserId: 'orderConfirmedByUserId',
+  forwardedTo: 'forwardedTo',
+  forwardedByUserId: 'forwardedByUserId',
+  forwardedAt: 'forwardedAt',
+  forwardNote: 'forwardNote'
 } as const
 
 export type DocumentScalarFieldEnum = (typeof DocumentScalarFieldEnum)[keyof typeof DocumentScalarFieldEnum]
@@ -2498,6 +2502,20 @@ export type EnumDocumentTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$Pri
  * Reference to a field of type 'DocumentType[]'
  */
 export type ListEnumDocumentTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DocumentType[]'>
+    
+
+
+/**
+ * Reference to a field of type 'ForwardDestination'
+ */
+export type EnumForwardDestinationFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ForwardDestination'>
+    
+
+
+/**
+ * Reference to a field of type 'ForwardDestination[]'
+ */
+export type ListEnumForwardDestinationFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ForwardDestination[]'>
     
 
 

@@ -1,5 +1,5 @@
 {
-  "description": "F18: delivery complaint with no customer name and no CNPJ.",
+  "description": "F18: delivery complaint with no customer name and no CNPJ. F24 #41: the answer text gained the forward suggestion by hand (no re-recording).",
   "recordedAt": "2026-12-07T01:42:06.933Z",
   "responses": [
     {
@@ -17,7 +17,7 @@
           },
           {
             "type": "text",
-            "text": "{\"readable\":true,\"summary\":\"Reclamação de entrega: a entrega de ontem chegou com 3 caixas avariadas. O remetente pede contato do setor de logística.\",\"notes\":[\"Solicitamos contato do setor de logistica.\"],\"type\":\"OTHER\",\"typeReason\":\"O documento é uma reclamação sobre uma entrega, não um pedido de compra nem um contrato de fornecimento.\",\"cnpjs\":[],\"customerName\":null}"
+            "text": "{\"readable\":true,\"summary\":\"Reclamação de entrega: a entrega de ontem chegou com 3 caixas avariadas. O remetente pede contato do setor de logística.\",\"notes\":[\"Solicitamos contato do setor de logistica.\"],\"type\":\"OTHER\",\"typeReason\":\"O documento é uma reclamação sobre uma entrega, não um pedido de compra nem um contrato de fornecimento.\",\"cnpjs\":[],\"customerName\":null,\"forward\":{\"to\":\"MANAGER\",\"reason\":\"Reclamação de entrega avariada: cabe à gerência acompanhar com a logística.\"}}"
           }
         ],
         "container": null,
