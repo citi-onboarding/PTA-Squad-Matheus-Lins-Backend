@@ -1,0 +1,17 @@
+{
+  "version": "churn-signals-2026-12-09",
+  "kind": "early-recency-signals",
+  "recency_cutoff_days": 54,
+  "delay_cutoff_days": 2.0,
+  "delay_titles": 10,
+  "overdue_title": true,
+  "interval_ratio_cutoff": 5,
+  "probabilities": {
+    "HIGH": 0.390625,
+    "MEDIUM": 0.15384615384615385,
+    "LOW": 0.012062726176115802
+  },
+  "order_coverage_start": "2025-01-01",
+  "payment_coverage_start": "2025-01-01",
+  "validation_month": "2026-05"
+}

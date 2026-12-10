@@ -21,6 +21,34 @@ describe("parseEnvironment", () => {
     ]);
   });
 
+  it("leaves the churn scoring off without CHURN_DATABASE_URL and runs python3 by default", () => {
+    for (const environment of [
+      parseEnvironment(validEnvironment),
+      parseEnvironment({ ...validEnvironment, CHURN_DATABASE_URL: "" }),
+    ]) {
+      expect(environment.CHURN_DATABASE_URL).toBeUndefined();
+      expect(environment.CHURN_PYTHON).toBe("python3");
+    }
+  });
+
+  it("reads the churn scoring connection and Python, and rejects a non-PostgreSQL URL", () => {
+    const environment = parseEnvironment({
+      ...validEnvironment,
+      CHURN_DATABASE_URL: "postgresql://churn_scoring:secret@db:5432/distrilux",
+      CHURN_PYTHON: "/opt/churn-venv/bin/python",
+    });
+    expect(environment.CHURN_DATABASE_URL).toBe(
+      "postgresql://churn_scoring:secret@db:5432/distrilux",
+    );
+    expect(environment.CHURN_PYTHON).toBe("/opt/churn-venv/bin/python");
+    expect(() =>
+      parseEnvironment({
+        ...validEnvironment,
+        CHURN_DATABASE_URL: "mysql://db/distrilux",
+      }),
+    ).toThrow();
+  });
+
   it("rejects invalid database URLs", () => {
     expect(() =>
       parseEnvironment({
