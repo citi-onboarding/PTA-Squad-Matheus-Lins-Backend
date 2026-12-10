@@ -150,6 +150,9 @@ export function createDocumentsRouter({
 }: DocumentsRouterDependencies): Router {
   const router = Router();
   const triage = requireRole("SELLER", "MANAGER");
+  // Task #44: finance also reads the detail and the PDF of documents forwarded
+  // to FINANCE (the service decides which); every action stays with `triage`.
+  const read = requireRole("SELLER", "MANAGER", "FINANCE");
   router.use(requireAuth);
 
   // Declared before "/:id" so "inbox" is never read as an id (F24 #41).
@@ -194,12 +197,12 @@ export function createDocumentsRouter({
     response.json(listBody(await service.list(principal(request))));
   });
 
-  router.get("/:id", triage, async (request, response) => {
+  router.get("/:id", read, async (request, response) => {
     const { id } = documentParamsSchema.parse(request.params);
     response.json(detailBody(await service.get(principal(request), id)));
   });
 
-  router.get("/:id/file", triage, async (request, response) => {
+  router.get("/:id/file", read, async (request, response) => {
     const { id } = documentParamsSchema.parse(request.params);
     const file = await service.file(principal(request), id);
     response

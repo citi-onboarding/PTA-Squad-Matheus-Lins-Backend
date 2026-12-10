@@ -1476,6 +1476,13 @@
                     "string",
                     "null"
                   ]
+                },
+                "rawRow": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The whole spreadsheet row of a pending or discarded issue (CSV line, or the cells joined by ;); null for corrected issues and issues stored before F12 #33."
                 }
               },
               "required": [
@@ -1486,7 +1493,8 @@
                 "reason",
                 "reasonLabel",
                 "originalValue",
-                "correctedValue"
+                "correctedValue",
+                "rawRow"
               ]
             }
           },
@@ -6693,7 +6701,7 @@
             }
           },
           "403": {
-            "description": "Finance and administrators cannot use documents",
+            "description": "Administrators cannot read documents",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -6703,7 +6711,7 @@
             }
           },
           "404": {
-            "description": "The document does not exist or another seller uploaded it",
+            "description": "The document does not exist, another seller uploaded it, or, for finance, it was not forwarded to FINANCE",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -6772,7 +6780,7 @@
             }
           },
           "403": {
-            "description": "Finance and administrators cannot use documents",
+            "description": "Administrators cannot read documents",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -6782,7 +6790,7 @@
             }
           },
           "404": {
-            "description": "The document does not exist or another seller uploaded it",
+            "description": "The document does not exist, another seller uploaded it, or, for finance, it was not forwarded to FINANCE",
             "content": {
               "application/problem+json": {
                 "schema": {

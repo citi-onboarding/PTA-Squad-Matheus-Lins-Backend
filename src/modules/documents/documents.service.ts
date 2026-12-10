@@ -84,9 +84,21 @@ const notAnOption = () =>
     "The customer is not among the document's options.",
   );
 
-/** A seller sees what they uploaded; the manager sees every document (RN-08). */
-const canSee = (user: CustomerPrincipal, uploadedByUserId: number) =>
-  user.role === "MANAGER" || uploadedByUserId === user.id;
+/**
+ * A seller sees what they uploaded; the manager sees every document (RN-08);
+ * finance sees only a document forwarded to FINANCE (task #44). Finance only
+ * reads: the action routes keep it out by role.
+ */
+const canSee = (
+  user: CustomerPrincipal,
+  document: {
+    uploadedByUserId: number;
+    forwardedTo: ForwardDestination | null;
+  },
+) =>
+  user.role === "MANAGER" ||
+  (user.role === "FINANCE" && document.forwardedTo === "FINANCE") ||
+  document.uploadedByUserId === user.id;
 
 /** The run error of every UNREADABLE document (F18 #17). */
 export const UNREADABLE_MESSAGE = "Não foi possível ler este arquivo";
@@ -277,7 +289,7 @@ export class DocumentService {
     id: number,
   ): Promise<{ fileName: string; content: Buffer }> {
     const file = await this.dependencies.repository.findFile(id);
-    if (!file || !canSee(user, file.uploadedByUserId)) throw notFound();
+    if (!file || !canSee(user, file)) throw notFound();
     return { fileName: file.fileName, content: file.content };
   }
 
@@ -356,7 +368,14 @@ export class DocumentService {
     id: number,
   ): Promise<DocumentDetail> {
     const document = await this.dependencies.repository.findById(id);
-    if (!document || !canSee(user, document.uploadedBy.id)) throw notFound();
+    if (
+      !document ||
+      !canSee(user, {
+        uploadedByUserId: document.uploadedBy.id,
+        forwardedTo: document.forwarded?.to ?? null,
+      })
+    )
+      throw notFound();
     return document;
   }
 

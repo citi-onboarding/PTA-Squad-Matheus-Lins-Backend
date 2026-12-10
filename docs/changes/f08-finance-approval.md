@@ -112,7 +112,7 @@ finance approve it (sent to the ERP) or refuse it.
 
 - Archive after `f09-order-tracking`: the `order-tracking` delta modifies its
   listing filter requirement.
-- ADR numbers 0018 and 0019 are taken by open PRs (#31, #32, #36), so this
+- ADR numbers 0018 and 0019 belong to the F26 churn model (#31), so this
   change uses 0020.
 - Out of scope: screens (#35), expiry, maximum approval amount, seller
   cancellation (PM decision), notifications.

@@ -95,8 +95,8 @@ RN-07, RN-12). `OrderStatus` already has `AWAITING_FINANCE`, `APPROVED`, and
 - New migration, no change to applied migrations.
 - Integration tests of the whole flow with the simulated ERP, as in the F07
   tests.
-- ADR: the next free backend number (0016 was used by #18; 0018 and 0019 are
-  taken by open PRs #31, #32, #36), so 0020.
+- ADR: the next free backend number (0016 was used by #18; 0018 and 0019 by the
+  F26 churn model, #31), so 0020.
 
 ## Context and references
 
@@ -118,3 +118,5 @@ None. Who approves, the maximum amount, and expiry were answered in the
 2026-12-10 (design D3): an ERP refusal returns an approved order to `DRAFT`
 (F07); the credit bypass applies only to the replay of the approved send (same
 key and items), so a reopened draft passes the credit rule again.
+
+The PM accepted design D3 on 2026-12-10.

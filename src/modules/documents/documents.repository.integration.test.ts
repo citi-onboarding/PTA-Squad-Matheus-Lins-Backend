@@ -570,6 +570,7 @@ describe("F18 / US-018 the stored PDF for the file route", () => {
       fileName: "Pedido reposição.pdf",
       content,
       uploadedByUserId: users.otherSeller,
+      forwardedTo: null,
     });
     expect(Buffer.isBuffer(file?.content)).toBe(true);
   });
@@ -608,6 +609,22 @@ describe("F24 / US-024 the forward of an OTHER document in PostgreSQL", () => {
     });
     return documentId;
   }
+
+  // MANAGER, so the finance inbox test below keeps only its own documents.
+  it("returns the forward destination with the stored file (task #44)", async () => {
+    const id = await finishedDocument("OTHER", 220);
+    await repository.forward({
+      documentId: id,
+      to: "MANAGER",
+      userId: users.seller,
+      note: null,
+      at: later(230),
+    });
+
+    expect(await repository.findFile(id)).toMatchObject({
+      forwardedTo: "MANAGER",
+    });
+  });
 
   it("records the forward once, with who, when and the note", async () => {
     const id = await finishedDocument("OTHER", 200);
@@ -686,7 +703,12 @@ describe("F24 / US-024 the forward of an OTHER document in PostgreSQL", () => {
         at: later(minutes),
       });
 
-    const inbox = await repository.listInbox("FINANCE");
+    // Only this test's documents: the concurrent forward above lands on
+    // MANAGER or FINANCE at random, so other FINANCE entries may exist.
+    const mine = new Set([older, newer, elsewhere]);
+    const inbox = (await repository.listInbox("FINANCE")).filter((entry) =>
+      mine.has(entry.id),
+    );
 
     expect(inbox.map((entry) => entry.id)).toEqual([newer, older]);
     expect(inbox[0]).toEqual({

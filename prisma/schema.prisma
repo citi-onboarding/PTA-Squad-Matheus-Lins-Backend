@@ -200,6 +200,8 @@ model HistoryLoadIssue {
   reason         String
   originalValue  String?
   correctedValue String?
+  /// The whole spreadsheet row of a PENDING or DISCARDED issue (F12, US-012); never logged.
+  rawRow         String?
   updatedAt      DateTime        @updatedAt
 
   @@unique([file, rowNumber, reason])

@@ -44,6 +44,7 @@ export type HistoryLoadIssueMinAggregateOutputType = {
   reason: string | null
   originalValue: string | null
   correctedValue: string | null
+  rawRow: string | null
   updatedAt: Date | null
 }
 
@@ -55,6 +56,7 @@ export type HistoryLoadIssueMaxAggregateOutputType = {
   reason: string | null
   originalValue: string | null
   correctedValue: string | null
+  rawRow: string | null
   updatedAt: Date | null
 }
 
@@ -66,6 +68,7 @@ export type HistoryLoadIssueCountAggregateOutputType = {
   reason: number
   originalValue: number
   correctedValue: number
+  rawRow: number
   updatedAt: number
   _all: number
 }
@@ -89,6 +92,7 @@ export type HistoryLoadIssueMinAggregateInputType = {
   reason?: true
   originalValue?: true
   correctedValue?: true
+  rawRow?: true
   updatedAt?: true
 }
 
@@ -100,6 +104,7 @@ export type HistoryLoadIssueMaxAggregateInputType = {
   reason?: true
   originalValue?: true
   correctedValue?: true
+  rawRow?: true
   updatedAt?: true
 }
 
@@ -111,6 +116,7 @@ export type HistoryLoadIssueCountAggregateInputType = {
   reason?: true
   originalValue?: true
   correctedValue?: true
+  rawRow?: true
   updatedAt?: true
   _all?: true
 }
@@ -209,6 +215,7 @@ export type HistoryLoadIssueGroupByOutputType = {
   reason: string
   originalValue: string | null
   correctedValue: string | null
+  rawRow: string | null
   updatedAt: Date
   _count: HistoryLoadIssueCountAggregateOutputType | null
   _avg: HistoryLoadIssueAvgAggregateOutputType | null
@@ -243,6 +250,7 @@ export type HistoryLoadIssueWhereInput = {
   reason?: Prisma.StringFilter<"HistoryLoadIssue"> | string
   originalValue?: Prisma.StringNullableFilter<"HistoryLoadIssue"> | string | null
   correctedValue?: Prisma.StringNullableFilter<"HistoryLoadIssue"> | string | null
+  rawRow?: Prisma.StringNullableFilter<"HistoryLoadIssue"> | string | null
   updatedAt?: Prisma.DateTimeFilter<"HistoryLoadIssue"> | Date | string
 }
 
@@ -254,6 +262,7 @@ export type HistoryLoadIssueOrderByWithRelationInput = {
   reason?: Prisma.SortOrder
   originalValue?: Prisma.SortOrderInput | Prisma.SortOrder
   correctedValue?: Prisma.SortOrderInput | Prisma.SortOrder
+  rawRow?: Prisma.SortOrderInput | Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
@@ -269,6 +278,7 @@ export type HistoryLoadIssueWhereUniqueInput = Prisma.AtLeast<{
   reason?: Prisma.StringFilter<"HistoryLoadIssue"> | string
   originalValue?: Prisma.StringNullableFilter<"HistoryLoadIssue"> | string | null
   correctedValue?: Prisma.StringNullableFilter<"HistoryLoadIssue"> | string | null
+  rawRow?: Prisma.StringNullableFilter<"HistoryLoadIssue"> | string | null
   updatedAt?: Prisma.DateTimeFilter<"HistoryLoadIssue"> | Date | string
 }, "id" | "file_rowNumber_reason">
 
@@ -280,6 +290,7 @@ export type HistoryLoadIssueOrderByWithAggregationInput = {
   reason?: Prisma.SortOrder
   originalValue?: Prisma.SortOrderInput | Prisma.SortOrder
   correctedValue?: Prisma.SortOrderInput | Prisma.SortOrder
+  rawRow?: Prisma.SortOrderInput | Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.HistoryLoadIssueCountOrderByAggregateInput
   _avg?: Prisma.HistoryLoadIssueAvgOrderByAggregateInput
@@ -299,6 +310,7 @@ export type HistoryLoadIssueScalarWhereWithAggregatesInput = {
   reason?: Prisma.StringWithAggregatesFilter<"HistoryLoadIssue"> | string
   originalValue?: Prisma.StringNullableWithAggregatesFilter<"HistoryLoadIssue"> | string | null
   correctedValue?: Prisma.StringNullableWithAggregatesFilter<"HistoryLoadIssue"> | string | null
+  rawRow?: Prisma.StringNullableWithAggregatesFilter<"HistoryLoadIssue"> | string | null
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"HistoryLoadIssue"> | Date | string
 }
 
@@ -309,6 +321,7 @@ export type HistoryLoadIssueCreateInput = {
   reason: string
   originalValue?: string | null
   correctedValue?: string | null
+  rawRow?: string | null
   updatedAt?: Date | string
 }
 
@@ -320,6 +333,7 @@ export type HistoryLoadIssueUncheckedCreateInput = {
   reason: string
   originalValue?: string | null
   correctedValue?: string | null
+  rawRow?: string | null
   updatedAt?: Date | string
 }
 
@@ -330,6 +344,7 @@ export type HistoryLoadIssueUpdateInput = {
   reason?: Prisma.StringFieldUpdateOperationsInput | string
   originalValue?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   correctedValue?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rawRow?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -341,6 +356,7 @@ export type HistoryLoadIssueUncheckedUpdateInput = {
   reason?: Prisma.StringFieldUpdateOperationsInput | string
   originalValue?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   correctedValue?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rawRow?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -352,6 +368,7 @@ export type HistoryLoadIssueCreateManyInput = {
   reason: string
   originalValue?: string | null
   correctedValue?: string | null
+  rawRow?: string | null
   updatedAt?: Date | string
 }
 
@@ -362,6 +379,7 @@ export type HistoryLoadIssueUpdateManyMutationInput = {
   reason?: Prisma.StringFieldUpdateOperationsInput | string
   originalValue?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   correctedValue?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rawRow?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -373,6 +391,7 @@ export type HistoryLoadIssueUncheckedUpdateManyInput = {
   reason?: Prisma.StringFieldUpdateOperationsInput | string
   originalValue?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   correctedValue?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rawRow?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -390,6 +409,7 @@ export type HistoryLoadIssueCountOrderByAggregateInput = {
   reason?: Prisma.SortOrder
   originalValue?: Prisma.SortOrder
   correctedValue?: Prisma.SortOrder
+  rawRow?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
@@ -406,6 +426,7 @@ export type HistoryLoadIssueMaxOrderByAggregateInput = {
   reason?: Prisma.SortOrder
   originalValue?: Prisma.SortOrder
   correctedValue?: Prisma.SortOrder
+  rawRow?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
@@ -417,6 +438,7 @@ export type HistoryLoadIssueMinOrderByAggregateInput = {
   reason?: Prisma.SortOrder
   originalValue?: Prisma.SortOrder
   correctedValue?: Prisma.SortOrder
+  rawRow?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
@@ -443,6 +465,7 @@ export type HistoryLoadIssueSelect<ExtArgs extends runtime.Types.Extensions.Inte
   reason?: boolean
   originalValue?: boolean
   correctedValue?: boolean
+  rawRow?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["historyLoadIssue"]>
 
@@ -454,6 +477,7 @@ export type HistoryLoadIssueSelectCreateManyAndReturn<ExtArgs extends runtime.Ty
   reason?: boolean
   originalValue?: boolean
   correctedValue?: boolean
+  rawRow?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["historyLoadIssue"]>
 
@@ -465,6 +489,7 @@ export type HistoryLoadIssueSelectUpdateManyAndReturn<ExtArgs extends runtime.Ty
   reason?: boolean
   originalValue?: boolean
   correctedValue?: boolean
+  rawRow?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["historyLoadIssue"]>
 
@@ -476,10 +501,11 @@ export type HistoryLoadIssueSelectScalar = {
   reason?: boolean
   originalValue?: boolean
   correctedValue?: boolean
+  rawRow?: boolean
   updatedAt?: boolean
 }
 
-export type HistoryLoadIssueOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "file" | "rowNumber" | "treatment" | "reason" | "originalValue" | "correctedValue" | "updatedAt", ExtArgs["result"]["historyLoadIssue"]>
+export type HistoryLoadIssueOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "file" | "rowNumber" | "treatment" | "reason" | "originalValue" | "correctedValue" | "rawRow" | "updatedAt", ExtArgs["result"]["historyLoadIssue"]>
 
 export type $HistoryLoadIssuePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "HistoryLoadIssue"
@@ -492,6 +518,10 @@ export type $HistoryLoadIssuePayload<ExtArgs extends runtime.Types.Extensions.In
     reason: string
     originalValue: string | null
     correctedValue: string | null
+    /**
+     * The whole spreadsheet row of a PENDING or DISCARDED issue (F12, US-012); never logged.
+     */
+    rawRow: string | null
     updatedAt: Date
   }, ExtArgs["result"]["historyLoadIssue"]>
   composites: {}
@@ -923,6 +953,7 @@ export interface HistoryLoadIssueFieldRefs {
   readonly reason: Prisma.FieldRef<"HistoryLoadIssue", 'String'>
   readonly originalValue: Prisma.FieldRef<"HistoryLoadIssue", 'String'>
   readonly correctedValue: Prisma.FieldRef<"HistoryLoadIssue", 'String'>
+  readonly rawRow: Prisma.FieldRef<"HistoryLoadIssue", 'String'>
   readonly updatedAt: Prisma.FieldRef<"HistoryLoadIssue", 'DateTime'>
 }
     
