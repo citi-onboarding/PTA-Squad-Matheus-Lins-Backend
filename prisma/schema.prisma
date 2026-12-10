@@ -74,6 +74,7 @@ model User {
   uploadedDocuments       Document[]               @relation("DocumentUploader")
   confirmedDocuments      Document[]               @relation("DocumentConfirmer")
   orderConfirmedDocuments Document[]               @relation("DocumentOrderConfirmer")
+  forwardedDocuments      Document[]               @relation("DocumentForwarder")
   churnContacts           ChurnContact[]
   contracts               Contract[]
   contractNoticeHandlings ContractNoticeHandling[]
@@ -322,6 +323,12 @@ enum DocumentType {
   OTHER
 }
 
+/// Who receives a forwarded out-of-standard document (F24, US-024).
+enum ForwardDestination {
+  FINANCE
+  MANAGER
+}
+
 enum AgentStepKind {
   READ
   TOOL_CALL
@@ -332,32 +339,39 @@ enum AgentStepKind {
 
 /// A PDF received for triage (F23, US-018). Never deleted (PRD 7.3).
 model Document {
-  id                     Int            @id @default(autoincrement())
+  id                     Int                 @id @default(autoincrement())
   fileName               String
   sizeBytes              Int
   /// The PDF itself; never returned by the listing or the detail.
   content                Bytes
   uploadedByUserId       Int
-  uploadedBy             User           @relation("DocumentUploader", fields: [uploadedByUserId], references: [id])
+  uploadedBy             User                @relation("DocumentUploader", fields: [uploadedByUserId], references: [id])
   uploadedAt             DateTime
-  status                 DocumentStatus @default(RECEIVED)
+  status                 DocumentStatus      @default(RECEIVED)
   type                   DocumentType?
   customerCode           String?
-  customer               Customer?      @relation(fields: [customerCode], references: [code])
+  customer               Customer?           @relation(fields: [customerCode], references: [code])
   confirmedByUserId      Int?
-  confirmedBy            User?          @relation("DocumentConfirmer", fields: [confirmedByUserId], references: [id])
+  confirmedBy            User?               @relation("DocumentConfirmer", fields: [confirmedByUserId], references: [id])
   confirmedAt            DateTime?
   runs                   AgentRun[]
   /// The order the document was confirmed into; null again if that draft is removed (F19, US-019).
   orderId                Int?
-  order                  Order?         @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  order                  Order?              @relation(fields: [orderId], references: [id], onDelete: SetNull)
   /// When the order proposal was confirmed; a PDF becomes an order only once (PM, 2026-12-08).
   orderConfirmedAt       DateTime?
   orderConfirmedByUserId Int?
-  orderConfirmedBy       User?          @relation("DocumentOrderConfirmer", fields: [orderConfirmedByUserId], references: [id])
+  orderConfirmedBy       User?               @relation("DocumentOrderConfirmer", fields: [orderConfirmedByUserId], references: [id])
   orderItems             OrderItem[]
+  /// The single forward of an OTHER document (F24, US-024); all null until then.
+  forwardedTo            ForwardDestination?
+  forwardedByUserId      Int?
+  forwardedBy            User?               @relation("DocumentForwarder", fields: [forwardedByUserId], references: [id])
+  forwardedAt            DateTime?
+  forwardNote            String?
 
   @@index([uploadedByUserId, uploadedAt])
+  @@index([forwardedTo, forwardedAt])
   @@index([orderId])
   @@index([status])
 }

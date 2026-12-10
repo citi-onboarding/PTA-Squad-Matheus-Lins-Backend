@@ -5,6 +5,7 @@ import {
 } from "../../shared/database/generated/enums.js";
 import { openApiRegistry } from "../../shared/http/openapi.js";
 import { z } from "../../shared/http/openapi-zod.js";
+import { OTHER_SUMMARY_MAX } from "./documents.view.js";
 
 export const MAX_DOCUMENT_BYTES = 10_485_760;
 
@@ -189,6 +190,35 @@ const contractProposalSchema = z
       "A contract document's terms with the fields of POST /contracts; a field not found or invalid is null and marked for review (F20, US-020).",
   });
 
+const forwardDestination = z.enum(["FINANCE", "MANAGER"]);
+
+/** F24 #41: the single forward of an OTHER document. */
+export const documentForwardedSchema = z
+  .object({
+    to: forwardDestination,
+    byName: z.string(),
+    at: isoDateTime,
+  })
+  .openapi("DocumentForwarded");
+
+/** F24 #41: the out-of-standard block of a DONE OTHER document. */
+const otherDocumentSchema = z
+  .object({
+    summary: z.string().max(OTHER_SUMMARY_MAX).openapi({
+      description:
+        "The triage summary, at most 300 characters; a longer stored summary ends with an ellipsis.",
+    }),
+    suggestion: z
+      .object({ to: forwardDestination, reason: z.string() })
+      .nullable()
+      .openapi({
+        description:
+          "The destination the triage suggested, or null when the run stored none.",
+      }),
+    forwarded: documentForwardedSchema.nullable(),
+  })
+  .openapi("OtherDocument");
+
 export const documentDetailSchema = documentSummarySchema
   .extend({
     confirmedBy: personSchema.nullable().openapi({
@@ -221,9 +251,46 @@ export const documentDetailSchema = documentSummarySchema
       description:
         "The contract proposal of a contract document, or null; null for a seller when the customer is in another portfolio.",
     }),
+    other: otherDocumentSchema.nullable().openapi({
+      description:
+        "The out-of-standard block of a DONE OTHER document, or null (F24, US-024).",
+    }),
     runs: z.array(agentRunSchema),
   })
   .openapi("DocumentDetail");
+
+/** F24 #41: the body of POST /documents/:id/forward. */
+export const documentForwardBodySchema = z
+  .object({
+    to: forwardDestination,
+    note: z
+      .string()
+      .trim()
+      .max(500)
+      .nullish()
+      .transform((note) => (note?.length ? note : null))
+      .openapi({
+        description:
+          "Optional, at most 500 characters; a blank note is no note.",
+      }),
+  })
+  .openapi("DocumentForward");
+
+/** F24 #41: GET /documents/inbox. */
+export const documentInboxSchema = z
+  .object({
+    items: z.array(
+      z.object({
+        id: z.number().int(),
+        fileName: z.string(),
+        summary: z.string().max(OTHER_SUMMARY_MAX),
+        forwardedByName: z.string(),
+        forwardedAt: isoDateTime,
+        note: z.string().nullable(),
+      }),
+    ),
+  })
+  .openapi("DocumentInbox");
 
 export const documentCustomerChoiceSchema = z
   .object({
@@ -456,5 +523,50 @@ openApiRegistry.registerPath({
     422: problem(
       "An item is still for review, a quantity is not a positive integer, a product is inactive or unknown, more than 50 products, or the customer is not active",
     ),
+  },
+});
+
+openApiRegistry.registerPath({
+  method: "post",
+  path: "/documents/{id}/forward",
+  tags: ["documents"],
+  summary:
+    "Forward an out-of-standard document to finance or the manager, once (F24, US-024)",
+  security,
+  request: {
+    params: documentParamsSchema,
+    body: {
+      content: { "application/json": { schema: documentForwardBodySchema } },
+    },
+  },
+  responses: {
+    201: {
+      description: "The forward: destination, who forwarded, and when",
+      content: { "application/json": { schema: documentForwardedSchema } },
+    },
+    400: problem("Invalid id, destination, or note"),
+    401: problem("Missing, unknown, revoked, or expired session"),
+    403: problem(roles),
+    404: problem("The document does not exist or another seller uploaded it"),
+    409: problem(
+      "The document is not a finished OTHER document, or was already forwarded",
+    ),
+  },
+});
+
+openApiRegistry.registerPath({
+  method: "get",
+  path: "/documents/inbox",
+  tags: ["documents"],
+  summary:
+    "The documents forwarded to the reader: finance or the manager, newest first (F24, US-024)",
+  security,
+  responses: {
+    200: {
+      description: "The reader's inbox",
+      content: { "application/json": { schema: documentInboxSchema } },
+    },
+    401: problem("Missing, unknown, revoked, or expired session"),
+    403: problem("Only finance and the manager have an inbox"),
   },
 });
