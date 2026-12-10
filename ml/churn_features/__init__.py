@@ -1,5 +1,6 @@
 """F26 customer-month dataset calculation from a cleaned snapshot."""
 
+import calendar
 import csv
 from collections import defaultdict
 from collections.abc import Iterable
@@ -44,6 +45,12 @@ class Receivable(TypedDict):
 def shift_month(month: date, offset: int) -> date:
     year, index = divmod(month.year * 12 + month.month - 1 + offset, 12)
     return date(year, index + 1, 1)
+
+
+def shift_day(day: date, offset: int) -> date:
+    """The same day `offset` calendar months away, clamped to the end of a shorter month."""
+    year, index = divmod(day.year * 12 + day.month - 1 + offset, 12)
+    return date(year, index + 1, min(day.day, calendar.monthrange(year, index + 1)[1]))
 
 
 def covered_references(start: date, end: date, horizon: timedelta, validation: date):
@@ -123,6 +130,17 @@ def order_coverage_limit(clean_receivable_sync_started: date | None) -> date:
     return max(legacy_end, clean_receivable_sync_started - DAY)
 
 
+def ensure_order_coverage(order_coverage_end: date, clean_receivable_sync_started: date | None) -> None:
+    """Refuse an order coverage end after the last day with complete invoiced purchases."""
+    limit = order_coverage_limit(clean_receivable_sync_started)
+    if order_coverage_end > limit:
+        raise ValueError(
+            f"Order coverage cannot extend beyond {limit.isoformat()}: legacy orders end on "
+            "2026-09-30 and ERP receivables are complete only up to the day before the last "
+            "clean receivable sync.",
+        )
+
+
 def divide(numerator: int, denominator: int) -> str:
     with localcontext(prec=40, rounding=ROUND_HALF_EVEN):
         return format(Decimal(numerator) / Decimal(denominator), ".6f")
@@ -133,8 +151,8 @@ def purchase_variables(orders: list[tuple[date, int]], next_month: date, coverag
     values: list[int | None] = []
     changes: list[str | None] = []
     for months in WINDOWS:
-        start = shift_month(next_month, -months)
-        prior_start = shift_month(start, -months)
+        start = shift_day(next_month, -months)
+        prior_start = shift_day(start, -months)
         if start < coverage_start:
             counts.append(None)
             values.append(None)
@@ -187,6 +205,15 @@ def payment_variables(delays: list[int]):
     )
 
 
+def customer_purchases(orders: Iterable[OrderLine], titles: list[Receivable], start: date, end: date):
+    """Invoiced purchases per customer, sorted: legacy orders up to September 30, 2026 and ERP
+    receivables from October 1, so October counts once. `titles` must list ERP versions first."""
+    purchases = dict(purchases_by_customer(orders, start, min(end, ERP_CUTOFF - DAY)))
+    for customer, erp_orders in erp_purchases_by_customer(titles, max(start, ERP_CUTOFF), end).items():
+        purchases[customer] = sorted([*purchases.get(customer, []), *erp_orders])
+    return purchases
+
+
 def export_dataset(
     orders: Iterable[OrderLine],
     receivables: Iterable[Receivable],
@@ -207,15 +234,7 @@ def export_dataset(
     horizon = timedelta(days=target_days)
     # Process ERP versions first so discarded versions cannot affect the result.
     titles = sorted(receivables, key=lambda title: title["source"] != "ERP")
-    # Legacy orders up to September 30, ERP receivables from October 1: October counts once.
-    purchases = dict(purchases_by_customer(
-        orders, order_coverage_start, min(order_coverage_end, ERP_CUTOFF - DAY),
-    ))
-    for customer, erp_orders in erp_purchases_by_customer(
-        titles, max(order_coverage_start, ERP_CUTOFF), order_coverage_end,
-    ).items():
-        purchases[customer] = sorted([*purchases.get(customer, []), *erp_orders])
-    customers = sorted(purchases.items())
+    customers = sorted(customer_purchases(orders, titles, order_coverage_start, order_coverage_end).items())
     buffer = StringIO(newline="")
     writer = csv.writer(buffer, lineterminator="\n")
     writer.writerow(COLUMNS)

@@ -9,6 +9,8 @@ ml/
 ├── requirements.txt        pinned Python dependencies
 ├── pytest.ini              test configuration
 ├── churn_features/          read-only portal extract and deterministic monthly CSV
+├── churn_model/            churn model training, validation and weekly scoring (model.json)
+├── sql/                    churn_scoring_role.sql, the role of the weekly scoring
 ├── legacy_profile/         tested package: readers, format and duplicate detection,
 │                           reference and anomaly checks, ERP cross-check, report
 ├── scripts/export_erp.py   one-off export of ERP customers, products, and receivables
@@ -112,6 +114,47 @@ Covered purchase windows with no orders yield zero for count and amount. Incompl
 ### F26 tests
 
 Run `python -m pytest` from `ml/` with the installed environment. The F26 integration tests also require Node.js 22, the repository's pnpm dependencies, and `psql`. Set `F26_TEST_DATABASE_URL` to an empty disposable database named `f26_churn_test` using a role that can apply migrations and create the synthetic reader role. Start with a fresh disposable instance for each integration run. The fixture applies the repository migrations, inserts synthetic data and exercises the CLI with a select-only role. CI supplies this database and runs the full Python suite alongside the existing backend gates.
+
+## Churn model and weekly scoring (F26, task #25)
+
+`churn_model` learns the early rule of ADR 0019: HIGH with 54 days or more without buying and at least one signal (a mean delay above `--delay-cutoff` days, default 2, on the last 10 titles paid; an overdue open title; or above 5 times the usual purchase interval), MEDIUM with 54 days or more otherwise, LOW below. The overdue title and the 5 times are fixed in `training.py`, as chosen once by the ADR 0019 search; `train` does not search them again. It learns each band's rate of reaching 90 days on the training Sundays and validates the model on the Sundays from the validation month against the rule "more than 60 days without buying", per churn event and with false alarms (PM decision of 2026-12-08). Then it scores the ACTIVE customers every week. The validation result is in `docs/data/churn-model-validation.md`. Scoring needs only the standard library and `psycopg2`; training also needs `scikit-learn`, for the all-variable comparison models of the report.
+
+### Train and validate
+
+Run from `ml/`, with `DATABASE_URL` set to an authorized copy of the portal database. The coverage rules are those of the dataset above:
+
+```sh
+.venv/bin/python -m churn_model train \
+  --order-coverage-start 2025-01-01 --order-coverage-end 2026-12-07 \
+  --payment-coverage-start 2025-01-01 --payment-coverage-end 2026-12-07 \
+  --validation-month 2026-05 --delay-cutoff 2 --version churn-signals-2026-12-09 \
+  --model-output churn_model/model.json --report-output data/raw/churn-model-report.json
+```
+
+- `--model-output` is the artifact the scoring loads. It holds the cut-offs, the band probabilities, the version and the coverage start dates, and no customer row. Commit it.
+- The report JSON holds aggregates only: events, warnings, precision and alerts per week of the model and the rule, the delay-only proposal at 1 and 2 days, both halves of training and of validation, and the all-variable comparison models. Keep it in the ignored `data/raw/`.
+- Each all-variable comparison model takes as its high cut-off the threshold with the most events found 30 days ahead on the training Sundays among those whose precision is at least the rule's; without one, the threshold with the highest precision.
+
+### Score the week
+
+```sh
+DATABASE_URL=<churn_scoring connection> .venv/bin/python -m churn_model score [--reference-date YYYY-MM-DD] [--model PATH]
+```
+
+- `calculatedAt` is Monday 00:00 in Recife of the current week. The features are calculated at the Sunday before. `--reference-date` must be a Sunday.
+- Rows are written for ACTIVE customers whose first invoiced purchase is at least 90 days before the Sunday. The others are printed as `skipped <code>: insufficient history` and get no row, never a LOW band.
+- A second run in the same week writes nothing. The command refuses to score, writing nothing, when the last clean receivable sync started on or before the Sunday.
+- The main reason is the variable that weighed most toward the band, among those whose value reads in the band's direction. Otherwise it is the days since the last order.
+
+### Scoring role and schedule
+
+1. As the database owner, after the migrations: `psql "$OWNER_URL" -v ON_ERROR_STOP=1 -f ml/sql/churn_scoring_role.sql`. It is idempotent.
+2. Set the password outside the repository: `ALTER ROLE churn_scoring LOGIN PASSWORD '<secret>';`.
+3. Set `CHURN_DATABASE_URL` in the API environment. The API then runs the command at start and 6 hours after each run ends (ADR 0018). The image sets `CHURN_PYTHON` to its own venv.
+
+### F26 model tests
+
+`tests/churn/test_churn_model.py` uses synthetic data only. `tests/churn/test_churn_scoring_postgres.py` needs `F26_TEST_DATABASE_URL`, like the dataset tests. It creates its own disposable `f26_churn_model_test` database next to it and runs the role script. It also sets the cluster-wide `churn_scoring` role password to a synthetic value, so never point it at a server whose `churn_scoring` role is in use.
 
 ## Churn results written to the portal (F27 contract)
 

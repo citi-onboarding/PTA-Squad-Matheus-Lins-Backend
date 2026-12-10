@@ -1476,6 +1476,13 @@
                     "string",
                     "null"
                   ]
+                },
+                "rawRow": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The whole spreadsheet row of a pending or discarded issue (CSV line, or the cells joined by ;); null for corrected issues and issues stored before F12 #33."
                 }
               },
               "required": [
@@ -1486,7 +1493,8 @@
                 "reason",
                 "reasonLabel",
                 "originalValue",
-                "correctedValue"
+                "correctedValue",
+                "rawRow"
               ]
             }
           },

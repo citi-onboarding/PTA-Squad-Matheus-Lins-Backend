@@ -95,8 +95,8 @@ RN-07, RN-12). `OrderStatus` already has `AWAITING_FINANCE`, `APPROVED`, and
 - New migration, no change to applied migrations.
 - Integration tests of the whole flow with the simulated ERP, as in the F07
   tests.
-- ADR: the next free backend number (0016 was used by #18; 0018 and 0019 are
-  taken by open PRs #31, #32, #36), so 0020.
+- ADR: the next free backend number (0016 was used by #18; 0018 and 0019 by the
+  F26 churn model, #31), so 0020.
 
 ## Context and references
 
