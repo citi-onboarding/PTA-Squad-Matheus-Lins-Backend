@@ -138,6 +138,14 @@ export const DocumentType = {
 export type DocumentType = (typeof DocumentType)[keyof typeof DocumentType]
 
 
+export const ForwardDestination = {
+  FINANCE: 'FINANCE',
+  MANAGER: 'MANAGER'
+} as const
+
+export type ForwardDestination = (typeof ForwardDestination)[keyof typeof ForwardDestination]
+
+
 export const AgentStepKind = {
   READ: 'READ',
   TOOL_CALL: 'TOOL_CALL',

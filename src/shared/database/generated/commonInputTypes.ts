@@ -495,6 +495,13 @@ export type EnumDocumentTypeNullableFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumDocumentTypeNullableFilter<$PrismaModel> | $Enums.DocumentType | null
 }
 
+export type EnumForwardDestinationNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.ForwardDestination | Prisma.EnumForwardDestinationFieldRefInput<$PrismaModel> | null
+  in?: $Enums.ForwardDestination[] | Prisma.ListEnumForwardDestinationFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.ForwardDestination[] | Prisma.ListEnumForwardDestinationFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumForwardDestinationNullableFilter<$PrismaModel> | $Enums.ForwardDestination | null
+}
+
 export type BytesWithAggregatesFilter<$PrismaModel = never> = {
   equals?: runtime.Bytes | Prisma.BytesFieldRefInput<$PrismaModel>
   in?: runtime.Bytes[] | Prisma.ListBytesFieldRefInput<$PrismaModel>
@@ -523,6 +530,16 @@ export type EnumDocumentTypeNullableWithAggregatesFilter<$PrismaModel = never> =
   _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
   _min?: Prisma.NestedEnumDocumentTypeNullableFilter<$PrismaModel>
   _max?: Prisma.NestedEnumDocumentTypeNullableFilter<$PrismaModel>
+}
+
+export type EnumForwardDestinationNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ForwardDestination | Prisma.EnumForwardDestinationFieldRefInput<$PrismaModel> | null
+  in?: $Enums.ForwardDestination[] | Prisma.ListEnumForwardDestinationFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.ForwardDestination[] | Prisma.ListEnumForwardDestinationFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumForwardDestinationNullableWithAggregatesFilter<$PrismaModel> | $Enums.ForwardDestination | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumForwardDestinationNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumForwardDestinationNullableFilter<$PrismaModel>
 }
 
 export type EnumAgentStepKindFilter<$PrismaModel = never> = {
@@ -1053,6 +1070,13 @@ export type NestedEnumDocumentTypeNullableFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumDocumentTypeNullableFilter<$PrismaModel> | $Enums.DocumentType | null
 }
 
+export type NestedEnumForwardDestinationNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.ForwardDestination | Prisma.EnumForwardDestinationFieldRefInput<$PrismaModel> | null
+  in?: $Enums.ForwardDestination[] | Prisma.ListEnumForwardDestinationFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.ForwardDestination[] | Prisma.ListEnumForwardDestinationFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumForwardDestinationNullableFilter<$PrismaModel> | $Enums.ForwardDestination | null
+}
+
 export type NestedBytesWithAggregatesFilter<$PrismaModel = never> = {
   equals?: runtime.Bytes | Prisma.BytesFieldRefInput<$PrismaModel>
   in?: runtime.Bytes[] | Prisma.ListBytesFieldRefInput<$PrismaModel>
@@ -1081,6 +1105,16 @@ export type NestedEnumDocumentTypeNullableWithAggregatesFilter<$PrismaModel = ne
   _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
   _min?: Prisma.NestedEnumDocumentTypeNullableFilter<$PrismaModel>
   _max?: Prisma.NestedEnumDocumentTypeNullableFilter<$PrismaModel>
+}
+
+export type NestedEnumForwardDestinationNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ForwardDestination | Prisma.EnumForwardDestinationFieldRefInput<$PrismaModel> | null
+  in?: $Enums.ForwardDestination[] | Prisma.ListEnumForwardDestinationFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.ForwardDestination[] | Prisma.ListEnumForwardDestinationFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumForwardDestinationNullableWithAggregatesFilter<$PrismaModel> | $Enums.ForwardDestination | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumForwardDestinationNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumForwardDestinationNullableFilter<$PrismaModel>
 }
 
 export type NestedEnumAgentStepKindFilter<$PrismaModel = never> = {

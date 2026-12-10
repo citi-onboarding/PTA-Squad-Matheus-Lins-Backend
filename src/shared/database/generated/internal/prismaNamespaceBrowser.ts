@@ -295,7 +295,11 @@ export const DocumentScalarFieldEnum = {
   confirmedAt: 'confirmedAt',
   orderId: 'orderId',
   orderConfirmedAt: 'orderConfirmedAt',
-  orderConfirmedByUserId: 'orderConfirmedByUserId'
+  orderConfirmedByUserId: 'orderConfirmedByUserId',
+  forwardedTo: 'forwardedTo',
+  forwardedByUserId: 'forwardedByUserId',
+  forwardedAt: 'forwardedAt',
+  forwardNote: 'forwardNote'
 } as const
 
 export type DocumentScalarFieldEnum = (typeof DocumentScalarFieldEnum)[keyof typeof DocumentScalarFieldEnum]

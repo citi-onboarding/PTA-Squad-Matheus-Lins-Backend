@@ -2184,6 +2184,9 @@
               "contractProposal": {
                 "$ref": "#/components/schemas/ContractProposal"
               },
+              "other": {
+                "$ref": "#/components/schemas/OtherDocument"
+              },
               "runs": {
                 "type": "array",
                 "items": {
@@ -2202,6 +2205,7 @@
               "customerOptions",
               "proposal",
               "contractProposal",
+              "other",
               "runs"
             ]
           }
@@ -2800,6 +2804,78 @@
         ],
         "description": "The contract proposal of a contract document, or null; null for a seller when the customer is in another portfolio."
       },
+      "OtherDocument": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "summary": {
+            "type": "string",
+            "maxLength": 300,
+            "description": "The triage summary, at most 300 characters; a longer stored summary ends with an ellipsis."
+          },
+          "suggestion": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "to": {
+                "type": "string",
+                "enum": [
+                  "FINANCE",
+                  "MANAGER"
+                ]
+              },
+              "reason": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "to",
+              "reason"
+            ],
+            "description": "The destination the triage suggested, or null when the run stored none."
+          },
+          "forwarded": {
+            "$ref": "#/components/schemas/DocumentForwarded"
+          }
+        },
+        "required": [
+          "summary",
+          "suggestion",
+          "forwarded"
+        ],
+        "description": "The out-of-standard block of a DONE OTHER document, or null (F24, US-024)."
+      },
+      "DocumentForwarded": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "to": {
+            "type": "string",
+            "enum": [
+              "FINANCE",
+              "MANAGER"
+            ]
+          },
+          "byName": {
+            "type": "string"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "to",
+          "byName",
+          "at"
+        ]
+      },
       "AgentRun": {
         "type": "object",
         "properties": {
@@ -3042,6 +3118,76 @@
             "minItems": 1,
             "maxItems": 200,
             "description": "The proposal as the seller corrected it; an item without a product or a quantity is still for review (422)."
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "DocumentForward": {
+        "type": "object",
+        "properties": {
+          "to": {
+            "type": "string",
+            "enum": [
+              "FINANCE",
+              "MANAGER"
+            ]
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 500,
+            "description": "Optional, at most 500 characters; a blank note is no note."
+          }
+        },
+        "required": [
+          "to"
+        ]
+      },
+      "DocumentInbox": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer"
+                },
+                "fileName": {
+                  "type": "string"
+                },
+                "summary": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "forwardedByName": {
+                  "type": "string"
+                },
+                "forwardedAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "fileName",
+                "summary",
+                "forwardedByName",
+                "forwardedAt",
+                "note"
+              ]
+            }
           }
         },
         "required": [
@@ -6013,6 +6159,148 @@
           },
           "422": {
             "description": "An item is still for review, a quantity is not a positive integer, a product is inactive or unknown, more than 50 products, or the customer is not active",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/documents/{id}/forward": {
+      "post": {
+        "tags": [
+          "documents"
+        ],
+        "summary": "Forward an out-of-standard document to finance or the manager, once (F24, US-024)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "description": "Document id."
+            },
+            "required": true,
+            "description": "Document id.",
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DocumentForward"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The forward: destination, who forwarded, and when",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentForwarded"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid id, destination, or note",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, unknown, revoked, or expired session",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Finance and administrators cannot use documents",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The document does not exist or another seller uploaded it",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentProblem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The document is not a finished OTHER document, or was already forwarded",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/documents/inbox": {
+      "get": {
+        "tags": [
+          "documents"
+        ],
+        "summary": "The documents forwarded to the reader: finance or the manager, newest first (F24, US-024)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The reader's inbox",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentInbox"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, unknown, revoked, or expired session",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only finance and the manager have an inbox",
             "content": {
               "application/problem+json": {
                 "schema": {
