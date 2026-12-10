@@ -18,11 +18,9 @@ function localMilliseconds(date: Date): number {
     recifeDateTime.formatToParts(date).map(({ type, value }) => [type, value]),
   );
   // Encode Recife wall-clock coordinates on a uniform calendar for arithmetic.
-  return (
-    Date.parse(
-      `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}:${parts.second}Z`,
-    ) + date.getUTCMilliseconds()
-  );
+  const localDate = [parts.year, parts.month, parts.day].join("-");
+  const localTime = [parts.hour, parts.minute, parts.second].join(":");
+  return Date.parse(`${localDate}T${localTime}Z`) + date.getUTCMilliseconds();
 }
 
 export function elapsedBusinessMilliseconds(
