@@ -116,14 +116,14 @@ owner approved both adjustments on 2026-12-08.
 - [x] 9.5 Refactor, rerun the affected gates, update the evidence and the
       change document.
 
-## 10. Official checklist (task #25)
+## Official checklist (task #25)
 
 | Item                                                                                              | Status                                                                                     |
 | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
 | 1. Fill in the task template and open the OpenSpec change                                         | Done: `docs/tasks/churn-model.md`, tasks 1.1–1.4                                           |
-| 2. Train the model on the #13 feature dataset                                                     | Done: tasks 3.1, 5.2, 8.5                                                                  |
-| 3. Validate on a later period against the 60-day rule (per event, warning, precision); the report | Done: `docs/data/churn-model-validation.md`, tasks 5.2, 8.5                                |
-| 4. Bands and the main reason in Portuguese                                                        | Done: tasks 3.1, 8.3                                                                       |
+| 2. Train the model on the #13 feature dataset                                                     | Done: tasks 3.1, 5.2, 8.5; revised in 10.5 and 11.4 (ADR 0019)                             |
+| 3. Validate on a later period against the 60-day rule (per event, warning, precision); the report | Done: `docs/data/churn-model-validation.md`, tasks 5.2, 8.5, 10.5, 11.5                    |
+| 4. Bands and the main reason in Portuguese                                                        | Done: tasks 3.1, 8.3, 10.4, 11.3                                                           |
 | 5. Weekly risk in `ChurnRisk`, the schedule, ADR 0018                                             | Done: tasks 3.2, 3.3, 5.3, 6.1 (ADR proposed until the PM confirms where the scoring runs) |
 | 6. Tests from the scenarios (Red) and the PM checkpoint                                           | Tests done (2.1–2.4, 8.2, 9.3); PM checkpoint pending (2.6)                                |
 | 7. Summary in `docs/changes` and the PR with green CI                                             | Summary done (6.3); PR #31 open (6.5); CI runs on the PR                                   |

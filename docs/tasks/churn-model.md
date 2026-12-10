@@ -130,7 +130,8 @@ Resolved on 2026-12-08.
       image, install only what the scoring uses, with the versions pinned in
       `ml/requirements.txt`, in a separate Dockerfile stage.
 - [x] **ADR number.** ADR 0018 (PM): 0016 was used by #18 and 0017 by #28,
-      merged first; #34 takes 0019.
+      merged first. ADR 0019 records the model revision of 2026-12-09, so
+      #34 takes the next free number.
 - [x] **Data for training.** The three client files are in the ignored
       `ml/data/raw/`; the history load and a receivable sync run against the
       local database only. No client data is committed or captured.

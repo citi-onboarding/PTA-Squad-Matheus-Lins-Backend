@@ -552,3 +552,29 @@ describe("F18 / US-018 / ADR 0015 customer identification in PostgreSQL", () => 
     expect((await repository.findById(id))?.customerCode).toBe("CLI-E2E-A");
   });
 });
+
+describe("F18 / US-018 the stored PDF for the file route", () => {
+  it("reads the stored bytes, the file name, and the uploader", async () => {
+    const content = fictionalOrderPdf();
+    const id = await repository.create({
+      fileName: "Pedido reposição.pdf",
+      sizeBytes: content.length,
+      content,
+      uploadedByUserId: users.otherSeller,
+      uploadedAt: later(200),
+    });
+
+    const file = await repository.findFile(id);
+
+    expect(file).toEqual({
+      fileName: "Pedido reposição.pdf",
+      content,
+      uploadedByUserId: users.otherSeller,
+    });
+    expect(Buffer.isBuffer(file?.content)).toBe(true);
+  });
+
+  it("answers null for an unknown document", async () => {
+    expect(await repository.findFile(999_999)).toBeNull();
+  });
+});

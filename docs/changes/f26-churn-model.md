@@ -4,7 +4,7 @@ date: 2026-12-08
 status: in-progress
 owners: [thiagoac07]
 tags: [F26, US-026, RN-18, RN-20, data, churn, sprint-3]
-related_adrs: [ADR-0001, ADR-0006, ADR-0012, ADR-0018]
+related_adrs: [ADR-0001, ADR-0006, ADR-0012, ADR-0018, ADR-0019]
 openspec_change: openspec/changes/f26-churn-model/
 ---
 
@@ -68,7 +68,8 @@ date in `ChurnRisk` (task #25, US-026).
   with the team.** Python in the API image, started by the API scheduler of
   the ADR 0006 pattern. Recorded in ADR 0018 with status `proposed`.
 - **ADR number: PM.** 0018: 0016 was used by #18, and 0017 was taken by the
-  administrative accounts change (#28), merged first. #34 takes 0019.
+  administrative accounts change (#28), merged first. ADR 0019 records the
+  model revision of 2026-12-09, so #34 takes the next free number.
 - **Model revised: manager correction of 2026-12-09 (ADR 0019).** The early
   rule with payment delay replaces the logistic regression. The 2-day cut-off
   is a team choice, the 1-day cut-off is reported next to it, and the task's
