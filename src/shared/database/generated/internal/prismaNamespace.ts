@@ -414,7 +414,8 @@ export const ModelName = {
   AgentStep: 'AgentStep',
   ChurnRisk: 'ChurnRisk',
   ChurnContact: 'ChurnContact',
-  Contract: 'Contract'
+  Contract: 'Contract',
+  ContractNoticeHandling: 'ContractNoticeHandling'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -430,7 +431,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "session" | "customer" | "product" | "receivable" | "syncRun" | "historyLoadIssue" | "legacyCustomerMapping" | "legacyOrderLine" | "order" | "orderItem" | "orderStatusHistory" | "document" | "agentRun" | "agentStep" | "churnRisk" | "churnContact" | "contract"
+    modelProps: "user" | "session" | "customer" | "product" | "receivable" | "syncRun" | "historyLoadIssue" | "legacyCustomerMapping" | "legacyOrderLine" | "order" | "orderItem" | "orderStatusHistory" | "document" | "agentRun" | "agentStep" | "churnRisk" | "churnContact" | "contract" | "contractNoticeHandling"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1766,6 +1767,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    ContractNoticeHandling: {
+      payload: Prisma.$ContractNoticeHandlingPayload<ExtArgs>
+      fields: Prisma.ContractNoticeHandlingFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ContractNoticeHandlingFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContractNoticeHandlingPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ContractNoticeHandlingFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContractNoticeHandlingPayload>
+        }
+        findFirst: {
+          args: Prisma.ContractNoticeHandlingFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContractNoticeHandlingPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ContractNoticeHandlingFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContractNoticeHandlingPayload>
+        }
+        findMany: {
+          args: Prisma.ContractNoticeHandlingFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContractNoticeHandlingPayload>[]
+        }
+        create: {
+          args: Prisma.ContractNoticeHandlingCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContractNoticeHandlingPayload>
+        }
+        createMany: {
+          args: Prisma.ContractNoticeHandlingCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ContractNoticeHandlingCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContractNoticeHandlingPayload>[]
+        }
+        delete: {
+          args: Prisma.ContractNoticeHandlingDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContractNoticeHandlingPayload>
+        }
+        update: {
+          args: Prisma.ContractNoticeHandlingUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContractNoticeHandlingPayload>
+        }
+        deleteMany: {
+          args: Prisma.ContractNoticeHandlingDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ContractNoticeHandlingUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ContractNoticeHandlingUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContractNoticeHandlingPayload>[]
+        }
+        upsert: {
+          args: Prisma.ContractNoticeHandlingUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContractNoticeHandlingPayload>
+        }
+        aggregate: {
+          args: Prisma.ContractNoticeHandlingAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateContractNoticeHandling>
+        }
+        groupBy: {
+          args: Prisma.ContractNoticeHandlingGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ContractNoticeHandlingGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ContractNoticeHandlingCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ContractNoticeHandlingCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -2091,6 +2166,18 @@ export const ContractScalarFieldEnum = {
 } as const
 
 export type ContractScalarFieldEnum = (typeof ContractScalarFieldEnum)[keyof typeof ContractScalarFieldEnum]
+
+
+export const ContractNoticeHandlingScalarFieldEnum = {
+  id: 'id',
+  contractId: 'contractId',
+  noticeDeadline: 'noticeDeadline',
+  handledByUserId: 'handledByUserId',
+  handledAt: 'handledAt',
+  note: 'note'
+} as const
+
+export type ContractNoticeHandlingScalarFieldEnum = (typeof ContractNoticeHandlingScalarFieldEnum)[keyof typeof ContractNoticeHandlingScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -2623,6 +2710,7 @@ export type GlobalOmitConfig = {
   churnRisk?: Prisma.ChurnRiskOmit
   churnContact?: Prisma.ChurnContactOmit
   contract?: Prisma.ContractOmit
+  contractNoticeHandling?: Prisma.ContractNoticeHandlingOmit
 }
 
 /* Types for Logging */

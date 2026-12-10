@@ -2,9 +2,9 @@ import { openApiRegistry } from "../../shared/http/openapi.js";
 import { z } from "../../shared/http/openapi-zod.js";
 import { CONTRACT_STATUSES, isCalendarDate } from "./contract-notice.js";
 
-const INT_MAX = 2_147_483_647;
+export const INT_MAX = 2_147_483_647;
 
-const calendarDate = z
+export const calendarDate = z
   .string()
   .refine(isCalendarDate, "Use an existing date as YYYY-MM-DD.")
   .openapi({ format: "date", example: "2027-03-31" });
@@ -121,14 +121,14 @@ const contractProblem = z
   })
   .openapi("ContractProblem");
 
-function problem(description: string) {
+export function problem(description: string) {
   return {
     description,
     content: { "application/problem+json": { schema: contractProblem } },
   };
 }
 
-const security = [{ bearerAuth: [] }];
+export const security = [{ bearerAuth: [] }];
 const errors = {
   401: problem("Missing, malformed, unknown, revoked, or expired session"),
   403: problem("Only the manager can access contracts"),
