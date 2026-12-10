@@ -65,6 +65,10 @@ export const historyLoadIssuesSchema = z
             "The value of the field the load stored (not the whole spreadsheet line).",
         }),
         correctedValue: z.string().nullable(),
+        rawRow: z.string().nullable().openapi({
+          description:
+            "The whole spreadsheet row of a pending or discarded issue (CSV line, or the cells joined by ;); null for corrected issues and issues stored before F12 #33.",
+        }),
       }),
     ),
     page: z.number().int(),

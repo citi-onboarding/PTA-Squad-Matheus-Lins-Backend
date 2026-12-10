@@ -1988,6 +1988,7 @@ export const HistoryLoadIssueScalarFieldEnum = {
   reason: 'reason',
   originalValue: 'originalValue',
   correctedValue: 'correctedValue',
+  rawRow: 'rawRow',
   updatedAt: 'updatedAt'
 } as const
 
