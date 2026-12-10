@@ -141,6 +141,8 @@ export interface DocumentFile {
   fileName: string;
   content: Buffer;
   uploadedByUserId: number;
+  /** Where the document was forwarded, or null (task #44: finance reads FINANCE). */
+  forwardedTo: ForwardDestination | null;
 }
 
 export interface DocumentRepository extends TriageQueries {
@@ -245,13 +247,19 @@ export class PrismaDocumentRepository implements DocumentRepository {
   async findFile(id: number): Promise<DocumentFile | null> {
     const document = await this.database.document.findUnique({
       where: { id },
-      select: { fileName: true, content: true, uploadedByUserId: true },
+      select: {
+        fileName: true,
+        content: true,
+        uploadedByUserId: true,
+        forwardedTo: true,
+      },
     });
     return (
       document && {
         fileName: document.fileName,
         content: Buffer.from(document.content),
         uploadedByUserId: document.uploadedByUserId,
+        forwardedTo: document.forwardedTo,
       }
     );
   }
