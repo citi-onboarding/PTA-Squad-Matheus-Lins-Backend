@@ -19,11 +19,17 @@ lost.
     (29 days);
   - for both, the report shows how many of the flagged customers really went 90
     days without buying (false alarms).
-- HIGH, MEDIUM and LOW cut-offs are chosen on validation and recorded with the
-  model. The model artifact (coefficients, cut-offs, version) is committed; it
-  holds no client data.
-- A main reason in plain Portuguese comes from the variable that weighed most
-  for each customer.
+- HIGH, MEDIUM and LOW come from an early rule on days without buying with
+  three signals: the recent payment delay, an overdue open title and the usual
+  purchase interval (revised on 2026-12-09, ADR 0019). The cut-offs are
+  fixed by the goal and by the team, never chosen on validation, and recorded
+  with the model. The model artifact (cut-offs, band probabilities, version)
+  is committed; it holds no client data.
+- A main reason in plain Portuguese states the customer's days without buying
+  and, by band, the signal that made it HIGH or its usual purchase interval.
+- The report compares the model with the rule, the manager's delay-only
+  proposal at 1 and 2 days, and two
+  all-variable models trained only for comparison.
 - A scoring command writes one `ChurnRisk` row per active customer with enough
   history:
   - each row carries `modelVersion` and `calculatedAt`, the start of the week in

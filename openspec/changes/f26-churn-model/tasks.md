@@ -128,3 +128,41 @@ owner approved both adjustments on 2026-12-08.
 | 6. Tests from the scenarios (Red) and the PM checkpoint                                           | Tests done (2.1–2.4, 8.2, 9.3); PM checkpoint pending (2.6)                                |
 | 7. Summary in `docs/changes` and the PR with green CI                                             | Summary done (6.3); PR #31 open (6.5); CI runs on the PR                                   |
 | 8. After merge: archive, `docs/changes` shipped, indexes                                          | Pending the merge (6.6)                                                                    |
+
+## 10. Manager correction: early rule with payment delay (2026-12-09)
+
+Manager's analysis of 2026-12-09; decision in ADR 0019.
+
+- [x] 10.1 Reproduce the first #25 result (9 events, 0 found) on a disposable
+      database loaded with the same counts.
+- [x] 10.2 Update the spec and the design: recent payment delay, the bands of
+      the early rule, the reasons, and the report contents.
+- [x] 10.3 Red: tests for the delay, the bands, the reasons, the lost customer,
+      the 1- and 2-day cut-offs and the all-variable models; 25 failed for the
+      missing code, 20 existing passed.
+- [x] 10.4 Green: `features.py`, `model.py`, `reasons.py`, `baselines.py`,
+      `training.py`, `scoring.py` and `--delay-cutoff`; 47 passed.
+- [x] 10.5 Retrain on the #25 period, commit `model.json`
+      (`churn-delay-2026-12-09`), rewrite the validation report and rerun the
+      weekly scoring twice (Docker).
+- [x] 10.6 Write ADR 0019 and update `docs/changes/f26-churn-model.md` and
+      `ml/README.md`.
+- [x] 10.7 Run the gates and review the change (delay-only version).
+
+## 11. Combined signals to meet the goal (2026-12-09)
+
+The delay alone found 5 of 9 (56%). Owner decision of 2026-12-09: use the
+combination chosen on training, which meets the goal (ADR 0019).
+
+- [x] 11.1 Update the spec: overdue open title, the three HIGH signals, the
+      extended training Sundays with both halves, the HIGH reasons and the
+      delay-only proposal in the report.
+- [x] 11.2 Red: 27 tests failed for the missing code, 36 passed.
+- [x] 11.3 Green: `features.py`, `model.py`, `reasons.py`, `training.py`,
+      `scoring.py`; 160 passed, 7 skipped; the 4 PostgreSQL tests passed.
+- [x] 11.4 Retrain on the #25 period (Docker), commit `model.json`
+      (`churn-signals-2026-12-09`): 7 of 9 (78%) at 28.6% precision against
+      24.4% for the rule.
+- [x] 11.5 Rewrite ADR 0019 and the validation report; update the design,
+      `docs/changes/f26-churn-model.md` and `ml/README.md`.
+- [ ] 11.6 Review the change and update the PR with explicit confirmation.

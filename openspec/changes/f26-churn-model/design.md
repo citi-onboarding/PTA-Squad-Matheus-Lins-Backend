@@ -27,27 +27,31 @@
 
 ## Decisions
 
-### D1. L2 logistic regression, trained with scikit-learn and exported to JSON
+### D1. Early rule on days without buying with payment and purchase signals (ADR 0019)
 
-- Training uses `scikit-learn` (pinned in `ml/requirements.txt`) on the #13
-  training rows.
-- Preprocessing is recorded in the artifact:
-  - nulls become the training median;
-  - cents and counts become `log1p`;
-  - percentage changes are clipped to [−100, 300];
-  - every input is standardised.
-- The fitted coefficients, the preprocessing, the cut-offs, the coverage start
-  dates and `modelVersion` (`churn-logreg-<training date>`) go to
-  `ml/churn_model/model.json`, which is committed. The artifact holds
-  aggregates of the training data only, no customer row.
-- Scoring applies the formula in plain Python, so the API image needs no numpy
-  or scikit-learn.
-- Rejected:
-  - gradient boosting: its reasons are harder to explain in one Portuguese
-    sentence, and scoring would need the library in the image;
-  - a hand-written optimizer: it reinvents a tested library;
-  - pickling the estimator: it ties scoring to the library version and is
-    unsafe to load.
+- Revised on 2026-12-09 after the manager's analysis. The first version, an L2
+  logistic regression on every #13 variable, found 0 of 9 events 30 days
+  ahead: it learned mostly days without buying and flagged too late.
+- HIGH: 54 days or more without buying and at least one signal: a mean delay
+  above 2 days on the last 10 titles paid up to the Sunday, an overdue open
+  title, or days without buying above 5 times the usual purchase interval.
+  MEDIUM: 54 days or more otherwise. LOW: the rest. A customer already 90 days
+  without buying stays HIGH with probability 1.
+- 54 days is fixed by the goal (90 − 30 − 6). 2 days is the team's choice,
+  passed as `--delay-cutoff`; training does not decide between 1 and 2 days.
+- The manager's proposal, the delay alone, found 5 of 9 on the #25 period and
+  missed the goal. The overdue title and the 5 times were then chosen on the
+  extended training Sundays only: the combination with the most events found
+  30 days ahead whose precision was at least the rule's in both training
+  halves.
+- The band probabilities are the training rates of reaching 90 days. The
+  cut-offs, the band probabilities, the coverage start dates and
+  `modelVersion` (`churn-signals-<training date>`) go to
+  `ml/churn_model/model.json`, which is committed and holds no customer row.
+- Scoring is plain Python, so the API image needs no numpy or scikit-learn.
+- `scikit-learn` stays pinned for training only: the logistic regression and a
+  gradient boosting on every #13 variable are trained as comparisons in the
+  report and never written to the artifact.
 
 ### D2. Features at any reference reuse the #13 definitions
 
@@ -75,40 +79,32 @@
 
   The report states both numbers whether or not they are met.
 
-### D4. Cut-offs chosen on validation, as the task requires
+### D4. Cut-offs never chosen on validation
 
-- The high cut-off follows the spec rule; the medium cut-off is the training
-  churn rate.
-- Choosing and measuring on the same period is optimistic. The report says so.
-  It also shows the metrics on the first and second halves of the validation
-  references.
+- The task text says cut-offs are chosen on validation; the manager's
+  correction of 2026-12-09 says that fits the test, and it prevails (ADR 0019).
+- Training runs on every Sunday before the validation month and sees nothing
+  from it onward.
+- The report shows the manager's proposal, the delay alone at 1 and 2 days,
+  on training and validation, and the metrics on each half of the training
+  Sundays and of the validation references.
+- The all-variable comparison models choose their high cut-off on the
+  training Sundays against the rule.
 
 ### D5. Main reason
 
-- For each feature, the contribution is the coefficient times the standardised
-  value.
-- The reason is the largest contribution in the direction of the band, among
-  the features the customer has whose value also reads in that direction
-  (homologation adjustment of 2026-12-08). The value's direction is its
-  standardised deviation from the training mean, or the sign of the change for
-  the purchase variations. Without this filter, the real model gave reasons
-  such as "Comprou 414% mais" for HIGH risk and "Atrasou um pagamento em até 7
-  dias" for LOW risk: the count and value windows move together, and some
-  learned weights are counterintuitive.
-- Toward risk: recency above the mean, counts and values below it, a negative
-  change, delays and late share above the mean and above zero. Against risk:
-  the opposite, except payment variables, which never explain LOW. When
-  nothing qualifies, the reason falls back to the days since the last order.
-- Each feature has a Portuguese template filled with the customer's own raw
-  value. Examples:
-  - "Comprou 60% menos nos últimos 3 meses."
-  - "Último pedido há 75 dias."
-  - "Fez 1 pedido nos últimos 6 meses."
-  - "Pagou 40% dos títulos com atraso nos últimos 12 meses."
-- Recency always exists, so a reason always exists.
-- The training report lists every candidate high cut-off with its events found
-  30 days ahead and its precision. On the real data no cut-off matched the
-  rule's precision, and the table shows the cost of reaching the 70% goal.
+- Each band has a Portuguese template with the customer's own values. HIGH
+  names its first signal, in the order delay, overdue title, usual interval:
+  - HIGH: "Está há 56 dias sem comprar e pagou os últimos títulos com 6 dias
+    de atraso, em média."
+  - HIGH: "Está há 56 dias sem comprar e tem título vencido sem pagamento."
+  - HIGH: "Está há 56 dias sem comprar, 7 vezes o seu intervalo habitual de 8
+    dias."
+  - MEDIUM: "Está há 56 dias sem comprar; costumava comprar a cada 12 dias."
+  - LOW: "Último pedido há 5 dias; costuma comprar a cada 11 dias."
+  - lost: "Está há 95 dias sem comprar e já passou do prazo de 90 dias."
+- The usual interval is the median gap between purchase days; without two
+  purchase days the sentence stops after the days without buying.
 
 ### D6. The scoring week and idempotency
 
@@ -172,8 +168,8 @@ is written with status `proposed` until then.
 
 - [Few events in validation, since only a few months are labelled] → The
   report shows the counts behind each percentage and the half-period split.
-- [Optimistic cut-off] → It is stated in the report and the PM decides with the
-  real number (task goal).
+- [The 2-day cut-off is a judgement] → The report shows the 1-day cut-off next
+  to it and states that training does not decide between them.
 - [Python 3.11 in the image vs 3.12 in CI] → The container smoke test runs the
   command inside the image, and the code avoids 3.12-only syntax.
 - [Several API instances would score concurrently] → The unique key and the

@@ -20,17 +20,16 @@ DATABASE = "f26_churn_model_test"
 ROLE_PASSWORD = "synthetic-scoring-role"
 
 MODEL = {
-    "version": "churn-logreg-synthetic",
-    "intercept": -1.0,
-    "features": [
-        {"name": "recency_days", "transform": "identity", "median": 10.0,
-         "mean": 30.0, "scale": 10.0, "coefficient": 1.0},
-    ],
-    "cutoffs": {"high": 0.6, "medium": 0.3},
+    "version": "churn-signals-synthetic",
+    "recency_cutoff_days": 54,
+    "delay_cutoff_days": 2,
+    "delay_titles": 10,
+    "overdue_title": True,
+    "interval_ratio_cutoff": 5,
+    "probabilities": {"HIGH": 0.5, "MEDIUM": 0.2, "LOW": 0.01},
     "order_coverage_start": "2025-01-01",
     "payment_coverage_start": "2025-01-01",
 }
-
 
 def connect(url):
     from psycopg2 import connect as pg_connect
@@ -151,7 +150,7 @@ def test_weekly_scoring_with_the_scoring_role(scoring_database, model_file):
         assert 0 <= probability <= 1
         assert band in {"HIGH", "MEDIUM", "LOW"}
         assert reason.strip()
-        assert version == "churn-logreg-synthetic"
+        assert version == "churn-signals-synthetic"
     # SYN-OLD last bought 279 days before the reference; SYN-LOYAL 5 days before.
     assert {row[0]: row[3] for row in rows} == {"SYN-OLD": "HIGH", "SYN-LOYAL": "LOW"}
     log = first.stdout + first.stderr

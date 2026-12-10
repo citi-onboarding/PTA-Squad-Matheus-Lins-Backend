@@ -117,7 +117,7 @@ Run `python -m pytest` from `ml/` with the installed environment. The F26 integr
 
 ## Churn model and weekly scoring (F26, task #25)
 
-`churn_model` trains an L2 logistic regression on the training rows of the dataset above. It validates the model on the Sundays from the validation month against the rule "more than 60 days without buying", per churn event and with false alarms (PM decision of 2026-12-08). Then it scores the ACTIVE customers every week. The validation result is in `docs/data/churn-model-validation.md`. Scoring needs only the standard library and `psycopg2`; training also needs `scikit-learn`.
+`churn_model` learns the early rule of ADR 0019: HIGH with 54 days or more without buying and at least one signal (a mean delay above `--delay-cutoff` days, default 2, on the last 10 titles paid; an overdue open title; or above 5 times the usual purchase interval), MEDIUM with 54 days or more otherwise, LOW below. It learns each band's rate of reaching 90 days on the training Sundays and validates the model on the Sundays from the validation month against the rule "more than 60 days without buying", per churn event and with false alarms (PM decision of 2026-12-08). Then it scores the ACTIVE customers every week. The validation result is in `docs/data/churn-model-validation.md`. Scoring needs only the standard library and `psycopg2`; training also needs `scikit-learn`, for the all-variable comparison models of the report.
 
 ### Train and validate
 
@@ -127,13 +127,13 @@ Run from `ml/`, with `DATABASE_URL` set to an authorized copy of the portal data
 .venv/bin/python -m churn_model train \
   --order-coverage-start 2025-01-01 --order-coverage-end 2026-12-07 \
   --payment-coverage-start 2025-01-01 --payment-coverage-end 2026-12-07 \
-  --validation-month 2026-05 --version churn-logreg-2026-12-08 \
+  --validation-month 2026-05 --delay-cutoff 2 --version churn-signals-2026-12-09 \
   --model-output churn_model/model.json --report-output data/raw/churn-model-report.json
 ```
 
-- `--model-output` is the artifact the scoring loads. It holds the preprocessing, coefficients, cut-offs, version and coverage start dates, and no customer row. Commit it.
-- The report JSON holds aggregates only: events, warnings, precision of the model and the rule, candidate cut-offs, and both halves of the validation. Keep it in the ignored `data/raw/`.
-- The high cut-off has the most events found 30 days ahead among the thresholds whose precision is at least the rule's. Without one, it is the threshold with the highest precision. The medium cut-off is the training churn rate.
+- `--model-output` is the artifact the scoring loads. It holds the cut-offs, the band probabilities, the version and the coverage start dates, and no customer row. Commit it.
+- The report JSON holds aggregates only: events, warnings, precision and alerts per week of the model and the rule, the delay-only proposal at 1 and 2 days, both halves of training and of validation, and the all-variable comparison models. Keep it in the ignored `data/raw/`.
+- Each all-variable comparison model takes as its high cut-off the threshold with the most events found 30 days ahead on the training Sundays among those whose precision is at least the rule's; without one, the threshold with the highest precision.
 
 ### Score the week
 

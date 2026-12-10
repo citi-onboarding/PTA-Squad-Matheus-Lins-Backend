@@ -20,10 +20,16 @@ date in `ChurnRisk` (task #25, US-026).
 ## Change made
 
 - **`ml/churn_model` (new):**
-  - L2 logistic regression with scikit-learn on the #13 training rows, exported
-    to `ml/churn_model/model.json` and applied in plain Python;
-  - validation on the Sundays of the validation period;
-  - cut-offs, Portuguese reasons, and the commands `train` and `score`.
+  - an early rule on days without buying with three signals, the recent
+    payment delay, an overdue open title and the usual purchase interval (ADR
+    0019, manager correction and owner decision of 2026-12-09), with band
+    probabilities learned on
+    the training Sundays, exported to `ml/churn_model/model.json` and applied
+    in plain Python;
+  - validation on the Sundays of the validation period, with the manager's
+    delay-only proposal at 1 and 2 days and two all-variable models (logistic regression, gradient boosting) as
+    comparisons;
+  - Portuguese reasons, and the commands `train` and `score`.
 - **`ml/churn_features` (#13):** the trailing windows start on any day, and the
   purchase merge and the URL normalisation have their own functions. No
   definition changed; the #13 tests pass unchanged.
@@ -38,8 +44,8 @@ date in `ChurnRisk` (task #25, US-026).
   container smoke test runs the command inside the image. `.dockerignore`
   keeps `ml/data` and `ml/.venv` out of the build context.
 - **Documentation:** the validation report `docs/data/churn-model-validation.md`,
-  ADR 0018, the `ml/README.md` sections, and `scikit-learn==1.9.1` in
-  `ml/requirements.txt`.
+  ADR 0018, ADR 0019, the `ml/README.md` sections, and `scikit-learn==1.9.1` in
+  `ml/requirements.txt` (training only).
 - **Implementation detail.** Rows are inserted one by one under savepoints, and
   a unique violation skips the row. `ON CONFLICT DO NOTHING` needs `SELECT` on
   the conflict columns, which the scoring role must not have.
@@ -63,6 +69,15 @@ date in `ChurnRisk` (task #25, US-026).
   the ADR 0006 pattern. Recorded in ADR 0018 with status `proposed`.
 - **ADR number: PM.** 0018: 0016 was used by #18, and 0017 was taken by the
   administrative accounts change (#28), merged first. #34 takes 0019.
+- **Model revised: manager correction of 2026-12-09 (ADR 0019).** The early
+  rule with payment delay replaces the logistic regression. The 2-day cut-off
+  is a team choice, the 1-day cut-off is reported next to it, and the task's
+  "cut-offs chosen on validation" gives way to the correction. The homologation
+  adjustments below applied to the first version.
+- **Combined signals: owner decision of 2026-12-09.** The delay alone found 5
+  of 9 (56%) and missed the goal. The overdue open title and the 5 times the
+  usual interval were chosen on the training Sundays only, by stability in
+  both training halves, and meet the goal.
 - **Homologation adjustments: owner decision of 2026-12-08, after the first
   training on the real history.**
   - A variable explains a band only when its value reads in the band's
@@ -72,20 +87,24 @@ date in `ChurnRisk` (task #25, US-026).
 ## Resulting behavior
 
 - **Training:**
-  - fits only on #13 rows labelled before the validation month, and
-    evaluates at every Sunday from the first day of that month;
+  - measures on every Sunday before the validation month, seeing nothing from
+    it onward, and on each half of them; evaluates at every Sunday from the
+    first day of the validation month;
   - refuses coverage without a validation event;
   - writes the model and an aggregate report.
 - **Report contents:**
   - events found 30 days ahead, events flagged before T and the median
     warning, for the model and for the rule (29 days);
   - flags and correct flags (precision) for both;
-  - the candidate cut-offs and both halves of the period.
-- **Bands:** HIGH from the high cut-off, MEDIUM from the training churn rate,
-  LOW below.
-- **Reason:** the variable that weighed most toward the band and whose value
-  reads in its direction; otherwise "Último pedido há N dias.". It is never a
-  missing variable, and never a payment delay for LOW.
+  - alerts per week, the rule also counted on the same Sundays, HIGH and
+    MEDIUM together, the delay-only proposal at 1 and 2 days, both halves of
+    training and of validation, and the two all-variable models.
+- **Bands:** HIGH with 54 days or more without buying and a recent delay above
+  2 days, an overdue open title, or above 5 times the usual interval; MEDIUM with 54 days or more otherwise; LOW below 54 days; a customer
+  already 90 days without buying stays HIGH with probability 1.
+- **Reason:** the days without buying with the signal that made it HIGH (delay,
+  overdue title or usual interval), the usual
+  purchase interval (MEDIUM and LOW), or the 90-day limit passed (lost).
 - **Weekly scoring:**
   - one row per ACTIVE customer whose first purchase is at least 90 days old,
     with `calculatedAt` on Monday 00:00 in Recife;
@@ -96,14 +115,17 @@ date in `ChurnRisk` (task #25, US-026).
 - **Schedule:** with `CHURN_DATABASE_URL`, the API runs the command at start
   and 6 hours after each run ends. Without it, the schedule logs that it is
   disabled. A failure is logged without secrets and never stops the API.
-- **Real history, 2026-12-08: the goal was not met.**
-  - The model found 0 of 9 events 30 days ahead.
-  - Precision was 13.8% for the model and 24.4% for the rule.
-  - Reaching 78% of the events would need a cut-off of 0.03, with a precision
-    of 5.9%.
+- **Real history, 2026-12-09: the goal was met.**
+  - The model found 7 of 9 events 30 days ahead (78%; goal 70%), with 28.6%
+    precision against 24.4% for the rule as counted by the PM, which finds
+    none. Counted on the same Sundays, the rule also has 28.6%: a tie.
+  - The delay alone finds 5 of 9 (56%) at 34.8%; at 1 day, 6 of 9 (67%) at
+    29.0%.
+  - The first version (logistic regression, 2026-12-08) found 0 of 9 at 13.8%.
 
-  The first weekly run wrote 103 rows (9 HIGH, 19 MEDIUM, 75 LOW), and a second
-  run wrote none.
+  Scoring the week of 2026-12-07 with this model gives 103 rows (9 HIGH, 1
+  MEDIUM, 93 LOW). With the delay-only version, the first weekly run wrote 103
+  rows and a second run wrote none.
 
 ## Impact
 
@@ -119,10 +141,9 @@ date in `ChurnRisk` (task #25, US-026).
   image built 5 days earlier from older code. That difference is an upper
   bound of the Python cost, not an exact measure.
 - **Screens (#26, #27):** they read the new rows as they read the sample rows,
-  with no code change. Because the goal was not met, the PM decides with the
-  client whether the HIGH cut-off stays at 0.39 or moves toward the 70% goal.
-- **Risk:** the model's numbers rest on 9 events, and the cut-offs were chosen
-  on the same period (see the report's limitations).
+  with no code change.
+- **Risk:** the model's numbers rest on 9 events, and the 2-day cut-off is a
+  team choice that training does not decide (see the report's limitations).
 
 ## Validations executed
 
@@ -142,6 +163,33 @@ PostgreSQL 17).
 | `F26_TEST_DATABASE_URL=…/f26_churn_test python -m pytest tests/churn/test_churn_scoring_postgres.py -q` | `4 passed`                                                                                                                                   |
 | `python -m pytest -q --noconftest tests/churn/test_churn_model.py` in `python:3.11-slim-bookworm`       | `Python 3.11.18`, `33 passed` (before the homologation adjustments)                                                                          |
 | `openspec validate f26-churn-model --strict`                                                            | `Change 'f26-churn-model' is valid`                                                                                                          |
+
+Rerun on 2026-12-09 after the manager correction (ADR 0019):
+
+| Command                                                                                                 | Result                                                                                  |
+| ------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `python -m pytest -q tests/churn/test_churn_model.py` before the code (Red)                             | `25 failed, 20 passed`: the new tests failed for the missing code                       |
+| `python -m pytest -q` (in `ml/`)                                                                        | `144 passed, 7 skipped`                                                                 |
+| `F26_TEST_DATABASE_URL=…/f26_churn_test python -m pytest tests/churn/test_churn_scoring_postgres.py -q` | `4 passed`                                                                              |
+| `pnpm format:check`                                                                                     | `All matched files use Prettier code style!`                                            |
+| `pnpm verify`                                                                                           | exit 0; `Totals: 27 passed, 0 failed (27 items)`; OpenAPI check and skills check passed |
+| `pnpm test:coverage`                                                                                    | exit 0; `Tests 1177 passed (1177)`; all files 96.92% lines                              |
+| `pnpm build`                                                                                            | exit 0                                                                                  |
+| `openspec validate f26-churn-model --strict`                                                            | `Change 'f26-churn-model' is valid`                                                     |
+
+Rerun on 2026-12-09 after the combined signals (owner decision, ADR 0019):
+
+| Command                                                                                                 | Result                                                                |
+| ------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| `python -m pytest -q tests/churn/test_churn_model.py` before the code (Red)                             | `27 failed, 36 passed`: the new tests failed for the missing code     |
+| `python -m pytest -q` (in `ml/`)                                                                        | `160 passed, 7 skipped`                                               |
+| `F26_TEST_DATABASE_URL=…/f26_churn_test python -m pytest tests/churn/test_churn_scoring_postgres.py -q` | `4 passed`                                                            |
+| `python -m churn_model train … --version churn-signals-2026-12-09`                                      | `Model churn-signals-2026-12-09: 9 validation events, goal met: True` |
+| `pnpm format:check`                                                                                     | `All matched files use Prettier code style!`                          |
+| `pnpm verify`                                                                                           | exit 0; `Totals: 27 passed, 0 failed (27 items)`                      |
+| `pnpm test:coverage`                                                                                    | exit 0; `Tests 1177 passed (1177)`; all files 96.92% lines            |
+| `pnpm build`                                                                                            | exit 0                                                                |
+| `openspec validate f26-churn-model --strict`                                                            | `Change 'f26-churn-model' is valid`                                   |
 
 - The 7 skipped Python tests are the #13 PostgreSQL tests, which need `psql`.
   They run in the CI `ml` job.

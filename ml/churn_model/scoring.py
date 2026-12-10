@@ -3,7 +3,7 @@
 from datetime import date, datetime, time, timedelta, timezone
 
 from churn_features import customer_purchases, order_coverage_limit
-from churn_model.features import features_from_purchases, visible_titles
+from churn_model.features import customer_titles, paid_titles, risk_inputs, visible_titles
 from churn_model.model import ChurnModel
 
 # Recife observes no daylight saving time: always UTC−3.
@@ -41,19 +41,18 @@ def score_customers(model: ChurnModel, customers, orders, receivables, reference
     and the sorted codes of the ACTIVE customers skipped for insufficient history."""
     titles = visible_titles(receivables)
     purchases = customer_purchases(orders, titles, model.order_coverage_start, reference)
-    features = features_from_purchases(
-        purchases, titles, reference,
-        order_coverage_start=model.order_coverage_start,
-        order_coverage_end=reference,
-        payment_coverage_start=model.payment_coverage_start,
-    )
+    paid = {customer: [payment for payment in payments if payment[0] >= model.payment_coverage_start]
+            for customer, payments in paid_titles(titles).items()}
+    open_titles = {customer: [title for title in items if title[0] >= model.payment_coverage_start]
+                   for customer, items in customer_titles(titles).items()}
+    inputs = risk_inputs(purchases, paid, reference, model.delay_titles, titles=open_titles)
     rows, skipped = [], []
     for code in sorted(customer["code"] for customer in customers if customer["status"] == "ACTIVE"):
         history = purchases.get(code)
         if not history or history[0][0] > reference - MINIMUM_HISTORY:
             skipped.append(code)
             continue
-        prediction = model.predict(features[code])
+        prediction = model.predict(inputs[code])
         rows.append({
             "customer_code": code,
             "probability": prediction.probability,

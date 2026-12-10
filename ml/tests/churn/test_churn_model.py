@@ -5,7 +5,7 @@ Synthetic data only. Dates are Recife calendar days.
 
 import csv
 import importlib
-import math
+import json
 from datetime import date, datetime, timedelta, timezone
 from io import StringIO
 
@@ -209,159 +209,188 @@ def test_a_flag_on_an_already_lost_customer_is_not_counted():
     assert result["model"]["flags"] == 0
 
 
-# --- Bands and cut-offs ------------------------------------------------------------------
+# --- Recent payment delay and usual purchase interval (ADR 0019) -------------------------
 
 
-def test_band_boundaries():
-    band = module("model").band
-    assert [band(p, high=0.60, medium=0.30) for p in (0.60, 0.59, 0.30, 0.29)] == [
-        "HIGH", "MEDIUM", "MEDIUM", "LOW"]
+def paid_title(number, customer, due, paid):
+    return sheet_title(number, customer, due - 30 * DAY, due, paid)
 
 
-def test_high_cutoff_maximises_early_events_without_losing_precision_to_the_rule():
-    choose = module("training").choose_high_cutoff
-    candidates = [
-        {"threshold": 0.2, "found_ahead": 9, "precision": 0.40},
-        {"threshold": 0.4, "found_ahead": 7, "precision": 0.60},
-        {"threshold": 0.5, "found_ahead": 7, "precision": 0.65},
-        {"threshold": 0.8, "found_ahead": 3, "precision": 0.90},
-    ]
-    assert choose(candidates, rule_precision=0.55) == 0.5
+def test_recent_delay_is_the_mean_of_the_last_10_titles_paid_up_to_the_reference():
+    features = module("features")
+    due = date(2025, 3, 1)
+    # Twelve titles paid 1..12 days late, one per week; the reference sees the first eleven.
+    titles = [paid_title(n, "A", due + 7 * n * DAY, due + 7 * n * DAY + n * DAY) for n in range(1, 13)]
+    reference = due + 7 * 11 * DAY + 11 * DAY
+    paid = features.paid_titles(titles)
+    # The last ten paid by the reference were 2..11 days late.
+    assert features.recent_payment_delay(paid["A"], reference) == pytest.approx(6.5)
 
 
-def test_high_cutoff_falls_back_to_the_best_precision_when_none_matches_the_rule():
-    choose = module("training").choose_high_cutoff
-    candidates = [
-        {"threshold": 0.3, "found_ahead": 9, "precision": 0.30},
-        {"threshold": 0.6, "found_ahead": 4, "precision": 0.45},
-        {"threshold": 0.7, "found_ahead": 2, "precision": 0.45},
-    ]
-    assert choose(candidates, rule_precision=0.55) == 0.7
+def test_an_early_payment_counts_as_no_delay_and_no_paid_title_gives_none():
+    features = module("features")
+    titles = [paid_title(1, "A", date(2025, 3, 1), date(2025, 2, 25)),
+              paid_title(2, "A", date(2025, 4, 1), date(2025, 4, 5)),
+              sheet_title(3, "B", date(2025, 3, 1), date(2025, 4, 1), None)]
+    paid = features.paid_titles(titles)
+    assert features.recent_payment_delay(paid["A"], date(2025, 5, 1)) == pytest.approx(2.0)
+    assert features.recent_payment_delay(paid.get("B", []), date(2025, 5, 1)) is None
 
 
-def test_medium_cutoff_is_the_training_churn_rate_capped_at_the_high_cutoff():
-    medium = module("training").medium_cutoff
-    assert medium(base_rate=0.25, high=0.6) == 0.25
-    assert medium(base_rate=0.7, high=0.6) == 0.6
+def test_payments_after_the_reference_are_never_seen():
+    features = module("features")
+    paid = features.paid_titles([paid_title(1, "A", date(2025, 3, 1), date(2025, 3, 20))])
+    assert features.recent_payment_delay(paid["A"], date(2025, 3, 19)) is None
 
 
-# --- Main reason in plain Portuguese -----------------------------------------------------
+def test_risk_inputs_at_a_sunday():
+    features = module("features")
+    purchases = {"A": [(date(2025, 1, 1), 100), (date(2025, 1, 11), 100), (date(2025, 1, 25), 100),
+                       (date(2025, 6, 1), 100)]}
+    receivables = [paid_title(1, "A", date(2025, 2, 10), date(2025, 2, 14)),
+                   sheet_title(2, "A", date(2025, 2, 1), date(2025, 3, 3), None)]
+    paid = features.paid_titles(receivables)
+    titles = features.customer_titles(receivables)
+    inputs = features.risk_inputs(purchases, paid, date(2025, 3, 23), titles=titles)
+    # Last purchase on 2025-01-25; gaps of 10 and 14 days; the June purchase is not seen yet;
+    # title 2 was due on 2025-03-03 and is still unpaid.
+    assert inputs == {"A": {"recency_days": 57, "recent_delay_days": 4.0, "usual_interval_days": 12.0,
+                            "overdue_title": True}}
 
 
-def test_reason_for_a_drop_in_purchases():
-    main_reason = module("reasons").main_reason
-    reason = main_reason(
-        {"purchase_value_change_pct_3m": "-60.000000", "recency_days": 20},
-        {"purchase_value_change_pct_3m": 2.0, "recency_days": 0.5},
-        "HIGH",
-        {"purchase_value_change_pct_3m": -1.0, "recency_days": 0.5},
-    )
-    assert reason == "Comprou 60% menos nos últimos 3 meses."
+def test_an_unpaid_title_is_overdue_only_after_its_due_date():
+    features = module("features")
+    titles = features.customer_titles([sheet_title(1, "A", date(2025, 3, 1), date(2025, 3, 21), None)])
+    assert features.overdue_title(titles["A"], date(2025, 3, 23)) is True
+    assert features.overdue_title(titles["A"], date(2025, 3, 21)) is False
+    assert features.overdue_title(titles["A"], date(2025, 2, 28)) is False
 
 
-def test_reason_for_a_low_risk_customer_is_the_strongest_protection():
-    main_reason = module("reasons").main_reason
-    reason = main_reason(
-        {"recency_days": 5, "purchase_count_3m": 4},
-        {"recency_days": -1.5, "purchase_count_3m": -0.2},
-        "LOW",
-        {"recency_days": -1.5, "purchase_count_3m": 0.2},
-    )
-    assert reason == "Último pedido há 5 dias."
+def test_a_payment_after_the_reference_leaves_the_title_overdue_until_then():
+    features = module("features")
+    titles = features.customer_titles([sheet_title(1, "A", date(2025, 3, 1), date(2025, 3, 21),
+                                                   date(2025, 3, 30))])
+    assert features.overdue_title(titles["A"], date(2025, 3, 23)) is True
+    assert features.overdue_title(titles["A"], date(2025, 3, 30)) is False
 
 
-def test_a_missing_variable_is_never_the_reason():
-    main_reason = module("reasons").main_reason
-    reason = main_reason(
-        {"payment_delay_mean_days_12m": None, "recency_days": 75},
-        {"payment_delay_mean_days_12m": 3.0, "recency_days": 0.4},
-        "HIGH",
-        {"payment_delay_mean_days_12m": 0.0, "recency_days": 0.4},
-    )
-    assert reason == "Último pedido há 75 dias."
+def test_a_title_counts_once_in_its_owning_source_and_needs_a_due_date():
+    features = module("features")
+    # Issued before October 2026: the spreadsheet owns it; the ERP copy is ignored.
+    receivables = [sheet_title(1, "A", date(2025, 3, 1), date(2025, 3, 21), date(2025, 3, 21)),
+                   erp_title(1, "A", date(2025, 3, 1), due=date(2025, 3, 5))]
+    titles = features.customer_titles(receivables)
+    assert features.overdue_title(titles["A"], date(2025, 3, 10)) is False
+    no_due = sheet_title(2, "B", date(2025, 3, 1), None, None)
+    assert features.overdue_title(features.customer_titles([no_due]).get("B", []), date(2025, 6, 1)) is False
 
 
-def test_a_rise_in_purchases_is_never_a_high_risk_reason():
-    # The model weighted the rise toward risk; it reads against risk, so it cannot explain HIGH.
-    reason = module("reasons").main_reason(
-        {"purchase_value_change_pct_6m": "414.000000", "purchase_count_12m": 8, "recency_days": 20},
-        {"purchase_value_change_pct_6m": 2.0, "purchase_count_12m": 0.5, "recency_days": 0.1},
-        "HIGH",
-        {"purchase_value_change_pct_6m": 3.0, "purchase_count_12m": -1.0, "recency_days": -0.5},
-    )
-    assert reason == "Fez 8 pedidos nos últimos 12 meses."
+# --- Bands of the early rule with payment delay (ADR 0019) -------------------------------
 
 
-def test_a_late_payment_is_never_a_low_risk_reason():
-    reason = module("reasons").main_reason(
-        {"payment_delay_max_days_12m": 7, "purchase_count_12m": 30, "recency_days": 3},
-        {"payment_delay_max_days_12m": -1.0, "purchase_count_12m": -0.4, "recency_days": 0.2},
-        "LOW",
-        {"payment_delay_max_days_12m": -0.5, "purchase_count_12m": 1.0, "recency_days": -0.2},
-    )
-    assert reason == "Fez 30 pedidos nos últimos 12 meses."
+def inputs(recency, delay=None, interval=None, overdue=False):
+    return {"recency_days": recency, "recent_delay_days": delay, "usual_interval_days": interval,
+            "overdue_title": overdue}
 
 
-def test_days_since_the_last_order_when_no_variable_reads_toward_risk():
-    reason = module("reasons").main_reason(
-        {"purchase_value_change_pct_3m": "50.000000", "recency_days": 10},
-        {"purchase_value_change_pct_3m": 1.0, "recency_days": -0.3},
-        "HIGH",
-        {"purchase_value_change_pct_3m": 1.0, "recency_days": -1.0},
-    )
-    assert reason == "Último pedido há 10 dias."
+SIGNALS = {"recency_cutoff": 54, "delay_cutoff": 2, "overdue_title": True, "interval_ratio_cutoff": 5}
 
 
-@pytest.mark.parametrize(("features", "contributions", "expected"), [
-    ({"purchase_count_6m": 1}, {"purchase_count_6m": 1.0}, "Fez 1 pedido nos últimos 6 meses."),
-    ({"purchase_count_3m": 0}, {"purchase_count_3m": 1.0}, "Fez 0 pedidos nos últimos 3 meses."),
-    ({"late_payment_pct_12m": "40.000000"}, {"late_payment_pct_12m": 1.0},
-     "Pagou 40% dos títulos com atraso nos últimos 12 meses."),
-    ({"purchase_value_change_pct_12m": "25.000000"}, {"purchase_value_change_pct_12m": -1.0},
-     "Comprou 25% mais nos últimos 12 meses."),
-    ({"recency_days": 1}, {"recency_days": -1.0}, "Último pedido há 1 dia."),
+@pytest.mark.parametrize(("values", "expected"), [
+    (inputs(53, 9.0), "LOW"),
+    (inputs(54, 2.1), "HIGH"),
+    (inputs(54, 2.0), "MEDIUM"),
+    (inputs(60, None), "MEDIUM"),
+    (inputs(89, 3.0), "HIGH"),
+    (inputs(90, 0.0), "HIGH"),
+    (inputs(54, 0.0, overdue=True), "HIGH"),
+    (inputs(54, 0.0, interval=10.0), "HIGH"),
+    (inputs(50, 0.0, interval=10.0), "LOW"),
+    (inputs(60, 0.0, interval=12.0), "MEDIUM"),
+    (inputs(53, 0.0, interval=5.0, overdue=True), "LOW"),
 ])
-def test_reason_templates(features, contributions, expected):
-    band = "LOW" if min(contributions.values()) < 0 else "HIGH"
-    # Each value reads in the band's direction: fewer orders and more late titles than usual
-    # toward risk, a rise in purchases and a recent order against it.
-    reads_toward_risk = {"purchase_count_6m": -1.0, "purchase_count_3m": -1.0,
-                         "late_payment_pct_12m": 1.0, "purchase_value_change_pct_12m": 1.0,
-                         "recency_days": -1.0}
-    deviations = {name: reads_toward_risk[name] for name in features}
-    assert module("reasons").main_reason(features, contributions, band, deviations) == expected
+def test_band_boundaries(values, expected):
+    assert module("model").band(values, **SIGNALS) == expected
 
 
-# --- Model artifact scoring --------------------------------------------------------------
+def test_the_delay_alone_ignores_the_other_signals():
+    band = module("model").band
+    values = inputs(56, 0.0, interval=5.0, overdue=True)
+    assert band(values, recency_cutoff=54, delay_cutoff=2) == "MEDIUM"
+
+
+@pytest.mark.parametrize(("values", "expected"), [
+    (inputs(56, 6.0, interval=5.0, overdue=True), "delay"),
+    (inputs(56, 0.0, interval=5.0, overdue=True), "overdue"),
+    (inputs(56, 0.0, interval=8.0), "interval"),
+    (inputs(56, 0.0, interval=12.0), None),
+])
+def test_the_first_signal_met_explains_the_high_band(values, expected):
+    assert module("model").high_signal(values, delay_cutoff=2, overdue_title=True,
+                                       interval_ratio_cutoff=5) == expected
 
 
 def tiny_model(**overrides):
     model = {
-        "version": "churn-logreg-test",
-        "intercept": -1.0,
-        "features": [
-            {"name": "recency_days", "transform": "identity", "median": 10.0,
-             "mean": 30.0, "scale": 10.0, "coefficient": 1.0},
-            {"name": "purchase_value_cents_3m", "transform": "log1p", "median": 0.0,
-             "mean": 0.0, "scale": 1.0, "coefficient": 0.0},
-            {"name": "payment_delay_mean_days_12m", "transform": "identity", "median": 2.0,
-             "mean": 2.0, "scale": 1.0, "coefficient": 5.0},
-        ],
-        "cutoffs": {"high": 0.6, "medium": 0.3},
+        "version": "churn-delay-test",
+        "recency_cutoff_days": 54,
+        "delay_cutoff_days": 2,
+        "delay_titles": 10,
+        "overdue_title": True,
+        "interval_ratio_cutoff": 5,
+        "probabilities": {"HIGH": 0.5, "MEDIUM": 0.2, "LOW": 0.01},
         "order_coverage_start": "2025-01-01",
         "payment_coverage_start": "2025-01-01",
     }
     return model | overrides
 
 
-def test_model_probability_band_and_reason():
-    ChurnModel = module("model").ChurnModel
-    prediction = ChurnModel.from_dict(tiny_model()).predict(
-        {"recency_days": 60, "purchase_value_cents_3m": 0, "payment_delay_mean_days_12m": None})
-    # z = (60 - 30) / 10 = 3; the missing delay takes the median, which contributes nothing.
-    assert prediction.probability == pytest.approx(1 / (1 + math.exp(-(3 - 1))))
-    assert prediction.band == "HIGH"
-    assert prediction.reason == "Último pedido há 60 dias."
+def test_probability_is_the_training_rate_of_the_band_and_a_lost_customer_is_certain():
+    model = module("model").ChurnModel.from_dict(tiny_model())
+    assert model.predict(inputs(56, 6.0)).probability == 0.5
+    assert model.predict(inputs(56, 0.0)).probability == 0.2
+    overdue = model.predict(inputs(56, 0.0, overdue=True))
+    assert (overdue.probability, overdue.band) == (0.5, "HIGH")
+    assert overdue.reason == "Está há 56 dias sem comprar e tem título vencido sem pagamento."
+    assert model.predict(inputs(10, 6.0)).probability == 0.01
+    lost = model.predict(inputs(95, 0.0))
+    assert (lost.probability, lost.band) == (1.0, "HIGH")
+
+
+# --- Main reason in plain Portuguese (RN-20) ---------------------------------------------
+
+
+@pytest.mark.parametrize(("band", "values", "expected"), [
+    ("HIGH", inputs(56, 6.0, 12.0),
+     "Está há 56 dias sem comprar e pagou os últimos títulos com 6 dias de atraso, em média."),
+    ("HIGH", inputs(54, 2.5), "Está há 54 dias sem comprar e pagou os últimos títulos com "
+                              "2,5 dias de atraso, em média."),
+    ("MEDIUM", inputs(56, 0.0, 12.0), "Está há 56 dias sem comprar; costumava comprar a cada 12 dias."),
+    ("MEDIUM", inputs(56, None, None), "Está há 56 dias sem comprar."),
+    ("LOW", inputs(5, 0.0, 11.4), "Último pedido há 5 dias; costuma comprar a cada 11 dias."),
+    ("LOW", inputs(1, None, None), "Último pedido há 1 dia."),
+    ("HIGH", inputs(95, 0.0, 12.0), "Está há 95 dias sem comprar e já passou do prazo de 90 dias."),
+])
+def test_reason_templates(band, values, expected):
+    assert module("reasons").main_reason(values, band) == expected
+
+
+@pytest.mark.parametrize(("signal", "values", "expected"), [
+    ("overdue", inputs(56, 0.0, 12.0, overdue=True),
+     "Está há 56 dias sem comprar e tem título vencido sem pagamento."),
+    ("interval", inputs(56, 0.0, 8.0), "Está há 56 dias sem comprar, 7 vezes o seu intervalo "
+                                       "habitual de 8 dias."),
+    ("interval", inputs(57, 0.0, 10.0), "Está há 57 dias sem comprar, 5,7 vezes o seu intervalo "
+                                        "habitual de 10 dias."),
+])
+def test_high_reason_names_the_signal(signal, values, expected):
+    assert module("reasons").main_reason(values, "HIGH", signal) == expected
+
+
+def test_one_day_of_delay_is_singular():
+    reason = module("reasons").main_reason(inputs(60, 1.0), "HIGH")
+    assert reason == "Está há 60 dias sem comprar e pagou os últimos títulos com 1 dia de atraso, em média."
+
 
 
 # --- Scoring week, history threshold and coverage ----------------------------------------
@@ -401,9 +430,15 @@ def test_scoring_writes_active_customers_with_history_and_skips_the_rest():
         line("GONE", date(2026, 6, 1), 2),
         # Exactly 90 days before the reference: enough history.
         line("EDGE", reference - 90 * DAY, 3),
+        line("LATE", date(2026, 6, 1), 4),
+        line("LATE", date(2026, 9, 15), 5),
     ]
-    titles = [erp_title(10, "OLD", date(2026, 11, 1)), erp_title(11, "NEW", reference - 30 * DAY)]
+    titles = [erp_title(10, "OLD", date(2026, 11, 1)), erp_title(11, "NEW", reference - 30 * DAY),
+              # Pays on time, but the September title is still open past its due date.
+              sheet_title(12, "LATE", date(2026, 6, 1), date(2026, 7, 1), date(2026, 7, 1)),
+              sheet_title(13, "LATE", date(2026, 9, 15), date(2026, 10, 15), None)]
     customers = [
+        {"code": "LATE", "status": "ACTIVE"},
         {"code": "OLD", "status": "ACTIVE"},
         {"code": "NEW", "status": "ACTIVE"},
         {"code": "NEVER", "status": "ACTIVE"},
@@ -413,32 +448,49 @@ def test_scoring_writes_active_customers_with_history_and_skips_the_rest():
     rows, skipped = scoring.score_customers(
         ChurnModel.from_dict(tiny_model()), customers, orders, titles, reference)
 
-    assert [row["customer_code"] for row in rows] == ["EDGE", "OLD"]
+    assert [row["customer_code"] for row in rows] == ["EDGE", "LATE", "OLD"]
     for row in rows:
         assert 0 <= row["probability"] <= 1
         assert row["band"] in {"HIGH", "MEDIUM", "LOW"}
         assert row["main_reason"].strip()
     assert skipped == ["NEVER", "NEW"]
+    # EDGE is 90 days without buying: already lost, kept HIGH so it never leaves the list.
+    edge = next(row for row in rows if row["customer_code"] == "EDGE")
+    assert (edge["band"], edge["probability"]) == ("HIGH", 1.0)
+    assert edge["main_reason"] == "Está há 90 dias sem comprar e já passou do prazo de 90 dias."
+    late = next(row for row in rows if row["customer_code"] == "LATE")
+    assert (late["band"], late["probability"]) == ("HIGH", 0.5)
+    assert late["main_reason"] == "Está há 82 dias sem comprar e tem título vencido sem pagamento."
+
+
+# --- Training and chronological validation -----------------------------------------------
 
 
 # --- Training and chronological validation -----------------------------------------------
 
 
 def synthetic_history(late_churners=True):
-    """Loyal customers buy every 14 days; churners stop on staggered dates."""
+    """Loyal customers buy every 14 days and pay on time; churners stop on staggered dates and
+    pay 5 days late, except one in five, who pays on time. Every purchase has a title due 20
+    days later."""
     orders, titles, number = [], [], 0
     end = date(2026, 11, 30)
     for index in range(60):
         code = f"C{index:02d}"
         churner = index % 2 == 1 and (late_churners or index <= 21)
         stop = date(2025, 3, 1) + (index * 14) * DAY if churner else end
+        delay = 5 if churner and index % 10 != 9 else 0
         day = date(2025, 1, 2) + (index % 7) * DAY
         while day <= stop:
             number += 1
+            due = day + 20 * DAY
+            paid = due + delay * DAY
             if day < date(2026, 10, 1):
                 orders.append(line(code, day, number, 1000 + index))
+                titles.append(sheet_title(number, code, day, due, paid if paid <= end else None))
             else:
-                titles.append(erp_title(number, code, day, 1000 + index, order=number))
+                titles.append(erp_title(number, code, day, 1000 + index, order=number, due=due,
+                                        paid=paid if paid <= end else None))
             day += 14 * DAY
     return orders, titles
 
@@ -449,35 +501,83 @@ def train(**overrides):
     options = {
         "order_coverage_start": date(2025, 1, 1), "order_coverage_end": date(2026, 11, 30),
         "payment_coverage_start": date(2025, 1, 1), "payment_coverage_end": date(2026, 11, 30),
-        "validation_month": date(2026, 5, 1), "version": "churn-logreg-test",
+        "validation_month": date(2026, 5, 1), "version": "churn-delay-test",
     } | overrides
     return training.train_and_validate(orders, titles, **options)
 
 
-def test_training_uses_only_rows_labelled_before_validation():
+def test_training_ends_before_validation_and_the_model_stores_its_cut_offs():
     model, report = train()
     last = date.fromisoformat(report["training_last_reference"])
     first = date.fromisoformat(report["validation_first_reference"])
-    assert last + 90 * DAY < date(2026, 5, 1)
+    assert last == date(2026, 4, 26) and report["training_coverage_end"] == "2026-04-30"
     assert first == date(2026, 5, 3) and first.weekday() == 6
-    assert model["version"] == "churn-logreg-test"
-    assert 0 < model["cutoffs"]["medium"] <= model["cutoffs"]["high"] < 1
-    assert report["cutoffs"] == model["cutoffs"]
+    assert date.fromisoformat(report["training_first_reference"]) == date(2025, 3, 2)
+    assert model["version"] == "churn-delay-test"
+    assert model["kind"] == "early-recency-signals"
+    assert (model["recency_cutoff_days"], model["delay_cutoff_days"], model["delay_titles"]) == (54, 2, 10)
+    assert (model["overdue_title"], model["interval_ratio_cutoff"]) == (True, 5)
+    assert (report["overdue_title"], report["interval_ratio_cutoff"]) == (True, 5)
+    assert set(model["probabilities"]) == {"HIGH", "MEDIUM", "LOW"}
+    assert all(0 <= value <= 1 for value in model["probabilities"].values())
+    assert report["probabilities"] == model["probabilities"]
 
 
-def test_training_report_compares_the_model_with_the_rule():
+def test_the_delay_cut_off_is_the_team_choice_and_the_delay_alone_is_reported_at_1_and_2_days():
+    model, report = train(delay_cutoff=1)
+    assert model["delay_cutoff_days"] == report["delay_cutoff_days"] == 1
+    rows = report["delay_only"]
+    assert [row["delay_cutoff_days"] for row in rows] == [1, 2]
+    for row in rows:
+        for period in ("training", "validation"):
+            assert {"events", "found_ahead", "flags", "correct_flags", "precision",
+                    "alerts_per_week", "median_warning_days"} <= set(row[period])
+
+
+def test_training_report_compares_the_proposal_with_the_rule():
     _, report = train()
     assert report["events"] > 0
-    for method in ("model", "rule"):
-        assert {"found_ahead", "flagged_before_t", "median_warning_days",
-                "flags", "correct_flags"} <= set(report[method])
-    assert report["rule"]["found_ahead"] == 0
+    for method in ("model", "rule_weekly", "early_alert"):
+        assert {"found_ahead", "flagged_before_t", "median_warning_days", "flags",
+                "correct_flags", "precision", "alerts_per_week"} <= set(report[method])
+    assert {"found_ahead", "flags", "correct_flags", "precision"} <= set(report["rule"])
+    assert report["rule"]["found_ahead"] == report["rule_weekly"]["found_ahead"] == 0
+    # Churners pay late, loyal customers on time: the proposal finds them early.
     assert report["model"]["found_ahead"] / report["events"] >= 0.7
+    assert report["early_alert"]["found_ahead"] == report["events"]
     assert isinstance(report["goal_met"], bool)
-    thresholds = report["thresholds"]
-    assert thresholds and {"threshold", "found_ahead", "precision"} <= set(thresholds[0])
-    assert report["cutoffs"]["high"] in [row["threshold"] for row in thresholds]
-    assert {"first_half", "second_half"} <= set(report)
+    assert {"first_half", "second_half", "training", "training_first_half", "training_second_half"} <= set(report)
+    for half in ("training_first_half", "training_second_half"):
+        assert {"model", "rule"} <= set(report[half])
+
+
+def test_the_all_variable_models_are_trained_and_reported():
+    _, report = train()
+    for name in ("logistic_regression", "gradient_boosting"):
+        baseline = report["baselines"][name]
+        assert 0 < baseline["high_cutoff"] <= 1
+        assert {"found_ahead", "flags", "precision", "alerts_per_week"} <= set(baseline["validation"])
+
+
+def test_baseline_cutoff_maximises_early_events_without_losing_precision_to_the_rule():
+    choose = module("training").choose_high_cutoff
+    candidates = [
+        {"threshold": 0.2, "found_ahead": 9, "precision": 0.40},
+        {"threshold": 0.4, "found_ahead": 7, "precision": 0.60},
+        {"threshold": 0.5, "found_ahead": 7, "precision": 0.65},
+        {"threshold": 0.8, "found_ahead": 3, "precision": 0.90},
+    ]
+    assert choose(candidates, rule_precision=0.55) == 0.5
+
+
+def test_baseline_cutoff_falls_back_to_the_best_precision_when_none_matches_the_rule():
+    choose = module("training").choose_high_cutoff
+    candidates = [
+        {"threshold": 0.3, "found_ahead": 9, "precision": 0.30},
+        {"threshold": 0.6, "found_ahead": 4, "precision": 0.45},
+        {"threshold": 0.7, "found_ahead": 2, "precision": 0.45},
+    ]
+    assert choose(candidates, rule_precision=0.55) == 0.7
 
 
 def test_training_refuses_coverage_without_validation_events():
@@ -490,7 +590,7 @@ def test_training_refuses_coverage_without_validation_events():
 
 
 def run_train(monkeypatch, tmp_path, capsys, *, clean_sync, coverage_end="2026-11-30",
-              validation_month="2026-05", late_churners=True):
+              validation_month="2026-05", late_churners=True, extra=()):
     cli = module("__main__")
     orders, titles = synthetic_history(late_churners)
     monkeypatch.setattr(cli, "read_snapshot", lambda url: (orders, titles, clean_sync))
@@ -500,29 +600,31 @@ def run_train(monkeypatch, tmp_path, capsys, *, clean_sync, coverage_end="2026-1
         "churn_model", "train",
         "--order-coverage-start", "2025-01-01", "--order-coverage-end", coverage_end,
         "--payment-coverage-start", "2025-01-01", "--payment-coverage-end", coverage_end,
-        "--validation-month", validation_month, "--version", "churn-logreg-test",
-        "--model-output", str(model), "--report-output", str(report),
+        "--validation-month", validation_month, "--version", "churn-delay-test",
+        "--model-output", str(model), "--report-output", str(report), *extra,
     ])
     code = cli.main()
-    return code, capsys.readouterr().err, model.exists() or report.exists()
+    return code, capsys.readouterr().err, model.exists() or report.exists(), model
 
 
 def test_train_command_writes_the_model_and_the_report(monkeypatch, tmp_path, capsys):
-    code, error, written = run_train(monkeypatch, tmp_path, capsys, clean_sync=date(2026, 12, 8))
+    code, error, written, model = run_train(monkeypatch, tmp_path, capsys,
+                                            clean_sync=date(2026, 12, 8), extra=("--delay-cutoff", "1"))
     assert (code, written) == (0, True), error
+    assert json.loads(model.read_text(encoding="utf-8"))["delay_cutoff_days"] == 1
 
 
 def test_train_command_without_training_rows_writes_nothing(monkeypatch, tmp_path, capsys):
     # Validation from February 2025: no reference before it has a complete 90-day label.
-    code, error, written = run_train(monkeypatch, tmp_path, capsys, clean_sync=date(2026, 12, 8),
-                                     validation_month="2025-02")
+    code, error, written, _ = run_train(monkeypatch, tmp_path, capsys, clean_sync=date(2026, 12, 8),
+                                        validation_month="2025-02")
     assert (code, written) == (1, False)
     assert error.strip()
 
 
 def test_train_command_without_validation_events_writes_nothing(monkeypatch, tmp_path, capsys):
-    code, error, written = run_train(monkeypatch, tmp_path, capsys, clean_sync=date(2026, 12, 8),
-                                     late_churners=False)
+    code, error, written, _ = run_train(monkeypatch, tmp_path, capsys, clean_sync=date(2026, 12, 8),
+                                        late_churners=False)
     assert (code, written) == (1, False)
     assert "validation event" in error
 
@@ -530,7 +632,7 @@ def test_train_command_without_validation_events_writes_nothing(monkeypatch, tmp
 def test_train_command_refuses_coverage_beyond_the_last_clean_receivable_sync(
     monkeypatch, tmp_path, capsys,
 ):
-    code, error, written = run_train(monkeypatch, tmp_path, capsys, clean_sync=date(2026, 12, 8),
-                                     coverage_end="2026-12-08")
+    code, error, written, _ = run_train(monkeypatch, tmp_path, capsys, clean_sync=date(2026, 12, 8),
+                                        coverage_end="2026-12-08")
     assert (code, written) == (1, False)
     assert "2026-12-07" in error and "coverage" in error.lower()

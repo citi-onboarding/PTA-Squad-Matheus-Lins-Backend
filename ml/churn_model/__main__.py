@@ -60,6 +60,7 @@ def train(database_url: str, options: argparse.Namespace) -> int:
         payment_coverage_end=options.payment_coverage_end,
         validation_month=options.validation_month,
         version=options.version,
+        delay_cutoff=options.delay_cutoff,
     )
     options.model_output.write_text(json.dumps(model, indent=2) + "\n", encoding="utf-8")
     options.report_output.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
@@ -80,6 +81,8 @@ def main() -> int:
     training.add_argument("--validation-month", type=lambda value: date.fromisoformat(f"{value}-01"),
                           required=True)
     training.add_argument("--version", required=True)
+    training.add_argument("--delay-cutoff", type=float, default=2,
+                          help="days of recent payment delay above which the band is HIGH (ADR 0019)")
     training.add_argument("--model-output", type=Path, required=True)
     training.add_argument("--report-output", type=Path, required=True)
     options = parser.parse_args()

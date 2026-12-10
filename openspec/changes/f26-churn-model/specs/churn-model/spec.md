@@ -8,10 +8,15 @@ active customer in the portal database (US-026, RN-18, RN-20).
 
 ### Requirement: Chronological training and validation
 
-The training command SHALL fit the model only on the training rows of the #13
-dataset. Those rows are labelled up to the day before the validation month,
-and no label depends on events from validation onward. It SHALL evaluate the
-model only at weekly references, each one a Sunday in Recife, from the first
+Training SHALL see only data from before the validation month. It SHALL
+measure the model on every Sunday, in Recife, from two months after the order
+coverage start through the last Sunday before the validation month, seeing
+only purchases, titles and payments up to the day before the validation month;
+a streak whose outcome falls after that day is left out. It SHALL also measure
+the model and the rule on each half of those Sundays. The all-variable models
+SHALL train on the #13 training rows, whose 90-day horizon ends before the
+validation month. Validation SHALL
+measure the model only at weekly references, each one a Sunday from the first
 day of the validation month onward. The command SHALL refuse coverage that
 leaves either side empty, and an order coverage end after the last day with
 complete invoiced purchases: the day before the last successful receivable
@@ -19,10 +24,10 @@ sync without rejected records, as in the #13 export.
 
 #### Scenario: Validation comes after training
 
-- **WHEN** training runs with validation month 2026-05 on data covered through
-  2026-11-30
-- **THEN** every training row has a reference whose 90-day horizon ends before
-  2026-05-01
+- **WHEN** training runs with validation month 2026-05 and order coverage
+  from 2025-01-01 through 2026-11-30
+- **THEN** the training Sundays run from 2025-03-02 through 2026-04-26,
+  seeing nothing after 2026-04-30
 - **AND** every validation reference is a Sunday on or after 2026-05-01
 
 #### Scenario: Insufficient coverage is refused
@@ -38,6 +43,53 @@ sync without rejected records, as in the #13 export.
 - **THEN** the command exits with an error naming the coverage limit
   2026-12-07 and writes neither a model nor a report
 
+### Requirement: Recent payment delay
+
+The recent payment delay of a customer at a reference SHALL be the mean days
+late of its last 10 titles paid on or before the reference. A title counts
+once, in the source that owns its issue date (spreadsheet before October 2026,
+ERP from then on). An early payment SHALL count as 0 days late. A payment after
+the reference SHALL never be seen. A customer with no paid title on or before
+the reference SHALL have no recent payment delay.
+
+#### Scenario: The last ten titles paid
+
+- **WHEN** a customer paid twelve titles, 1 to 12 days late, and eleven of
+  them were paid on or before the reference
+- **THEN** its recent payment delay is 6.5 days, the mean of the titles paid
+  2 to 11 days late
+
+#### Scenario: Early payment and no payment
+
+- **WHEN** a customer paid one title 4 days early and another 4 days late
+- **THEN** its recent payment delay is 2 days
+- **AND** a customer with no paid title has no recent payment delay
+
+#### Scenario: A payment after the reference is not seen
+
+- **WHEN** a customer's only title is paid the day after the reference
+- **THEN** the customer has no recent payment delay at the reference
+
+### Requirement: Overdue open title
+
+A customer SHALL have an overdue open title at a reference when one of its
+titles, counted once in the source that owns its issue date, was issued on or
+before the reference, was due before the reference and was not paid on or
+before the reference. A title without a due date SHALL never be overdue.
+
+#### Scenario: Unpaid title past its due date
+
+- **WHEN** a title was issued on 2025-03-01, was due on 2025-03-21 and is
+  still unpaid
+- **THEN** the customer has an overdue open title at the reference 2025-03-23
+- **AND** has none at the reference 2025-03-21, the due date itself
+
+#### Scenario: A payment after the reference is not seen
+
+- **WHEN** the same title is paid on 2025-03-30
+- **THEN** the customer still has an overdue open title at 2025-03-23 and none
+  at 2025-03-30
+
 ### Requirement: Churn events found by the model and by the rule
 
 A churn event SHALL be a customer reaching 90 days without an invoiced order at
@@ -51,7 +103,7 @@ day 61 without buying, so its warning is 29 days. The report SHALL show, for
 each method, the events found, the share found, and the median warning in days.
 It SHALL state whether the goal was met: the model found at least 70% of the
 events at least 30 days ahead, with a share of correct flags not lower than the
-rule's (PM decision of 2026-12-08).
+rule's as counted by the PM (PM decision of 2026-12-08).
 
 #### Scenario: Model flagged early enough
 
@@ -109,96 +161,156 @@ methods.
 - **THEN** the share of correct flags equals the share of streaks that reach
   90 days, not 100%
 
-### Requirement: Risk bands with recorded cut-offs
+### Requirement: Risk bands of the early rule with payment and purchase signals
 
-Every scored customer SHALL get exactly one band from its probability:
+Every scored customer SHALL get exactly one band (ADR 0019):
 
-- HIGH at or above the high cut-off;
-- MEDIUM at or above the medium cut-off;
-- LOW below it.
+- HIGH with 54 days or more without buying and at least one signal: a recent
+  payment delay above the delay cut-off, an overdue open title, or days
+  without buying more than the interval ratio cut-off times its usual purchase
+  interval;
+- MEDIUM with 54 days or more without buying otherwise, including a customer
+  with no recent payment delay or fewer than two purchase days;
+- LOW with fewer than 54 days without buying;
+- HIGH with probability 1 for a customer already 90 days or more without
+  buying (lost, RN-18), so it never leaves the risk list.
 
-Training SHALL choose the high cut-off on validation. It is the threshold with
-the most events found 30 days ahead among those whose share of correct flags is
-at least the rule's. Ties go to the highest threshold. When no threshold
-matches the rule's share, it is the threshold with the highest share of correct
-flags. The medium cut-off SHALL be the training churn rate, capped at the high
-cut-off. Both cut-offs and the model version SHALL be stored with the model and
-shown in the report. The report SHALL also list every candidate high cut-off
-with the events it finds 30 days ahead and its share of correct flags, so the
-cost of reaching the goal is visible.
+The 54 days SHALL be fixed by the goal: 90 − 30 − 6, the last weekly reference
+that still warns 30 days ahead. The delay cut-off SHALL be given to training
+as the team's choice, 2 days by default, and never chosen on validation. The
+overdue open title and the interval ratio cut-off of 5 SHALL come from the
+training Sundays only: among the combinations whose precision was at least the
+rule's in both training halves, the one finding the most events 30 days ahead
+(ADR 0019). The probability of each band SHALL be its rate, on the training
+Sundays, of reaching 90 days without buying. The cut-offs, the use of the
+overdue open title, the number of titles of the delay, the band probabilities
+and the model version SHALL be stored with the model and shown in the report.
 
 #### Scenario: Band boundaries
 
-- **WHEN** the cut-offs are 0.60 (high) and 0.30 (medium)
-- **THEN** probabilities 0.60, 0.59, 0.30 and 0.29 get HIGH, MEDIUM, MEDIUM and
-  LOW
+- **WHEN** the delay cut-off is 2 days and the interval ratio cut-off is 5
+- **THEN** 53 days with 9 days of delay is LOW, 54 days with 2.1 days is HIGH,
+  54 days with 2 days is MEDIUM, 60 days with no delay is MEDIUM, 89 days with
+  3 days is HIGH and 90 days with no delay is HIGH
+- **AND** 54 days paying on time with an overdue open title is HIGH, 54 days
+  paying on time with a usual interval of 10 days is HIGH (5.4 times), and 50
+  days with the same interval is LOW
 
-#### Scenario: Cut-off chosen against the rule
+#### Scenario: Probability from the training rate of the band
 
-- **WHEN** two thresholds find the same number of events 30 days ahead and both
-  keep the share of correct flags at or above the rule's
-- **THEN** the higher threshold becomes the high cut-off
+- **WHEN** the training rates are 0.5 (HIGH), 0.2 (MEDIUM) and 0.01 (LOW)
+- **THEN** a customer with 56 days and 6 days of delay has probability 0.5, one
+  with 56 days paying on time 0.2, one with 56 days paying on time and an
+  overdue open title 0.5, and one with 10 days 0.01
+- **AND** a customer with 95 days without buying is HIGH with probability 1
 
-#### Scenario: Candidate cut-offs are listed
+#### Scenario: The delay cut-off is recorded as the team's choice
 
-- **WHEN** training runs
-- **THEN** the report lists every candidate high cut-off with its events found
-  30 days ahead and its share of correct flags
-- **AND** the chosen high cut-off is among them
+- **WHEN** training runs with a delay cut-off of 1 day
+- **THEN** the model and the report store 1 day as the delay cut-off
 
 ### Requirement: Main reason in plain Portuguese
 
-Each row SHALL carry a non-blank main reason in Portuguese that states the
-customer's own value for the variable that weighed most toward its band, among
-the variables whose value reads in the band's direction:
+Each row SHALL carry a non-blank main reason in Portuguese with the customer's
+own values (RN-20):
 
-- toward risk (HIGH and MEDIUM): more days without buying than usual, fewer
-  orders or less value than usual, a fall in purchases, or payment delays above
-  usual;
-- against risk (LOW): a more recent order than usual, more orders or more value
-  than usual, or a rise in purchases. Payment delays SHALL never be a LOW
-  reason.
+- HIGH, by the first signal met in this order:
+  - payment delay: "Está há N dias sem comprar e pagou os últimos títulos com
+    D dias de atraso, em média.", with D to one decimal and a comma;
+  - overdue open title: "Está há N dias sem comprar e tem título vencido sem
+    pagamento.";
+  - usual interval: "Está há N dias sem comprar, R vezes o seu intervalo
+    habitual de I dias.", with R to one decimal and a comma;
+- MEDIUM: "Está há N dias sem comprar; costumava comprar a cada I dias.",
+  where I is the median gap between its purchase days, rounded; without two
+  purchase days, "Está há N dias sem comprar.";
+- LOW: "Último pedido há N dias; costuma comprar a cada I dias.", or "Último
+  pedido há N dias." without two purchase days;
+- lost (90 days or more): "Está há N dias sem comprar e já passou do prazo de
+  90 dias.".
 
-"Usual" is the training average. A variable without a value, or whose value
-reads the other way, SHALL never be the reason. When no variable qualifies, the
-reason SHALL be the days since the last order.
+One day SHALL read "1 dia".
 
-#### Scenario: Drop in purchases
+#### Scenario: High-risk reason
 
-- **WHEN** the largest contribution toward risk is the 3-month value change of
-  −60%
-- **THEN** the reason is "Comprou 60% menos nos últimos 3 meses."
+- **WHEN** a HIGH customer has 56 days without buying and 6 days of recent
+  delay
+- **THEN** the reason is "Está há 56 dias sem comprar e pagou os últimos
+  títulos com 6 dias de atraso, em média."
 
-#### Scenario: Recent purchase protects a low-risk customer
+#### Scenario: High-risk reason from an overdue title
 
-- **WHEN** a LOW customer's largest contribution against risk is a last
-  purchase 5 days ago
-- **THEN** the reason is "Último pedido há 5 dias."
+- **WHEN** a HIGH customer has 56 days without buying, pays on time and has an
+  overdue open title
+- **THEN** the reason is "Está há 56 dias sem comprar e tem título vencido sem
+  pagamento."
 
-#### Scenario: Missing variable is never the reason
+#### Scenario: High-risk reason from the usual interval
 
-- **WHEN** a customer has no paid title in the last 12 months
-- **THEN** no payment variable is chosen as its reason
+- **WHEN** a HIGH customer has 56 days without buying, pays on time, has no
+  overdue title and bought every 8 days
+- **THEN** the reason is "Está há 56 dias sem comprar, 7 vezes o seu intervalo
+  habitual de 8 dias."
 
-#### Scenario: A rise in purchases is never a high-risk reason
+#### Scenario: Medium-risk reason with the usual interval
 
-- **WHEN** a HIGH customer's largest contribution toward risk is a 6-month
-  change of +414%, and the customer made 8 orders in 12 months, fewer than
-  usual
-- **THEN** the reason is "Fez 8 pedidos nos últimos 12 meses."
+- **WHEN** a MEDIUM customer has 56 days without buying and bought every 12
+  days
+- **THEN** the reason is "Está há 56 dias sem comprar; costumava comprar a
+  cada 12 dias."
 
-#### Scenario: A late payment is never a low-risk reason
+#### Scenario: Low-risk reason
 
-- **WHEN** a LOW customer's largest contribution against risk is a maximum
-  delay of 7 days, and the customer made 30 orders in 12 months, more than
-  usual
-- **THEN** the reason is "Fez 30 pedidos nos últimos 12 meses."
+- **WHEN** a LOW customer last bought 5 days ago and usually buys every 11.4
+  days
+- **THEN** the reason is "Último pedido há 5 dias; costuma comprar a cada 11
+  dias."
 
-#### Scenario: Days since the last order when nothing qualifies
+#### Scenario: Lost customer
 
-- **WHEN** no variable of a HIGH customer reads toward risk and its last order
-  was 10 days ago
-- **THEN** the reason is "Último pedido há 10 dias."
+- **WHEN** a customer has 95 days without buying
+- **THEN** the reason is "Está há 95 dias sem comprar e já passou do prazo de
+  90 dias."
+
+#### Scenario: Singular day
+
+- **WHEN** a HIGH customer has 1 day of recent delay
+- **THEN** the reason reads "com 1 dia de atraso"
+
+### Requirement: Validation report for the homologation
+
+The report SHALL show, on the validation Sundays and side by side:
+
+- the model, the 60-day rule as counted by the PM (day 61, 29 days of
+  warning), the 60-day rule on the same Sundays, and HIGH and MEDIUM together;
+- for each: events found 30 days ahead, events flagged before T, median
+  warning, flags, correct flags, precision and alerts per week;
+- the manager's proposal, 54 days or more and a recent payment delay alone,
+  with delay cut-offs of 1 and 2 days on training and on validation, stating
+  that the choice between them does not come from training;
+- the model and the rule on the training Sundays, on each half of them, and on
+  each half of the validation period;
+- a logistic regression and a gradient boosting on every #13 variable, each
+  with its high cut-off chosen on the training Sundays as the threshold with
+  the most events found 30 days ahead among those whose precision is at least
+  the rule's, ties to the highest threshold, or else the highest precision.
+
+The all-variable models SHALL never be written to the model artifact. The
+report SHALL hold aggregates only.
+
+#### Scenario: Report contents
+
+- **WHEN** training runs
+- **THEN** the report holds the model, both counts of the rule, HIGH and MEDIUM
+  together, the delay-only proposal at 1 and 2 days on training and
+  validation, both training halves, both validation halves, and both
+  all-variable models with their cut-offs
+
+#### Scenario: Cut-off of an all-variable model
+
+- **WHEN** two thresholds find the same number of events 30 days ahead on
+  training and both keep the precision at or above the rule's
+- **THEN** the higher threshold becomes that model's high cut-off
 
 ### Requirement: Weekly scoring of active customers
 
@@ -211,7 +323,8 @@ with enough history. Each row carries:
 - the model version;
 - `calculatedAt` equal to Monday 00:00 in Recife of the week it scores.
 
-The features are calculated at the Sunday before, using the #13 definitions.
+The days without buying, the recent payment delay, the overdue open title and
+the usual purchase interval are calculated at the Sunday before.
 BLOCKED and INACTIVE customers SHALL get no row. Earlier rows SHALL never be
 changed or deleted.
 
