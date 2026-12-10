@@ -33,6 +33,7 @@ export type DocumentAvgAggregateOutputType = {
   confirmedByUserId: number | null
   orderId: number | null
   orderConfirmedByUserId: number | null
+  forwardedByUserId: number | null
 }
 
 export type DocumentSumAggregateOutputType = {
@@ -42,6 +43,7 @@ export type DocumentSumAggregateOutputType = {
   confirmedByUserId: number | null
   orderId: number | null
   orderConfirmedByUserId: number | null
+  forwardedByUserId: number | null
 }
 
 export type DocumentMinAggregateOutputType = {
@@ -59,6 +61,10 @@ export type DocumentMinAggregateOutputType = {
   orderId: number | null
   orderConfirmedAt: Date | null
   orderConfirmedByUserId: number | null
+  forwardedTo: $Enums.ForwardDestination | null
+  forwardedByUserId: number | null
+  forwardedAt: Date | null
+  forwardNote: string | null
 }
 
 export type DocumentMaxAggregateOutputType = {
@@ -76,6 +82,10 @@ export type DocumentMaxAggregateOutputType = {
   orderId: number | null
   orderConfirmedAt: Date | null
   orderConfirmedByUserId: number | null
+  forwardedTo: $Enums.ForwardDestination | null
+  forwardedByUserId: number | null
+  forwardedAt: Date | null
+  forwardNote: string | null
 }
 
 export type DocumentCountAggregateOutputType = {
@@ -93,6 +103,10 @@ export type DocumentCountAggregateOutputType = {
   orderId: number
   orderConfirmedAt: number
   orderConfirmedByUserId: number
+  forwardedTo: number
+  forwardedByUserId: number
+  forwardedAt: number
+  forwardNote: number
   _all: number
 }
 
@@ -104,6 +118,7 @@ export type DocumentAvgAggregateInputType = {
   confirmedByUserId?: true
   orderId?: true
   orderConfirmedByUserId?: true
+  forwardedByUserId?: true
 }
 
 export type DocumentSumAggregateInputType = {
@@ -113,6 +128,7 @@ export type DocumentSumAggregateInputType = {
   confirmedByUserId?: true
   orderId?: true
   orderConfirmedByUserId?: true
+  forwardedByUserId?: true
 }
 
 export type DocumentMinAggregateInputType = {
@@ -130,6 +146,10 @@ export type DocumentMinAggregateInputType = {
   orderId?: true
   orderConfirmedAt?: true
   orderConfirmedByUserId?: true
+  forwardedTo?: true
+  forwardedByUserId?: true
+  forwardedAt?: true
+  forwardNote?: true
 }
 
 export type DocumentMaxAggregateInputType = {
@@ -147,6 +167,10 @@ export type DocumentMaxAggregateInputType = {
   orderId?: true
   orderConfirmedAt?: true
   orderConfirmedByUserId?: true
+  forwardedTo?: true
+  forwardedByUserId?: true
+  forwardedAt?: true
+  forwardNote?: true
 }
 
 export type DocumentCountAggregateInputType = {
@@ -164,6 +188,10 @@ export type DocumentCountAggregateInputType = {
   orderId?: true
   orderConfirmedAt?: true
   orderConfirmedByUserId?: true
+  forwardedTo?: true
+  forwardedByUserId?: true
+  forwardedAt?: true
+  forwardNote?: true
   _all?: true
 }
 
@@ -268,6 +296,10 @@ export type DocumentGroupByOutputType = {
   orderId: number | null
   orderConfirmedAt: Date | null
   orderConfirmedByUserId: number | null
+  forwardedTo: $Enums.ForwardDestination | null
+  forwardedByUserId: number | null
+  forwardedAt: Date | null
+  forwardNote: string | null
   _count: DocumentCountAggregateOutputType | null
   _avg: DocumentAvgAggregateOutputType | null
   _sum: DocumentSumAggregateOutputType | null
@@ -308,6 +340,10 @@ export type DocumentWhereInput = {
   orderId?: Prisma.IntNullableFilter<"Document"> | number | null
   orderConfirmedAt?: Prisma.DateTimeNullableFilter<"Document"> | Date | string | null
   orderConfirmedByUserId?: Prisma.IntNullableFilter<"Document"> | number | null
+  forwardedTo?: Prisma.EnumForwardDestinationNullableFilter<"Document"> | $Enums.ForwardDestination | null
+  forwardedByUserId?: Prisma.IntNullableFilter<"Document"> | number | null
+  forwardedAt?: Prisma.DateTimeNullableFilter<"Document"> | Date | string | null
+  forwardNote?: Prisma.StringNullableFilter<"Document"> | string | null
   uploadedBy?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   customer?: Prisma.XOR<Prisma.CustomerNullableScalarRelationFilter, Prisma.CustomerWhereInput> | null
   confirmedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
@@ -315,6 +351,7 @@ export type DocumentWhereInput = {
   order?: Prisma.XOR<Prisma.OrderNullableScalarRelationFilter, Prisma.OrderWhereInput> | null
   orderConfirmedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   orderItems?: Prisma.OrderItemListRelationFilter
+  forwardedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }
 
 export type DocumentOrderByWithRelationInput = {
@@ -332,6 +369,10 @@ export type DocumentOrderByWithRelationInput = {
   orderId?: Prisma.SortOrderInput | Prisma.SortOrder
   orderConfirmedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   orderConfirmedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
+  forwardedTo?: Prisma.SortOrderInput | Prisma.SortOrder
+  forwardedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
+  forwardedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  forwardNote?: Prisma.SortOrderInput | Prisma.SortOrder
   uploadedBy?: Prisma.UserOrderByWithRelationInput
   customer?: Prisma.CustomerOrderByWithRelationInput
   confirmedBy?: Prisma.UserOrderByWithRelationInput
@@ -339,6 +380,7 @@ export type DocumentOrderByWithRelationInput = {
   order?: Prisma.OrderOrderByWithRelationInput
   orderConfirmedBy?: Prisma.UserOrderByWithRelationInput
   orderItems?: Prisma.OrderItemOrderByRelationAggregateInput
+  forwardedBy?: Prisma.UserOrderByWithRelationInput
 }
 
 export type DocumentWhereUniqueInput = Prisma.AtLeast<{
@@ -359,6 +401,10 @@ export type DocumentWhereUniqueInput = Prisma.AtLeast<{
   orderId?: Prisma.IntNullableFilter<"Document"> | number | null
   orderConfirmedAt?: Prisma.DateTimeNullableFilter<"Document"> | Date | string | null
   orderConfirmedByUserId?: Prisma.IntNullableFilter<"Document"> | number | null
+  forwardedTo?: Prisma.EnumForwardDestinationNullableFilter<"Document"> | $Enums.ForwardDestination | null
+  forwardedByUserId?: Prisma.IntNullableFilter<"Document"> | number | null
+  forwardedAt?: Prisma.DateTimeNullableFilter<"Document"> | Date | string | null
+  forwardNote?: Prisma.StringNullableFilter<"Document"> | string | null
   uploadedBy?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   customer?: Prisma.XOR<Prisma.CustomerNullableScalarRelationFilter, Prisma.CustomerWhereInput> | null
   confirmedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
@@ -366,6 +412,7 @@ export type DocumentWhereUniqueInput = Prisma.AtLeast<{
   order?: Prisma.XOR<Prisma.OrderNullableScalarRelationFilter, Prisma.OrderWhereInput> | null
   orderConfirmedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   orderItems?: Prisma.OrderItemListRelationFilter
+  forwardedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }, "id">
 
 export type DocumentOrderByWithAggregationInput = {
@@ -383,6 +430,10 @@ export type DocumentOrderByWithAggregationInput = {
   orderId?: Prisma.SortOrderInput | Prisma.SortOrder
   orderConfirmedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   orderConfirmedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
+  forwardedTo?: Prisma.SortOrderInput | Prisma.SortOrder
+  forwardedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
+  forwardedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  forwardNote?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.DocumentCountOrderByAggregateInput
   _avg?: Prisma.DocumentAvgOrderByAggregateInput
   _max?: Prisma.DocumentMaxOrderByAggregateInput
@@ -408,6 +459,10 @@ export type DocumentScalarWhereWithAggregatesInput = {
   orderId?: Prisma.IntNullableWithAggregatesFilter<"Document"> | number | null
   orderConfirmedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Document"> | Date | string | null
   orderConfirmedByUserId?: Prisma.IntNullableWithAggregatesFilter<"Document"> | number | null
+  forwardedTo?: Prisma.EnumForwardDestinationNullableWithAggregatesFilter<"Document"> | $Enums.ForwardDestination | null
+  forwardedByUserId?: Prisma.IntNullableWithAggregatesFilter<"Document"> | number | null
+  forwardedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Document"> | Date | string | null
+  forwardNote?: Prisma.StringNullableWithAggregatesFilter<"Document"> | string | null
 }
 
 export type DocumentCreateInput = {
@@ -419,6 +474,9 @@ export type DocumentCreateInput = {
   type?: $Enums.DocumentType | null
   confirmedAt?: Date | string | null
   orderConfirmedAt?: Date | string | null
+  forwardedTo?: $Enums.ForwardDestination | null
+  forwardedAt?: Date | string | null
+  forwardNote?: string | null
   uploadedBy: Prisma.UserCreateNestedOneWithoutUploadedDocumentsInput
   customer?: Prisma.CustomerCreateNestedOneWithoutDocumentsInput
   confirmedBy?: Prisma.UserCreateNestedOneWithoutConfirmedDocumentsInput
@@ -426,6 +484,7 @@ export type DocumentCreateInput = {
   order?: Prisma.OrderCreateNestedOneWithoutDocumentsInput
   orderConfirmedBy?: Prisma.UserCreateNestedOneWithoutOrderConfirmedDocumentsInput
   orderItems?: Prisma.OrderItemCreateNestedManyWithoutDocumentInput
+  forwardedBy?: Prisma.UserCreateNestedOneWithoutForwardedDocumentsInput
 }
 
 export type DocumentUncheckedCreateInput = {
@@ -443,6 +502,10 @@ export type DocumentUncheckedCreateInput = {
   orderId?: number | null
   orderConfirmedAt?: Date | string | null
   orderConfirmedByUserId?: number | null
+  forwardedTo?: $Enums.ForwardDestination | null
+  forwardedByUserId?: number | null
+  forwardedAt?: Date | string | null
+  forwardNote?: string | null
   runs?: Prisma.AgentRunUncheckedCreateNestedManyWithoutDocumentInput
   orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutDocumentInput
 }
@@ -456,6 +519,9 @@ export type DocumentUpdateInput = {
   type?: Prisma.NullableEnumDocumentTypeFieldUpdateOperationsInput | $Enums.DocumentType | null
   confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   orderConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  forwardedTo?: Prisma.NullableEnumForwardDestinationFieldUpdateOperationsInput | $Enums.ForwardDestination | null
+  forwardedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  forwardNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uploadedBy?: Prisma.UserUpdateOneRequiredWithoutUploadedDocumentsNestedInput
   customer?: Prisma.CustomerUpdateOneWithoutDocumentsNestedInput
   confirmedBy?: Prisma.UserUpdateOneWithoutConfirmedDocumentsNestedInput
@@ -463,6 +529,7 @@ export type DocumentUpdateInput = {
   order?: Prisma.OrderUpdateOneWithoutDocumentsNestedInput
   orderConfirmedBy?: Prisma.UserUpdateOneWithoutOrderConfirmedDocumentsNestedInput
   orderItems?: Prisma.OrderItemUpdateManyWithoutDocumentNestedInput
+  forwardedBy?: Prisma.UserUpdateOneWithoutForwardedDocumentsNestedInput
 }
 
 export type DocumentUncheckedUpdateInput = {
@@ -480,6 +547,10 @@ export type DocumentUncheckedUpdateInput = {
   orderId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   orderConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   orderConfirmedByUserId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  forwardedTo?: Prisma.NullableEnumForwardDestinationFieldUpdateOperationsInput | $Enums.ForwardDestination | null
+  forwardedByUserId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  forwardedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  forwardNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   runs?: Prisma.AgentRunUncheckedUpdateManyWithoutDocumentNestedInput
   orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutDocumentNestedInput
 }
@@ -499,6 +570,10 @@ export type DocumentCreateManyInput = {
   orderId?: number | null
   orderConfirmedAt?: Date | string | null
   orderConfirmedByUserId?: number | null
+  forwardedTo?: $Enums.ForwardDestination | null
+  forwardedByUserId?: number | null
+  forwardedAt?: Date | string | null
+  forwardNote?: string | null
 }
 
 export type DocumentUpdateManyMutationInput = {
@@ -510,6 +585,9 @@ export type DocumentUpdateManyMutationInput = {
   type?: Prisma.NullableEnumDocumentTypeFieldUpdateOperationsInput | $Enums.DocumentType | null
   confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   orderConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  forwardedTo?: Prisma.NullableEnumForwardDestinationFieldUpdateOperationsInput | $Enums.ForwardDestination | null
+  forwardedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  forwardNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type DocumentUncheckedUpdateManyInput = {
@@ -527,6 +605,10 @@ export type DocumentUncheckedUpdateManyInput = {
   orderId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   orderConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   orderConfirmedByUserId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  forwardedTo?: Prisma.NullableEnumForwardDestinationFieldUpdateOperationsInput | $Enums.ForwardDestination | null
+  forwardedByUserId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  forwardedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  forwardNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type DocumentListRelationFilter = {
@@ -559,6 +641,10 @@ export type DocumentCountOrderByAggregateInput = {
   orderId?: Prisma.SortOrder
   orderConfirmedAt?: Prisma.SortOrder
   orderConfirmedByUserId?: Prisma.SortOrder
+  forwardedTo?: Prisma.SortOrder
+  forwardedByUserId?: Prisma.SortOrder
+  forwardedAt?: Prisma.SortOrder
+  forwardNote?: Prisma.SortOrder
 }
 
 export type DocumentAvgOrderByAggregateInput = {
@@ -568,6 +654,7 @@ export type DocumentAvgOrderByAggregateInput = {
   confirmedByUserId?: Prisma.SortOrder
   orderId?: Prisma.SortOrder
   orderConfirmedByUserId?: Prisma.SortOrder
+  forwardedByUserId?: Prisma.SortOrder
 }
 
 export type DocumentMaxOrderByAggregateInput = {
@@ -585,6 +672,10 @@ export type DocumentMaxOrderByAggregateInput = {
   orderId?: Prisma.SortOrder
   orderConfirmedAt?: Prisma.SortOrder
   orderConfirmedByUserId?: Prisma.SortOrder
+  forwardedTo?: Prisma.SortOrder
+  forwardedByUserId?: Prisma.SortOrder
+  forwardedAt?: Prisma.SortOrder
+  forwardNote?: Prisma.SortOrder
 }
 
 export type DocumentMinOrderByAggregateInput = {
@@ -602,6 +693,10 @@ export type DocumentMinOrderByAggregateInput = {
   orderId?: Prisma.SortOrder
   orderConfirmedAt?: Prisma.SortOrder
   orderConfirmedByUserId?: Prisma.SortOrder
+  forwardedTo?: Prisma.SortOrder
+  forwardedByUserId?: Prisma.SortOrder
+  forwardedAt?: Prisma.SortOrder
+  forwardNote?: Prisma.SortOrder
 }
 
 export type DocumentSumOrderByAggregateInput = {
@@ -611,6 +706,7 @@ export type DocumentSumOrderByAggregateInput = {
   confirmedByUserId?: Prisma.SortOrder
   orderId?: Prisma.SortOrder
   orderConfirmedByUserId?: Prisma.SortOrder
+  forwardedByUserId?: Prisma.SortOrder
 }
 
 export type DocumentScalarRelationFilter = {
@@ -639,6 +735,13 @@ export type DocumentCreateNestedManyWithoutOrderConfirmedByInput = {
   connect?: Prisma.DocumentWhereUniqueInput | Prisma.DocumentWhereUniqueInput[]
 }
 
+export type DocumentCreateNestedManyWithoutForwardedByInput = {
+  create?: Prisma.XOR<Prisma.DocumentCreateWithoutForwardedByInput, Prisma.DocumentUncheckedCreateWithoutForwardedByInput> | Prisma.DocumentCreateWithoutForwardedByInput[] | Prisma.DocumentUncheckedCreateWithoutForwardedByInput[]
+  connectOrCreate?: Prisma.DocumentCreateOrConnectWithoutForwardedByInput | Prisma.DocumentCreateOrConnectWithoutForwardedByInput[]
+  createMany?: Prisma.DocumentCreateManyForwardedByInputEnvelope
+  connect?: Prisma.DocumentWhereUniqueInput | Prisma.DocumentWhereUniqueInput[]
+}
+
 export type DocumentUncheckedCreateNestedManyWithoutUploadedByInput = {
   create?: Prisma.XOR<Prisma.DocumentCreateWithoutUploadedByInput, Prisma.DocumentUncheckedCreateWithoutUploadedByInput> | Prisma.DocumentCreateWithoutUploadedByInput[] | Prisma.DocumentUncheckedCreateWithoutUploadedByInput[]
   connectOrCreate?: Prisma.DocumentCreateOrConnectWithoutUploadedByInput | Prisma.DocumentCreateOrConnectWithoutUploadedByInput[]
@@ -657,6 +760,13 @@ export type DocumentUncheckedCreateNestedManyWithoutOrderConfirmedByInput = {
   create?: Prisma.XOR<Prisma.DocumentCreateWithoutOrderConfirmedByInput, Prisma.DocumentUncheckedCreateWithoutOrderConfirmedByInput> | Prisma.DocumentCreateWithoutOrderConfirmedByInput[] | Prisma.DocumentUncheckedCreateWithoutOrderConfirmedByInput[]
   connectOrCreate?: Prisma.DocumentCreateOrConnectWithoutOrderConfirmedByInput | Prisma.DocumentCreateOrConnectWithoutOrderConfirmedByInput[]
   createMany?: Prisma.DocumentCreateManyOrderConfirmedByInputEnvelope
+  connect?: Prisma.DocumentWhereUniqueInput | Prisma.DocumentWhereUniqueInput[]
+}
+
+export type DocumentUncheckedCreateNestedManyWithoutForwardedByInput = {
+  create?: Prisma.XOR<Prisma.DocumentCreateWithoutForwardedByInput, Prisma.DocumentUncheckedCreateWithoutForwardedByInput> | Prisma.DocumentCreateWithoutForwardedByInput[] | Prisma.DocumentUncheckedCreateWithoutForwardedByInput[]
+  connectOrCreate?: Prisma.DocumentCreateOrConnectWithoutForwardedByInput | Prisma.DocumentCreateOrConnectWithoutForwardedByInput[]
+  createMany?: Prisma.DocumentCreateManyForwardedByInputEnvelope
   connect?: Prisma.DocumentWhereUniqueInput | Prisma.DocumentWhereUniqueInput[]
 }
 
@@ -702,6 +812,20 @@ export type DocumentUpdateManyWithoutOrderConfirmedByNestedInput = {
   deleteMany?: Prisma.DocumentScalarWhereInput | Prisma.DocumentScalarWhereInput[]
 }
 
+export type DocumentUpdateManyWithoutForwardedByNestedInput = {
+  create?: Prisma.XOR<Prisma.DocumentCreateWithoutForwardedByInput, Prisma.DocumentUncheckedCreateWithoutForwardedByInput> | Prisma.DocumentCreateWithoutForwardedByInput[] | Prisma.DocumentUncheckedCreateWithoutForwardedByInput[]
+  connectOrCreate?: Prisma.DocumentCreateOrConnectWithoutForwardedByInput | Prisma.DocumentCreateOrConnectWithoutForwardedByInput[]
+  upsert?: Prisma.DocumentUpsertWithWhereUniqueWithoutForwardedByInput | Prisma.DocumentUpsertWithWhereUniqueWithoutForwardedByInput[]
+  createMany?: Prisma.DocumentCreateManyForwardedByInputEnvelope
+  set?: Prisma.DocumentWhereUniqueInput | Prisma.DocumentWhereUniqueInput[]
+  disconnect?: Prisma.DocumentWhereUniqueInput | Prisma.DocumentWhereUniqueInput[]
+  delete?: Prisma.DocumentWhereUniqueInput | Prisma.DocumentWhereUniqueInput[]
+  connect?: Prisma.DocumentWhereUniqueInput | Prisma.DocumentWhereUniqueInput[]
+  update?: Prisma.DocumentUpdateWithWhereUniqueWithoutForwardedByInput | Prisma.DocumentUpdateWithWhereUniqueWithoutForwardedByInput[]
+  updateMany?: Prisma.DocumentUpdateManyWithWhereWithoutForwardedByInput | Prisma.DocumentUpdateManyWithWhereWithoutForwardedByInput[]
+  deleteMany?: Prisma.DocumentScalarWhereInput | Prisma.DocumentScalarWhereInput[]
+}
+
 export type DocumentUncheckedUpdateManyWithoutUploadedByNestedInput = {
   create?: Prisma.XOR<Prisma.DocumentCreateWithoutUploadedByInput, Prisma.DocumentUncheckedCreateWithoutUploadedByInput> | Prisma.DocumentCreateWithoutUploadedByInput[] | Prisma.DocumentUncheckedCreateWithoutUploadedByInput[]
   connectOrCreate?: Prisma.DocumentCreateOrConnectWithoutUploadedByInput | Prisma.DocumentCreateOrConnectWithoutUploadedByInput[]
@@ -741,6 +865,20 @@ export type DocumentUncheckedUpdateManyWithoutOrderConfirmedByNestedInput = {
   connect?: Prisma.DocumentWhereUniqueInput | Prisma.DocumentWhereUniqueInput[]
   update?: Prisma.DocumentUpdateWithWhereUniqueWithoutOrderConfirmedByInput | Prisma.DocumentUpdateWithWhereUniqueWithoutOrderConfirmedByInput[]
   updateMany?: Prisma.DocumentUpdateManyWithWhereWithoutOrderConfirmedByInput | Prisma.DocumentUpdateManyWithWhereWithoutOrderConfirmedByInput[]
+  deleteMany?: Prisma.DocumentScalarWhereInput | Prisma.DocumentScalarWhereInput[]
+}
+
+export type DocumentUncheckedUpdateManyWithoutForwardedByNestedInput = {
+  create?: Prisma.XOR<Prisma.DocumentCreateWithoutForwardedByInput, Prisma.DocumentUncheckedCreateWithoutForwardedByInput> | Prisma.DocumentCreateWithoutForwardedByInput[] | Prisma.DocumentUncheckedCreateWithoutForwardedByInput[]
+  connectOrCreate?: Prisma.DocumentCreateOrConnectWithoutForwardedByInput | Prisma.DocumentCreateOrConnectWithoutForwardedByInput[]
+  upsert?: Prisma.DocumentUpsertWithWhereUniqueWithoutForwardedByInput | Prisma.DocumentUpsertWithWhereUniqueWithoutForwardedByInput[]
+  createMany?: Prisma.DocumentCreateManyForwardedByInputEnvelope
+  set?: Prisma.DocumentWhereUniqueInput | Prisma.DocumentWhereUniqueInput[]
+  disconnect?: Prisma.DocumentWhereUniqueInput | Prisma.DocumentWhereUniqueInput[]
+  delete?: Prisma.DocumentWhereUniqueInput | Prisma.DocumentWhereUniqueInput[]
+  connect?: Prisma.DocumentWhereUniqueInput | Prisma.DocumentWhereUniqueInput[]
+  update?: Prisma.DocumentUpdateWithWhereUniqueWithoutForwardedByInput | Prisma.DocumentUpdateWithWhereUniqueWithoutForwardedByInput[]
+  updateMany?: Prisma.DocumentUpdateManyWithWhereWithoutForwardedByInput | Prisma.DocumentUpdateManyWithWhereWithoutForwardedByInput[]
   deleteMany?: Prisma.DocumentScalarWhereInput | Prisma.DocumentScalarWhereInput[]
 }
 
@@ -856,6 +994,10 @@ export type NullableEnumDocumentTypeFieldUpdateOperationsInput = {
   set?: $Enums.DocumentType | null
 }
 
+export type NullableEnumForwardDestinationFieldUpdateOperationsInput = {
+  set?: $Enums.ForwardDestination | null
+}
+
 export type DocumentCreateNestedOneWithoutRunsInput = {
   create?: Prisma.XOR<Prisma.DocumentCreateWithoutRunsInput, Prisma.DocumentUncheckedCreateWithoutRunsInput>
   connectOrCreate?: Prisma.DocumentCreateOrConnectWithoutRunsInput
@@ -879,12 +1021,16 @@ export type DocumentCreateWithoutUploadedByInput = {
   type?: $Enums.DocumentType | null
   confirmedAt?: Date | string | null
   orderConfirmedAt?: Date | string | null
+  forwardedTo?: $Enums.ForwardDestination | null
+  forwardedAt?: Date | string | null
+  forwardNote?: string | null
   customer?: Prisma.CustomerCreateNestedOneWithoutDocumentsInput
   confirmedBy?: Prisma.UserCreateNestedOneWithoutConfirmedDocumentsInput
   runs?: Prisma.AgentRunCreateNestedManyWithoutDocumentInput
   order?: Prisma.OrderCreateNestedOneWithoutDocumentsInput
   orderConfirmedBy?: Prisma.UserCreateNestedOneWithoutOrderConfirmedDocumentsInput
   orderItems?: Prisma.OrderItemCreateNestedManyWithoutDocumentInput
+  forwardedBy?: Prisma.UserCreateNestedOneWithoutForwardedDocumentsInput
 }
 
 export type DocumentUncheckedCreateWithoutUploadedByInput = {
@@ -901,6 +1047,10 @@ export type DocumentUncheckedCreateWithoutUploadedByInput = {
   orderId?: number | null
   orderConfirmedAt?: Date | string | null
   orderConfirmedByUserId?: number | null
+  forwardedTo?: $Enums.ForwardDestination | null
+  forwardedByUserId?: number | null
+  forwardedAt?: Date | string | null
+  forwardNote?: string | null
   runs?: Prisma.AgentRunUncheckedCreateNestedManyWithoutDocumentInput
   orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutDocumentInput
 }
@@ -924,12 +1074,16 @@ export type DocumentCreateWithoutConfirmedByInput = {
   type?: $Enums.DocumentType | null
   confirmedAt?: Date | string | null
   orderConfirmedAt?: Date | string | null
+  forwardedTo?: $Enums.ForwardDestination | null
+  forwardedAt?: Date | string | null
+  forwardNote?: string | null
   uploadedBy: Prisma.UserCreateNestedOneWithoutUploadedDocumentsInput
   customer?: Prisma.CustomerCreateNestedOneWithoutDocumentsInput
   runs?: Prisma.AgentRunCreateNestedManyWithoutDocumentInput
   order?: Prisma.OrderCreateNestedOneWithoutDocumentsInput
   orderConfirmedBy?: Prisma.UserCreateNestedOneWithoutOrderConfirmedDocumentsInput
   orderItems?: Prisma.OrderItemCreateNestedManyWithoutDocumentInput
+  forwardedBy?: Prisma.UserCreateNestedOneWithoutForwardedDocumentsInput
 }
 
 export type DocumentUncheckedCreateWithoutConfirmedByInput = {
@@ -946,6 +1100,10 @@ export type DocumentUncheckedCreateWithoutConfirmedByInput = {
   orderId?: number | null
   orderConfirmedAt?: Date | string | null
   orderConfirmedByUserId?: number | null
+  forwardedTo?: $Enums.ForwardDestination | null
+  forwardedByUserId?: number | null
+  forwardedAt?: Date | string | null
+  forwardNote?: string | null
   runs?: Prisma.AgentRunUncheckedCreateNestedManyWithoutDocumentInput
   orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutDocumentInput
 }
@@ -969,12 +1127,16 @@ export type DocumentCreateWithoutOrderConfirmedByInput = {
   type?: $Enums.DocumentType | null
   confirmedAt?: Date | string | null
   orderConfirmedAt?: Date | string | null
+  forwardedTo?: $Enums.ForwardDestination | null
+  forwardedAt?: Date | string | null
+  forwardNote?: string | null
   uploadedBy: Prisma.UserCreateNestedOneWithoutUploadedDocumentsInput
   customer?: Prisma.CustomerCreateNestedOneWithoutDocumentsInput
   confirmedBy?: Prisma.UserCreateNestedOneWithoutConfirmedDocumentsInput
   runs?: Prisma.AgentRunCreateNestedManyWithoutDocumentInput
   order?: Prisma.OrderCreateNestedOneWithoutDocumentsInput
   orderItems?: Prisma.OrderItemCreateNestedManyWithoutDocumentInput
+  forwardedBy?: Prisma.UserCreateNestedOneWithoutForwardedDocumentsInput
 }
 
 export type DocumentUncheckedCreateWithoutOrderConfirmedByInput = {
@@ -991,6 +1153,10 @@ export type DocumentUncheckedCreateWithoutOrderConfirmedByInput = {
   confirmedAt?: Date | string | null
   orderId?: number | null
   orderConfirmedAt?: Date | string | null
+  forwardedTo?: $Enums.ForwardDestination | null
+  forwardedByUserId?: number | null
+  forwardedAt?: Date | string | null
+  forwardNote?: string | null
   runs?: Prisma.AgentRunUncheckedCreateNestedManyWithoutDocumentInput
   orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutDocumentInput
 }
@@ -1002,6 +1168,59 @@ export type DocumentCreateOrConnectWithoutOrderConfirmedByInput = {
 
 export type DocumentCreateManyOrderConfirmedByInputEnvelope = {
   data: Prisma.DocumentCreateManyOrderConfirmedByInput | Prisma.DocumentCreateManyOrderConfirmedByInput[]
+  skipDuplicates?: boolean
+}
+
+export type DocumentCreateWithoutForwardedByInput = {
+  fileName: string
+  sizeBytes: number
+  content: runtime.Bytes
+  uploadedAt: Date | string
+  status?: $Enums.DocumentStatus
+  type?: $Enums.DocumentType | null
+  confirmedAt?: Date | string | null
+  orderConfirmedAt?: Date | string | null
+  forwardedTo?: $Enums.ForwardDestination | null
+  forwardedAt?: Date | string | null
+  forwardNote?: string | null
+  uploadedBy: Prisma.UserCreateNestedOneWithoutUploadedDocumentsInput
+  customer?: Prisma.CustomerCreateNestedOneWithoutDocumentsInput
+  confirmedBy?: Prisma.UserCreateNestedOneWithoutConfirmedDocumentsInput
+  runs?: Prisma.AgentRunCreateNestedManyWithoutDocumentInput
+  order?: Prisma.OrderCreateNestedOneWithoutDocumentsInput
+  orderConfirmedBy?: Prisma.UserCreateNestedOneWithoutOrderConfirmedDocumentsInput
+  orderItems?: Prisma.OrderItemCreateNestedManyWithoutDocumentInput
+}
+
+export type DocumentUncheckedCreateWithoutForwardedByInput = {
+  id?: number
+  fileName: string
+  sizeBytes: number
+  content: runtime.Bytes
+  uploadedByUserId: number
+  uploadedAt: Date | string
+  status?: $Enums.DocumentStatus
+  type?: $Enums.DocumentType | null
+  customerCode?: string | null
+  confirmedByUserId?: number | null
+  confirmedAt?: Date | string | null
+  orderId?: number | null
+  orderConfirmedAt?: Date | string | null
+  orderConfirmedByUserId?: number | null
+  forwardedTo?: $Enums.ForwardDestination | null
+  forwardedAt?: Date | string | null
+  forwardNote?: string | null
+  runs?: Prisma.AgentRunUncheckedCreateNestedManyWithoutDocumentInput
+  orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutDocumentInput
+}
+
+export type DocumentCreateOrConnectWithoutForwardedByInput = {
+  where: Prisma.DocumentWhereUniqueInput
+  create: Prisma.XOR<Prisma.DocumentCreateWithoutForwardedByInput, Prisma.DocumentUncheckedCreateWithoutForwardedByInput>
+}
+
+export type DocumentCreateManyForwardedByInputEnvelope = {
+  data: Prisma.DocumentCreateManyForwardedByInput | Prisma.DocumentCreateManyForwardedByInput[]
   skipDuplicates?: boolean
 }
 
@@ -1039,6 +1258,10 @@ export type DocumentScalarWhereInput = {
   orderId?: Prisma.IntNullableFilter<"Document"> | number | null
   orderConfirmedAt?: Prisma.DateTimeNullableFilter<"Document"> | Date | string | null
   orderConfirmedByUserId?: Prisma.IntNullableFilter<"Document"> | number | null
+  forwardedTo?: Prisma.EnumForwardDestinationNullableFilter<"Document"> | $Enums.ForwardDestination | null
+  forwardedByUserId?: Prisma.IntNullableFilter<"Document"> | number | null
+  forwardedAt?: Prisma.DateTimeNullableFilter<"Document"> | Date | string | null
+  forwardNote?: Prisma.StringNullableFilter<"Document"> | string | null
 }
 
 export type DocumentUpsertWithWhereUniqueWithoutConfirmedByInput = {
@@ -1073,6 +1296,22 @@ export type DocumentUpdateManyWithWhereWithoutOrderConfirmedByInput = {
   data: Prisma.XOR<Prisma.DocumentUpdateManyMutationInput, Prisma.DocumentUncheckedUpdateManyWithoutOrderConfirmedByInput>
 }
 
+export type DocumentUpsertWithWhereUniqueWithoutForwardedByInput = {
+  where: Prisma.DocumentWhereUniqueInput
+  update: Prisma.XOR<Prisma.DocumentUpdateWithoutForwardedByInput, Prisma.DocumentUncheckedUpdateWithoutForwardedByInput>
+  create: Prisma.XOR<Prisma.DocumentCreateWithoutForwardedByInput, Prisma.DocumentUncheckedCreateWithoutForwardedByInput>
+}
+
+export type DocumentUpdateWithWhereUniqueWithoutForwardedByInput = {
+  where: Prisma.DocumentWhereUniqueInput
+  data: Prisma.XOR<Prisma.DocumentUpdateWithoutForwardedByInput, Prisma.DocumentUncheckedUpdateWithoutForwardedByInput>
+}
+
+export type DocumentUpdateManyWithWhereWithoutForwardedByInput = {
+  where: Prisma.DocumentScalarWhereInput
+  data: Prisma.XOR<Prisma.DocumentUpdateManyMutationInput, Prisma.DocumentUncheckedUpdateManyWithoutForwardedByInput>
+}
+
 export type DocumentCreateWithoutCustomerInput = {
   fileName: string
   sizeBytes: number
@@ -1082,12 +1321,16 @@ export type DocumentCreateWithoutCustomerInput = {
   type?: $Enums.DocumentType | null
   confirmedAt?: Date | string | null
   orderConfirmedAt?: Date | string | null
+  forwardedTo?: $Enums.ForwardDestination | null
+  forwardedAt?: Date | string | null
+  forwardNote?: string | null
   uploadedBy: Prisma.UserCreateNestedOneWithoutUploadedDocumentsInput
   confirmedBy?: Prisma.UserCreateNestedOneWithoutConfirmedDocumentsInput
   runs?: Prisma.AgentRunCreateNestedManyWithoutDocumentInput
   order?: Prisma.OrderCreateNestedOneWithoutDocumentsInput
   orderConfirmedBy?: Prisma.UserCreateNestedOneWithoutOrderConfirmedDocumentsInput
   orderItems?: Prisma.OrderItemCreateNestedManyWithoutDocumentInput
+  forwardedBy?: Prisma.UserCreateNestedOneWithoutForwardedDocumentsInput
 }
 
 export type DocumentUncheckedCreateWithoutCustomerInput = {
@@ -1104,6 +1347,10 @@ export type DocumentUncheckedCreateWithoutCustomerInput = {
   orderId?: number | null
   orderConfirmedAt?: Date | string | null
   orderConfirmedByUserId?: number | null
+  forwardedTo?: $Enums.ForwardDestination | null
+  forwardedByUserId?: number | null
+  forwardedAt?: Date | string | null
+  forwardNote?: string | null
   runs?: Prisma.AgentRunUncheckedCreateNestedManyWithoutDocumentInput
   orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutDocumentInput
 }
@@ -1143,12 +1390,16 @@ export type DocumentCreateWithoutOrderInput = {
   type?: $Enums.DocumentType | null
   confirmedAt?: Date | string | null
   orderConfirmedAt?: Date | string | null
+  forwardedTo?: $Enums.ForwardDestination | null
+  forwardedAt?: Date | string | null
+  forwardNote?: string | null
   uploadedBy: Prisma.UserCreateNestedOneWithoutUploadedDocumentsInput
   customer?: Prisma.CustomerCreateNestedOneWithoutDocumentsInput
   confirmedBy?: Prisma.UserCreateNestedOneWithoutConfirmedDocumentsInput
   runs?: Prisma.AgentRunCreateNestedManyWithoutDocumentInput
   orderConfirmedBy?: Prisma.UserCreateNestedOneWithoutOrderConfirmedDocumentsInput
   orderItems?: Prisma.OrderItemCreateNestedManyWithoutDocumentInput
+  forwardedBy?: Prisma.UserCreateNestedOneWithoutForwardedDocumentsInput
 }
 
 export type DocumentUncheckedCreateWithoutOrderInput = {
@@ -1165,6 +1416,10 @@ export type DocumentUncheckedCreateWithoutOrderInput = {
   confirmedAt?: Date | string | null
   orderConfirmedAt?: Date | string | null
   orderConfirmedByUserId?: number | null
+  forwardedTo?: $Enums.ForwardDestination | null
+  forwardedByUserId?: number | null
+  forwardedAt?: Date | string | null
+  forwardNote?: string | null
   runs?: Prisma.AgentRunUncheckedCreateNestedManyWithoutDocumentInput
   orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutDocumentInput
 }
@@ -1204,12 +1459,16 @@ export type DocumentCreateWithoutOrderItemsInput = {
   type?: $Enums.DocumentType | null
   confirmedAt?: Date | string | null
   orderConfirmedAt?: Date | string | null
+  forwardedTo?: $Enums.ForwardDestination | null
+  forwardedAt?: Date | string | null
+  forwardNote?: string | null
   uploadedBy: Prisma.UserCreateNestedOneWithoutUploadedDocumentsInput
   customer?: Prisma.CustomerCreateNestedOneWithoutDocumentsInput
   confirmedBy?: Prisma.UserCreateNestedOneWithoutConfirmedDocumentsInput
   runs?: Prisma.AgentRunCreateNestedManyWithoutDocumentInput
   order?: Prisma.OrderCreateNestedOneWithoutDocumentsInput
   orderConfirmedBy?: Prisma.UserCreateNestedOneWithoutOrderConfirmedDocumentsInput
+  forwardedBy?: Prisma.UserCreateNestedOneWithoutForwardedDocumentsInput
 }
 
 export type DocumentUncheckedCreateWithoutOrderItemsInput = {
@@ -1227,6 +1486,10 @@ export type DocumentUncheckedCreateWithoutOrderItemsInput = {
   orderId?: number | null
   orderConfirmedAt?: Date | string | null
   orderConfirmedByUserId?: number | null
+  forwardedTo?: $Enums.ForwardDestination | null
+  forwardedByUserId?: number | null
+  forwardedAt?: Date | string | null
+  forwardNote?: string | null
   runs?: Prisma.AgentRunUncheckedCreateNestedManyWithoutDocumentInput
 }
 
@@ -1255,12 +1518,16 @@ export type DocumentUpdateWithoutOrderItemsInput = {
   type?: Prisma.NullableEnumDocumentTypeFieldUpdateOperationsInput | $Enums.DocumentType | null
   confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   orderConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  forwardedTo?: Prisma.NullableEnumForwardDestinationFieldUpdateOperationsInput | $Enums.ForwardDestination | null
+  forwardedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  forwardNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uploadedBy?: Prisma.UserUpdateOneRequiredWithoutUploadedDocumentsNestedInput
   customer?: Prisma.CustomerUpdateOneWithoutDocumentsNestedInput
   confirmedBy?: Prisma.UserUpdateOneWithoutConfirmedDocumentsNestedInput
   runs?: Prisma.AgentRunUpdateManyWithoutDocumentNestedInput
   order?: Prisma.OrderUpdateOneWithoutDocumentsNestedInput
   orderConfirmedBy?: Prisma.UserUpdateOneWithoutOrderConfirmedDocumentsNestedInput
+  forwardedBy?: Prisma.UserUpdateOneWithoutForwardedDocumentsNestedInput
 }
 
 export type DocumentUncheckedUpdateWithoutOrderItemsInput = {
@@ -1278,6 +1545,10 @@ export type DocumentUncheckedUpdateWithoutOrderItemsInput = {
   orderId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   orderConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   orderConfirmedByUserId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  forwardedTo?: Prisma.NullableEnumForwardDestinationFieldUpdateOperationsInput | $Enums.ForwardDestination | null
+  forwardedByUserId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  forwardedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  forwardNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   runs?: Prisma.AgentRunUncheckedUpdateManyWithoutDocumentNestedInput
 }
 
@@ -1290,12 +1561,16 @@ export type DocumentCreateWithoutRunsInput = {
   type?: $Enums.DocumentType | null
   confirmedAt?: Date | string | null
   orderConfirmedAt?: Date | string | null
+  forwardedTo?: $Enums.ForwardDestination | null
+  forwardedAt?: Date | string | null
+  forwardNote?: string | null
   uploadedBy: Prisma.UserCreateNestedOneWithoutUploadedDocumentsInput
   customer?: Prisma.CustomerCreateNestedOneWithoutDocumentsInput
   confirmedBy?: Prisma.UserCreateNestedOneWithoutConfirmedDocumentsInput
   order?: Prisma.OrderCreateNestedOneWithoutDocumentsInput
   orderConfirmedBy?: Prisma.UserCreateNestedOneWithoutOrderConfirmedDocumentsInput
   orderItems?: Prisma.OrderItemCreateNestedManyWithoutDocumentInput
+  forwardedBy?: Prisma.UserCreateNestedOneWithoutForwardedDocumentsInput
 }
 
 export type DocumentUncheckedCreateWithoutRunsInput = {
@@ -1313,6 +1588,10 @@ export type DocumentUncheckedCreateWithoutRunsInput = {
   orderId?: number | null
   orderConfirmedAt?: Date | string | null
   orderConfirmedByUserId?: number | null
+  forwardedTo?: $Enums.ForwardDestination | null
+  forwardedByUserId?: number | null
+  forwardedAt?: Date | string | null
+  forwardNote?: string | null
   orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutDocumentInput
 }
 
@@ -1341,12 +1620,16 @@ export type DocumentUpdateWithoutRunsInput = {
   type?: Prisma.NullableEnumDocumentTypeFieldUpdateOperationsInput | $Enums.DocumentType | null
   confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   orderConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  forwardedTo?: Prisma.NullableEnumForwardDestinationFieldUpdateOperationsInput | $Enums.ForwardDestination | null
+  forwardedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  forwardNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uploadedBy?: Prisma.UserUpdateOneRequiredWithoutUploadedDocumentsNestedInput
   customer?: Prisma.CustomerUpdateOneWithoutDocumentsNestedInput
   confirmedBy?: Prisma.UserUpdateOneWithoutConfirmedDocumentsNestedInput
   order?: Prisma.OrderUpdateOneWithoutDocumentsNestedInput
   orderConfirmedBy?: Prisma.UserUpdateOneWithoutOrderConfirmedDocumentsNestedInput
   orderItems?: Prisma.OrderItemUpdateManyWithoutDocumentNestedInput
+  forwardedBy?: Prisma.UserUpdateOneWithoutForwardedDocumentsNestedInput
 }
 
 export type DocumentUncheckedUpdateWithoutRunsInput = {
@@ -1364,6 +1647,10 @@ export type DocumentUncheckedUpdateWithoutRunsInput = {
   orderId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   orderConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   orderConfirmedByUserId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  forwardedTo?: Prisma.NullableEnumForwardDestinationFieldUpdateOperationsInput | $Enums.ForwardDestination | null
+  forwardedByUserId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  forwardedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  forwardNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutDocumentNestedInput
 }
 
@@ -1381,6 +1668,10 @@ export type DocumentCreateManyUploadedByInput = {
   orderId?: number | null
   orderConfirmedAt?: Date | string | null
   orderConfirmedByUserId?: number | null
+  forwardedTo?: $Enums.ForwardDestination | null
+  forwardedByUserId?: number | null
+  forwardedAt?: Date | string | null
+  forwardNote?: string | null
 }
 
 export type DocumentCreateManyConfirmedByInput = {
@@ -1397,6 +1688,10 @@ export type DocumentCreateManyConfirmedByInput = {
   orderId?: number | null
   orderConfirmedAt?: Date | string | null
   orderConfirmedByUserId?: number | null
+  forwardedTo?: $Enums.ForwardDestination | null
+  forwardedByUserId?: number | null
+  forwardedAt?: Date | string | null
+  forwardNote?: string | null
 }
 
 export type DocumentCreateManyOrderConfirmedByInput = {
@@ -1413,6 +1708,30 @@ export type DocumentCreateManyOrderConfirmedByInput = {
   confirmedAt?: Date | string | null
   orderId?: number | null
   orderConfirmedAt?: Date | string | null
+  forwardedTo?: $Enums.ForwardDestination | null
+  forwardedByUserId?: number | null
+  forwardedAt?: Date | string | null
+  forwardNote?: string | null
+}
+
+export type DocumentCreateManyForwardedByInput = {
+  id?: number
+  fileName: string
+  sizeBytes: number
+  content: runtime.Bytes
+  uploadedByUserId: number
+  uploadedAt: Date | string
+  status?: $Enums.DocumentStatus
+  type?: $Enums.DocumentType | null
+  customerCode?: string | null
+  confirmedByUserId?: number | null
+  confirmedAt?: Date | string | null
+  orderId?: number | null
+  orderConfirmedAt?: Date | string | null
+  orderConfirmedByUserId?: number | null
+  forwardedTo?: $Enums.ForwardDestination | null
+  forwardedAt?: Date | string | null
+  forwardNote?: string | null
 }
 
 export type DocumentUpdateWithoutUploadedByInput = {
@@ -1424,12 +1743,16 @@ export type DocumentUpdateWithoutUploadedByInput = {
   type?: Prisma.NullableEnumDocumentTypeFieldUpdateOperationsInput | $Enums.DocumentType | null
   confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   orderConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  forwardedTo?: Prisma.NullableEnumForwardDestinationFieldUpdateOperationsInput | $Enums.ForwardDestination | null
+  forwardedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  forwardNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customer?: Prisma.CustomerUpdateOneWithoutDocumentsNestedInput
   confirmedBy?: Prisma.UserUpdateOneWithoutConfirmedDocumentsNestedInput
   runs?: Prisma.AgentRunUpdateManyWithoutDocumentNestedInput
   order?: Prisma.OrderUpdateOneWithoutDocumentsNestedInput
   orderConfirmedBy?: Prisma.UserUpdateOneWithoutOrderConfirmedDocumentsNestedInput
   orderItems?: Prisma.OrderItemUpdateManyWithoutDocumentNestedInput
+  forwardedBy?: Prisma.UserUpdateOneWithoutForwardedDocumentsNestedInput
 }
 
 export type DocumentUncheckedUpdateWithoutUploadedByInput = {
@@ -1446,6 +1769,10 @@ export type DocumentUncheckedUpdateWithoutUploadedByInput = {
   orderId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   orderConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   orderConfirmedByUserId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  forwardedTo?: Prisma.NullableEnumForwardDestinationFieldUpdateOperationsInput | $Enums.ForwardDestination | null
+  forwardedByUserId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  forwardedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  forwardNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   runs?: Prisma.AgentRunUncheckedUpdateManyWithoutDocumentNestedInput
   orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutDocumentNestedInput
 }
@@ -1464,6 +1791,10 @@ export type DocumentUncheckedUpdateManyWithoutUploadedByInput = {
   orderId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   orderConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   orderConfirmedByUserId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  forwardedTo?: Prisma.NullableEnumForwardDestinationFieldUpdateOperationsInput | $Enums.ForwardDestination | null
+  forwardedByUserId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  forwardedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  forwardNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type DocumentUpdateWithoutConfirmedByInput = {
@@ -1475,12 +1806,16 @@ export type DocumentUpdateWithoutConfirmedByInput = {
   type?: Prisma.NullableEnumDocumentTypeFieldUpdateOperationsInput | $Enums.DocumentType | null
   confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   orderConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  forwardedTo?: Prisma.NullableEnumForwardDestinationFieldUpdateOperationsInput | $Enums.ForwardDestination | null
+  forwardedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  forwardNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uploadedBy?: Prisma.UserUpdateOneRequiredWithoutUploadedDocumentsNestedInput
   customer?: Prisma.CustomerUpdateOneWithoutDocumentsNestedInput
   runs?: Prisma.AgentRunUpdateManyWithoutDocumentNestedInput
   order?: Prisma.OrderUpdateOneWithoutDocumentsNestedInput
   orderConfirmedBy?: Prisma.UserUpdateOneWithoutOrderConfirmedDocumentsNestedInput
   orderItems?: Prisma.OrderItemUpdateManyWithoutDocumentNestedInput
+  forwardedBy?: Prisma.UserUpdateOneWithoutForwardedDocumentsNestedInput
 }
 
 export type DocumentUncheckedUpdateWithoutConfirmedByInput = {
@@ -1497,6 +1832,10 @@ export type DocumentUncheckedUpdateWithoutConfirmedByInput = {
   orderId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   orderConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   orderConfirmedByUserId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  forwardedTo?: Prisma.NullableEnumForwardDestinationFieldUpdateOperationsInput | $Enums.ForwardDestination | null
+  forwardedByUserId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  forwardedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  forwardNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   runs?: Prisma.AgentRunUncheckedUpdateManyWithoutDocumentNestedInput
   orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutDocumentNestedInput
 }
@@ -1515,6 +1854,10 @@ export type DocumentUncheckedUpdateManyWithoutConfirmedByInput = {
   orderId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   orderConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   orderConfirmedByUserId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  forwardedTo?: Prisma.NullableEnumForwardDestinationFieldUpdateOperationsInput | $Enums.ForwardDestination | null
+  forwardedByUserId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  forwardedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  forwardNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type DocumentUpdateWithoutOrderConfirmedByInput = {
@@ -1526,12 +1869,16 @@ export type DocumentUpdateWithoutOrderConfirmedByInput = {
   type?: Prisma.NullableEnumDocumentTypeFieldUpdateOperationsInput | $Enums.DocumentType | null
   confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   orderConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  forwardedTo?: Prisma.NullableEnumForwardDestinationFieldUpdateOperationsInput | $Enums.ForwardDestination | null
+  forwardedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  forwardNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uploadedBy?: Prisma.UserUpdateOneRequiredWithoutUploadedDocumentsNestedInput
   customer?: Prisma.CustomerUpdateOneWithoutDocumentsNestedInput
   confirmedBy?: Prisma.UserUpdateOneWithoutConfirmedDocumentsNestedInput
   runs?: Prisma.AgentRunUpdateManyWithoutDocumentNestedInput
   order?: Prisma.OrderUpdateOneWithoutDocumentsNestedInput
   orderItems?: Prisma.OrderItemUpdateManyWithoutDocumentNestedInput
+  forwardedBy?: Prisma.UserUpdateOneWithoutForwardedDocumentsNestedInput
 }
 
 export type DocumentUncheckedUpdateWithoutOrderConfirmedByInput = {
@@ -1548,6 +1895,10 @@ export type DocumentUncheckedUpdateWithoutOrderConfirmedByInput = {
   confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   orderId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   orderConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  forwardedTo?: Prisma.NullableEnumForwardDestinationFieldUpdateOperationsInput | $Enums.ForwardDestination | null
+  forwardedByUserId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  forwardedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  forwardNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   runs?: Prisma.AgentRunUncheckedUpdateManyWithoutDocumentNestedInput
   orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutDocumentNestedInput
 }
@@ -1566,6 +1917,73 @@ export type DocumentUncheckedUpdateManyWithoutOrderConfirmedByInput = {
   confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   orderId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   orderConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  forwardedTo?: Prisma.NullableEnumForwardDestinationFieldUpdateOperationsInput | $Enums.ForwardDestination | null
+  forwardedByUserId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  forwardedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  forwardNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+}
+
+export type DocumentUpdateWithoutForwardedByInput = {
+  fileName?: Prisma.StringFieldUpdateOperationsInput | string
+  sizeBytes?: Prisma.IntFieldUpdateOperationsInput | number
+  content?: Prisma.BytesFieldUpdateOperationsInput | runtime.Bytes
+  uploadedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumDocumentStatusFieldUpdateOperationsInput | $Enums.DocumentStatus
+  type?: Prisma.NullableEnumDocumentTypeFieldUpdateOperationsInput | $Enums.DocumentType | null
+  confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  orderConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  forwardedTo?: Prisma.NullableEnumForwardDestinationFieldUpdateOperationsInput | $Enums.ForwardDestination | null
+  forwardedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  forwardNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  uploadedBy?: Prisma.UserUpdateOneRequiredWithoutUploadedDocumentsNestedInput
+  customer?: Prisma.CustomerUpdateOneWithoutDocumentsNestedInput
+  confirmedBy?: Prisma.UserUpdateOneWithoutConfirmedDocumentsNestedInput
+  runs?: Prisma.AgentRunUpdateManyWithoutDocumentNestedInput
+  order?: Prisma.OrderUpdateOneWithoutDocumentsNestedInput
+  orderConfirmedBy?: Prisma.UserUpdateOneWithoutOrderConfirmedDocumentsNestedInput
+  orderItems?: Prisma.OrderItemUpdateManyWithoutDocumentNestedInput
+}
+
+export type DocumentUncheckedUpdateWithoutForwardedByInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  fileName?: Prisma.StringFieldUpdateOperationsInput | string
+  sizeBytes?: Prisma.IntFieldUpdateOperationsInput | number
+  content?: Prisma.BytesFieldUpdateOperationsInput | runtime.Bytes
+  uploadedByUserId?: Prisma.IntFieldUpdateOperationsInput | number
+  uploadedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumDocumentStatusFieldUpdateOperationsInput | $Enums.DocumentStatus
+  type?: Prisma.NullableEnumDocumentTypeFieldUpdateOperationsInput | $Enums.DocumentType | null
+  customerCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  confirmedByUserId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  orderId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  orderConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  orderConfirmedByUserId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  forwardedTo?: Prisma.NullableEnumForwardDestinationFieldUpdateOperationsInput | $Enums.ForwardDestination | null
+  forwardedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  forwardNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  runs?: Prisma.AgentRunUncheckedUpdateManyWithoutDocumentNestedInput
+  orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutDocumentNestedInput
+}
+
+export type DocumentUncheckedUpdateManyWithoutForwardedByInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  fileName?: Prisma.StringFieldUpdateOperationsInput | string
+  sizeBytes?: Prisma.IntFieldUpdateOperationsInput | number
+  content?: Prisma.BytesFieldUpdateOperationsInput | runtime.Bytes
+  uploadedByUserId?: Prisma.IntFieldUpdateOperationsInput | number
+  uploadedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumDocumentStatusFieldUpdateOperationsInput | $Enums.DocumentStatus
+  type?: Prisma.NullableEnumDocumentTypeFieldUpdateOperationsInput | $Enums.DocumentType | null
+  customerCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  confirmedByUserId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  orderId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  orderConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  orderConfirmedByUserId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  forwardedTo?: Prisma.NullableEnumForwardDestinationFieldUpdateOperationsInput | $Enums.ForwardDestination | null
+  forwardedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  forwardNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type DocumentCreateManyCustomerInput = {
@@ -1582,6 +2000,10 @@ export type DocumentCreateManyCustomerInput = {
   orderId?: number | null
   orderConfirmedAt?: Date | string | null
   orderConfirmedByUserId?: number | null
+  forwardedTo?: $Enums.ForwardDestination | null
+  forwardedByUserId?: number | null
+  forwardedAt?: Date | string | null
+  forwardNote?: string | null
 }
 
 export type DocumentUpdateWithoutCustomerInput = {
@@ -1593,12 +2015,16 @@ export type DocumentUpdateWithoutCustomerInput = {
   type?: Prisma.NullableEnumDocumentTypeFieldUpdateOperationsInput | $Enums.DocumentType | null
   confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   orderConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  forwardedTo?: Prisma.NullableEnumForwardDestinationFieldUpdateOperationsInput | $Enums.ForwardDestination | null
+  forwardedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  forwardNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uploadedBy?: Prisma.UserUpdateOneRequiredWithoutUploadedDocumentsNestedInput
   confirmedBy?: Prisma.UserUpdateOneWithoutConfirmedDocumentsNestedInput
   runs?: Prisma.AgentRunUpdateManyWithoutDocumentNestedInput
   order?: Prisma.OrderUpdateOneWithoutDocumentsNestedInput
   orderConfirmedBy?: Prisma.UserUpdateOneWithoutOrderConfirmedDocumentsNestedInput
   orderItems?: Prisma.OrderItemUpdateManyWithoutDocumentNestedInput
+  forwardedBy?: Prisma.UserUpdateOneWithoutForwardedDocumentsNestedInput
 }
 
 export type DocumentUncheckedUpdateWithoutCustomerInput = {
@@ -1615,6 +2041,10 @@ export type DocumentUncheckedUpdateWithoutCustomerInput = {
   orderId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   orderConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   orderConfirmedByUserId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  forwardedTo?: Prisma.NullableEnumForwardDestinationFieldUpdateOperationsInput | $Enums.ForwardDestination | null
+  forwardedByUserId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  forwardedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  forwardNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   runs?: Prisma.AgentRunUncheckedUpdateManyWithoutDocumentNestedInput
   orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutDocumentNestedInput
 }
@@ -1633,6 +2063,10 @@ export type DocumentUncheckedUpdateManyWithoutCustomerInput = {
   orderId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   orderConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   orderConfirmedByUserId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  forwardedTo?: Prisma.NullableEnumForwardDestinationFieldUpdateOperationsInput | $Enums.ForwardDestination | null
+  forwardedByUserId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  forwardedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  forwardNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type DocumentCreateManyOrderInput = {
@@ -1649,6 +2083,10 @@ export type DocumentCreateManyOrderInput = {
   confirmedAt?: Date | string | null
   orderConfirmedAt?: Date | string | null
   orderConfirmedByUserId?: number | null
+  forwardedTo?: $Enums.ForwardDestination | null
+  forwardedByUserId?: number | null
+  forwardedAt?: Date | string | null
+  forwardNote?: string | null
 }
 
 export type DocumentUpdateWithoutOrderInput = {
@@ -1660,12 +2098,16 @@ export type DocumentUpdateWithoutOrderInput = {
   type?: Prisma.NullableEnumDocumentTypeFieldUpdateOperationsInput | $Enums.DocumentType | null
   confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   orderConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  forwardedTo?: Prisma.NullableEnumForwardDestinationFieldUpdateOperationsInput | $Enums.ForwardDestination | null
+  forwardedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  forwardNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uploadedBy?: Prisma.UserUpdateOneRequiredWithoutUploadedDocumentsNestedInput
   customer?: Prisma.CustomerUpdateOneWithoutDocumentsNestedInput
   confirmedBy?: Prisma.UserUpdateOneWithoutConfirmedDocumentsNestedInput
   runs?: Prisma.AgentRunUpdateManyWithoutDocumentNestedInput
   orderConfirmedBy?: Prisma.UserUpdateOneWithoutOrderConfirmedDocumentsNestedInput
   orderItems?: Prisma.OrderItemUpdateManyWithoutDocumentNestedInput
+  forwardedBy?: Prisma.UserUpdateOneWithoutForwardedDocumentsNestedInput
 }
 
 export type DocumentUncheckedUpdateWithoutOrderInput = {
@@ -1682,6 +2124,10 @@ export type DocumentUncheckedUpdateWithoutOrderInput = {
   confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   orderConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   orderConfirmedByUserId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  forwardedTo?: Prisma.NullableEnumForwardDestinationFieldUpdateOperationsInput | $Enums.ForwardDestination | null
+  forwardedByUserId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  forwardedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  forwardNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   runs?: Prisma.AgentRunUncheckedUpdateManyWithoutDocumentNestedInput
   orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutDocumentNestedInput
 }
@@ -1700,6 +2146,10 @@ export type DocumentUncheckedUpdateManyWithoutOrderInput = {
   confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   orderConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   orderConfirmedByUserId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  forwardedTo?: Prisma.NullableEnumForwardDestinationFieldUpdateOperationsInput | $Enums.ForwardDestination | null
+  forwardedByUserId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  forwardedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  forwardNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 
@@ -1757,6 +2207,10 @@ export type DocumentSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   orderId?: boolean
   orderConfirmedAt?: boolean
   orderConfirmedByUserId?: boolean
+  forwardedTo?: boolean
+  forwardedByUserId?: boolean
+  forwardedAt?: boolean
+  forwardNote?: boolean
   uploadedBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   customer?: boolean | Prisma.Document$customerArgs<ExtArgs>
   confirmedBy?: boolean | Prisma.Document$confirmedByArgs<ExtArgs>
@@ -1764,6 +2218,7 @@ export type DocumentSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   order?: boolean | Prisma.Document$orderArgs<ExtArgs>
   orderConfirmedBy?: boolean | Prisma.Document$orderConfirmedByArgs<ExtArgs>
   orderItems?: boolean | Prisma.Document$orderItemsArgs<ExtArgs>
+  forwardedBy?: boolean | Prisma.Document$forwardedByArgs<ExtArgs>
   _count?: boolean | Prisma.DocumentCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["document"]>
 
@@ -1782,11 +2237,16 @@ export type DocumentSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   orderId?: boolean
   orderConfirmedAt?: boolean
   orderConfirmedByUserId?: boolean
+  forwardedTo?: boolean
+  forwardedByUserId?: boolean
+  forwardedAt?: boolean
+  forwardNote?: boolean
   uploadedBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   customer?: boolean | Prisma.Document$customerArgs<ExtArgs>
   confirmedBy?: boolean | Prisma.Document$confirmedByArgs<ExtArgs>
   order?: boolean | Prisma.Document$orderArgs<ExtArgs>
   orderConfirmedBy?: boolean | Prisma.Document$orderConfirmedByArgs<ExtArgs>
+  forwardedBy?: boolean | Prisma.Document$forwardedByArgs<ExtArgs>
 }, ExtArgs["result"]["document"]>
 
 export type DocumentSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1804,11 +2264,16 @@ export type DocumentSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   orderId?: boolean
   orderConfirmedAt?: boolean
   orderConfirmedByUserId?: boolean
+  forwardedTo?: boolean
+  forwardedByUserId?: boolean
+  forwardedAt?: boolean
+  forwardNote?: boolean
   uploadedBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   customer?: boolean | Prisma.Document$customerArgs<ExtArgs>
   confirmedBy?: boolean | Prisma.Document$confirmedByArgs<ExtArgs>
   order?: boolean | Prisma.Document$orderArgs<ExtArgs>
   orderConfirmedBy?: boolean | Prisma.Document$orderConfirmedByArgs<ExtArgs>
+  forwardedBy?: boolean | Prisma.Document$forwardedByArgs<ExtArgs>
 }, ExtArgs["result"]["document"]>
 
 export type DocumentSelectScalar = {
@@ -1826,9 +2291,13 @@ export type DocumentSelectScalar = {
   orderId?: boolean
   orderConfirmedAt?: boolean
   orderConfirmedByUserId?: boolean
+  forwardedTo?: boolean
+  forwardedByUserId?: boolean
+  forwardedAt?: boolean
+  forwardNote?: boolean
 }
 
-export type DocumentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "fileName" | "sizeBytes" | "content" | "uploadedByUserId" | "uploadedAt" | "status" | "type" | "customerCode" | "confirmedByUserId" | "confirmedAt" | "orderId" | "orderConfirmedAt" | "orderConfirmedByUserId", ExtArgs["result"]["document"]>
+export type DocumentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "fileName" | "sizeBytes" | "content" | "uploadedByUserId" | "uploadedAt" | "status" | "type" | "customerCode" | "confirmedByUserId" | "confirmedAt" | "orderId" | "orderConfirmedAt" | "orderConfirmedByUserId" | "forwardedTo" | "forwardedByUserId" | "forwardedAt" | "forwardNote", ExtArgs["result"]["document"]>
 export type DocumentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   uploadedBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   customer?: boolean | Prisma.Document$customerArgs<ExtArgs>
@@ -1837,6 +2306,7 @@ export type DocumentInclude<ExtArgs extends runtime.Types.Extensions.InternalArg
   order?: boolean | Prisma.Document$orderArgs<ExtArgs>
   orderConfirmedBy?: boolean | Prisma.Document$orderConfirmedByArgs<ExtArgs>
   orderItems?: boolean | Prisma.Document$orderItemsArgs<ExtArgs>
+  forwardedBy?: boolean | Prisma.Document$forwardedByArgs<ExtArgs>
   _count?: boolean | Prisma.DocumentCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type DocumentIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1845,6 +2315,7 @@ export type DocumentIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Ext
   confirmedBy?: boolean | Prisma.Document$confirmedByArgs<ExtArgs>
   order?: boolean | Prisma.Document$orderArgs<ExtArgs>
   orderConfirmedBy?: boolean | Prisma.Document$orderConfirmedByArgs<ExtArgs>
+  forwardedBy?: boolean | Prisma.Document$forwardedByArgs<ExtArgs>
 }
 export type DocumentIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   uploadedBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -1852,6 +2323,7 @@ export type DocumentIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Ext
   confirmedBy?: boolean | Prisma.Document$confirmedByArgs<ExtArgs>
   order?: boolean | Prisma.Document$orderArgs<ExtArgs>
   orderConfirmedBy?: boolean | Prisma.Document$orderConfirmedByArgs<ExtArgs>
+  forwardedBy?: boolean | Prisma.Document$forwardedByArgs<ExtArgs>
 }
 
 export type $DocumentPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1864,6 +2336,7 @@ export type $DocumentPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     order: Prisma.$OrderPayload<ExtArgs> | null
     orderConfirmedBy: Prisma.$UserPayload<ExtArgs> | null
     orderItems: Prisma.$OrderItemPayload<ExtArgs>[]
+    forwardedBy: Prisma.$UserPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
@@ -1889,6 +2362,13 @@ export type $DocumentPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
      */
     orderConfirmedAt: Date | null
     orderConfirmedByUserId: number | null
+    /**
+     * The single forward of an OTHER document (F24, US-024); all null until then.
+     */
+    forwardedTo: $Enums.ForwardDestination | null
+    forwardedByUserId: number | null
+    forwardedAt: Date | null
+    forwardNote: string | null
   }, ExtArgs["result"]["document"]>
   composites: {}
 }
@@ -2290,6 +2770,7 @@ export interface Prisma__DocumentClient<T, Null = never, ExtArgs extends runtime
   order<T extends Prisma.Document$orderArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Document$orderArgs<ExtArgs>>): Prisma.Prisma__OrderClient<runtime.Types.Result.GetResult<Prisma.$OrderPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   orderConfirmedBy<T extends Prisma.Document$orderConfirmedByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Document$orderConfirmedByArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   orderItems<T extends Prisma.Document$orderItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Document$orderItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrderItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  forwardedBy<T extends Prisma.Document$forwardedByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Document$forwardedByArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2333,6 +2814,10 @@ export interface DocumentFieldRefs {
   readonly orderId: Prisma.FieldRef<"Document", 'Int'>
   readonly orderConfirmedAt: Prisma.FieldRef<"Document", 'DateTime'>
   readonly orderConfirmedByUserId: Prisma.FieldRef<"Document", 'Int'>
+  readonly forwardedTo: Prisma.FieldRef<"Document", 'ForwardDestination'>
+  readonly forwardedByUserId: Prisma.FieldRef<"Document", 'Int'>
+  readonly forwardedAt: Prisma.FieldRef<"Document", 'DateTime'>
+  readonly forwardNote: Prisma.FieldRef<"Document", 'String'>
 }
     
 
@@ -2855,6 +3340,25 @@ export type Document$orderItemsArgs<ExtArgs extends runtime.Types.Extensions.Int
   take?: number
   skip?: number
   distinct?: Prisma.OrderItemScalarFieldEnum | Prisma.OrderItemScalarFieldEnum[]
+}
+
+/**
+ * Document.forwardedBy
+ */
+export type Document$forwardedByArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the User
+   */
+  select?: Prisma.UserSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the User
+   */
+  omit?: Prisma.UserOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserInclude<ExtArgs> | null
+  where?: Prisma.UserWhereInput
 }
 
 /**
