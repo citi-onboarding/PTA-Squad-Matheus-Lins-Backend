@@ -49,6 +49,9 @@ export interface OrderTrackingFacts {
   erpOrderNumber: number | null;
   createdAt: Date;
   createdBy: { id: number; name: string };
+  /** F08: why the order went to finance, and why finance refused it. */
+  forwardJustification: string | null;
+  refusalReason: string | null;
 }
 
 /** Everything the order detail needs, read at one point in time. */
@@ -237,6 +240,8 @@ export class PrismaOrderRepository implements OrderRepository {
         erpOrderNumber: true,
         createdAt: true,
         seller: { select: { id: true, name: true } },
+        forwardJustification: true,
+        refusalReason: true,
         customer: {
           select: {
             ...customerFields,
@@ -264,6 +269,8 @@ export class PrismaOrderRepository implements OrderRepository {
       erpOrderNumber,
       createdAt,
       seller,
+      forwardJustification,
+      refusalReason,
       ...header
     } = order;
     const { receivables, legalName, ...customerFieldsRead } = customer;
@@ -278,6 +285,8 @@ export class PrismaOrderRepository implements OrderRepository {
         erpOrderNumber,
         createdAt,
         createdBy: seller,
+        forwardJustification,
+        refusalReason,
       },
     };
   }

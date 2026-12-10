@@ -65,6 +65,13 @@ export const orderDetailSchema = z
     erpOrderNumber: z.number().int().nullable(),
     createdAt: z.iso.datetime(),
     createdBy: z.object({ id: z.number().int(), name: z.string() }),
+    forwardJustification: z.string().nullable().openapi({
+      description:
+        "Why the seller or manager forwarded the credit-blocked order to finance (F08).",
+    }),
+    refusalReason: z.string().nullable().openapi({
+      description: "Why finance refused the order (F08).",
+    }),
     canEdit: z.boolean().openapi({
       description:
         "Whether the role, creator, and portfolio let this user edit or submit the order; reading never grants it. Status rules still apply: only DRAFT or CREDIT_BLOCKED orders change.",

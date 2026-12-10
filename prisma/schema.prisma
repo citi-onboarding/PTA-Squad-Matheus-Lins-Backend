@@ -69,7 +69,8 @@ model User {
   active                  Boolean                  @default(true)
   createdAt               DateTime                 @default(now())
   sessions                Session[]
-  orders                  Order[]
+  orders                  Order[]                  @relation("OrderSeller")
+  financeDecisions        Order[]                  @relation("OrderFinanceDecision")
   orderChanges            OrderStatusHistory[]
   uploadedDocuments       Document[]               @relation("DocumentUploader")
   confirmedDocuments      Document[]               @relation("DocumentConfirmer")
@@ -254,27 +255,35 @@ model LegacyOrderLine {
 }
 
 model Order {
-  id                  Int                  @id @default(autoincrement())
-  customerCode        String
-  customer            Customer             @relation(fields: [customerCode], references: [code], onDelete: Restrict)
-  sellerUserId        Int
-  seller              User                 @relation(fields: [sellerUserId], references: [id], onDelete: Restrict)
-  status              OrderStatus          @default(DRAFT)
-  source              OrderSource          @default(PORTAL)
-  totalCents          Int                  @default(0)
-  erpOrderNumber      Int?                 @unique
-  submissionKey       String?              @unique
-  submissionPayload   String?
-  submissionStartedAt DateTime?
-  submissionRefused   Boolean              @default(false)
-  draftRevision       Int                  @default(0)
-  priceReview         Json?
+  id                      Int                  @id @default(autoincrement())
+  customerCode            String
+  customer                Customer             @relation(fields: [customerCode], references: [code], onDelete: Restrict)
+  sellerUserId            Int
+  seller                  User                 @relation("OrderSeller", fields: [sellerUserId], references: [id], onDelete: Restrict)
+  status                  OrderStatus          @default(DRAFT)
+  source                  OrderSource          @default(PORTAL)
+  totalCents              Int                  @default(0)
+  erpOrderNumber          Int?                 @unique
+  submissionKey           String?              @unique
+  submissionPayload       String?
+  submissionStartedAt     DateTime?
+  submissionRefused       Boolean              @default(false)
+  draftRevision           Int                  @default(0)
+  priceReview             Json?
+  /// F08 (US-008): the seller's or manager's reason to forward a credit-blocked order.
+  forwardJustification    String?
+  /// F08: finance's reason to refuse the order.
+  refusalReason           String?
+  /// F08: who approved or refused the order, and when.
+  financeDecisionByUserId Int?
+  financeDecisionBy       User?                @relation("OrderFinanceDecision", fields: [financeDecisionByUserId], references: [id], onDelete: Restrict)
+  financeDecisionAt       DateTime?
   /// The triage documents confirmed into this order (F19, US-019).
-  documents           Document[]
-  createdAt           DateTime             @default(now())
-  updatedAt           DateTime             @updatedAt
-  items               OrderItem[]
-  history             OrderStatusHistory[]
+  documents               Document[]
+  createdAt               DateTime             @default(now())
+  updatedAt               DateTime             @updatedAt
+  items                   OrderItem[]
+  history                 OrderStatusHistory[]
 
   @@index([customerCode])
   @@index([sellerUserId])

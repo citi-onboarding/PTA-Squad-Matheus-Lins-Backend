@@ -19,7 +19,7 @@ export const orderListQuerySchema = z.object({
       "Part of the customer's legal name or code, case-insensitive; 1 to 100 characters after trimming.",
   }),
   status: z.enum(TRACKED_ORDER_STATUSES).optional().openapi({
-    description: "One of the five order statuses the portal shows.",
+    description: "One of the order statuses the portal shows.",
   }),
   customerCode: z.string().trim().min(1).optional().openapi({
     description: "Exact customer code.",

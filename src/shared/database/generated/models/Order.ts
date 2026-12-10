@@ -32,6 +32,7 @@ export type OrderAvgAggregateOutputType = {
   totalCents: number | null
   erpOrderNumber: number | null
   draftRevision: number | null
+  financeDecisionByUserId: number | null
 }
 
 export type OrderSumAggregateOutputType = {
@@ -40,6 +41,7 @@ export type OrderSumAggregateOutputType = {
   totalCents: number | null
   erpOrderNumber: number | null
   draftRevision: number | null
+  financeDecisionByUserId: number | null
 }
 
 export type OrderMinAggregateOutputType = {
@@ -55,6 +57,10 @@ export type OrderMinAggregateOutputType = {
   submissionStartedAt: Date | null
   submissionRefused: boolean | null
   draftRevision: number | null
+  forwardJustification: string | null
+  refusalReason: string | null
+  financeDecisionByUserId: number | null
+  financeDecisionAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -72,6 +78,10 @@ export type OrderMaxAggregateOutputType = {
   submissionStartedAt: Date | null
   submissionRefused: boolean | null
   draftRevision: number | null
+  forwardJustification: string | null
+  refusalReason: string | null
+  financeDecisionByUserId: number | null
+  financeDecisionAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -90,6 +100,10 @@ export type OrderCountAggregateOutputType = {
   submissionRefused: number
   draftRevision: number
   priceReview: number
+  forwardJustification: number
+  refusalReason: number
+  financeDecisionByUserId: number
+  financeDecisionAt: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -102,6 +116,7 @@ export type OrderAvgAggregateInputType = {
   totalCents?: true
   erpOrderNumber?: true
   draftRevision?: true
+  financeDecisionByUserId?: true
 }
 
 export type OrderSumAggregateInputType = {
@@ -110,6 +125,7 @@ export type OrderSumAggregateInputType = {
   totalCents?: true
   erpOrderNumber?: true
   draftRevision?: true
+  financeDecisionByUserId?: true
 }
 
 export type OrderMinAggregateInputType = {
@@ -125,6 +141,10 @@ export type OrderMinAggregateInputType = {
   submissionStartedAt?: true
   submissionRefused?: true
   draftRevision?: true
+  forwardJustification?: true
+  refusalReason?: true
+  financeDecisionByUserId?: true
+  financeDecisionAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -142,6 +162,10 @@ export type OrderMaxAggregateInputType = {
   submissionStartedAt?: true
   submissionRefused?: true
   draftRevision?: true
+  forwardJustification?: true
+  refusalReason?: true
+  financeDecisionByUserId?: true
+  financeDecisionAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -160,6 +184,10 @@ export type OrderCountAggregateInputType = {
   submissionRefused?: true
   draftRevision?: true
   priceReview?: true
+  forwardJustification?: true
+  refusalReason?: true
+  financeDecisionByUserId?: true
+  financeDecisionAt?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -265,6 +293,10 @@ export type OrderGroupByOutputType = {
   submissionRefused: boolean
   draftRevision: number
   priceReview: runtime.JsonValue | null
+  forwardJustification: string | null
+  refusalReason: string | null
+  financeDecisionByUserId: number | null
+  financeDecisionAt: Date | null
   createdAt: Date
   updatedAt: Date
   _count: OrderCountAggregateOutputType | null
@@ -306,10 +338,15 @@ export type OrderWhereInput = {
   submissionRefused?: Prisma.BoolFilter<"Order"> | boolean
   draftRevision?: Prisma.IntFilter<"Order"> | number
   priceReview?: Prisma.JsonNullableFilter<"Order">
+  forwardJustification?: Prisma.StringNullableFilter<"Order"> | string | null
+  refusalReason?: Prisma.StringNullableFilter<"Order"> | string | null
+  financeDecisionByUserId?: Prisma.IntNullableFilter<"Order"> | number | null
+  financeDecisionAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Order"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Order"> | Date | string
   customer?: Prisma.XOR<Prisma.CustomerScalarRelationFilter, Prisma.CustomerWhereInput>
   seller?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  financeDecisionBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   documents?: Prisma.DocumentListRelationFilter
   items?: Prisma.OrderItemListRelationFilter
   history?: Prisma.OrderStatusHistoryListRelationFilter
@@ -329,10 +366,15 @@ export type OrderOrderByWithRelationInput = {
   submissionRefused?: Prisma.SortOrder
   draftRevision?: Prisma.SortOrder
   priceReview?: Prisma.SortOrderInput | Prisma.SortOrder
+  forwardJustification?: Prisma.SortOrderInput | Prisma.SortOrder
+  refusalReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  financeDecisionByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
+  financeDecisionAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   customer?: Prisma.CustomerOrderByWithRelationInput
   seller?: Prisma.UserOrderByWithRelationInput
+  financeDecisionBy?: Prisma.UserOrderByWithRelationInput
   documents?: Prisma.DocumentOrderByRelationAggregateInput
   items?: Prisma.OrderItemOrderByRelationAggregateInput
   history?: Prisma.OrderStatusHistoryOrderByRelationAggregateInput
@@ -355,10 +397,15 @@ export type OrderWhereUniqueInput = Prisma.AtLeast<{
   submissionRefused?: Prisma.BoolFilter<"Order"> | boolean
   draftRevision?: Prisma.IntFilter<"Order"> | number
   priceReview?: Prisma.JsonNullableFilter<"Order">
+  forwardJustification?: Prisma.StringNullableFilter<"Order"> | string | null
+  refusalReason?: Prisma.StringNullableFilter<"Order"> | string | null
+  financeDecisionByUserId?: Prisma.IntNullableFilter<"Order"> | number | null
+  financeDecisionAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Order"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Order"> | Date | string
   customer?: Prisma.XOR<Prisma.CustomerScalarRelationFilter, Prisma.CustomerWhereInput>
   seller?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  financeDecisionBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   documents?: Prisma.DocumentListRelationFilter
   items?: Prisma.OrderItemListRelationFilter
   history?: Prisma.OrderStatusHistoryListRelationFilter
@@ -378,6 +425,10 @@ export type OrderOrderByWithAggregationInput = {
   submissionRefused?: Prisma.SortOrder
   draftRevision?: Prisma.SortOrder
   priceReview?: Prisma.SortOrderInput | Prisma.SortOrder
+  forwardJustification?: Prisma.SortOrderInput | Prisma.SortOrder
+  refusalReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  financeDecisionByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
+  financeDecisionAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.OrderCountOrderByAggregateInput
@@ -404,6 +455,10 @@ export type OrderScalarWhereWithAggregatesInput = {
   submissionRefused?: Prisma.BoolWithAggregatesFilter<"Order"> | boolean
   draftRevision?: Prisma.IntWithAggregatesFilter<"Order"> | number
   priceReview?: Prisma.JsonNullableWithAggregatesFilter<"Order">
+  forwardJustification?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
+  refusalReason?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
+  financeDecisionByUserId?: Prisma.IntNullableWithAggregatesFilter<"Order"> | number | null
+  financeDecisionAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Order"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Order"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Order"> | Date | string
 }
@@ -419,10 +474,14 @@ export type OrderCreateInput = {
   submissionRefused?: boolean
   draftRevision?: number
   priceReview?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  forwardJustification?: string | null
+  refusalReason?: string | null
+  financeDecisionAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   customer: Prisma.CustomerCreateNestedOneWithoutOrdersInput
   seller: Prisma.UserCreateNestedOneWithoutOrdersInput
+  financeDecisionBy?: Prisma.UserCreateNestedOneWithoutFinanceDecisionsInput
   documents?: Prisma.DocumentCreateNestedManyWithoutOrderInput
   items?: Prisma.OrderItemCreateNestedManyWithoutOrderInput
   history?: Prisma.OrderStatusHistoryCreateNestedManyWithoutOrderInput
@@ -442,6 +501,10 @@ export type OrderUncheckedCreateInput = {
   submissionRefused?: boolean
   draftRevision?: number
   priceReview?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  forwardJustification?: string | null
+  refusalReason?: string | null
+  financeDecisionByUserId?: number | null
+  financeDecisionAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   documents?: Prisma.DocumentUncheckedCreateNestedManyWithoutOrderInput
@@ -460,10 +523,14 @@ export type OrderUpdateInput = {
   submissionRefused?: Prisma.BoolFieldUpdateOperationsInput | boolean
   draftRevision?: Prisma.IntFieldUpdateOperationsInput | number
   priceReview?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  forwardJustification?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  refusalReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  financeDecisionAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   customer?: Prisma.CustomerUpdateOneRequiredWithoutOrdersNestedInput
   seller?: Prisma.UserUpdateOneRequiredWithoutOrdersNestedInput
+  financeDecisionBy?: Prisma.UserUpdateOneWithoutFinanceDecisionsNestedInput
   documents?: Prisma.DocumentUpdateManyWithoutOrderNestedInput
   items?: Prisma.OrderItemUpdateManyWithoutOrderNestedInput
   history?: Prisma.OrderStatusHistoryUpdateManyWithoutOrderNestedInput
@@ -483,6 +550,10 @@ export type OrderUncheckedUpdateInput = {
   submissionRefused?: Prisma.BoolFieldUpdateOperationsInput | boolean
   draftRevision?: Prisma.IntFieldUpdateOperationsInput | number
   priceReview?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  forwardJustification?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  refusalReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  financeDecisionByUserId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  financeDecisionAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   documents?: Prisma.DocumentUncheckedUpdateManyWithoutOrderNestedInput
@@ -504,6 +575,10 @@ export type OrderCreateManyInput = {
   submissionRefused?: boolean
   draftRevision?: number
   priceReview?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  forwardJustification?: string | null
+  refusalReason?: string | null
+  financeDecisionByUserId?: number | null
+  financeDecisionAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -519,6 +594,9 @@ export type OrderUpdateManyMutationInput = {
   submissionRefused?: Prisma.BoolFieldUpdateOperationsInput | boolean
   draftRevision?: Prisma.IntFieldUpdateOperationsInput | number
   priceReview?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  forwardJustification?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  refusalReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  financeDecisionAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -537,6 +615,10 @@ export type OrderUncheckedUpdateManyInput = {
   submissionRefused?: Prisma.BoolFieldUpdateOperationsInput | boolean
   draftRevision?: Prisma.IntFieldUpdateOperationsInput | number
   priceReview?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  forwardJustification?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  refusalReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  financeDecisionByUserId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  financeDecisionAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -565,6 +647,10 @@ export type OrderCountOrderByAggregateInput = {
   submissionRefused?: Prisma.SortOrder
   draftRevision?: Prisma.SortOrder
   priceReview?: Prisma.SortOrder
+  forwardJustification?: Prisma.SortOrder
+  refusalReason?: Prisma.SortOrder
+  financeDecisionByUserId?: Prisma.SortOrder
+  financeDecisionAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -575,6 +661,7 @@ export type OrderAvgOrderByAggregateInput = {
   totalCents?: Prisma.SortOrder
   erpOrderNumber?: Prisma.SortOrder
   draftRevision?: Prisma.SortOrder
+  financeDecisionByUserId?: Prisma.SortOrder
 }
 
 export type OrderMaxOrderByAggregateInput = {
@@ -590,6 +677,10 @@ export type OrderMaxOrderByAggregateInput = {
   submissionStartedAt?: Prisma.SortOrder
   submissionRefused?: Prisma.SortOrder
   draftRevision?: Prisma.SortOrder
+  forwardJustification?: Prisma.SortOrder
+  refusalReason?: Prisma.SortOrder
+  financeDecisionByUserId?: Prisma.SortOrder
+  financeDecisionAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -607,6 +698,10 @@ export type OrderMinOrderByAggregateInput = {
   submissionStartedAt?: Prisma.SortOrder
   submissionRefused?: Prisma.SortOrder
   draftRevision?: Prisma.SortOrder
+  forwardJustification?: Prisma.SortOrder
+  refusalReason?: Prisma.SortOrder
+  financeDecisionByUserId?: Prisma.SortOrder
+  financeDecisionAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -617,6 +712,7 @@ export type OrderSumOrderByAggregateInput = {
   totalCents?: Prisma.SortOrder
   erpOrderNumber?: Prisma.SortOrder
   draftRevision?: Prisma.SortOrder
+  financeDecisionByUserId?: Prisma.SortOrder
 }
 
 export type OrderScalarRelationFilter = {
@@ -636,10 +732,24 @@ export type OrderCreateNestedManyWithoutSellerInput = {
   connect?: Prisma.OrderWhereUniqueInput | Prisma.OrderWhereUniqueInput[]
 }
 
+export type OrderCreateNestedManyWithoutFinanceDecisionByInput = {
+  create?: Prisma.XOR<Prisma.OrderCreateWithoutFinanceDecisionByInput, Prisma.OrderUncheckedCreateWithoutFinanceDecisionByInput> | Prisma.OrderCreateWithoutFinanceDecisionByInput[] | Prisma.OrderUncheckedCreateWithoutFinanceDecisionByInput[]
+  connectOrCreate?: Prisma.OrderCreateOrConnectWithoutFinanceDecisionByInput | Prisma.OrderCreateOrConnectWithoutFinanceDecisionByInput[]
+  createMany?: Prisma.OrderCreateManyFinanceDecisionByInputEnvelope
+  connect?: Prisma.OrderWhereUniqueInput | Prisma.OrderWhereUniqueInput[]
+}
+
 export type OrderUncheckedCreateNestedManyWithoutSellerInput = {
   create?: Prisma.XOR<Prisma.OrderCreateWithoutSellerInput, Prisma.OrderUncheckedCreateWithoutSellerInput> | Prisma.OrderCreateWithoutSellerInput[] | Prisma.OrderUncheckedCreateWithoutSellerInput[]
   connectOrCreate?: Prisma.OrderCreateOrConnectWithoutSellerInput | Prisma.OrderCreateOrConnectWithoutSellerInput[]
   createMany?: Prisma.OrderCreateManySellerInputEnvelope
+  connect?: Prisma.OrderWhereUniqueInput | Prisma.OrderWhereUniqueInput[]
+}
+
+export type OrderUncheckedCreateNestedManyWithoutFinanceDecisionByInput = {
+  create?: Prisma.XOR<Prisma.OrderCreateWithoutFinanceDecisionByInput, Prisma.OrderUncheckedCreateWithoutFinanceDecisionByInput> | Prisma.OrderCreateWithoutFinanceDecisionByInput[] | Prisma.OrderUncheckedCreateWithoutFinanceDecisionByInput[]
+  connectOrCreate?: Prisma.OrderCreateOrConnectWithoutFinanceDecisionByInput | Prisma.OrderCreateOrConnectWithoutFinanceDecisionByInput[]
+  createMany?: Prisma.OrderCreateManyFinanceDecisionByInputEnvelope
   connect?: Prisma.OrderWhereUniqueInput | Prisma.OrderWhereUniqueInput[]
 }
 
@@ -657,6 +767,20 @@ export type OrderUpdateManyWithoutSellerNestedInput = {
   deleteMany?: Prisma.OrderScalarWhereInput | Prisma.OrderScalarWhereInput[]
 }
 
+export type OrderUpdateManyWithoutFinanceDecisionByNestedInput = {
+  create?: Prisma.XOR<Prisma.OrderCreateWithoutFinanceDecisionByInput, Prisma.OrderUncheckedCreateWithoutFinanceDecisionByInput> | Prisma.OrderCreateWithoutFinanceDecisionByInput[] | Prisma.OrderUncheckedCreateWithoutFinanceDecisionByInput[]
+  connectOrCreate?: Prisma.OrderCreateOrConnectWithoutFinanceDecisionByInput | Prisma.OrderCreateOrConnectWithoutFinanceDecisionByInput[]
+  upsert?: Prisma.OrderUpsertWithWhereUniqueWithoutFinanceDecisionByInput | Prisma.OrderUpsertWithWhereUniqueWithoutFinanceDecisionByInput[]
+  createMany?: Prisma.OrderCreateManyFinanceDecisionByInputEnvelope
+  set?: Prisma.OrderWhereUniqueInput | Prisma.OrderWhereUniqueInput[]
+  disconnect?: Prisma.OrderWhereUniqueInput | Prisma.OrderWhereUniqueInput[]
+  delete?: Prisma.OrderWhereUniqueInput | Prisma.OrderWhereUniqueInput[]
+  connect?: Prisma.OrderWhereUniqueInput | Prisma.OrderWhereUniqueInput[]
+  update?: Prisma.OrderUpdateWithWhereUniqueWithoutFinanceDecisionByInput | Prisma.OrderUpdateWithWhereUniqueWithoutFinanceDecisionByInput[]
+  updateMany?: Prisma.OrderUpdateManyWithWhereWithoutFinanceDecisionByInput | Prisma.OrderUpdateManyWithWhereWithoutFinanceDecisionByInput[]
+  deleteMany?: Prisma.OrderScalarWhereInput | Prisma.OrderScalarWhereInput[]
+}
+
 export type OrderUncheckedUpdateManyWithoutSellerNestedInput = {
   create?: Prisma.XOR<Prisma.OrderCreateWithoutSellerInput, Prisma.OrderUncheckedCreateWithoutSellerInput> | Prisma.OrderCreateWithoutSellerInput[] | Prisma.OrderUncheckedCreateWithoutSellerInput[]
   connectOrCreate?: Prisma.OrderCreateOrConnectWithoutSellerInput | Prisma.OrderCreateOrConnectWithoutSellerInput[]
@@ -668,6 +792,20 @@ export type OrderUncheckedUpdateManyWithoutSellerNestedInput = {
   connect?: Prisma.OrderWhereUniqueInput | Prisma.OrderWhereUniqueInput[]
   update?: Prisma.OrderUpdateWithWhereUniqueWithoutSellerInput | Prisma.OrderUpdateWithWhereUniqueWithoutSellerInput[]
   updateMany?: Prisma.OrderUpdateManyWithWhereWithoutSellerInput | Prisma.OrderUpdateManyWithWhereWithoutSellerInput[]
+  deleteMany?: Prisma.OrderScalarWhereInput | Prisma.OrderScalarWhereInput[]
+}
+
+export type OrderUncheckedUpdateManyWithoutFinanceDecisionByNestedInput = {
+  create?: Prisma.XOR<Prisma.OrderCreateWithoutFinanceDecisionByInput, Prisma.OrderUncheckedCreateWithoutFinanceDecisionByInput> | Prisma.OrderCreateWithoutFinanceDecisionByInput[] | Prisma.OrderUncheckedCreateWithoutFinanceDecisionByInput[]
+  connectOrCreate?: Prisma.OrderCreateOrConnectWithoutFinanceDecisionByInput | Prisma.OrderCreateOrConnectWithoutFinanceDecisionByInput[]
+  upsert?: Prisma.OrderUpsertWithWhereUniqueWithoutFinanceDecisionByInput | Prisma.OrderUpsertWithWhereUniqueWithoutFinanceDecisionByInput[]
+  createMany?: Prisma.OrderCreateManyFinanceDecisionByInputEnvelope
+  set?: Prisma.OrderWhereUniqueInput | Prisma.OrderWhereUniqueInput[]
+  disconnect?: Prisma.OrderWhereUniqueInput | Prisma.OrderWhereUniqueInput[]
+  delete?: Prisma.OrderWhereUniqueInput | Prisma.OrderWhereUniqueInput[]
+  connect?: Prisma.OrderWhereUniqueInput | Prisma.OrderWhereUniqueInput[]
+  update?: Prisma.OrderUpdateWithWhereUniqueWithoutFinanceDecisionByInput | Prisma.OrderUpdateWithWhereUniqueWithoutFinanceDecisionByInput[]
+  updateMany?: Prisma.OrderUpdateManyWithWhereWithoutFinanceDecisionByInput | Prisma.OrderUpdateManyWithWhereWithoutFinanceDecisionByInput[]
   deleteMany?: Prisma.OrderScalarWhereInput | Prisma.OrderScalarWhereInput[]
 }
 
@@ -776,9 +914,13 @@ export type OrderCreateWithoutSellerInput = {
   submissionRefused?: boolean
   draftRevision?: number
   priceReview?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  forwardJustification?: string | null
+  refusalReason?: string | null
+  financeDecisionAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   customer: Prisma.CustomerCreateNestedOneWithoutOrdersInput
+  financeDecisionBy?: Prisma.UserCreateNestedOneWithoutFinanceDecisionsInput
   documents?: Prisma.DocumentCreateNestedManyWithoutOrderInput
   items?: Prisma.OrderItemCreateNestedManyWithoutOrderInput
   history?: Prisma.OrderStatusHistoryCreateNestedManyWithoutOrderInput
@@ -797,6 +939,10 @@ export type OrderUncheckedCreateWithoutSellerInput = {
   submissionRefused?: boolean
   draftRevision?: number
   priceReview?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  forwardJustification?: string | null
+  refusalReason?: string | null
+  financeDecisionByUserId?: number | null
+  financeDecisionAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   documents?: Prisma.DocumentUncheckedCreateNestedManyWithoutOrderInput
@@ -811,6 +957,63 @@ export type OrderCreateOrConnectWithoutSellerInput = {
 
 export type OrderCreateManySellerInputEnvelope = {
   data: Prisma.OrderCreateManySellerInput | Prisma.OrderCreateManySellerInput[]
+  skipDuplicates?: boolean
+}
+
+export type OrderCreateWithoutFinanceDecisionByInput = {
+  status?: $Enums.OrderStatus
+  source?: $Enums.OrderSource
+  totalCents?: number
+  erpOrderNumber?: number | null
+  submissionKey?: string | null
+  submissionPayload?: string | null
+  submissionStartedAt?: Date | string | null
+  submissionRefused?: boolean
+  draftRevision?: number
+  priceReview?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  forwardJustification?: string | null
+  refusalReason?: string | null
+  financeDecisionAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  customer: Prisma.CustomerCreateNestedOneWithoutOrdersInput
+  seller: Prisma.UserCreateNestedOneWithoutOrdersInput
+  documents?: Prisma.DocumentCreateNestedManyWithoutOrderInput
+  items?: Prisma.OrderItemCreateNestedManyWithoutOrderInput
+  history?: Prisma.OrderStatusHistoryCreateNestedManyWithoutOrderInput
+}
+
+export type OrderUncheckedCreateWithoutFinanceDecisionByInput = {
+  id?: number
+  customerCode: string
+  sellerUserId: number
+  status?: $Enums.OrderStatus
+  source?: $Enums.OrderSource
+  totalCents?: number
+  erpOrderNumber?: number | null
+  submissionKey?: string | null
+  submissionPayload?: string | null
+  submissionStartedAt?: Date | string | null
+  submissionRefused?: boolean
+  draftRevision?: number
+  priceReview?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  forwardJustification?: string | null
+  refusalReason?: string | null
+  financeDecisionAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  documents?: Prisma.DocumentUncheckedCreateNestedManyWithoutOrderInput
+  items?: Prisma.OrderItemUncheckedCreateNestedManyWithoutOrderInput
+  history?: Prisma.OrderStatusHistoryUncheckedCreateNestedManyWithoutOrderInput
+}
+
+export type OrderCreateOrConnectWithoutFinanceDecisionByInput = {
+  where: Prisma.OrderWhereUniqueInput
+  create: Prisma.XOR<Prisma.OrderCreateWithoutFinanceDecisionByInput, Prisma.OrderUncheckedCreateWithoutFinanceDecisionByInput>
+}
+
+export type OrderCreateManyFinanceDecisionByInputEnvelope = {
+  data: Prisma.OrderCreateManyFinanceDecisionByInput | Prisma.OrderCreateManyFinanceDecisionByInput[]
   skipDuplicates?: boolean
 }
 
@@ -847,8 +1050,28 @@ export type OrderScalarWhereInput = {
   submissionRefused?: Prisma.BoolFilter<"Order"> | boolean
   draftRevision?: Prisma.IntFilter<"Order"> | number
   priceReview?: Prisma.JsonNullableFilter<"Order">
+  forwardJustification?: Prisma.StringNullableFilter<"Order"> | string | null
+  refusalReason?: Prisma.StringNullableFilter<"Order"> | string | null
+  financeDecisionByUserId?: Prisma.IntNullableFilter<"Order"> | number | null
+  financeDecisionAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Order"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Order"> | Date | string
+}
+
+export type OrderUpsertWithWhereUniqueWithoutFinanceDecisionByInput = {
+  where: Prisma.OrderWhereUniqueInput
+  update: Prisma.XOR<Prisma.OrderUpdateWithoutFinanceDecisionByInput, Prisma.OrderUncheckedUpdateWithoutFinanceDecisionByInput>
+  create: Prisma.XOR<Prisma.OrderCreateWithoutFinanceDecisionByInput, Prisma.OrderUncheckedCreateWithoutFinanceDecisionByInput>
+}
+
+export type OrderUpdateWithWhereUniqueWithoutFinanceDecisionByInput = {
+  where: Prisma.OrderWhereUniqueInput
+  data: Prisma.XOR<Prisma.OrderUpdateWithoutFinanceDecisionByInput, Prisma.OrderUncheckedUpdateWithoutFinanceDecisionByInput>
+}
+
+export type OrderUpdateManyWithWhereWithoutFinanceDecisionByInput = {
+  where: Prisma.OrderScalarWhereInput
+  data: Prisma.XOR<Prisma.OrderUpdateManyMutationInput, Prisma.OrderUncheckedUpdateManyWithoutFinanceDecisionByInput>
 }
 
 export type OrderCreateWithoutCustomerInput = {
@@ -862,9 +1085,13 @@ export type OrderCreateWithoutCustomerInput = {
   submissionRefused?: boolean
   draftRevision?: number
   priceReview?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  forwardJustification?: string | null
+  refusalReason?: string | null
+  financeDecisionAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   seller: Prisma.UserCreateNestedOneWithoutOrdersInput
+  financeDecisionBy?: Prisma.UserCreateNestedOneWithoutFinanceDecisionsInput
   documents?: Prisma.DocumentCreateNestedManyWithoutOrderInput
   items?: Prisma.OrderItemCreateNestedManyWithoutOrderInput
   history?: Prisma.OrderStatusHistoryCreateNestedManyWithoutOrderInput
@@ -883,6 +1110,10 @@ export type OrderUncheckedCreateWithoutCustomerInput = {
   submissionRefused?: boolean
   draftRevision?: number
   priceReview?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  forwardJustification?: string | null
+  refusalReason?: string | null
+  financeDecisionByUserId?: number | null
+  financeDecisionAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   documents?: Prisma.DocumentUncheckedCreateNestedManyWithoutOrderInput
@@ -927,10 +1158,14 @@ export type OrderCreateWithoutItemsInput = {
   submissionRefused?: boolean
   draftRevision?: number
   priceReview?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  forwardJustification?: string | null
+  refusalReason?: string | null
+  financeDecisionAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   customer: Prisma.CustomerCreateNestedOneWithoutOrdersInput
   seller: Prisma.UserCreateNestedOneWithoutOrdersInput
+  financeDecisionBy?: Prisma.UserCreateNestedOneWithoutFinanceDecisionsInput
   documents?: Prisma.DocumentCreateNestedManyWithoutOrderInput
   history?: Prisma.OrderStatusHistoryCreateNestedManyWithoutOrderInput
 }
@@ -949,6 +1184,10 @@ export type OrderUncheckedCreateWithoutItemsInput = {
   submissionRefused?: boolean
   draftRevision?: number
   priceReview?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  forwardJustification?: string | null
+  refusalReason?: string | null
+  financeDecisionByUserId?: number | null
+  financeDecisionAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   documents?: Prisma.DocumentUncheckedCreateNestedManyWithoutOrderInput
@@ -982,10 +1221,14 @@ export type OrderUpdateWithoutItemsInput = {
   submissionRefused?: Prisma.BoolFieldUpdateOperationsInput | boolean
   draftRevision?: Prisma.IntFieldUpdateOperationsInput | number
   priceReview?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  forwardJustification?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  refusalReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  financeDecisionAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   customer?: Prisma.CustomerUpdateOneRequiredWithoutOrdersNestedInput
   seller?: Prisma.UserUpdateOneRequiredWithoutOrdersNestedInput
+  financeDecisionBy?: Prisma.UserUpdateOneWithoutFinanceDecisionsNestedInput
   documents?: Prisma.DocumentUpdateManyWithoutOrderNestedInput
   history?: Prisma.OrderStatusHistoryUpdateManyWithoutOrderNestedInput
 }
@@ -1004,6 +1247,10 @@ export type OrderUncheckedUpdateWithoutItemsInput = {
   submissionRefused?: Prisma.BoolFieldUpdateOperationsInput | boolean
   draftRevision?: Prisma.IntFieldUpdateOperationsInput | number
   priceReview?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  forwardJustification?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  refusalReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  financeDecisionByUserId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  financeDecisionAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   documents?: Prisma.DocumentUncheckedUpdateManyWithoutOrderNestedInput
@@ -1021,10 +1268,14 @@ export type OrderCreateWithoutHistoryInput = {
   submissionRefused?: boolean
   draftRevision?: number
   priceReview?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  forwardJustification?: string | null
+  refusalReason?: string | null
+  financeDecisionAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   customer: Prisma.CustomerCreateNestedOneWithoutOrdersInput
   seller: Prisma.UserCreateNestedOneWithoutOrdersInput
+  financeDecisionBy?: Prisma.UserCreateNestedOneWithoutFinanceDecisionsInput
   documents?: Prisma.DocumentCreateNestedManyWithoutOrderInput
   items?: Prisma.OrderItemCreateNestedManyWithoutOrderInput
 }
@@ -1043,6 +1294,10 @@ export type OrderUncheckedCreateWithoutHistoryInput = {
   submissionRefused?: boolean
   draftRevision?: number
   priceReview?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  forwardJustification?: string | null
+  refusalReason?: string | null
+  financeDecisionByUserId?: number | null
+  financeDecisionAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   documents?: Prisma.DocumentUncheckedCreateNestedManyWithoutOrderInput
@@ -1076,10 +1331,14 @@ export type OrderUpdateWithoutHistoryInput = {
   submissionRefused?: Prisma.BoolFieldUpdateOperationsInput | boolean
   draftRevision?: Prisma.IntFieldUpdateOperationsInput | number
   priceReview?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  forwardJustification?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  refusalReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  financeDecisionAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   customer?: Prisma.CustomerUpdateOneRequiredWithoutOrdersNestedInput
   seller?: Prisma.UserUpdateOneRequiredWithoutOrdersNestedInput
+  financeDecisionBy?: Prisma.UserUpdateOneWithoutFinanceDecisionsNestedInput
   documents?: Prisma.DocumentUpdateManyWithoutOrderNestedInput
   items?: Prisma.OrderItemUpdateManyWithoutOrderNestedInput
 }
@@ -1098,6 +1357,10 @@ export type OrderUncheckedUpdateWithoutHistoryInput = {
   submissionRefused?: Prisma.BoolFieldUpdateOperationsInput | boolean
   draftRevision?: Prisma.IntFieldUpdateOperationsInput | number
   priceReview?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  forwardJustification?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  refusalReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  financeDecisionByUserId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  financeDecisionAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   documents?: Prisma.DocumentUncheckedUpdateManyWithoutOrderNestedInput
@@ -1115,10 +1378,14 @@ export type OrderCreateWithoutDocumentsInput = {
   submissionRefused?: boolean
   draftRevision?: number
   priceReview?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  forwardJustification?: string | null
+  refusalReason?: string | null
+  financeDecisionAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   customer: Prisma.CustomerCreateNestedOneWithoutOrdersInput
   seller: Prisma.UserCreateNestedOneWithoutOrdersInput
+  financeDecisionBy?: Prisma.UserCreateNestedOneWithoutFinanceDecisionsInput
   items?: Prisma.OrderItemCreateNestedManyWithoutOrderInput
   history?: Prisma.OrderStatusHistoryCreateNestedManyWithoutOrderInput
 }
@@ -1137,6 +1404,10 @@ export type OrderUncheckedCreateWithoutDocumentsInput = {
   submissionRefused?: boolean
   draftRevision?: number
   priceReview?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  forwardJustification?: string | null
+  refusalReason?: string | null
+  financeDecisionByUserId?: number | null
+  financeDecisionAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   items?: Prisma.OrderItemUncheckedCreateNestedManyWithoutOrderInput
@@ -1170,10 +1441,14 @@ export type OrderUpdateWithoutDocumentsInput = {
   submissionRefused?: Prisma.BoolFieldUpdateOperationsInput | boolean
   draftRevision?: Prisma.IntFieldUpdateOperationsInput | number
   priceReview?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  forwardJustification?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  refusalReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  financeDecisionAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   customer?: Prisma.CustomerUpdateOneRequiredWithoutOrdersNestedInput
   seller?: Prisma.UserUpdateOneRequiredWithoutOrdersNestedInput
+  financeDecisionBy?: Prisma.UserUpdateOneWithoutFinanceDecisionsNestedInput
   items?: Prisma.OrderItemUpdateManyWithoutOrderNestedInput
   history?: Prisma.OrderStatusHistoryUpdateManyWithoutOrderNestedInput
 }
@@ -1192,6 +1467,10 @@ export type OrderUncheckedUpdateWithoutDocumentsInput = {
   submissionRefused?: Prisma.BoolFieldUpdateOperationsInput | boolean
   draftRevision?: Prisma.IntFieldUpdateOperationsInput | number
   priceReview?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  forwardJustification?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  refusalReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  financeDecisionByUserId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  financeDecisionAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   items?: Prisma.OrderItemUncheckedUpdateManyWithoutOrderNestedInput
@@ -1211,6 +1490,31 @@ export type OrderCreateManySellerInput = {
   submissionRefused?: boolean
   draftRevision?: number
   priceReview?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  forwardJustification?: string | null
+  refusalReason?: string | null
+  financeDecisionByUserId?: number | null
+  financeDecisionAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type OrderCreateManyFinanceDecisionByInput = {
+  id?: number
+  customerCode: string
+  sellerUserId: number
+  status?: $Enums.OrderStatus
+  source?: $Enums.OrderSource
+  totalCents?: number
+  erpOrderNumber?: number | null
+  submissionKey?: string | null
+  submissionPayload?: string | null
+  submissionStartedAt?: Date | string | null
+  submissionRefused?: boolean
+  draftRevision?: number
+  priceReview?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  forwardJustification?: string | null
+  refusalReason?: string | null
+  financeDecisionAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1226,9 +1530,13 @@ export type OrderUpdateWithoutSellerInput = {
   submissionRefused?: Prisma.BoolFieldUpdateOperationsInput | boolean
   draftRevision?: Prisma.IntFieldUpdateOperationsInput | number
   priceReview?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  forwardJustification?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  refusalReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  financeDecisionAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   customer?: Prisma.CustomerUpdateOneRequiredWithoutOrdersNestedInput
+  financeDecisionBy?: Prisma.UserUpdateOneWithoutFinanceDecisionsNestedInput
   documents?: Prisma.DocumentUpdateManyWithoutOrderNestedInput
   items?: Prisma.OrderItemUpdateManyWithoutOrderNestedInput
   history?: Prisma.OrderStatusHistoryUpdateManyWithoutOrderNestedInput
@@ -1247,6 +1555,10 @@ export type OrderUncheckedUpdateWithoutSellerInput = {
   submissionRefused?: Prisma.BoolFieldUpdateOperationsInput | boolean
   draftRevision?: Prisma.IntFieldUpdateOperationsInput | number
   priceReview?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  forwardJustification?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  refusalReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  financeDecisionByUserId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  financeDecisionAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   documents?: Prisma.DocumentUncheckedUpdateManyWithoutOrderNestedInput
@@ -1267,6 +1579,78 @@ export type OrderUncheckedUpdateManyWithoutSellerInput = {
   submissionRefused?: Prisma.BoolFieldUpdateOperationsInput | boolean
   draftRevision?: Prisma.IntFieldUpdateOperationsInput | number
   priceReview?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  forwardJustification?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  refusalReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  financeDecisionByUserId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  financeDecisionAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type OrderUpdateWithoutFinanceDecisionByInput = {
+  status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
+  source?: Prisma.EnumOrderSourceFieldUpdateOperationsInput | $Enums.OrderSource
+  totalCents?: Prisma.IntFieldUpdateOperationsInput | number
+  erpOrderNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  submissionKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submissionPayload?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submissionStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  submissionRefused?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  draftRevision?: Prisma.IntFieldUpdateOperationsInput | number
+  priceReview?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  forwardJustification?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  refusalReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  financeDecisionAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  customer?: Prisma.CustomerUpdateOneRequiredWithoutOrdersNestedInput
+  seller?: Prisma.UserUpdateOneRequiredWithoutOrdersNestedInput
+  documents?: Prisma.DocumentUpdateManyWithoutOrderNestedInput
+  items?: Prisma.OrderItemUpdateManyWithoutOrderNestedInput
+  history?: Prisma.OrderStatusHistoryUpdateManyWithoutOrderNestedInput
+}
+
+export type OrderUncheckedUpdateWithoutFinanceDecisionByInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  customerCode?: Prisma.StringFieldUpdateOperationsInput | string
+  sellerUserId?: Prisma.IntFieldUpdateOperationsInput | number
+  status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
+  source?: Prisma.EnumOrderSourceFieldUpdateOperationsInput | $Enums.OrderSource
+  totalCents?: Prisma.IntFieldUpdateOperationsInput | number
+  erpOrderNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  submissionKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submissionPayload?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submissionStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  submissionRefused?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  draftRevision?: Prisma.IntFieldUpdateOperationsInput | number
+  priceReview?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  forwardJustification?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  refusalReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  financeDecisionAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  documents?: Prisma.DocumentUncheckedUpdateManyWithoutOrderNestedInput
+  items?: Prisma.OrderItemUncheckedUpdateManyWithoutOrderNestedInput
+  history?: Prisma.OrderStatusHistoryUncheckedUpdateManyWithoutOrderNestedInput
+}
+
+export type OrderUncheckedUpdateManyWithoutFinanceDecisionByInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  customerCode?: Prisma.StringFieldUpdateOperationsInput | string
+  sellerUserId?: Prisma.IntFieldUpdateOperationsInput | number
+  status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
+  source?: Prisma.EnumOrderSourceFieldUpdateOperationsInput | $Enums.OrderSource
+  totalCents?: Prisma.IntFieldUpdateOperationsInput | number
+  erpOrderNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  submissionKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submissionPayload?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submissionStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  submissionRefused?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  draftRevision?: Prisma.IntFieldUpdateOperationsInput | number
+  priceReview?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  forwardJustification?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  refusalReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  financeDecisionAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1284,6 +1668,10 @@ export type OrderCreateManyCustomerInput = {
   submissionRefused?: boolean
   draftRevision?: number
   priceReview?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  forwardJustification?: string | null
+  refusalReason?: string | null
+  financeDecisionByUserId?: number | null
+  financeDecisionAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1299,9 +1687,13 @@ export type OrderUpdateWithoutCustomerInput = {
   submissionRefused?: Prisma.BoolFieldUpdateOperationsInput | boolean
   draftRevision?: Prisma.IntFieldUpdateOperationsInput | number
   priceReview?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  forwardJustification?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  refusalReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  financeDecisionAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   seller?: Prisma.UserUpdateOneRequiredWithoutOrdersNestedInput
+  financeDecisionBy?: Prisma.UserUpdateOneWithoutFinanceDecisionsNestedInput
   documents?: Prisma.DocumentUpdateManyWithoutOrderNestedInput
   items?: Prisma.OrderItemUpdateManyWithoutOrderNestedInput
   history?: Prisma.OrderStatusHistoryUpdateManyWithoutOrderNestedInput
@@ -1320,6 +1712,10 @@ export type OrderUncheckedUpdateWithoutCustomerInput = {
   submissionRefused?: Prisma.BoolFieldUpdateOperationsInput | boolean
   draftRevision?: Prisma.IntFieldUpdateOperationsInput | number
   priceReview?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  forwardJustification?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  refusalReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  financeDecisionByUserId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  financeDecisionAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   documents?: Prisma.DocumentUncheckedUpdateManyWithoutOrderNestedInput
@@ -1340,6 +1736,10 @@ export type OrderUncheckedUpdateManyWithoutCustomerInput = {
   submissionRefused?: Prisma.BoolFieldUpdateOperationsInput | boolean
   draftRevision?: Prisma.IntFieldUpdateOperationsInput | number
   priceReview?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  forwardJustification?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  refusalReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  financeDecisionByUserId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  financeDecisionAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1407,10 +1807,15 @@ export type OrderSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   submissionRefused?: boolean
   draftRevision?: boolean
   priceReview?: boolean
+  forwardJustification?: boolean
+  refusalReason?: boolean
+  financeDecisionByUserId?: boolean
+  financeDecisionAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   customer?: boolean | Prisma.CustomerDefaultArgs<ExtArgs>
   seller?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  financeDecisionBy?: boolean | Prisma.Order$financeDecisionByArgs<ExtArgs>
   documents?: boolean | Prisma.Order$documentsArgs<ExtArgs>
   items?: boolean | Prisma.Order$itemsArgs<ExtArgs>
   history?: boolean | Prisma.Order$historyArgs<ExtArgs>
@@ -1431,10 +1836,15 @@ export type OrderSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   submissionRefused?: boolean
   draftRevision?: boolean
   priceReview?: boolean
+  forwardJustification?: boolean
+  refusalReason?: boolean
+  financeDecisionByUserId?: boolean
+  financeDecisionAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   customer?: boolean | Prisma.CustomerDefaultArgs<ExtArgs>
   seller?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  financeDecisionBy?: boolean | Prisma.Order$financeDecisionByArgs<ExtArgs>
 }, ExtArgs["result"]["order"]>
 
 export type OrderSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1451,10 +1861,15 @@ export type OrderSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   submissionRefused?: boolean
   draftRevision?: boolean
   priceReview?: boolean
+  forwardJustification?: boolean
+  refusalReason?: boolean
+  financeDecisionByUserId?: boolean
+  financeDecisionAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   customer?: boolean | Prisma.CustomerDefaultArgs<ExtArgs>
   seller?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  financeDecisionBy?: boolean | Prisma.Order$financeDecisionByArgs<ExtArgs>
 }, ExtArgs["result"]["order"]>
 
 export type OrderSelectScalar = {
@@ -1471,14 +1886,19 @@ export type OrderSelectScalar = {
   submissionRefused?: boolean
   draftRevision?: boolean
   priceReview?: boolean
+  forwardJustification?: boolean
+  refusalReason?: boolean
+  financeDecisionByUserId?: boolean
+  financeDecisionAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type OrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "customerCode" | "sellerUserId" | "status" | "source" | "totalCents" | "erpOrderNumber" | "submissionKey" | "submissionPayload" | "submissionStartedAt" | "submissionRefused" | "draftRevision" | "priceReview" | "createdAt" | "updatedAt", ExtArgs["result"]["order"]>
+export type OrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "customerCode" | "sellerUserId" | "status" | "source" | "totalCents" | "erpOrderNumber" | "submissionKey" | "submissionPayload" | "submissionStartedAt" | "submissionRefused" | "draftRevision" | "priceReview" | "forwardJustification" | "refusalReason" | "financeDecisionByUserId" | "financeDecisionAt" | "createdAt" | "updatedAt", ExtArgs["result"]["order"]>
 export type OrderInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   customer?: boolean | Prisma.CustomerDefaultArgs<ExtArgs>
   seller?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  financeDecisionBy?: boolean | Prisma.Order$financeDecisionByArgs<ExtArgs>
   documents?: boolean | Prisma.Order$documentsArgs<ExtArgs>
   items?: boolean | Prisma.Order$itemsArgs<ExtArgs>
   history?: boolean | Prisma.Order$historyArgs<ExtArgs>
@@ -1487,10 +1907,12 @@ export type OrderInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs =
 export type OrderIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   customer?: boolean | Prisma.CustomerDefaultArgs<ExtArgs>
   seller?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  financeDecisionBy?: boolean | Prisma.Order$financeDecisionByArgs<ExtArgs>
 }
 export type OrderIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   customer?: boolean | Prisma.CustomerDefaultArgs<ExtArgs>
   seller?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  financeDecisionBy?: boolean | Prisma.Order$financeDecisionByArgs<ExtArgs>
 }
 
 export type $OrderPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1498,6 +1920,7 @@ export type $OrderPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   objects: {
     customer: Prisma.$CustomerPayload<ExtArgs>
     seller: Prisma.$UserPayload<ExtArgs>
+    financeDecisionBy: Prisma.$UserPayload<ExtArgs> | null
     /**
      * The triage documents confirmed into this order (F19, US-019).
      */
@@ -1519,6 +1942,19 @@ export type $OrderPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     submissionRefused: boolean
     draftRevision: number
     priceReview: runtime.JsonValue | null
+    /**
+     * F08 (US-008): the seller's or manager's reason to forward a credit-blocked order.
+     */
+    forwardJustification: string | null
+    /**
+     * F08: finance's reason to refuse the order.
+     */
+    refusalReason: string | null
+    /**
+     * F08: who approved or refused the order, and when.
+     */
+    financeDecisionByUserId: number | null
+    financeDecisionAt: Date | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["order"]>
@@ -1917,6 +2353,7 @@ export interface Prisma__OrderClient<T, Null = never, ExtArgs extends runtime.Ty
   readonly [Symbol.toStringTag]: "PrismaPromise"
   customer<T extends Prisma.CustomerDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CustomerDefaultArgs<ExtArgs>>): Prisma.Prisma__CustomerClient<runtime.Types.Result.GetResult<Prisma.$CustomerPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   seller<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  financeDecisionBy<T extends Prisma.Order$financeDecisionByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Order$financeDecisionByArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   documents<T extends Prisma.Order$documentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Order$documentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DocumentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   items<T extends Prisma.Order$itemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Order$itemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrderItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   history<T extends Prisma.Order$historyArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Order$historyArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrderStatusHistoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -1962,6 +2399,10 @@ export interface OrderFieldRefs {
   readonly submissionRefused: Prisma.FieldRef<"Order", 'Boolean'>
   readonly draftRevision: Prisma.FieldRef<"Order", 'Int'>
   readonly priceReview: Prisma.FieldRef<"Order", 'Json'>
+  readonly forwardJustification: Prisma.FieldRef<"Order", 'String'>
+  readonly refusalReason: Prisma.FieldRef<"Order", 'String'>
+  readonly financeDecisionByUserId: Prisma.FieldRef<"Order", 'Int'>
+  readonly financeDecisionAt: Prisma.FieldRef<"Order", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"Order", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Order", 'DateTime'>
 }
@@ -2362,6 +2803,25 @@ export type OrderDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Interna
    * Limit how many Orders to delete.
    */
   limit?: number
+}
+
+/**
+ * Order.financeDecisionBy
+ */
+export type Order$financeDecisionByArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the User
+   */
+  select?: Prisma.UserSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the User
+   */
+  omit?: Prisma.UserOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserInclude<ExtArgs> | null
+  where?: Prisma.UserWhereInput
 }
 
 /**
