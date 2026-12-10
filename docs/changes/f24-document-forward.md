@@ -1,11 +1,11 @@
 ---
 change_id: f24-document-forward
 date: 2026-12-09
-status: in-progress
+status: shipped
 owners: [thiagoac07]
 tags: [f24, us-024, documents, triage, sprint-3]
 related_adrs: []
-openspec_change: openspec/changes/f24-document-forward/
+openspec_change: openspec/changes/archive/2026-12-10-f24-document-forward/
 ---
 
 # Out-of-standard documents: suggested destination, forward and inbox
@@ -77,9 +77,9 @@ All on 2026-12-09, Windows, Node 26 with
 | `pnpm exec openspec validate f24-document-forward --strict` | `Change 'f24-document-forward' is valid`                                                                                                              |
 
 Red, Green and Refactor evidence:
-[red](../../openspec/changes/f24-document-forward/red-evidence.md),
-[green](../../openspec/changes/f24-document-forward/green-evidence.md),
-[refactor](../../openspec/changes/f24-document-forward/refactor-evidence.md).
+[red](../../openspec/changes/archive/2026-12-10-f24-document-forward/red-evidence.md),
+[green](../../openspec/changes/archive/2026-12-10-f24-document-forward/green-evidence.md),
+[refactor](../../openspec/changes/archive/2026-12-10-f24-document-forward/refactor-evidence.md).
 
 Browser check against this API (port 3011, disposable database with fictional
 data, no model request): the detail showed the summary and the MANAGER
@@ -89,10 +89,10 @@ its destination; the seller's inbox and finance's forward answered 403.
 ## Related artifacts
 
 - Task: [docs/tasks/document-forward.md](../tasks/document-forward.md)
-- Proposal: [proposal.md](../../openspec/changes/f24-document-forward/proposal.md)
-- Specification: [document-forwarding](../../openspec/changes/f24-document-forward/specs/document-forwarding/spec.md)
-- Design: [design.md](../../openspec/changes/f24-document-forward/design.md)
-- Tasks: [tasks.md](../../openspec/changes/f24-document-forward/tasks.md)
+- Proposal: [proposal.md](../../openspec/changes/archive/2026-12-10-f24-document-forward/proposal.md)
+- Specification: [document-forwarding](../../openspec/changes/archive/2026-12-10-f24-document-forward/specs/document-forwarding/spec.md)
+- Design: [design.md](../../openspec/changes/archive/2026-12-10-f24-document-forward/design.md)
+- Tasks: [tasks.md](../../openspec/changes/archive/2026-12-10-f24-document-forward/tasks.md)
 - ADR: Not applicable. The change adds nullable columns, two routes and an
   optional answer field inside the documents module; putting the suggestion in
   the final answer applies ADR 0014's one-answer, token-saving rule rather than

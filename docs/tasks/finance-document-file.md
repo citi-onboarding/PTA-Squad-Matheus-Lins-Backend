@@ -4,7 +4,9 @@ date: 2026-12-10
 owners: [thiagoac07]
 tags: [f24, us-024, rn-08, rn-19, documents, sprint-3]
 related_specs:
-  [openspec/changes/f24-finance-document-file/specs/document-forwarding/spec.md]
+  [
+    openspec/changes/archive/2026-12-10-f24-finance-document-file/specs/document-forwarding/spec.md,
+  ]
 related_adrs: []
 ---
 

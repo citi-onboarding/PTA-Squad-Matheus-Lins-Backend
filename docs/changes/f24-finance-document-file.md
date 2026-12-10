@@ -1,11 +1,11 @@
 ---
 change_id: f24-finance-document-file
 date: 2026-12-10
-status: in-progress
+status: shipped
 owners: [thiagoac07]
 tags: [f24, us-024, rn-08, rn-19, documents]
 related_adrs: []
-openspec_change: openspec/changes/f24-finance-document-file/
+openspec_change: openspec/changes/archive/2026-12-10-f24-finance-document-file/
 ---
 
 # Finance opens the PDF of documents forwarded to it
@@ -77,10 +77,10 @@ items)`; `openapi:check` and `skills:check` passed.
 ## Related artifacts
 
 - Task: [finance-document-file.md](../tasks/finance-document-file.md)
-- Proposal: [proposal.md](../../openspec/changes/f24-finance-document-file/proposal.md)
-- Spec: [document-forwarding](../../openspec/changes/f24-finance-document-file/specs/document-forwarding/spec.md)
-- Design: [design.md](../../openspec/changes/f24-finance-document-file/design.md)
-- Tasks: [tasks.md](../../openspec/changes/f24-finance-document-file/tasks.md)
+- Proposal: [proposal.md](../../openspec/changes/archive/2026-12-10-f24-finance-document-file/proposal.md)
+- Spec: [document-forwarding](../../openspec/changes/archive/2026-12-10-f24-finance-document-file/specs/document-forwarding/spec.md)
+- Design: [design.md](../../openspec/changes/archive/2026-12-10-f24-finance-document-file/design.md)
+- Tasks: [tasks.md](../../openspec/changes/archive/2026-12-10-f24-finance-document-file/tasks.md)
 - ADR: Not applicable. One more role on two read routes and one predicate
   widened; local, reversible, no new boundary or dependency.
 

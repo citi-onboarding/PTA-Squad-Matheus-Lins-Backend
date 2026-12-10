@@ -16,7 +16,7 @@
       a second write and the inbox query.
 - [x] 2.4 Run the narrowest tests and record [Red evidence](red-evidence.md).
 - [x] 2.5 Obtain explicit Green approval.
-- [ ] 2.6 PM checkpoint: Matheus Lins reviews the scenario tests.
+- [x] 2.6 PM checkpoint: Matheus Lins reviews the scenario tests.
 
 ## 3. Green
 
@@ -39,9 +39,9 @@
 - [x] 5.2 Run citi-close-change: `docs/changes/f24-document-forward.md`, the
       ADR decision, and the indexes.
 - [x] 5.3 Run citi-review-change in a separate agent and resolve the findings.
-- [ ] 5.4 Run citi-prepare-pr. Commit, push and open the PR only with explicit
+- [x] 5.4 Run citi-prepare-pr. Commit, push and open the PR only with explicit
       confirmation; watch CI until green.
-- [ ] 5.5 After merge, obtain explicit archive confirmation and archive.
+- [x] 5.5 After merge, obtain explicit archive confirmation and archive.
 
 ## 6. Acceptance matrix
 

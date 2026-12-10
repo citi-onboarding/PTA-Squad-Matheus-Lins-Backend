@@ -9,7 +9,7 @@
 - [x] 2.1 Developer writes the route tests: finance reads detail and PDF of a document forwarded to FINANCE; 404 for one forwarded to the manager and for one not forwarded; 403 for admin; 403 inbox for a seller
 - [x] 2.2 Developer writes the PostgreSQL repository test: the file lookup returns the forward destination
 - [x] 2.3 Run the narrow tests and confirm they fail for the expected reasons; typecheck clean
-- [ ] 2.4 Checkpoint with the PM on the Red tests
+- [x] 2.4 Checkpoint with the PM on the Red tests
 
 ## 3. Green
 
@@ -29,4 +29,4 @@
 
 ## 6. Web part (paired web change)
 
-- [ ] 6.1 Web change `f24-finance-document-pdf`: "Abrir PDF" in Documentos recebidos with the triage viewer, in its own web PR into `develop` (web PR #21 merged first, with the manager's authorization of 2026-12-10)
+- [x] 6.1 Web change `f24-finance-document-pdf`: "Abrir PDF" in Documentos recebidos with the triage viewer, in its own web PR into `develop` (web PR #21 merged first, with the manager's authorization of 2026-12-10)
