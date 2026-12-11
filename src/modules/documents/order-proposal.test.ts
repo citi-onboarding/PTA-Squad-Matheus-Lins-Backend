@@ -325,9 +325,44 @@ describe("F25 / US-025 / RN-05 / RN-13 proposal prices", () => {
       );
       expect(proposal.items[0]).toMatchObject({
         printedPriceCents: price,
+        printedPriceInErpUnitCents: price,
+        metresPerRoll: null,
         erpPriceCents: 4_200,
         priceDifferenceCents: delta,
       });
+    },
+  );
+
+  it.each(["Un.", "pç", " UND "])(
+    "compares a printed unit %j that means the ERP unit",
+    (unit) => {
+      const proposal = proposalFor(
+        linked(breaker, { unit, printedPriceCents: 4_500 }),
+      );
+      expect(proposal.items[0]).toMatchObject({
+        printedPriceInErpUnitCents: 4_500,
+        priceDifferenceCents: 300,
+      });
+      expect(proposal.alerts.map((alert) => alert.kind)).toEqual([
+        "PRICE_DIFFERS",
+      ]);
+    },
+  );
+
+  it.each(["cx", "kg", "m"])(
+    "returns no difference and no price alert when the printed unit %j cannot be compared",
+    (unit) => {
+      const proposal = proposalFor(
+        linked(breaker, { unit, printedPriceCents: 100 }),
+      );
+      expect(proposal.items[0]).toMatchObject({
+        printedPriceCents: 100,
+        printedPriceInErpUnitCents: null,
+        metresPerRoll: null,
+        erpPriceCents: 4_200,
+        priceDifferenceCents: null,
+      });
+      expect(proposal.alerts).toEqual([]);
     },
   );
 
@@ -335,6 +370,7 @@ describe("F25 / US-025 / RN-05 / RN-13 proposal prices", () => {
     const proposal = proposalFor(linked(breaker));
     expect(proposal.items[0]).toMatchObject({
       printedPriceCents: null,
+      printedPriceInErpUnitCents: null,
       erpPriceCents: 4_200,
       priceDifferenceCents: null,
     });
@@ -349,6 +385,7 @@ describe("F25 / US-025 / RN-05 / RN-13 proposal prices", () => {
       expect(proposal.items[0]).toMatchObject({
         productCode,
         printedPriceCents: 100,
+        printedPriceInErpUnitCents: null,
         erpPriceCents: null,
         priceDifferenceCents: null,
       });
@@ -389,7 +426,7 @@ describe("F25 / US-025 / RN-05 / RN-13 proposal prices", () => {
     expect(proposalFor(item, item)).toHaveProperty("printedTotalCents", 253);
   });
 
-  it("totals the PDF in metres and preserves the equivalent-price alert behavior", () => {
+  it("totals the PDF in metres and compares its price per roll with the ERP", () => {
     const proposal = proposalFor(
       linked(conduit, {
         unit: "metros",
@@ -407,12 +444,36 @@ describe("F25 / US-025 / RN-05 / RN-13 proposal prices", () => {
     });
     expect(proposal.alerts).toEqual([]);
     expect(proposal.totalCents).toBe(22_350);
-    expect.soft(proposal).toHaveProperty("printedTotalCents", 17_880);
+    expect(proposal).toHaveProperty("printedTotalCents", 17_880);
+    // R$ 1,49 per metre x 50 m = R$ 74,50, the ERP price of the roll.
     expect(proposal.items[0]).toMatchObject({
       printedUnit: "metros",
+      printedPriceInErpUnitCents: 7_450,
+      metresPerRoll: 50,
       erpPriceCents: 7_450,
-      priceDifferenceCents: -7_301,
+      priceDifferenceCents: 0,
     });
+  });
+
+  it("signs the difference per roll and raises the price alert with it", () => {
+    const proposal = proposalFor(
+      linked(cable, {
+        unit: "m",
+        quantity: 200,
+        proposedQuantity: 2,
+        printedPriceCents: 210,
+      }),
+    );
+    expect(proposal.items[0]).toMatchObject({
+      printedPriceCents: 210,
+      printedPriceInErpUnitCents: 21_000,
+      metresPerRoll: 100,
+      erpPriceCents: 18_990,
+      priceDifferenceCents: 2_010,
+    });
+    expect(proposal.alerts).toEqual([
+      expect.objectContaining({ kind: "PRICE_DIFFERS", productCode: "P0101" }),
+    ]);
   });
 
   it.each(["", "  "])(
@@ -422,6 +483,7 @@ describe("F25 / US-025 / RN-05 / RN-13 proposal prices", () => {
       expect(proposal.items[0]).toMatchObject({
         unit: "UN",
         printedUnit: null,
+        priceDifferenceCents: null,
       });
     },
   );

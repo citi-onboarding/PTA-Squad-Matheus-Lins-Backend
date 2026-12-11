@@ -2673,6 +2673,20 @@
                     "null"
                   ]
                 },
+                "printedPriceInErpUnitCents": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "description": "The printed price in the linked product's ERP unit (a price per metre times the roll length), or null when the price, the product or comparable units are missing."
+                },
+                "metresPerRoll": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "description": "The roll length in metres used to convert a price per metre to a price per roll, or null when no conversion applies."
+                },
                 "erpPriceCents": {
                   "type": [
                     "integer",
@@ -2685,7 +2699,7 @@
                     "integer",
                     "null"
                   ],
-                  "description": "The literal printedPriceCents minus erpPriceCents, or null when either price is absent. Across incompatible or unknown units, this arithmetic result does not establish a commercial price divergence."
+                  "description": "printedPriceInErpUnitCents minus erpPriceCents, or null when either is missing. A nonzero value is the PRICE_DIFFERS alert of the item."
                 },
                 "source": {
                   "type": "object",
@@ -2719,6 +2733,8 @@
                 "unit",
                 "printedUnit",
                 "printedPriceCents",
+                "printedPriceInErpUnitCents",
+                "metresPerRoll",
                 "erpPriceCents",
                 "priceDifferenceCents",
                 "source",

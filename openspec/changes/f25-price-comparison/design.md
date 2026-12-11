@@ -13,12 +13,13 @@ F19 (Task #18, US-019) already stores the extracted price and quantity and links
 - Use the catalog already passed to `buildProposal`. Persisting a price snapshot would make the proposal stale after synchronization and require a backfill.
 - Calculate the printed total using original PDF quantities and prices. Proposed quantities can be converted to ERP units or cleared for review, so using them would distort the document total.
 - Expose the original extracted unit in `printedUnit`. Use null for the existing empty or whitespace-only extraction value and preserve the original text otherwise. Using the catalog unit as a fallback would obscure the unit of the printed price.
-- Keep the raw subtraction specified by F25 and retain F19's unit-normalized alert. Normalizing the subtraction would make it differ from the two exposed operands. The result on a metre-to-roll line can therefore be nonzero even when F19 finds the equivalent prices equal.
+- Compare in the ERP unit (PM decision of 2026-12-11, replacing the earlier raw subtraction). The proposal converts the printed price with the unit rule it already uses for quantities and for the alert, reports the roll length of a metre-to-roll conversion, and returns a null difference when the units cannot be compared. `PRICE_DIFFERS` is raised exactly when the difference is nonzero. One rule in one place (RN-19) keeps the screen and the alert in agreement, and the web shows the conversion without computing it.
 - Extend the existing Zod proposal schema with required nullable integers and regenerate OpenAPI. A second contract or endpoint would duplicate an existing read path.
 
 ## Risks / Trade-offs
 
-- A consumer may interpret the raw delta as a comparison in the same unit. Describe the operands and the conversion caveat in OpenAPI. The future frontend displays the units and avoids highlighting raw differences across incompatible or unknown units.
+- A seller may not recognize a converted price. The web shows the printed price as printed and its conversion to the ERP unit with the roll length.
+- Units that cannot be compared no longer raise `PRICE_DIFFERS`. Such lines already go to review because their quantity cannot be proposed.
 - Exact-match response tests can fail when additive fields appear. Update expected shapes while asserting existing fields and null behavior.
 - A catalog price can change between reading and confirming the proposal. An integration regression verifies that confirmation still uses its own current price.
 

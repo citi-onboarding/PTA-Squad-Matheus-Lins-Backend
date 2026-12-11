@@ -902,6 +902,8 @@ describe("F25 / US-025 / RN-05 / RN-13 order proposal price contract", () => {
         items: [
           {
             printedUnit: "UN",
+            printedPriceInErpUnitCents: 3_900,
+            metresPerRoll: null,
             erpPriceCents: price,
             priceDifferenceCents: 3_900 - price,
           },

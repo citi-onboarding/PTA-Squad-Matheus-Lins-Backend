@@ -6,46 +6,54 @@ Document triage interprets uploaded documents and gives portal users proposals t
 
 ### Requirement: Compare printed and ERP item prices
 
-The backend SHALL add `printedUnit`, `erpPriceCents`, and `priceDifferenceCents` to each order proposal item (Task #37, F25, US-025, RN-05, RN-13). `printedUnit` SHALL preserve the original extracted unit, with null for an empty or whitespace-only unit. The existing `unit` SHALL continue to use the ERP unit for a linked catalog product and its existing fallback for other items. The ERP price SHALL be the current synchronized table price of the linked product, or null when no linked catalog record is available. The signed difference SHALL be the existing `printedPriceCents` minus `erpPriceCents`, or null when either operand is null.
+The backend SHALL add `printedUnit`, `printedPriceInErpUnitCents`, `metresPerRoll`, `erpPriceCents`, and `priceDifferenceCents` to each order proposal item (Task #37, F25, US-025, RN-05, RN-13, RN-19). `printedUnit` SHALL preserve the original extracted unit, with null for an empty or whitespace-only unit. The existing `unit` SHALL continue to use the ERP unit for a linked catalog product and its existing fallback for other items. The ERP price SHALL be the current synchronized table price of the linked product, or null when no linked catalog record is available.
 
-The raw subtraction across incompatible units does not necessarily represent a commercial price divergence. The frontend SHALL show the units alongside their prices when available and SHALL NOT highlight a subtraction across incompatible or unknown units as a commercial divergence.
+The backend SHALL convert the printed price to the ERP unit with the same unit rule the proposal already uses for quantities (design D3): the same normalized unit keeps the price, and a price per metre on a product sold in rolls is multiplied by the roll length, which `metresPerRoll` reports. When the units cannot be compared, `printedPriceInErpUnitCents` SHALL be null. The signed difference SHALL be `printedPriceInErpUnitCents` minus `erpPriceCents`, or null when either is null. The `PRICE_DIFFERS` alert SHALL be raised exactly when that difference is nonzero, so the alert and the difference never disagree. The web SHALL NOT repeat the unit rule (PM decision of 2026-12-11).
 
 #### Scenario: Higher, lower, and equal printed prices
 
-- **WHEN** proposal items have printed unit prices of 1200, 800, and 1000 cents and their ERP unit prices are each 1000 cents
-- **THEN** their differences are 200, -200, and 0 cents respectively
+- **WHEN** proposal items have printed unit prices of 1200, 800, and 1000 cents in the ERP unit and their ERP unit prices are each 1000 cents
+- **THEN** their differences are 200, -200, and 0 cents respectively, and only the first two raise `PRICE_DIFFERS`
+
+#### Scenario: Printed unit spelled differently
+
+- **WHEN** the PDF prints the unit as `Un.`, `pç` or `UND` for a product sold in `UN`
+- **THEN** the printed price is compared in `UN` and a nonzero difference raises `PRICE_DIFFERS`
+
+#### Scenario: Units that cannot be compared
+
+- **WHEN** the PDF prints a price per `cx`, `kg` or `m` for a product sold in `UN`
+- **THEN** `printedPriceInErpUnitCents` and `priceDifferenceCents` are null and no `PRICE_DIFFERS` alert is raised
 
 #### Scenario: No printed price
 
 - **WHEN** an item lacks a printed price and its linked product costs 1000 cents
-- **THEN** `erpPriceCents` is 1000 and `priceDifferenceCents` is null
+- **THEN** `erpPriceCents` is 1000 and `printedPriceInErpUnitCents` and `priceDifferenceCents` are null
 
 #### Scenario: No linked catalog product
 
 - **WHEN** a priced line is unlinked or its linked product is absent from the synchronized catalog
-- **THEN** its ERP price and difference are null
+- **THEN** its ERP price, converted price and difference are null
 
 #### Scenario: No printed unit
 
 - **WHEN** an item has an empty or whitespace-only original unit and is linked to a catalog product sold in units
-- **THEN** `printedUnit` is null and `unit` still shows the ERP unit
+- **THEN** `printedUnit` and `priceDifferenceCents` are null and `unit` still shows the ERP unit
 
 #### Scenario: Catalog repriced after extraction
 
 - **WHEN** the same proposal is read again after the synchronized price changes
 - **THEN** the ERP unit price, difference and ERP total use the new price, the PDF values remain the same, and the read requires no model call
 
-#### Scenario: Price per metre on a line converted to rolls
+#### Scenario: Price per metre equal to the roll price
 
 - **WHEN** a PDF prints 120 metres of conduit with the original unit `metros` at 149 cents per metre and the ERP sells a 50 m roll for 7450 cents
-- **THEN** `printedUnit` is `metros`, `unit` is `RL`, `printedPriceCents` is 149, `erpPriceCents` is 7450, the raw difference is -7301 cents, the printed amount is 17880 cents, the ERP amount for three rolls is 22350 cents, and the existing `PRICE_DIFFERS` alert is absent
+- **THEN** `printedUnit` is `metros`, `unit` is `RL`, `printedPriceCents` is 149, `printedPriceInErpUnitCents` is 7450, `metresPerRoll` is 50, the difference is 0, the printed amount is 17880 cents, the ERP amount for three rolls is 22350 cents, and no `PRICE_DIFFERS` alert is raised
 
-The raw subtraction across incompatible units does not necessarily represent a commercial price divergence. The frontend SHALL show the units alongside their prices when available and SHALL NOT highlight a subtraction across incompatible or unknown units as a commercial divergence. Frontend implementation is tracked separately.
+#### Scenario: Price per metre above the roll price
 
-#### Scenario: Different units in a future frontend
-
-- **WHEN** a proposal presents a printed price per metre alongside an ERP price per roll
-- **THEN** the frontend shows each price with its unit and does not highlight the raw subtraction as a commercial divergence
+- **WHEN** a PDF prints a cable at 210 cents per metre and the ERP sells its 100 m roll for 18990 cents
+- **THEN** `printedPriceInErpUnitCents` is 21000, `metresPerRoll` is 100, the difference is 2010 cents and `PRICE_DIFFERS` is raised
 
 ### Requirement: Show the printed document total
 
@@ -68,7 +76,7 @@ The proposal SHALL expose `printedTotalCents` as the sum of printed unit price t
 
 ### Requirement: Preserve the proposal and draft price contract
 
-The existing proposal fields, alerts and null proposal cases SHALL retain their semantics. `totalCents` SHALL still sum eligible proposed quantities at synchronized ERP prices. Confirmation SHALL continue to create or complete the draft with current ERP table prices (RN-05), and SHALL retain its existing request and response contract.
+The existing proposal fields and null proposal cases SHALL retain their semantics, and alerts other than `PRICE_DIFFERS` SHALL be unchanged. `totalCents` SHALL still sum eligible proposed quantities at synchronized ERP prices. Confirmation SHALL continue to create or complete the draft with current ERP table prices (RN-05), and SHALL retain its existing request and response contract.
 
 #### Scenario: Printed and ERP totals coexist
 

@@ -43,7 +43,7 @@ Give sellers the prices and totals needed to explain differences between a custo
 - [ ] Given a line without a printed price, when the proposal is read, then its ERP price is still available if linked, its difference is null, and the printed total is null.
 - [ ] Given a priced line without a linked product, when the proposal is read, then its ERP price and difference are null and its printed amount contributes to the printed total when the printed quantity is usable.
 - [ ] Given multiple printed lines with prices and quantities, when the proposal is read, then the printed total sums the original printed line amounts in cents. A missing or nonpositive printed quantity makes the total unavailable.
-- [ ] Given an original PDF unit, when the proposal is read, then it appears in `printedUnit` and the linked ERP unit appears in `unit`. A blank original unit is null. A literal difference across incompatible units is arithmetic only for display purposes.
+- [ ] Given an original PDF unit, when the proposal is read, then it appears in `printedUnit` and the linked ERP unit appears in `unit`. A blank original unit is null. The difference is taken in the ERP unit, converting a price per metre to a price per roll, and is null when the units cannot be compared; `PRICE_DIFFERS` is raised exactly when it is nonzero (PM decision of 2026-12-11).
 - [ ] Given a catalog price updated after extraction, when the same proposal is read again, then its ERP price, difference, and ERP total reflect the update and its printed values stay stable.
 - [ ] Given a PDF price that differs from the catalog price at confirmation, when a valid proposal is confirmed, then the draft uses the current catalog price (RN-05).
 - [ ] Given an existing consumer of document detail, when it reads a proposal, then existing fields and alerts retain their semantics and documents without a proposal still return null.
@@ -52,7 +52,7 @@ Give sellers the prices and totals needed to explain differences between a custo
 
 - Compute in a pure function in `order-proposal.ts` using existing stored lines and synced catalog data.
 - Keep integer cents at the API boundary (RN-13). Use the original printed quantity for the PDF amount even when the proposed quantity was converted to rolls. Round the summed PDF amount to the nearest cent if fractional printed quantities produce a fractional cent.
-- Use the requested raw subtraction for the new difference. Preserve the existing unit-normalized `PRICE_DIFFERS` alert. The frontend will show the units and avoid highlighting a raw difference across incompatible or unknown units as a commercial divergence.
+- Compare in the ERP unit with the unit rule already used for quantities, and derive `PRICE_DIFFERS` from the same difference. The frontend only displays the conversion (RN-19).
 - Extend existing Zod response validation and regenerate OpenAPI from the same schemas.
 
 ## Context and references

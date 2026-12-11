@@ -129,13 +129,21 @@ const orderProposalSchema = z
             "The original unit extracted from the PDF, or null when absent.",
         }),
         printedPriceCents: z.number().nullable(),
+        printedPriceInErpUnitCents: z.number().int().nullable().openapi({
+          description:
+            "The printed price in the linked product's ERP unit (a price per metre times the roll length), or null when the price, the product or comparable units are missing.",
+        }),
+        metresPerRoll: z.number().int().nullable().openapi({
+          description:
+            "The roll length in metres used to convert a price per metre to a price per roll, or null when no conversion applies.",
+        }),
         erpPriceCents: z.number().int().nullable().openapi({
           description:
             "The linked product's synchronized ERP table price in cents at read time, or null when unavailable.",
         }),
         priceDifferenceCents: z.number().int().nullable().openapi({
           description:
-            "The literal printedPriceCents minus erpPriceCents, or null when either price is absent. Across incompatible or unknown units, this arithmetic result does not establish a commercial price divergence.",
+            "printedPriceInErpUnitCents minus erpPriceCents, or null when either is missing. A nonzero value is the PRICE_DIFFERS alert of the item.",
         }),
         source: proposalSourceSchema,
         needsReview: z.boolean(),
