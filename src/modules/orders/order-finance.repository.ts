@@ -35,6 +35,18 @@ export interface FinanceQueueRow {
   forwardedAt: Date | null;
 }
 
+type FinanceAlertRow = Pick<
+  FinanceQueueRow,
+  "id" | "customerName" | "sellerName" | "totalCents" | "forwardedAt"
+>;
+
+const latestFinanceEntry = {
+  where: { to: "AWAITING_FINANCE" },
+  orderBy: { id: "desc" },
+  take: 1,
+  select: { at: true },
+} as const;
+
 export interface OrderFinanceRepository {
   /** The callback runs inside a short transaction holding the order row lock. */
   withLocked<T>(
@@ -45,6 +57,7 @@ export interface OrderFinanceRepository {
     ) => Promise<T>,
   ): Promise<T | null>;
   readQueue(): Promise<FinanceQueueRow[]>;
+  readAlerts(): Promise<FinanceAlertRow[]>;
 }
 
 export class PrismaOrderFinanceRepository implements OrderFinanceRepository {
@@ -80,6 +93,27 @@ export class PrismaOrderFinanceRepository implements OrderFinanceRepository {
     });
   }
 
+  async readAlerts(): Promise<FinanceAlertRow[]> {
+    const orders = await this.database.order.findMany({
+      where: { status: "AWAITING_FINANCE" },
+      orderBy: { id: "asc" },
+      select: {
+        id: true,
+        totalCents: true,
+        customer: { select: { legalName: true } },
+        seller: { select: { name: true } },
+        history: latestFinanceEntry,
+      },
+    });
+    return orders.map((order) => ({
+      id: order.id,
+      customerName: order.customer.legalName,
+      sellerName: order.seller.name,
+      totalCents: order.totalCents,
+      forwardedAt: order.history[0]?.at ?? null,
+    }));
+  }
+
   async readQueue(): Promise<FinanceQueueRow[]> {
     const orders = await this.database.order.findMany({
       where: { status: "AWAITING_FINANCE" },
@@ -97,12 +131,7 @@ export class PrismaOrderFinanceRepository implements OrderFinanceRepository {
             receivables: unpaidReceivables,
           },
         },
-        history: {
-          where: { to: "AWAITING_FINANCE" },
-          orderBy: { id: "desc" },
-          take: 1,
-          select: { at: true },
-        },
+        history: latestFinanceEntry,
       },
     });
     return orders.map((order) => ({

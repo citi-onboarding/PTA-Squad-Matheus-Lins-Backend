@@ -51,6 +51,21 @@ export const financeQueueSchema = z
   })
   .openapi("FinanceQueue");
 
+export const financeAlertsSchema = z
+  .object({
+    items: z.array(
+      z.object({
+        orderId: z.int().positive(),
+        customerName: z.string(),
+        sellerName: z.string(),
+        totalCents: cents,
+        forwardedAt: z.iso.datetime(),
+        businessDaysWaiting: z.int().positive(),
+      }),
+    ),
+  })
+  .openapi("FinanceAlerts");
+
 const problem = (description: string) => ({
   description,
   content: { "application/problem+json": { schema: submissionProblemSchema } },
@@ -62,6 +77,22 @@ const auth = {
 const detail = (description: string) => ({
   description,
   content: { "application/json": { schema: orderDetailSchema } },
+});
+
+openApiRegistry.registerPath({
+  method: "get",
+  path: "/alerts/awaiting-finance",
+  tags: ["alerts"],
+  summary: "List orders awaiting finance for more than one business day",
+  security,
+  responses: {
+    200: {
+      description: "Overdue finance decisions across portfolios",
+      content: { "application/json": { schema: financeAlertsSchema } },
+    },
+    ...auth,
+    403: problem("Only managers read finance alerts"),
+  },
 });
 
 openApiRegistry.registerPath({

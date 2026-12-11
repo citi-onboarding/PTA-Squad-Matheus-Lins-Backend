@@ -1,4 +1,8 @@
 import { calculateCustomerCredit } from "../../shared/customer-credit.js";
+import {
+  BUSINESS_DAY_MILLISECONDS,
+  elapsedBusinessMilliseconds,
+} from "./finance-business-time.js";
 import type { OrderPrincipal } from "./order-access.js";
 import type {
   FinanceOrder,
@@ -111,6 +115,23 @@ export class OrderFinanceService {
         };
       })
       .sort((a, b) => a.forwardedAt.getTime() - b.forwardedAt.getTime());
+  }
+
+  async alerts(now: Date) {
+    const rows = await this.repository.readAlerts();
+    return rows.flatMap(({ id, forwardedAt, ...order }) => {
+      if (!forwardedAt) return [];
+      const elapsed = elapsedBusinessMilliseconds(forwardedAt, now);
+      if (elapsed <= BUSINESS_DAY_MILLISECONDS) return [];
+      return [
+        {
+          ...order,
+          orderId: id,
+          forwardedAt,
+          businessDaysWaiting: Math.floor(elapsed / BUSINESS_DAY_MILLISECONDS),
+        },
+      ];
+    });
   }
 
   private async change(
