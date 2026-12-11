@@ -47,6 +47,7 @@ Run on 2026-12-11 on Windows, Node 26.13.1, Docker 29.9.2, after merging `origin
 - `pnpm build`: exit 0.
 - `pnpm test:integration`: `Tests 4 failed | 428 passed | 11 skipped (443)`. The 4 failures are all in `src/shared/database/order-model.integration.test.ts` (F05), which does not list the `Order` columns and the `CANCELLED` status added by F08 finance approval and F08 order cancellation; `origin/develop` fails the same tests. `pnpm exec vitest run --config vitest.integration.config.ts src/app/finance-approval.integration.test.ts`: `Tests 24 passed (24)`, including the 7 F17 tests.
 - `pnpm exec openspec validate --all --strict` (inside `verify`): every item valid, including `change/f17-manager-alerts`.
+- After a second merge of `origin/develop` (`e29f442`, F10 team orders, no conflict): `pnpm verify` exit 0, `Tests 1348 passed (1348)`, `Totals: 37 passed, 0 failed (37 items)`; `pnpm build` exit 0; the F17 integration file `Tests 24 passed (24)`.
 - TDD evidence from the original author is in `openspec/changes/f17-manager-alerts/red-evidence.md`, `green-evidence.md`, and `refactor-evidence.md` (business-time unit test: `Tests 11 passed (11)`).
 - Real API on a local database with demo data: an order forwarded on 2026-12-08 at 10:00 was listed with `businessDaysWaiting: 2`; an order forwarded the same night was not listed; FINANCE and ADMIN received 403.
 
