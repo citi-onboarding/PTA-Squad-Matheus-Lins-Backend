@@ -37,7 +37,14 @@ const entry = z.discriminatedUnion("type", [
     ...common,
     type: z.literal("ORDER"),
     items: z
-      .array(z.object({ productCode: code, quantity: z.int().positive() }))
+      .array(
+        // null marks a printed line with no catalog product (F19 leaves both
+        // empty); a product may repeat when the document repeats the line.
+        z.object({
+          productCode: code.nullable(),
+          quantity: z.int().positive().nullable(),
+        }),
+      )
       .min(1),
   }),
   z.object({ ...common, type: z.literal("CONTRACT"), contract }),
@@ -121,8 +128,8 @@ export async function loadCorpus(
 ): Promise<CorpusDocument[]> {
   const root = await realpath(corpusRoot);
   const keyFile = await realpath(answerKeyPath);
+  // The answer key may be committed; only the PDFs must stay private.
   await requirePrivatePath(root);
-  await requirePrivatePath(keyFile);
   const { documents } = key.parse(JSON.parse(await readFile(keyFile, "utf8")));
   if (documents.filter((document) => document.type === "ORDER").length !== 12) {
     throw new Error("Invalid corpus composition");
@@ -138,13 +145,6 @@ export async function loadCorpus(
     if (!inside(root, candidate)) throw new Error("File outside corpus");
     const physical = await realpath(candidate);
     if (!inside(root, physical)) throw new Error("File outside corpus");
-    if (
-      expected.type === "ORDER" &&
-      new Set(expected.items.map((item) => item.productCode)).size !==
-        expected.items.length
-    ) {
-      throw new Error("Duplicate expected product");
-    }
     const bytes = await readPdf(physical, fingerprints);
     if ((await realpath(candidate)) !== physical)
       throw new Error("Corpus path changed");

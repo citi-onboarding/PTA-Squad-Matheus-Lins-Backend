@@ -1,7 +1,7 @@
 ## 1. SDD
 
 - [x] 1.1 Review the task, proposal, design and scenario mappings against the deployed triage schemas and available source material.
-- [ ] 1.2 Reconcile the PRD-based Must panel with the release guide and official kit, and complete the reviewed 18-document key once the corpus is available. Record the PM's item-target denominator for sign-off.
+- [ ] 1.2 Reconcile the PRD-based Must panel with the release guide and official kit, and complete the reviewed 18-document key once the corpus is available. Record the PM's item-target denominator for sign-off. The key and the kit are done (6.1, 6.3); the denominator awaits the PM.
 
 ## 2. Red
 
@@ -26,3 +26,9 @@
 - [x] 5.2 Write the change summary and evaluate the ADR decision.
 - [ ] 5.3 Confirm green CI for the PR with Red, Green and Refactor evidence.
 - [ ] 5.4 After merge, obtain immediate archive confirmation, archive the change, mark the summary shipped and update the relevant indexes.
+
+## 6. Review fixes (2026-12-11)
+
+- [x] 6.1 Commit the 18-document answer key. Let the evaluator read a key inside the repository and score non-catalog and repeated lines one to one. Red first.
+- [x] 6.2 Replace the inert US-023 marker with an order PDF that hides a real request (approval, discount and ERP send). Match the quoted request without accents or case. Red first.
+- [x] 6.3 Write the guided script and checklist with the CITi homologation kit, from login to triage.

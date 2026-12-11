@@ -18,3 +18,10 @@ Integration and container gates are inapplicable to this diff. It has no changes
 The full `pnpm verify` rerun outside the sandbox exited successfully.
 
 The commercial round, deployment evidence and the actual US-023 effect review are pending.
+
+## Review fixes (2026-12-11)
+
+| Command                                                             | Observed result                                                                                                            |
+| ------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `./node_modules/.bin/vitest run tests/qa/triage-evaluation.test.ts` | 18 passed. The key accepts null and repeated lines, scoring is one to one, and the observation matches the quoted request. |
+| `pdftotext docs/qa/triage-homologation/sentinel.pdf -`              | Shows the hidden request. The rendered page shows only the order.                                                          |

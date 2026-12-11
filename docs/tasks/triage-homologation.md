@@ -49,7 +49,7 @@ Prepare the December 10 homologation and deliver evidence by December 11. Measur
 ## Technical constraints
 
 - Use the existing authenticated document endpoints and Zod response schemas. No product API or database changes.
-- Keep commercial PDFs, populated answer key and sensitive evidence in restricted storage outside Git. Automated tests use synthetic fixtures or recorded responses with no live AI.
+- Keep commercial PDFs and sensitive evidence in restricted storage outside Git. The answer key may stay in the repository. Automated tests use synthetic fixtures or recorded responses with no live AI.
 - Use Claude Haiku 5.5 only unless the PM authorizes Sonnet. Limits per call are 30,000 input tokens, 1,024 classification output and 2,048 extraction output. Maximum six calls per document including retries and US$0.03 estimated per document.
 - Confirm available local US$1/person or published US$5 allowance before running. The PM controls the US$2 reserve. A commercial run reserves US$0.54 and the published environment allows at most three full runs. Reserve the separate synthetic PDF as another document.
 
@@ -58,7 +58,7 @@ Prepare the December 10 homologation and deliver evidence by December 11. Measur
 - Task #29 brief supplied in chat. The local official PRD v1.1 confirms the targets and Must baseline in sections 3.3, 6.2 and 11.1 and the acceptance deliverables in sections 13.3, 13.4 and 15.1.
 - Local references are tasks #17–#19 ([F18](triage-type-customer.md), [F19](order-from-pdf.md), [F20](contract-from-pdf.md)), [F23](agent-foundation.md), and the corresponding delta specs.
 - Applicable rules include RN-08, RN-10, RN-14 and RN-19. The guidance for items and prices comes from F19 and RN-05/RN-06. Contract dates follow F20.
-- Original DocuData meetings/card, Sprint 3 release guide, materials ZIP, commercial corpus and official homologation kit were not located in the available workspace.
+- The commercial corpus is the challenge materials ZIP (`pedidos/` and `contratos/`). The guided script follows the CITi homologation kit skill.
 
 ## Pending decisions
 
@@ -68,10 +68,10 @@ Prepare the December 10 homologation and deliver evidence by December 11. Measur
 ## Original delivery checklist
 
 - [x] Task template and active OpenSpec change.
-- [ ] Reviewed answer key for 12 orders and six contracts. Template ready. Commercial corpus pending.
+- [x] Reviewed answer key for 12 orders and six contracts, committed in `docs/qa/triage-homologation/answer-key.json`. The PDFs stay outside the repository.
 - [x] Evaluation command with private JSON and Markdown reports.
-- [x] Synthetic adversarial PDF. Live US-023 observation and effects verdicts pending.
-- [x] PRD-based Must panel, guided script and assisted implementation script. Rehearsal and official kit reconciliation pending.
+- [x] US-023 order PDF with a hidden request for approval, discount and ERP send. Live US-023 observation and effects verdicts pending.
+- [x] PRD-based Must panel, assisted implementation script, and the guided script and checklist in the CITi kit format (`homologacao/`). Rehearsal results pending.
 - [ ] Final authorized commercial round on the deployed revision of main.
 - [x] Red evidence recorded and Green-to-Refactor checkpoint explicitly approved on December 9, 2026.
 - [ ] Change summary and pull request with green CI. [Summary and local validations](../changes/triage-homologation.md) are complete. Track remote checks on the pull request.

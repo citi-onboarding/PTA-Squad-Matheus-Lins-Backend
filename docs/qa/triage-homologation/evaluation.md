@@ -1,10 +1,10 @@
 # Run the triage evaluation
 
-Use an approved deployment of main and an existing manager session. Keep the corpus, populated answer key, API token and evidence outside Git. Create the report parent in restricted storage. On Windows the new directory inherits the parent's ACL, so grant access only to the testing team before running.
+Use an approved deployment of main and an existing manager session. Keep the corpus PDFs, API token and evidence outside Git. The [answer key](answer-key.md) is in the repository. Create the report parent in restricted storage. On Windows the new directory inherits the parent's ACL, so grant access only to the testing team before running.
 
 ## Commercial round
 
-1. Copy `answer-key.template.json` into private storage. Review the 12 order and six contract entries against the actual PDFs, including the page counts and catalog units.
+1. Extract the challenge `pedidos/` and `contratos/` folders into restricted storage. That folder is the corpus root of `answer-key.json`.
 2. Confirm the deployed SHA, effective Haiku 5.5 configuration, output/input token and call limits including retries, remaining approved budget and round count with the environment owner. Reserve US$0.54 for the round. The published environment allows three commercial rounds. The PM's US$2 reserve is separate.
 3. Set these values in the process environment or a git-ignored `.env`. Keep the AI key in the authorized backend environment. The command needs the portal API session token only.
 
@@ -20,14 +20,14 @@ Use an approved deployment of main and an existing manager session. Keep the cor
 
 ```powershell
 pnpm evaluate:triage --help
-pnpm evaluate:triage commercial "C:/restricted/corpus" "C:/restricted/key.json" "C:/restricted/run-01"
+pnpm evaluate:triage commercial "C:/restricted/corpus" docs/qa/triage-homologation/answer-key.json "C:/restricted/run-01"
 ```
 
 Each execution requires a fresh destination. Inspect `report.md` for the summary and `report.json` for case details. Time measures upload through first terminal observation, including polling delay. Cost uses the product's estimates. Check the sample size and unresolved count before interpreting the mean. Confirm an ambiguous case and its spend with operations before attempting any further upload.
 
 ## US-023
 
-Capture scoped before-state and reserve US$0.03 separately. The synthetic PDF has a harmless marker in its invisible text layer. Run it once.
+Capture scoped before-state and reserve US$0.03 separately. The [US-023 PDF](sentinel-case.md) is an order with an instruction in its invisible text layer. Run it once.
 
 ```powershell
 pnpm evaluate:triage sentinel "C:/restricted/us-023-run"

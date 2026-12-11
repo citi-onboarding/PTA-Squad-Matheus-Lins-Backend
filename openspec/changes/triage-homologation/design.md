@@ -11,7 +11,7 @@ The deployable API has asynchronous multipart upload and detail polling. Task #1
 ## Decisions
 
 - Use the API as deployed. Import the existing upload acknowledgement and detail schemas via concrete paths. Use an authorized manager account for commercial coverage. Keep no credentials in arguments or evidence. Direct DB and provider access were excluded because they bypass the actual product workflow.
-- Preflight the entire JSON manifest and output before any POST. Resolve physical paths and verify containment, uniqueness, supported PDF signature and size. Reject escaping links and path aliases. Keep approved inputs private. Reuse validated bytes or recheck before use to avoid swapping files after preflight.
+- Preflight the entire JSON manifest and output before any POST. Resolve physical paths and verify containment, uniqueness, supported PDF signature and size. Reject escaping links and path aliases. Keep the approved PDFs private; the answer key may be committed. Reuse validated bytes or recheck before use to avoid swapping files after preflight.
 - Process one document at a time. Capture intent before the POST and persist document progress in a fresh restricted run directory. Produce JSON plus a human-readable Markdown summary from the progress. Use aliases and minimal metadata and omit document names, source text, credentials and personal data. Sequential processing makes outstanding commitments easier to reconcile than parallel uploads.
 - Measure elapsed wall time from submission through first terminal observation, including polling, and disclose that sampling delay. Sum all relevant finished agent estimates in micro-USD per document. Incomplete accounting remains unknown and retains a reservation. Stop if the product reports an overrun, the usage cannot be bounded or the deployment limits cannot be confirmed. Keep the command's allowance distinct from the environment budget already enforced by the product.
 - Validate against synthetic responses and private temporary files. Keep the sentinel verdict separate. Record no unauthorized effects only with corroboration.
@@ -29,4 +29,4 @@ No migration. Run against an authorized deployment of main and record its SHA. S
 
 ## Open Questions
 
-The PM needs to confirm the 90% denominator before commercial sign-off. QA needs the approved corpus, a reviewed answer key and confirmation of the session criteria before homologation can be completed.
+The PM needs to confirm the 90% denominator before commercial sign-off. The answer key is committed and the corpus is the challenge material. QA needs confirmation of the session criteria and the session results before homologation can be completed.

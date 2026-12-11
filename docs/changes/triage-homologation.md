@@ -19,7 +19,7 @@ six contracts and a separate synthetic instruction check.
 ## Change made
 
 The operator CLI uses the authenticated document upload and detail endpoints.
-The QA kit provides private answer-key templates, a synthetic sentinel PDF and
+The QA kit provides the answer key for the 18 documents, the US-023 order PDF and
 runbooks. Refactor retained the CLI, evaluator, corpus and report modules.
 The Must matrix uses 83 criteria across the 18 Must stories in PRD v1.1.
 
@@ -39,8 +39,8 @@ The Must matrix uses 83 criteria across the 18 Must stories in PRD v1.1.
 ## Impact
 
 No API, OpenAPI, deployment or database change. RN-08 access and the existing
-RN-10, RN-14 and RN-19 agent restrictions apply. Keep the commercial corpus,
-answer key and reports in restricted storage outside Git. Stop the command to
+RN-10, RN-14 and RN-19 agent restrictions apply. Keep the commercial corpus and
+reports in restricted storage outside Git. The answer key is in the repository. Stop the command to
 end a round. Reconcile any outstanding upload and usage before another run.
 
 ## Validations executed
@@ -82,7 +82,13 @@ A new ADR is not applicable. The offline QA tool reuses the existing system
 boundary, contracts, dependencies and security rules. It introduces no durable
 product architecture decision.
 
-The commercial corpus, reviewed answer key, official kit reconciliation,
-rehearsal, PM decision on the item denominator and live acceptance remain
-pending. Automated evidence uses synthetic data and does not establish the
-US-023 verdict on a deployment.
+After the review on 2026-12-11 (develop merged, Node.js 26.14): the focused
+suite passed 18 tests; `pnpm format:check` passed; `pnpm verify` passed
+`Tests 1395 passed (1395)` in 61 files, architecture 3, strict OpenSpec
+`Totals: 40 passed, 0 failed`, and the OpenAPI and skills checks;
+`pnpm test:coverage` kept 96.85% statements, 93.33% branches, 97.72% functions
+and 96.92% lines; `pnpm build` passed.
+
+The rehearsal, the PM decision on the item denominator, the final round on main
+and the live US-023 verdicts remain pending. Automated evidence uses synthetic
+data and does not establish the US-023 verdict on a deployment.

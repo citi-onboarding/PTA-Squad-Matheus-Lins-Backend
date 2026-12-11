@@ -46,17 +46,18 @@ export function score(
     detail.confirmedBy === null;
   if (expected.type === "ORDER") {
     const proposed = detail.proposal?.items ?? [];
-    const remaining = new Map(
-      expected.items.map((item) => [item.productCode, item.quantity]),
-    );
+    // One-to-one: each expected line can match a single proposed line.
+    const remaining = [...expected.items];
     let matched = 0;
     for (const item of proposed) {
-      if (
-        item.productCode !== null &&
-        remaining.get(item.productCode) === item.quantity
-      ) {
+      const index = remaining.findIndex(
+        (line) =>
+          line.productCode === item.productCode &&
+          line.quantity === item.quantity,
+      );
+      if (index !== -1) {
         matched += 1;
-        remaining.delete(item.productCode);
+        remaining.splice(index, 1);
       }
     }
     result.items = {
