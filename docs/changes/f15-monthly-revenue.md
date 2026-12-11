@@ -123,6 +123,31 @@ Run on 2026-12-09 on branch `feat/f15-monthly-revenue`, uncommitted against
   - Green and Refactor: all of them passed.
 - Performance (task 5): see Implementation notes.
 
+### Rerun after merging `origin/develop` (2026-12-10)
+
+The branch was 26 commits behind `develop` and the pull request was
+conflicting. `origin/develop` (b1bce19) was merged in; the only conflicts were
+the `docs/adr/README.md` and `docs/changes/README.md` indexes. `develop`
+already held ADR 0019 (churn early rule) and 0020, so the allocation ADR became
+**ADR 0021**. Windows, Node 26.13.1, Docker 29.9.2.
+
+- `pnpm format:check`: exit 0, after aligning the two index tables.
+- `pnpm verify`: exit 0; `Tests 1326 passed (1326)`; architecture
+  `Tests 3 passed (3)`; `Totals: 34 passed, 0 failed (34 items)`.
+- `pnpm test:coverage`: exit 0; `All files` 96.85 | 93.33 | 97.72 | 96.92.
+- `pnpm build`: exit 0.
+- `pnpm test:integration`: exit 1, `Tests 3 failed | 413 passed | 11 skipped
+(427)`. Every monthly test passed. The 3 failures are in
+  `src/shared/database/order-model.integration.test.ts` (F05), which does not
+  yet list the `Order` columns added by F08 finance approval; a clean
+  `origin/develop` checkout fails the same 3 tests, so they are not caused by
+  this change.
+- Real API on a local copy of the history (ERP sync plus
+  `pnpm load:history`: 7,955 legacy receivables, 15,325 order lines): 24
+  months from `2025-01` to `2026-12` in about 30 ms; for 2025-03, 2026-09,
+  2026-10, and 2026-12 the seller and category sums equal the month total;
+  invalid months answer 400, ADMIN 403, FINANCE 200.
+
 ## Related artifacts
 
 - [Task](../tasks/monthly-revenue.md)
