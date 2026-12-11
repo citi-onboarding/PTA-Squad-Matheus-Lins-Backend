@@ -19,4 +19,4 @@
 ## 5. Consolidation
 
 - [x] 5.1 Run format check, verify, coverage, build, database integration, and strict OpenSpec validation.
-- [ ] 5.2 Record the backend evidence in the change summary and give the mobile implementation both API contracts.
+- [x] 5.2 Record the backend evidence in the change summary and give the mobile implementation both API contracts.
