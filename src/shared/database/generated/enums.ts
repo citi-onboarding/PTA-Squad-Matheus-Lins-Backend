@@ -70,7 +70,8 @@ export const OrderStatus = {
   SUBMIT_ERROR: 'SUBMIT_ERROR',
   AWAITING_FINANCE: 'AWAITING_FINANCE',
   APPROVED: 'APPROVED',
-  REJECTED: 'REJECTED'
+  REJECTED: 'REJECTED',
+  CANCELLED: 'CANCELLED'
 } as const
 
 export type OrderStatus = (typeof OrderStatus)[keyof typeof OrderStatus]

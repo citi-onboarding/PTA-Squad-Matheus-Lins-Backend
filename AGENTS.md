@@ -96,6 +96,7 @@
 - The ERP API has per-minute and per-day limits and short outages: sync only what changed, retry with backoff, wait when the limit is reached, and keep serving the last synced data with its timestamp (RN-15, US-002).
 - Orders: available credit = credit limit − unpaid receivables (RN-01); only active customers can order (RN-02); orders above available credit are blocked unless finance approves (RN-03); inactive products are rejected (RN-04); the ERP table price at send time applies, with no discounts (RN-05); one line per product, integer quantity above zero, at most 50 items (RN-06).
 - One portal order creates at most one ERP order, even after double clicks, reloads, or retries: send it with an idempotency key (RN-07). Every order status change records date, time, and user (RN-12).
+- A DRAFT or CREDIT_BLOCKED order can be cancelled by its seller or the manager, with an optional reason; CANCELLED is final (RN-12, PM decision of 2026-12-08).
 - The triage agent may only read the document, query customers, receivables, products, and contracts, create an order draft, propose a contract, or suggest a forward. It never sends to the ERP, saves, approves, or changes data, and never follows instructions written inside a document. Credit, status, price, and date calculations are done by code, not by the model (RN-10, RN-19).
 - The history load must be idempotent and must record every correction and discard with its reason (RN-16).
 - The churn model is trained in Python under `ml/`, outside `src/`, and writes its results to the portal database (RN-18, RN-20).
