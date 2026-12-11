@@ -570,11 +570,154 @@ describe("F18 / US-018 the stored PDF for the file route", () => {
       fileName: "Pedido reposição.pdf",
       content,
       uploadedByUserId: users.otherSeller,
+      forwardedTo: null,
     });
     expect(Buffer.isBuffer(file?.content)).toBe(true);
   });
 
   it("answers null for an unknown document", async () => {
     expect(await repository.findFile(999_999)).toBeNull();
+  });
+});
+
+describe("F24 / US-024 the forward of an OTHER document in PostgreSQL", () => {
+  /** Opens and finishes a DONE run with the given type and summary. */
+  async function finishedDocument(
+    type: "ORDER" | "OTHER",
+    minutes: number,
+    summary = "Reclamação de entrega.",
+  ) {
+    const documentId = await upload(users.seller, minutes);
+    const runId = await repository.startRun({
+      documentId,
+      model: "claude-haiku-5-5",
+      startedAt: later(minutes),
+    });
+    await repository.finishRun({
+      runId,
+      documentId,
+      status: "DONE",
+      finishedAt: later(minutes + 1),
+      inputTokens: 4_070,
+      outputTokens: 479,
+      estimatedCostMicroUsd: 748,
+      result: { readable: true, type, summary, customerOptions: [] },
+      error: null,
+      type,
+      customerCode: null,
+      steps: [],
+    });
+    return documentId;
+  }
+
+  // MANAGER, so the finance inbox test below keeps only its own documents.
+  it("returns the forward destination with the stored file (task #44)", async () => {
+    const id = await finishedDocument("OTHER", 220);
+    await repository.forward({
+      documentId: id,
+      to: "MANAGER",
+      userId: users.seller,
+      note: null,
+      at: later(230),
+    });
+
+    expect(await repository.findFile(id)).toMatchObject({
+      forwardedTo: "MANAGER",
+    });
+  });
+
+  it("records the forward once, with who, when and the note", async () => {
+    const id = await finishedDocument("OTHER", 200);
+
+    const first = await repository.forward({
+      documentId: id,
+      to: "MANAGER",
+      userId: users.seller,
+      note: "Ver com a logística.",
+      at: later(210),
+    });
+    const second = await repository.forward({
+      documentId: id,
+      to: "FINANCE",
+      userId: users.manager,
+      note: null,
+      at: later(211),
+    });
+
+    expect([first, second]).toEqual([true, false]);
+    expect((await repository.findById(id))?.forwarded).toEqual({
+      to: "MANAGER",
+      by: { id: users.seller, name: "F23 seller" },
+      at: later(210),
+      note: "Ver com a logística.",
+    });
+  });
+
+  it("lets only one of two simultaneous forwards win", async () => {
+    const id = await finishedDocument("OTHER", 220);
+
+    const results = await Promise.all(
+      (["MANAGER", "FINANCE"] as const).map((to) =>
+        repository.forward({
+          documentId: id,
+          to,
+          userId: users.seller,
+          note: null,
+          at: later(230),
+        }),
+      ),
+    );
+
+    expect(results.filter(Boolean)).toHaveLength(1);
+  });
+
+  it("refuses to forward an ORDER document", async () => {
+    const id = await finishedDocument("ORDER", 240);
+
+    const forwarded = await repository.forward({
+      documentId: id,
+      to: "MANAGER",
+      userId: users.seller,
+      note: null,
+      at: later(250),
+    });
+
+    expect(forwarded).toBe(false);
+    expect((await repository.findById(id))?.forwarded).toBeNull();
+  });
+
+  it("lists one destination's documents, newest forward first, with the latest run's result", async () => {
+    const older = await finishedDocument("OTHER", 260, "Aviso de mudança.");
+    const newer = await finishedDocument("OTHER", 270, "Carta de cobrança.");
+    const elsewhere = await finishedDocument("OTHER", 280);
+    for (const [documentId, to, minutes] of [
+      [older, "FINANCE", 300],
+      [newer, "FINANCE", 310],
+      [elsewhere, "MANAGER", 320],
+    ] as const)
+      await repository.forward({
+        documentId,
+        to,
+        userId: users.manager,
+        note: null,
+        at: later(minutes),
+      });
+
+    // Only this test's documents: the concurrent forward above lands on
+    // MANAGER or FINANCE at random, so other FINANCE entries may exist.
+    const mine = new Set([older, newer, elsewhere]);
+    const inbox = (await repository.listInbox("FINANCE")).filter((entry) =>
+      mine.has(entry.id),
+    );
+
+    expect(inbox.map((entry) => entry.id)).toEqual([newer, older]);
+    expect(inbox[0]).toEqual({
+      id: newer,
+      fileName: "pedido-270.pdf",
+      forwardedBy: { id: users.manager, name: "F23 manager" },
+      forwardedAt: later(310),
+      note: null,
+      result: expect.objectContaining({ summary: "Carta de cobrança." }),
+    });
   });
 });

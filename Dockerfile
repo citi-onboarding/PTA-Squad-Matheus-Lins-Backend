@@ -36,13 +36,29 @@ ENV NODE_ENV=production
 COPY pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
 RUN pnpm install --prod --frozen-lockfile --ignore-scripts
 
+# Weekly churn scoring (ADR 0018): only the scoring dependency, at the version
+# pinned in ml/requirements.txt. Training (scikit-learn) never enters the image.
+FROM runtime-base AS churn-scoring
+COPY ml/requirements.txt /tmp/requirements.txt
+RUN apt-get update && apt-get install --yes --no-install-recommends python3 python3-venv \
+  && rm -rf /var/lib/apt/lists/* \
+  && grep -E '^psycopg2-binary==' /tmp/requirements.txt > /tmp/scoring-requirements.txt \
+  && python3 -m venv /opt/churn-venv \
+  && /opt/churn-venv/bin/pip install --no-cache-dir -r /tmp/scoring-requirements.txt
+
 FROM runtime-base AS runtime
-ENV NODE_ENV=production SERVER_HOST=0.0.0.0 SERVER_PORT=3001
+RUN apt-get update && apt-get install --yes --no-install-recommends python3 \
+  && rm -rf /var/lib/apt/lists/*
+ENV NODE_ENV=production SERVER_HOST=0.0.0.0 SERVER_PORT=3001 \
+  CHURN_PYTHON=/opt/churn-venv/bin/python
+COPY --from=churn-scoring /opt/churn-venv /opt/churn-venv
 COPY --from=production-dependencies --chown=node:node /app/node_modules ./node_modules
 COPY --from=build --chown=node:node /app/dist ./dist
 COPY --from=build --chown=node:node /app/prisma ./prisma
 COPY --from=build --chown=node:node /app/prisma.config.ts ./prisma.config.ts
 COPY --from=build --chown=node:node /app/package.json ./package.json
+COPY --chown=node:node ml/churn_features ./ml/churn_features
+COPY --chown=node:node ml/churn_model ./ml/churn_model
 USER node
 EXPOSE 3001
 HEALTHCHECK --interval=30s --timeout=3s --start-period=10s --retries=3 CMD node -e "fetch('http://127.0.0.1:3001/health/live').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"

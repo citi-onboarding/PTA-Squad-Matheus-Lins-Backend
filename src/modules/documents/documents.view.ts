@@ -3,7 +3,11 @@ import { z } from "zod";
 import { canAccessCustomer } from "../../shared/customer-portfolio.js";
 import type { CustomerPrincipal } from "../../shared/customer-portfolio.js";
 import { customerOptionRecordSchema } from "./customer-match.js";
-import type { DocumentDetail } from "./documents.repository.js";
+import { forwardSuggestionSchema } from "./documents.agent.js";
+import type {
+  DocumentDetail,
+  ForwardDestination,
+} from "./documents.repository.js";
 import type { ContractProposal } from "./contract-proposal.js";
 import type { OrderProposal } from "./order-proposal.js";
 
@@ -33,6 +37,49 @@ export interface DocumentView extends Omit<DocumentDetail, "customer"> {
   proposal: OrderProposal | null;
   /** The contract proposal of a contract document (F20 #19), or null. */
   contractProposal: ContractProposal | null;
+  /** The out-of-standard block of a DONE OTHER document (F24 #41), or null. */
+  other: OtherDocumentView | null;
+}
+
+export interface OtherDocumentView {
+  summary: string;
+  suggestion: { to: ForwardDestination; reason: string } | null;
+  forwarded: { to: ForwardDestination; byName: string; at: Date } | null;
+}
+
+/** The longest summary an out-of-standard document shows (F24 #41). */
+export const OTHER_SUMMARY_MAX = 300;
+
+/** The stored summary cut to 300 characters, ending in "…" when cut (D2). */
+export function otherSummary(summary: string): string {
+  return summary.length <= OTHER_SUMMARY_MAX
+    ? summary
+    : `${summary.slice(0, OTHER_SUMMARY_MAX - 1)}…`;
+}
+
+/** What an OTHER run stored: its summary and, since F24, its suggestion. */
+export const storedOtherSchema = z.object({
+  summary: z.string(),
+  forward: forwardSuggestionSchema.optional(),
+});
+
+function otherOf(
+  document: DocumentDetail,
+  latest: unknown,
+): OtherDocumentView | null {
+  if (document.status !== "DONE" || document.type !== "OTHER") return null;
+  const stored = storedOtherSchema.safeParse(latest);
+  if (!stored.success) return null;
+  const { forwarded } = document;
+  return {
+    summary: otherSummary(stored.data.summary),
+    suggestion: stored.data.forward ?? null,
+    forwarded: forwarded && {
+      to: forwarded.to,
+      byName: forwarded.by.name,
+      at: forwarded.at,
+    },
+  };
 }
 
 /** The result of the latest finished run, or undefined (F18, F19, F20). */
@@ -85,5 +132,6 @@ export function viewOf(
     })),
     proposal,
     contractProposal,
+    other: otherOf(document, latest),
   };
 }

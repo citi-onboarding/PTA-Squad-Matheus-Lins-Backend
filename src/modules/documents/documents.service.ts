@@ -36,9 +36,15 @@ import type {
   DocumentRepository,
   DocumentSummary,
   FinishedRun,
+  ForwardDestination,
 } from "./documents.repository.js";
 import type { DocumentForRun } from "./documents.repository.js";
-import { latestResult, viewOf } from "./documents.view.js";
+import {
+  latestResult,
+  otherSummary,
+  storedOtherSchema,
+  viewOf,
+} from "./documents.view.js";
 import type { ConfirmedOrder, OrderDrafting } from "./order-drafting.js";
 import type { ExtractionAnswer } from "./documents.agent.js";
 import { buildContractProposal, termsFromAnswer } from "./contract-proposal.js";
@@ -78,9 +84,21 @@ const notAnOption = () =>
     "The customer is not among the document's options.",
   );
 
-/** A seller sees what they uploaded; the manager sees every document (RN-08). */
-const canSee = (user: CustomerPrincipal, uploadedByUserId: number) =>
-  user.role === "MANAGER" || uploadedByUserId === user.id;
+/**
+ * A seller sees what they uploaded; the manager sees every document (RN-08);
+ * finance sees only a document forwarded to FINANCE (task #44). Finance only
+ * reads: the action routes keep it out by role.
+ */
+const canSee = (
+  user: CustomerPrincipal,
+  document: {
+    uploadedByUserId: number;
+    forwardedTo: ForwardDestination | null;
+  },
+) =>
+  user.role === "MANAGER" ||
+  (user.role === "FINANCE" && document.forwardedTo === "FINANCE") ||
+  document.uploadedByUserId === user.id;
 
 /** The run error of every UNREADABLE document (F18 #17). */
 export const UNREADABLE_MESSAGE = "Não foi possível ler este arquivo";
@@ -271,7 +289,7 @@ export class DocumentService {
     id: number,
   ): Promise<{ fileName: string; content: Buffer }> {
     const file = await this.dependencies.repository.findFile(id);
-    if (!file || !canSee(user, file.uploadedByUserId)) throw notFound();
+    if (!file || !canSee(user, file)) throw notFound();
     return { fileName: file.fileName, content: file.content };
   }
 
@@ -301,12 +319,63 @@ export class DocumentService {
     return this.get(user, id);
   }
 
+  /**
+   * Forwards a DONE OTHER document once (F24 #41): 404 for a document out of
+   * reach, then 409 when it is not DONE and OTHER or was already forwarded.
+   */
+  async forward(
+    user: CustomerPrincipal,
+    id: number,
+    request: { to: ForwardDestination; note: string | null },
+  ): Promise<{ to: ForwardDestination; byName: string; at: Date }> {
+    const { repository, now } = this.dependencies;
+    const document = await this.visible(user, id);
+    if (document.status !== "DONE" || document.type !== "OTHER")
+      throw cannotForward("Only a finished OTHER document can be forwarded.");
+    if (document.forwarded !== null) throw alreadyForwarded();
+    const forwarded = await repository.forward({
+      documentId: id,
+      to: request.to,
+      userId: user.id,
+      note: request.note,
+      at: now(),
+    });
+    // A concurrent forward won between the read and the conditional write.
+    if (!forwarded) throw alreadyForwarded();
+    const stored = (await this.visible(user, id)).forwarded;
+    if (!stored) throw alreadyForwarded();
+    return { to: stored.to, byName: stored.by.name, at: stored.at };
+  }
+
+  /** The documents forwarded to finance or to the manager (F24 #41). */
+  async inbox(destination: ForwardDestination) {
+    const entries = await this.dependencies.repository.listInbox(destination);
+    return entries.map((entry) => {
+      const stored = storedOtherSchema.safeParse(entry.result);
+      return {
+        id: entry.id,
+        fileName: entry.fileName,
+        summary: stored.success ? otherSummary(stored.data.summary) : "",
+        forwardedByName: entry.forwardedBy.name,
+        forwardedAt: entry.forwardedAt,
+        note: entry.note,
+      };
+    });
+  }
+
   private async visible(
     user: CustomerPrincipal,
     id: number,
   ): Promise<DocumentDetail> {
     const document = await this.dependencies.repository.findById(id);
-    if (!document || !canSee(user, document.uploadedBy.id)) throw notFound();
+    if (
+      !document ||
+      !canSee(user, {
+        uploadedByUserId: document.uploadedBy.id,
+        forwardedTo: document.forwarded?.to ?? null,
+      })
+    )
+      throw notFound();
     return document;
   }
 
@@ -518,6 +587,12 @@ const storedOrderSchema = z.object({
 
 /** The contract terms a finished run stored; older runs have none. */
 const storedContractSchema = z.object({ contractTerms: contractAnswerSchema });
+
+const cannotForward = (detail: string) =>
+  new HttpProblem(409, "Conflict", detail);
+
+const alreadyForwarded = () =>
+  cannotForward("The document was already forwarded.");
 
 const cannotConfirm = (detail: string) =>
   new HttpProblem(409, "Conflict", detail);

@@ -36,6 +36,8 @@ export interface LoadIssue {
   /** Only the fields involved in the problem, never a whole register row. */
   originalValue?: string;
   correctedValue?: string;
+  /** The whole row as in the spreadsheet; only PENDING and DISCARDED (F12 #33). */
+  rawRow?: string;
 }
 
 /** Per-file counts: read = loaded + discarded + pending. */
@@ -80,6 +82,25 @@ export const corrected = (
   originalValue: string,
   correctedValue: string,
 ) => issue(rowNumber, "CORRECTED", reason, originalValue, correctedValue);
+
+/**
+ * Adds the raw row of each PENDING or DISCARDED issue, by its row number
+ * (F12 #33, US-012). CORRECTED issues are loaded rows and keep none.
+ */
+export function withRawRows<Plan extends { issues: LoadIssue[] }>(
+  plan: Plan,
+  rawRows: ReadonlyMap<number, string>,
+): Plan {
+  return {
+    ...plan,
+    issues: plan.issues.map((item) => {
+      const rawRow = rawRows.get(item.rowNumber);
+      return item.treatment === "CORRECTED" || rawRow === undefined
+        ? item
+        : { ...item, rawRow };
+    }),
+  };
+}
 
 /** Counts of one file; corrections are loaded rows, so only their issues are skipped. */
 export function countPlan(

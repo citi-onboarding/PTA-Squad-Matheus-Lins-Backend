@@ -10,6 +10,12 @@ import {
   submitOrderBodySchema,
   submitOrderParamsSchema,
 } from "./order-submission.schemas.js";
+import {
+  financeQueueSchema,
+  financeRefusalBodySchema,
+  forwardToFinanceBodySchema,
+} from "./order-finance.schemas.js";
+import type { OrderFinanceService } from "./order-finance.service.js";
 import { OrderSubmissionError } from "./order-submission.service.js";
 import type { OrderSubmissionService } from "./order-submission.service.js";
 import {
@@ -40,6 +46,7 @@ import type {
 export interface OrdersRouterDependencies {
   service: OrderDraftService;
   submission: OrderSubmissionService;
+  finance: OrderFinanceService;
   tracking: OrderTrackingService;
   requireAuth: RequestHandler;
   now: () => Date;
@@ -81,6 +88,13 @@ function listBody(orders: OrderSummary[]) {
     })),
   });
   if (!result.success) throw new Error("Invalid order list response.");
+  return result.data;
+}
+
+/** Serializes a confirmed ERP send, by submission or approval (500 on a mismatch). */
+function submittedBody(order: unknown) {
+  const result = submittedOrderSchema.safeParse(order);
+  if (!result.success) throw new Error("Invalid order submission response.");
   return result.data;
 }
 
@@ -158,6 +172,7 @@ const submissionProblems: ErrorRequestHandler = (
 export function createOrdersRouter({
   service,
   submission,
+  finance,
   tracking,
   requireAuth,
   now,
@@ -205,12 +220,50 @@ export function createOrdersRouter({
     async (request, response) => {
       const { id } = submitOrderParamsSchema.parse(request.params);
       const input = submitOrderBodySchema.parse(request.body ?? {});
-      const result = submittedOrderSchema.safeParse(
-        await submission.submit(principal(request), id, input),
+      response.json(
+        submittedBody(await submission.submit(principal(request), id, input)),
       );
-      if (!result.success)
-        throw new Error("Invalid order submission response.");
-      response.json(result.data);
+    },
+  );
+
+  // F08 (US-008): forward a credit-blocked order to finance.
+  router.post(
+    "/:id/forward-to-finance",
+    requireRole("SELLER", "MANAGER"),
+    async (request, response) => {
+      const { id } = orderParamsSchema.parse(request.params);
+      const { justification } = forwardToFinanceBodySchema.parse(request.body);
+      const user = principal(request);
+      const at = now();
+      await finance.forward(user, id, justification, at);
+      response.json(body(await service.getOrder(user, id, at)));
+    },
+  );
+
+  // F08: finance approves and the order is sent to the ERP (US-007 send).
+  router.post(
+    "/:id/finance-approval",
+    requireRole("FINANCE"),
+    async (request, response) => {
+      const { id } = submitOrderParamsSchema.parse(request.params);
+      const input = submitOrderBodySchema.parse(request.body ?? {});
+      response.json(
+        submittedBody(await submission.approve(principal(request), id, input)),
+      );
+    },
+  );
+
+  // F08: finance refuses with a reason; REJECTED is final.
+  router.post(
+    "/:id/finance-refusal",
+    requireRole("FINANCE"),
+    async (request, response) => {
+      const { id } = orderParamsSchema.parse(request.params);
+      const { reason } = financeRefusalBodySchema.parse(request.body);
+      const user = principal(request);
+      const at = now();
+      await finance.refuse(user, id, reason, at);
+      response.json(body(await service.getOrder(user, id, at)));
     },
   );
 
@@ -247,6 +300,35 @@ export function createOrdersRouter({
   });
 
   router.use(submissionProblems);
+  router.use(orderProblems);
+  return router;
+}
+
+export interface FinanceRouterDependencies {
+  finance: OrderFinanceService;
+  requireAuth: RequestHandler;
+  now: () => Date;
+}
+
+/** F08 (US-008): the finance queue, for finance only. */
+export function createFinanceRouter({
+  finance,
+  requireAuth,
+  now,
+}: FinanceRouterDependencies): Router {
+  const router = Router();
+  router.use(requireAuth);
+  router.get("/queue", requireRole("FINANCE"), async (_request, response) => {
+    const items = await finance.queue(now());
+    const result = financeQueueSchema.safeParse({
+      items: items.map((item) => ({
+        ...item,
+        forwardedAt: item.forwardedAt.toISOString(),
+      })),
+    });
+    if (!result.success) throw new Error("Invalid finance queue response.");
+    response.json(result.data);
+  });
   router.use(orderProblems);
   return router;
 }

@@ -299,6 +299,7 @@ export type ContractWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"Contract"> | Date | string
   customer?: Prisma.XOR<Prisma.CustomerScalarRelationFilter, Prisma.CustomerWhereInput>
   createdBy?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  noticeHandlings?: Prisma.ContractNoticeHandlingListRelationFilter
 }
 
 export type ContractOrderByWithRelationInput = {
@@ -317,6 +318,7 @@ export type ContractOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   customer?: Prisma.CustomerOrderByWithRelationInput
   createdBy?: Prisma.UserOrderByWithRelationInput
+  noticeHandlings?: Prisma.ContractNoticeHandlingOrderByRelationAggregateInput
 }
 
 export type ContractWhereUniqueInput = Prisma.AtLeast<{
@@ -338,6 +340,7 @@ export type ContractWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"Contract"> | Date | string
   customer?: Prisma.XOR<Prisma.CustomerScalarRelationFilter, Prisma.CustomerWhereInput>
   createdBy?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  noticeHandlings?: Prisma.ContractNoticeHandlingListRelationFilter
 }, "id" | "number">
 
 export type ContractOrderByWithAggregationInput = {
@@ -393,6 +396,7 @@ export type ContractCreateInput = {
   createdAt?: Date | string
   customer: Prisma.CustomerCreateNestedOneWithoutContractsInput
   createdBy: Prisma.UserCreateNestedOneWithoutContractsInput
+  noticeHandlings?: Prisma.ContractNoticeHandlingCreateNestedManyWithoutContractInput
 }
 
 export type ContractUncheckedCreateInput = {
@@ -409,6 +413,7 @@ export type ContractUncheckedCreateInput = {
   documentId?: number | null
   createdByUserId: number
   createdAt?: Date | string
+  noticeHandlings?: Prisma.ContractNoticeHandlingUncheckedCreateNestedManyWithoutContractInput
 }
 
 export type ContractUpdateInput = {
@@ -424,6 +429,7 @@ export type ContractUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   customer?: Prisma.CustomerUpdateOneRequiredWithoutContractsNestedInput
   createdBy?: Prisma.UserUpdateOneRequiredWithoutContractsNestedInput
+  noticeHandlings?: Prisma.ContractNoticeHandlingUpdateManyWithoutContractNestedInput
 }
 
 export type ContractUncheckedUpdateInput = {
@@ -440,6 +446,7 @@ export type ContractUncheckedUpdateInput = {
   documentId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdByUserId?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  noticeHandlings?: Prisma.ContractNoticeHandlingUncheckedUpdateManyWithoutContractNestedInput
 }
 
 export type ContractCreateManyInput = {
@@ -569,6 +576,11 @@ export type ContractSumOrderByAggregateInput = {
   createdByUserId?: Prisma.SortOrder
 }
 
+export type ContractScalarRelationFilter = {
+  is?: Prisma.ContractWhereInput
+  isNot?: Prisma.ContractWhereInput
+}
+
 export type ContractCreateNestedManyWithoutCreatedByInput = {
   create?: Prisma.XOR<Prisma.ContractCreateWithoutCreatedByInput, Prisma.ContractUncheckedCreateWithoutCreatedByInput> | Prisma.ContractCreateWithoutCreatedByInput[] | Prisma.ContractUncheckedCreateWithoutCreatedByInput[]
   connectOrCreate?: Prisma.ContractCreateOrConnectWithoutCreatedByInput | Prisma.ContractCreateOrConnectWithoutCreatedByInput[]
@@ -662,6 +674,20 @@ export type ContractUpdatepaymentTermDaysInput = {
   push?: number | number[]
 }
 
+export type ContractCreateNestedOneWithoutNoticeHandlingsInput = {
+  create?: Prisma.XOR<Prisma.ContractCreateWithoutNoticeHandlingsInput, Prisma.ContractUncheckedCreateWithoutNoticeHandlingsInput>
+  connectOrCreate?: Prisma.ContractCreateOrConnectWithoutNoticeHandlingsInput
+  connect?: Prisma.ContractWhereUniqueInput
+}
+
+export type ContractUpdateOneRequiredWithoutNoticeHandlingsNestedInput = {
+  create?: Prisma.XOR<Prisma.ContractCreateWithoutNoticeHandlingsInput, Prisma.ContractUncheckedCreateWithoutNoticeHandlingsInput>
+  connectOrCreate?: Prisma.ContractCreateOrConnectWithoutNoticeHandlingsInput
+  upsert?: Prisma.ContractUpsertWithoutNoticeHandlingsInput
+  connect?: Prisma.ContractWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ContractUpdateToOneWithWhereWithoutNoticeHandlingsInput, Prisma.ContractUpdateWithoutNoticeHandlingsInput>, Prisma.ContractUncheckedUpdateWithoutNoticeHandlingsInput>
+}
+
 export type ContractCreateWithoutCreatedByInput = {
   number: string
   startDate: Date | string
@@ -674,6 +700,7 @@ export type ContractCreateWithoutCreatedByInput = {
   documentId?: number | null
   createdAt?: Date | string
   customer: Prisma.CustomerCreateNestedOneWithoutContractsInput
+  noticeHandlings?: Prisma.ContractNoticeHandlingCreateNestedManyWithoutContractInput
 }
 
 export type ContractUncheckedCreateWithoutCreatedByInput = {
@@ -689,6 +716,7 @@ export type ContractUncheckedCreateWithoutCreatedByInput = {
   hasAmendment: boolean
   documentId?: number | null
   createdAt?: Date | string
+  noticeHandlings?: Prisma.ContractNoticeHandlingUncheckedCreateNestedManyWithoutContractInput
 }
 
 export type ContractCreateOrConnectWithoutCreatedByInput = {
@@ -748,6 +776,7 @@ export type ContractCreateWithoutCustomerInput = {
   documentId?: number | null
   createdAt?: Date | string
   createdBy: Prisma.UserCreateNestedOneWithoutContractsInput
+  noticeHandlings?: Prisma.ContractNoticeHandlingCreateNestedManyWithoutContractInput
 }
 
 export type ContractUncheckedCreateWithoutCustomerInput = {
@@ -763,6 +792,7 @@ export type ContractUncheckedCreateWithoutCustomerInput = {
   documentId?: number | null
   createdByUserId: number
   createdAt?: Date | string
+  noticeHandlings?: Prisma.ContractNoticeHandlingUncheckedCreateNestedManyWithoutContractInput
 }
 
 export type ContractCreateOrConnectWithoutCustomerInput = {
@@ -789,6 +819,84 @@ export type ContractUpdateWithWhereUniqueWithoutCustomerInput = {
 export type ContractUpdateManyWithWhereWithoutCustomerInput = {
   where: Prisma.ContractScalarWhereInput
   data: Prisma.XOR<Prisma.ContractUpdateManyMutationInput, Prisma.ContractUncheckedUpdateManyWithoutCustomerInput>
+}
+
+export type ContractCreateWithoutNoticeHandlingsInput = {
+  number: string
+  startDate: Date | string
+  endDate: Date | string
+  noticeDays: number
+  autoRenewal: boolean
+  paymentTermDays?: Prisma.ContractCreatepaymentTermDaysInput | number[]
+  minimumMonthlyVolumeCents: number
+  hasAmendment: boolean
+  documentId?: number | null
+  createdAt?: Date | string
+  customer: Prisma.CustomerCreateNestedOneWithoutContractsInput
+  createdBy: Prisma.UserCreateNestedOneWithoutContractsInput
+}
+
+export type ContractUncheckedCreateWithoutNoticeHandlingsInput = {
+  id?: number
+  number: string
+  customerCode: string
+  startDate: Date | string
+  endDate: Date | string
+  noticeDays: number
+  autoRenewal: boolean
+  paymentTermDays?: Prisma.ContractCreatepaymentTermDaysInput | number[]
+  minimumMonthlyVolumeCents: number
+  hasAmendment: boolean
+  documentId?: number | null
+  createdByUserId: number
+  createdAt?: Date | string
+}
+
+export type ContractCreateOrConnectWithoutNoticeHandlingsInput = {
+  where: Prisma.ContractWhereUniqueInput
+  create: Prisma.XOR<Prisma.ContractCreateWithoutNoticeHandlingsInput, Prisma.ContractUncheckedCreateWithoutNoticeHandlingsInput>
+}
+
+export type ContractUpsertWithoutNoticeHandlingsInput = {
+  update: Prisma.XOR<Prisma.ContractUpdateWithoutNoticeHandlingsInput, Prisma.ContractUncheckedUpdateWithoutNoticeHandlingsInput>
+  create: Prisma.XOR<Prisma.ContractCreateWithoutNoticeHandlingsInput, Prisma.ContractUncheckedCreateWithoutNoticeHandlingsInput>
+  where?: Prisma.ContractWhereInput
+}
+
+export type ContractUpdateToOneWithWhereWithoutNoticeHandlingsInput = {
+  where?: Prisma.ContractWhereInput
+  data: Prisma.XOR<Prisma.ContractUpdateWithoutNoticeHandlingsInput, Prisma.ContractUncheckedUpdateWithoutNoticeHandlingsInput>
+}
+
+export type ContractUpdateWithoutNoticeHandlingsInput = {
+  number?: Prisma.StringFieldUpdateOperationsInput | string
+  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  noticeDays?: Prisma.IntFieldUpdateOperationsInput | number
+  autoRenewal?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  paymentTermDays?: Prisma.ContractUpdatepaymentTermDaysInput | number[]
+  minimumMonthlyVolumeCents?: Prisma.IntFieldUpdateOperationsInput | number
+  hasAmendment?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  documentId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  customer?: Prisma.CustomerUpdateOneRequiredWithoutContractsNestedInput
+  createdBy?: Prisma.UserUpdateOneRequiredWithoutContractsNestedInput
+}
+
+export type ContractUncheckedUpdateWithoutNoticeHandlingsInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  number?: Prisma.StringFieldUpdateOperationsInput | string
+  customerCode?: Prisma.StringFieldUpdateOperationsInput | string
+  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  noticeDays?: Prisma.IntFieldUpdateOperationsInput | number
+  autoRenewal?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  paymentTermDays?: Prisma.ContractUpdatepaymentTermDaysInput | number[]
+  minimumMonthlyVolumeCents?: Prisma.IntFieldUpdateOperationsInput | number
+  hasAmendment?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  documentId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdByUserId?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type ContractCreateManyCreatedByInput = {
@@ -818,6 +926,7 @@ export type ContractUpdateWithoutCreatedByInput = {
   documentId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   customer?: Prisma.CustomerUpdateOneRequiredWithoutContractsNestedInput
+  noticeHandlings?: Prisma.ContractNoticeHandlingUpdateManyWithoutContractNestedInput
 }
 
 export type ContractUncheckedUpdateWithoutCreatedByInput = {
@@ -833,6 +942,7 @@ export type ContractUncheckedUpdateWithoutCreatedByInput = {
   hasAmendment?: Prisma.BoolFieldUpdateOperationsInput | boolean
   documentId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  noticeHandlings?: Prisma.ContractNoticeHandlingUncheckedUpdateManyWithoutContractNestedInput
 }
 
 export type ContractUncheckedUpdateManyWithoutCreatedByInput = {
@@ -877,6 +987,7 @@ export type ContractUpdateWithoutCustomerInput = {
   documentId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdBy?: Prisma.UserUpdateOneRequiredWithoutContractsNestedInput
+  noticeHandlings?: Prisma.ContractNoticeHandlingUpdateManyWithoutContractNestedInput
 }
 
 export type ContractUncheckedUpdateWithoutCustomerInput = {
@@ -892,6 +1003,7 @@ export type ContractUncheckedUpdateWithoutCustomerInput = {
   documentId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdByUserId?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  noticeHandlings?: Prisma.ContractNoticeHandlingUncheckedUpdateManyWithoutContractNestedInput
 }
 
 export type ContractUncheckedUpdateManyWithoutCustomerInput = {
@@ -910,6 +1022,35 @@ export type ContractUncheckedUpdateManyWithoutCustomerInput = {
 }
 
 
+/**
+ * Count Type ContractCountOutputType
+ */
+
+export type ContractCountOutputType = {
+  noticeHandlings: number
+}
+
+export type ContractCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  noticeHandlings?: boolean | ContractCountOutputTypeCountNoticeHandlingsArgs
+}
+
+/**
+ * ContractCountOutputType without action
+ */
+export type ContractCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ContractCountOutputType
+   */
+  select?: Prisma.ContractCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * ContractCountOutputType without action
+ */
+export type ContractCountOutputTypeCountNoticeHandlingsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ContractNoticeHandlingWhereInput
+}
+
 
 export type ContractSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -927,6 +1068,8 @@ export type ContractSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   createdAt?: boolean
   customer?: boolean | Prisma.CustomerDefaultArgs<ExtArgs>
   createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  noticeHandlings?: boolean | Prisma.Contract$noticeHandlingsArgs<ExtArgs>
+  _count?: boolean | Prisma.ContractCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["contract"]>
 
 export type ContractSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -985,6 +1128,8 @@ export type ContractOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs =
 export type ContractInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   customer?: boolean | Prisma.CustomerDefaultArgs<ExtArgs>
   createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  noticeHandlings?: boolean | Prisma.Contract$noticeHandlingsArgs<ExtArgs>
+  _count?: boolean | Prisma.ContractCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ContractIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   customer?: boolean | Prisma.CustomerDefaultArgs<ExtArgs>
@@ -1000,6 +1145,7 @@ export type $ContractPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
   objects: {
     customer: Prisma.$CustomerPayload<ExtArgs>
     createdBy: Prisma.$UserPayload<ExtArgs>
+    noticeHandlings: Prisma.$ContractNoticeHandlingPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
@@ -1414,6 +1560,7 @@ export interface Prisma__ContractClient<T, Null = never, ExtArgs extends runtime
   readonly [Symbol.toStringTag]: "PrismaPromise"
   customer<T extends Prisma.CustomerDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CustomerDefaultArgs<ExtArgs>>): Prisma.Prisma__CustomerClient<runtime.Types.Result.GetResult<Prisma.$CustomerPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   createdBy<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  noticeHandlings<T extends Prisma.Contract$noticeHandlingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Contract$noticeHandlingsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ContractNoticeHandlingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1854,6 +2001,30 @@ export type ContractDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Inte
    * Limit how many Contracts to delete.
    */
   limit?: number
+}
+
+/**
+ * Contract.noticeHandlings
+ */
+export type Contract$noticeHandlingsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ContractNoticeHandling
+   */
+  select?: Prisma.ContractNoticeHandlingSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ContractNoticeHandling
+   */
+  omit?: Prisma.ContractNoticeHandlingOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ContractNoticeHandlingInclude<ExtArgs> | null
+  where?: Prisma.ContractNoticeHandlingWhereInput
+  orderBy?: Prisma.ContractNoticeHandlingOrderByWithRelationInput | Prisma.ContractNoticeHandlingOrderByWithRelationInput[]
+  cursor?: Prisma.ContractNoticeHandlingWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ContractNoticeHandlingScalarFieldEnum | Prisma.ContractNoticeHandlingScalarFieldEnum[]
 }
 
 /**

@@ -59,23 +59,26 @@ enum OrderSource {
 }
 
 model User {
-  id                      Int                  @id @default(autoincrement())
+  id                      Int                      @id @default(autoincrement())
   name                    String
-  email                   String               @unique
+  email                   String                   @unique
   passwordHash            String
   role                    Role
   sellerCode              String?
   /// False for a deactivated account: no sign-in, no session (task #28).
-  active                  Boolean              @default(true)
-  createdAt               DateTime             @default(now())
+  active                  Boolean                  @default(true)
+  createdAt               DateTime                 @default(now())
   sessions                Session[]
-  orders                  Order[]
+  orders                  Order[]                  @relation("OrderSeller")
+  financeDecisions        Order[]                  @relation("OrderFinanceDecision")
   orderChanges            OrderStatusHistory[]
-  uploadedDocuments       Document[]           @relation("DocumentUploader")
-  confirmedDocuments      Document[]           @relation("DocumentConfirmer")
-  orderConfirmedDocuments Document[]           @relation("DocumentOrderConfirmer")
+  uploadedDocuments       Document[]               @relation("DocumentUploader")
+  confirmedDocuments      Document[]               @relation("DocumentConfirmer")
+  orderConfirmedDocuments Document[]               @relation("DocumentOrderConfirmer")
+  forwardedDocuments      Document[]               @relation("DocumentForwarder")
   churnContacts           ChurnContact[]
   contracts               Contract[]
+  contractNoticeHandlings ContractNoticeHandling[]
 }
 
 model Session {
@@ -196,6 +199,8 @@ model HistoryLoadIssue {
   reason         String
   originalValue  String?
   correctedValue String?
+  /// The whole spreadsheet row of a PENDING or DISCARDED issue (F12, US-012); never logged.
+  rawRow         String?
   updatedAt      DateTime        @updatedAt
 
   @@unique([file, rowNumber, reason])
@@ -250,27 +255,35 @@ model LegacyOrderLine {
 }
 
 model Order {
-  id                  Int                  @id @default(autoincrement())
-  customerCode        String
-  customer            Customer             @relation(fields: [customerCode], references: [code], onDelete: Restrict)
-  sellerUserId        Int
-  seller              User                 @relation(fields: [sellerUserId], references: [id], onDelete: Restrict)
-  status              OrderStatus          @default(DRAFT)
-  source              OrderSource          @default(PORTAL)
-  totalCents          Int                  @default(0)
-  erpOrderNumber      Int?                 @unique
-  submissionKey       String?              @unique
-  submissionPayload   String?
-  submissionStartedAt DateTime?
-  submissionRefused   Boolean              @default(false)
-  draftRevision       Int                  @default(0)
-  priceReview         Json?
+  id                      Int                  @id @default(autoincrement())
+  customerCode            String
+  customer                Customer             @relation(fields: [customerCode], references: [code], onDelete: Restrict)
+  sellerUserId            Int
+  seller                  User                 @relation("OrderSeller", fields: [sellerUserId], references: [id], onDelete: Restrict)
+  status                  OrderStatus          @default(DRAFT)
+  source                  OrderSource          @default(PORTAL)
+  totalCents              Int                  @default(0)
+  erpOrderNumber          Int?                 @unique
+  submissionKey           String?              @unique
+  submissionPayload       String?
+  submissionStartedAt     DateTime?
+  submissionRefused       Boolean              @default(false)
+  draftRevision           Int                  @default(0)
+  priceReview             Json?
+  /// F08 (US-008): the seller's or manager's reason to forward a credit-blocked order.
+  forwardJustification    String?
+  /// F08: finance's reason to refuse the order.
+  refusalReason           String?
+  /// F08: who approved or refused the order, and when.
+  financeDecisionByUserId Int?
+  financeDecisionBy       User?                @relation("OrderFinanceDecision", fields: [financeDecisionByUserId], references: [id], onDelete: Restrict)
+  financeDecisionAt       DateTime?
   /// The triage documents confirmed into this order (F19, US-019).
-  documents           Document[]
-  createdAt           DateTime             @default(now())
-  updatedAt           DateTime             @updatedAt
-  items               OrderItem[]
-  history             OrderStatusHistory[]
+  documents               Document[]
+  createdAt               DateTime             @default(now())
+  updatedAt               DateTime             @updatedAt
+  items                   OrderItem[]
+  history                 OrderStatusHistory[]
 
   @@index([customerCode])
   @@index([sellerUserId])
@@ -321,6 +334,12 @@ enum DocumentType {
   OTHER
 }
 
+/// Who receives a forwarded out-of-standard document (F24, US-024).
+enum ForwardDestination {
+  FINANCE
+  MANAGER
+}
+
 enum AgentStepKind {
   READ
   TOOL_CALL
@@ -331,32 +350,39 @@ enum AgentStepKind {
 
 /// A PDF received for triage (F23, US-018). Never deleted (PRD 7.3).
 model Document {
-  id                     Int            @id @default(autoincrement())
+  id                     Int                 @id @default(autoincrement())
   fileName               String
   sizeBytes              Int
   /// The PDF itself; never returned by the listing or the detail.
   content                Bytes
   uploadedByUserId       Int
-  uploadedBy             User           @relation("DocumentUploader", fields: [uploadedByUserId], references: [id])
+  uploadedBy             User                @relation("DocumentUploader", fields: [uploadedByUserId], references: [id])
   uploadedAt             DateTime
-  status                 DocumentStatus @default(RECEIVED)
+  status                 DocumentStatus      @default(RECEIVED)
   type                   DocumentType?
   customerCode           String?
-  customer               Customer?      @relation(fields: [customerCode], references: [code])
+  customer               Customer?           @relation(fields: [customerCode], references: [code])
   confirmedByUserId      Int?
-  confirmedBy            User?          @relation("DocumentConfirmer", fields: [confirmedByUserId], references: [id])
+  confirmedBy            User?               @relation("DocumentConfirmer", fields: [confirmedByUserId], references: [id])
   confirmedAt            DateTime?
   runs                   AgentRun[]
   /// The order the document was confirmed into; null again if that draft is removed (F19, US-019).
   orderId                Int?
-  order                  Order?         @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  order                  Order?              @relation(fields: [orderId], references: [id], onDelete: SetNull)
   /// When the order proposal was confirmed; a PDF becomes an order only once (PM, 2026-12-08).
   orderConfirmedAt       DateTime?
   orderConfirmedByUserId Int?
-  orderConfirmedBy       User?          @relation("DocumentOrderConfirmer", fields: [orderConfirmedByUserId], references: [id])
+  orderConfirmedBy       User?               @relation("DocumentOrderConfirmer", fields: [orderConfirmedByUserId], references: [id])
   orderItems             OrderItem[]
+  /// The single forward of an OTHER document (F24, US-024); all null until then.
+  forwardedTo            ForwardDestination?
+  forwardedByUserId      Int?
+  forwardedBy            User?               @relation("DocumentForwarder", fields: [forwardedByUserId], references: [id])
+  forwardedAt            DateTime?
+  forwardNote            String?
 
   @@index([uploadedByUserId, uploadedAt])
+  @@index([forwardedTo, forwardedAt])
   @@index([orderId])
   @@index([status])
 }
@@ -437,12 +463,12 @@ model ChurnContact {
 /// A supply contract the manager confirmed (F21, US-021). The notice deadline
 /// (RN-11) and the notice state are calculated on read, never stored.
 model Contract {
-  id                        Int      @id @default(autoincrement())
-  number                    String   @unique
+  id                        Int                      @id @default(autoincrement())
+  number                    String                   @unique
   customerCode              String
-  customer                  Customer @relation(fields: [customerCode], references: [code], onDelete: Restrict)
-  startDate                 DateTime @db.Date
-  endDate                   DateTime @db.Date
+  customer                  Customer                 @relation(fields: [customerCode], references: [code], onDelete: Restrict)
+  startDate                 DateTime                 @db.Date
+  endDate                   DateTime                 @db.Date
   noticeDays                Int
   autoRenewal               Boolean
   paymentTermDays           Int[]
@@ -451,8 +477,25 @@ model Contract {
   /// Triage document id; no foreign key until the Document table exists.
   documentId                Int?
   createdByUserId           Int
-  createdBy                 User     @relation(fields: [createdByUserId], references: [id], onDelete: Restrict)
-  createdAt                 DateTime @default(now())
+  createdBy                 User                     @relation(fields: [createdByUserId], references: [id], onDelete: Restrict)
+  createdAt                 DateTime                 @default(now())
+  noticeHandlings           ContractNoticeHandling[]
 
   @@index([customerCode])
+}
+
+/// F22 / US-022: the manager handled a contract's notice for one notice
+/// deadline. A changed deadline brings the notice back (design D1).
+model ContractNoticeHandling {
+  id              Int      @id @default(autoincrement())
+  contractId      Int
+  contract        Contract @relation(fields: [contractId], references: [id], onDelete: Restrict)
+  noticeDeadline  DateTime @db.Date
+  handledByUserId Int
+  handledBy       User     @relation(fields: [handledByUserId], references: [id], onDelete: Restrict)
+  handledAt       DateTime
+  /// Optional, trimmed, at most 500 characters; blank is stored as null.
+  note            String?  @db.VarChar(500)
+
+  @@unique([contractId, noticeDeadline])
 }

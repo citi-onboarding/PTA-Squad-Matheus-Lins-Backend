@@ -291,6 +291,8 @@ describe("F09 / US-009 order detail facts", () => {
       erpOrderNumber: 98_123,
       createdAt: new Date("2026-12-01T13:00:00Z"),
       createdBy: { id: users.patricia, name: "Patrícia Lins" },
+      forwardJustification: null,
+      refusalReason: null,
     });
   });
 });
