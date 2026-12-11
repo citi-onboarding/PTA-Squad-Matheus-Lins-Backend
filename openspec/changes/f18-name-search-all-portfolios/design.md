@@ -58,7 +58,7 @@ Alternatives considered:
 
 ADR 0015 recorded "options by name stay in the uploader's portfolio" as a PM
 decision. This change reverses that part, which widens what a seller can learn
-about another portfolio (RN-08). ADR 0018 supersedes ADR 0015 as a whole and
+about another portfolio (RN-08). ADR 0022 supersedes ADR 0015 as a whole and
 restates its decisions that still hold (identification fields only, no credit
 data, blocking downstream), because an accepted ADR is never edited; ADR 0015
 changes only its status and `superseded_by`.

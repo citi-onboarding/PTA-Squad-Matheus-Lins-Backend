@@ -40,6 +40,7 @@ export interface IssueRow {
   reason: string;
   originalValue: string | null;
   correctedValue: string | null;
+  rawRow: string | null;
 }
 
 /** Read-only queries of the history load record (F12, US-012). */
@@ -133,7 +134,7 @@ export class PrismaHistoryLoadReportRepository implements HistoryLoadReportRepos
     const [items, [counted]] = await Promise.all([
       this.database.$queryRaw<IssueRow[]>`
         SELECT "id", "file", "rowNumber", "treatment", "reason",
-               "originalValue", "correctedValue"
+               "originalValue", "correctedValue", "rawRow"
           FROM "HistoryLoadIssue"
           ${where}
          ORDER BY CASE "treatment"

@@ -47,7 +47,7 @@ export const MAX_CUSTOMER_OPTIONS = 5;
  * CNPJ identifies, a name only suggests. The CNPJ searches every customer
  * (ADR 0015). The name searches every customer too, but offers one outside the
  * uploader's portfolio only when the document writes its whole legal name, so a
- * partial or generic name never reveals another portfolio (ADR 0018).
+ * partial or generic name never reveals another portfolio (ADR 0022).
  */
 export function matchCustomer(
   read: { cnpjs: string[]; customerName: string | null },

@@ -25,6 +25,7 @@ const fields = {
   submissionPayload: true,
   submissionStartedAt: true,
   submissionRefused: true,
+  financeDecisionAt: true,
   erpOrderNumber: true,
   customer: { select: { sellerCode: true, status: true } },
   items: { orderBy: { id: "asc" }, select: lineFields },
@@ -54,6 +55,9 @@ interface Transition {
   submissionStartedAt?: Date | null;
   submissionRefused?: boolean;
   erpOrderNumber?: number | null;
+  /** F08: who approved the order and when. */
+  financeDecisionByUserId?: number;
+  financeDecisionAt?: Date;
   lines?: readonly DraftLine[];
 }
 
@@ -133,6 +137,9 @@ export class PrismaOrderSubmissionRepository implements OrderSubmissionRepositor
         }),
       );
       const where = { id: orderId };
+      // Several transitions may run in one transaction (F08 approval): each
+      // history row starts from the status the previous one wrote.
+      let status = current.order.status;
 
       return run({
         ...current,
@@ -159,23 +166,32 @@ export class PrismaOrderSubmissionRepository implements OrderSubmissionRepositor
             select: { id: true },
           });
         },
-        transition: async ({ status, userId, at, note, lines, ...changes }) => {
+        transition: async ({
+          status: to,
+          userId,
+          at,
+          note,
+          lines,
+          ...changes
+        }) => {
+          const from = status;
+          status = to;
           await tx.order.update({
             where,
             data: {
               ...changes,
               ...priceUpdates(orderId, lines),
-              status,
+              status: to,
               // Starting a send consumes the confirmed price review.
-              ...(status === "SUBMITTING" && {
+              ...(to === "SUBMITTING" && {
                 draftRevision: { increment: 1 },
                 priceReview: Prisma.DbNull,
               }),
               updatedAt: at,
               history: {
                 create: {
-                  from: current.order.status,
-                  to: status,
+                  from,
+                  to,
                   userId,
                   at,
                   ...(note && { note }),

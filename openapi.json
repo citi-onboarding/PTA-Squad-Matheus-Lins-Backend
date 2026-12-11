@@ -1272,6 +1272,103 @@
           "overdueCount"
         ]
       },
+      "MonthlyRevenue": {
+        "type": "object",
+        "properties": {
+          "months": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MonthRevenue"
+            }
+          },
+          "lastSyncAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "End of the last successful ERP receivables synchronization; null when there is none."
+          }
+        },
+        "required": [
+          "months",
+          "lastSyncAt"
+        ]
+      },
+      "MonthRevenue": {
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string",
+            "example": "2026-10"
+          },
+          "totalCents": {
+            "type": "integer",
+            "description": "Integer cents (BRL)."
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "SPREADSHEET",
+              "ERP"
+            ],
+            "description": "SPREADSHEET before 2026-10, ERP from 2026-10 on (RN-17)."
+          }
+        },
+        "required": [
+          "month",
+          "totalCents",
+          "source"
+        ]
+      },
+      "MonthRevenueDetail": {
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string",
+            "example": "2026-10"
+          },
+          "totalCents": {
+            "type": "integer",
+            "description": "Integer cents (BRL)."
+          },
+          "bySeller": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SellerRevenue"
+            }
+          },
+          "byCategory": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CategoryRevenue"
+            }
+          }
+        },
+        "required": [
+          "month",
+          "totalCents",
+          "bySeller",
+          "byCategory"
+        ]
+      },
+      "CategoryRevenue": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string",
+            "description": "Current product category; \"Sem categoria identificada\" when the receivable has no origin order items."
+          },
+          "totalCents": {
+            "type": "integer",
+            "description": "Integer cents (BRL)."
+          }
+        },
+        "required": [
+          "category",
+          "totalCents"
+        ]
+      },
       "HistoryLoadReport": {
         "type": "object",
         "properties": {
@@ -1476,6 +1573,13 @@
                     "string",
                     "null"
                   ]
+                },
+                "rawRow": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The whole spreadsheet row of a pending or discarded issue (CSV line, or the cells joined by ;); null for corrected issues and issues stored before F12 #33."
                 }
               },
               "required": [
@@ -1486,7 +1590,8 @@
                 "reason",
                 "reasonLabel",
                 "originalValue",
-                "correctedValue"
+                "correctedValue",
+                "rawRow"
               ]
             }
           },
@@ -1527,7 +1632,8 @@
               "SUBMIT_ERROR",
               "AWAITING_FINANCE",
               "APPROVED",
-              "REJECTED"
+              "REJECTED",
+              "CANCELLED"
             ]
           },
           "items": {
@@ -1588,6 +1694,20 @@
               "name"
             ]
           },
+          "forwardJustification": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Why the seller or manager forwarded the credit-blocked order to finance (F08)."
+          },
+          "refusalReason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Why finance refused the order (F08)."
+          },
           "canEdit": {
             "type": "boolean",
             "description": "Whether the role, creator, and portfolio let this user edit or submit the order; reading never grants it. Status rules still apply: only DRAFT or CREDIT_BLOCKED orders change."
@@ -1607,6 +1727,8 @@
           "erpOrderNumber",
           "createdAt",
           "createdBy",
+          "forwardJustification",
+          "refusalReason",
           "canEdit"
         ]
       },
@@ -1726,6 +1848,17 @@
         "required": [
           "quantity"
         ]
+      },
+      "CancelOrderBody": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Why the order is cancelled; at most 500 characters. Kept as the history note."
+          }
+        },
+        "additionalProperties": false
       },
       "SubmittedOrder": {
         "type": "object",
@@ -1853,6 +1986,96 @@
         },
         "additionalProperties": false
       },
+      "ForwardToFinanceBody": {
+        "type": "object",
+        "properties": {
+          "justification": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "description": "Why the order should be approved above the credit limit; 1 to 500 characters."
+          }
+        },
+        "required": [
+          "justification"
+        ],
+        "additionalProperties": false
+      },
+      "FinanceQueue": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0
+                },
+                "customerCode": {
+                  "type": "string"
+                },
+                "customerName": {
+                  "type": "string"
+                },
+                "sellerName": {
+                  "type": "string"
+                },
+                "totalCents": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "availableLimitCents": {
+                  "type": "integer",
+                  "description": "The customer's current available credit (RN-01)."
+                },
+                "excessCents": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "How much the total exceeds the available credit."
+                },
+                "justification": {
+                  "type": "string"
+                },
+                "forwardedAt": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              },
+              "required": [
+                "id",
+                "customerCode",
+                "customerName",
+                "sellerName",
+                "totalCents",
+                "availableLimitCents",
+                "excessCents",
+                "justification",
+                "forwardedAt"
+              ]
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "FinanceRefusalBody": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "description": "Why finance refuses the order; 1 to 500 characters."
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "additionalProperties": false
+      },
       "OrderList": {
         "type": "object",
         "properties": {
@@ -1897,7 +2120,8 @@
               "SUBMIT_ERROR",
               "AWAITING_FINANCE",
               "APPROVED",
-              "REJECTED"
+              "REJECTED",
+              "CANCELLED"
             ]
           },
           "erpOrderNumber": {
@@ -1975,6 +2199,20 @@
           "requestId"
         ]
       },
+      "OrderSellers": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderPerson"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
       "OrderHistory": {
         "type": "object",
         "properties": {
@@ -2006,6 +2244,7 @@
               "AWAITING_FINANCE",
               "APPROVED",
               "REJECTED",
+              "CANCELLED",
               null
             ]
           },
@@ -2019,7 +2258,8 @@
               "SUBMIT_ERROR",
               "AWAITING_FINANCE",
               "APPROVED",
-              "REJECTED"
+              "REJECTED",
+              "CANCELLED"
             ]
           },
           "at": {
@@ -4963,6 +5203,173 @@
         }
       }
     },
+    "/dashboard/monthly-revenue": {
+      "get": {
+        "tags": [
+          "dashboard"
+        ],
+        "summary": "Revenue of each month of a range, from the spreadsheets and the ERP",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "description": "A month as YYYY-MM in America/Recife, from 2025-01 to the current month. First month of the range; defaults to 2025-01.",
+              "example": "2025-01"
+            },
+            "required": false,
+            "description": "A month as YYYY-MM in America/Recife, from 2025-01 to the current month. First month of the range; defaults to 2025-01.",
+            "name": "from",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "A month as YYYY-MM in America/Recife, from 2025-01 to the current month. Last month of the range; defaults to the current month and cannot precede `from`.",
+              "example": "2026-12"
+            },
+            "required": false,
+            "description": "A month as YYYY-MM in America/Recife, from 2025-01 to the current month. Last month of the range; defaults to the current month and cannot precede `from`.",
+            "name": "to",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Receivables issued in each month (RN-17)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MonthlyRevenue"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A month is malformed, outside the history, supplied more than once, or the range is reversed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DashboardProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, malformed, unknown, revoked, or expired session",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DashboardProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only managers and finance can read the dashboard",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DashboardProblem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected error occurred",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DashboardProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/dashboard/monthly-revenue/{month}": {
+      "get": {
+        "tags": [
+          "dashboard"
+        ],
+        "summary": "Revenue of one month by seller and by product category",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "description": "A month as YYYY-MM in America/Recife, from 2025-01 to the current month.",
+              "example": "2026-10"
+            },
+            "required": true,
+            "description": "A month as YYYY-MM in America/Recife, from 2025-01 to the current month.",
+            "name": "month",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Receivables issued in the month, allocated over their origin order items",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MonthRevenueDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The month is malformed or outside the history",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DashboardProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, malformed, unknown, revoked, or expired session",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DashboardProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only managers and finance can read the dashboard",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DashboardProblem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected error occurred",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DashboardProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/history-load/report": {
       "get": {
         "tags": [
@@ -5253,7 +5660,7 @@
         "tags": [
           "orders"
         ],
-        "summary": "List the user's visible orders, newest first: a seller's own and portfolio orders, a manager's own orders",
+        "summary": "List the user's visible orders, newest first: a seller's own and portfolio orders; every order for the manager and finance",
         "security": [
           {
             "bearerAuth": []
@@ -5280,12 +5687,16 @@
                 "CREDIT_BLOCKED",
                 "SUBMITTING",
                 "SENT_TO_ERP",
-                "SUBMIT_ERROR"
+                "SUBMIT_ERROR",
+                "AWAITING_FINANCE",
+                "APPROVED",
+                "REJECTED",
+                "CANCELLED"
               ],
-              "description": "One of the five order statuses the portal shows."
+              "description": "One of the order statuses the portal shows."
             },
             "required": false,
-            "description": "One of the five order statuses the portal shows.",
+            "description": "One of the order statuses the portal shows.",
             "name": "status",
             "in": "query"
           },
@@ -5298,6 +5709,17 @@
             "required": false,
             "description": "Exact customer code.",
             "name": "customerCode",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "description": "Who created the order (task #36); applies to the manager and finance, ignored for a seller."
+            },
+            "required": false,
+            "description": "Who created the order (task #36); applies to the manager and finance, ignored for a seller.",
+            "name": "sellerUserId",
             "in": "query"
           }
         ],
@@ -5313,7 +5735,7 @@
             }
           },
           "400": {
-            "description": "Invalid status, or q empty or longer than 100 characters",
+            "description": "Invalid status or sellerUserId, or q empty or longer than 100 characters",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -5333,7 +5755,7 @@
             }
           },
           "403": {
-            "description": "Finance and administrators cannot list orders",
+            "description": "Administrators cannot list orders",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -5755,6 +6177,103 @@
         }
       }
     },
+    "/orders/{id}/cancel": {
+      "post": {
+        "tags": [
+          "orders"
+        ],
+        "summary": "Cancel a DRAFT or CREDIT_BLOCKED order; CANCELLED is final",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "description": "Order id."
+            },
+            "required": true,
+            "description": "Order id.",
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelOrderBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The order, now CANCELLED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid order ID, or a reason longer than 500 characters",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, unknown, revoked, or expired session",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Finance and admins cannot cancel, or the customer left the seller's portfolio",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The order does not exist or belongs to another seller",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderProblem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Only DRAFT or CREDIT_BLOCKED orders can be cancelled",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/orders/{id}/submit": {
       "post": {
         "tags": [
@@ -5866,6 +6385,408 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/OrderSubmissionProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/orders/{id}/forward-to-finance": {
+      "post": {
+        "tags": [
+          "orders"
+        ],
+        "summary": "Forward a credit-blocked order to finance with a justification",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "description": "Order id."
+            },
+            "required": true,
+            "description": "Order id.",
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ForwardToFinanceBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The order, now AWAITING_FINANCE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid order ID, or empty or too long justification",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderSubmissionProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, unknown, revoked, or expired session",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderSubmissionProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Finance and admins cannot forward orders",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderSubmissionProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The order does not exist or belongs to another seller",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderSubmissionProblem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The order is not CREDIT_BLOCKED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderSubmissionProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/finance/queue": {
+      "get": {
+        "tags": [
+          "finance"
+        ],
+        "summary": "List the orders awaiting finance, oldest forward first",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Every order awaiting finance",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinanceQueue"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, unknown, revoked, or expired session",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderSubmissionProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only finance reads the queue",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderSubmissionProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/orders/{id}/finance-approval": {
+      "post": {
+        "tags": [
+          "orders"
+        ],
+        "summary": "Approve an order awaiting finance and send it to the ERP in the same call",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 2147483647,
+              "description": "Order id."
+            },
+            "required": true,
+            "description": "Order id.",
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmitOrderBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Approved and accepted by the ERP",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubmittedOrder"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid order ID or body",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderSubmissionProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, unknown, revoked, or expired session",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderSubmissionProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only finance approves an order",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderSubmissionProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The order does not exist",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderSubmissionProblem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Price review required, or the order is not awaiting finance",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderSubmissionProblem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Inactive customer or product, ERP unavailable, or confirmed ERP refusal",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderSubmissionProblem"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "ERP creation failed or acceptance is uncertain",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderSubmissionProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/orders/{id}/finance-refusal": {
+      "post": {
+        "tags": [
+          "orders"
+        ],
+        "summary": "Refuse an order awaiting finance with a reason",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "description": "Order id."
+            },
+            "required": true,
+            "description": "Order id.",
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FinanceRefusalBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The order, now REJECTED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid order ID, or empty or too long reason",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderSubmissionProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, unknown, revoked, or expired session",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderSubmissionProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only finance refuses an order",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderSubmissionProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The order does not exist",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderSubmissionProblem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The order is not awaiting finance",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderSubmissionProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/orders/sellers": {
+      "get": {
+        "tags": [
+          "orders"
+        ],
+        "summary": "List the users who created orders, by name, for the seller filter",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The users who created at least one order",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderSellers"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, unknown, revoked, or expired session",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderTrackingProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only the manager and finance read the sellers list",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderTrackingProblem"
                 }
               }
             }
@@ -6114,7 +7035,7 @@
             }
           },
           "403": {
-            "description": "Finance and administrators cannot use documents",
+            "description": "Administrators cannot read documents",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -6124,7 +7045,7 @@
             }
           },
           "404": {
-            "description": "The document does not exist or another seller uploaded it",
+            "description": "The document does not exist, another seller uploaded it, or, for finance, it was not forwarded to FINANCE",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -6193,7 +7114,7 @@
             }
           },
           "403": {
-            "description": "Finance and administrators cannot use documents",
+            "description": "Administrators cannot read documents",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -6203,7 +7124,7 @@
             }
           },
           "404": {
-            "description": "The document does not exist or another seller uploaded it",
+            "description": "The document does not exist, another seller uploaded it, or, for finance, it was not forwarded to FINANCE",
             "content": {
               "application/problem+json": {
                 "schema": {

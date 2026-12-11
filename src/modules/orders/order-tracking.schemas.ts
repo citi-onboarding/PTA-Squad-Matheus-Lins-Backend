@@ -19,10 +19,14 @@ export const orderListQuerySchema = z.object({
       "Part of the customer's legal name or code, case-insensitive; 1 to 100 characters after trimming.",
   }),
   status: z.enum(TRACKED_ORDER_STATUSES).optional().openapi({
-    description: "One of the five order statuses the portal shows.",
+    description: "One of the order statuses the portal shows.",
   }),
   customerCode: z.string().trim().min(1).optional().openapi({
     description: "Exact customer code.",
+  }),
+  sellerUserId: z.coerce.number().int().positive().optional().openapi({
+    description:
+      "Who created the order (task #36); applies to the manager and finance, ignored for a seller.",
   }),
 });
 
@@ -43,6 +47,11 @@ const orderSummary = z
 export const orderListSchema = z
   .object({ items: z.array(orderSummary) })
   .openapi("OrderList");
+
+/** The users who created orders, for the seller filter (task #36). */
+export const orderSellersSchema = z
+  .object({ items: z.array(orderPersonSchema) })
+  .openapi("OrderSellers");
 
 const historyEntry = z
   .object({
@@ -81,7 +90,7 @@ openApiRegistry.registerPath({
   path: "/orders",
   tags: ["orders"],
   summary:
-    "List the user's visible orders, newest first: a seller's own and portfolio orders, a manager's own orders",
+    "List the user's visible orders, newest first: a seller's own and portfolio orders; every order for the manager and finance",
   security,
   request: { query: orderListQuerySchema },
   responses: {
@@ -89,9 +98,27 @@ openApiRegistry.registerPath({
       description: "The orders, possibly none",
       content: { "application/json": { schema: orderListSchema } },
     },
-    400: problem("Invalid status, or q empty or longer than 100 characters"),
+    400: problem(
+      "Invalid status or sellerUserId, or q empty or longer than 100 characters",
+    ),
     401: problem("Missing, unknown, revoked, or expired session"),
-    403: problem("Finance and administrators cannot list orders"),
+    403: problem("Administrators cannot list orders"),
+  },
+});
+
+openApiRegistry.registerPath({
+  method: "get",
+  path: "/orders/sellers",
+  tags: ["orders"],
+  summary: "List the users who created orders, by name, for the seller filter",
+  security,
+  responses: {
+    200: {
+      description: "The users who created at least one order",
+      content: { "application/json": { schema: orderSellersSchema } },
+    },
+    401: problem("Missing, unknown, revoked, or expired session"),
+    403: problem("Only the manager and finance read the sellers list"),
   },
 });
 

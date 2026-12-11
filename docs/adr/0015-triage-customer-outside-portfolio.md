@@ -5,7 +5,7 @@ date: 2026-12-06
 owners: [FlavioNorberto]
 tags: [f18, us-018, rn-08, rn-10, documents, ai, portfolio]
 supersedes: null
-superseded_by: ADR-0018
+superseded_by: ADR-0022
 ---
 
 # 0015: The triage identifies a customer from any portfolio and shows a seller only its identification

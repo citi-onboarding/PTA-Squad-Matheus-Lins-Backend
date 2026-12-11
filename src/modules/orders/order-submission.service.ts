@@ -111,10 +111,27 @@ const invalidProduct = () =>
     "The order contains a product that the ERP does not offer.",
   );
 
+/**
+ * `submit` is the seller's or manager's send (F07); `approve` is finance's
+ * approval of an order awaiting finance, sent in the same call (F08, design D1).
+ */
+type SendMode = "submit" | "approve";
+
 function assertAccess(
+  mode: SendMode,
   principal: OrderPrincipal,
   snapshot: SubmissionSnapshot,
 ): void {
+  if (mode === "approve") {
+    // Finance reads every portfolio (RN-08) and alone approves (2026-12-02).
+    if (principal.role !== "FINANCE")
+      throw new OrderSubmissionError(
+        403,
+        "FORBIDDEN",
+        "Only finance approves an order.",
+      );
+    return;
+  }
   if (
     !canEditOrder(principal, snapshot.order) ||
     !canAccessCustomer(principal, snapshot.customer.sellerCode)
@@ -126,7 +143,16 @@ function submitted(id: number, erpOrderNumber: number): SubmittedOrder {
   return { id, status: "SENT_TO_ERP", erpOrderNumber };
 }
 
-function inspectStatus({ order }: SubmissionSnapshot): void {
+function inspectStatus(mode: SendMode, { order }: SubmissionSnapshot): void {
+  if (mode === "approve") {
+    if (order.status !== "AWAITING_FINANCE")
+      throw new OrderSubmissionError(
+        409,
+        "NOT_AWAITING_FINANCE",
+        "Only an order awaiting finance can be approved.",
+      );
+    return;
+  }
   if (order.status === "SENT_TO_ERP")
     throw new OrderSubmissionError(
       409,
@@ -212,7 +238,28 @@ function refusalDetail(detail: string | undefined): string {
 export class OrderSubmissionService {
   constructor(private readonly dependencies: SubmissionDependencies) {}
 
-  async submit(
+  submit(
+    principal: OrderPrincipal,
+    orderId: number,
+    body: SubmitOrderBody,
+  ): Promise<SubmittedOrder> {
+    return this.send("submit", principal, orderId, body);
+  }
+
+  /**
+   * F08 (US-008): finance approves an order awaiting finance and it is sent
+   * through the same submission, skipping only the credit-limit rule (RN-03).
+   */
+  approve(
+    principal: OrderPrincipal,
+    orderId: number,
+    body: SubmitOrderBody,
+  ): Promise<SubmittedOrder> {
+    return this.send("approve", principal, orderId, body);
+  }
+
+  private async send(
+    mode: SendMode,
     principal: OrderPrincipal,
     orderId: number,
     body: SubmitOrderBody,
@@ -220,8 +267,8 @@ export class OrderSubmissionService {
     const { repository, refreshCustomer } = this.dependencies;
     const initial = await repository.read(orderId);
     if (!initial) throw missingOrder();
-    assertAccess(principal, initial);
-    inspectStatus(initial);
+    assertAccess(mode, principal, initial);
+    inspectStatus(mode, initial);
     const replay =
       initial.order.status === "SUBMIT_ERROR"
         ? this.replay(initial)
@@ -230,7 +277,16 @@ export class OrderSubmissionService {
     const lines = await this.lookupPrices(initial.lines);
     const refreshed = await refreshCustomer(initial.order.customerCode);
     const result = await repository.withLocked(orderId, (locked) =>
-      this.acquire(locked, initial, principal, body, lines, refreshed, replay),
+      this.acquire(
+        mode,
+        locked,
+        initial,
+        principal,
+        body,
+        lines,
+        refreshed,
+        replay,
+      ),
     );
     if (!result) throw missingOrder();
     if (result.kind === "blocked") throw result.error;
@@ -339,6 +395,7 @@ export class OrderSubmissionService {
   }
 
   private async acquire(
+    mode: SendMode,
     locked: LockedSubmission,
     initial: SubmissionSnapshot,
     principal: OrderPrincipal,
@@ -347,8 +404,8 @@ export class OrderSubmissionService {
     refreshed: CustomerRefreshResult,
     replay: AcquiredSubmission | undefined,
   ): Promise<Preflight> {
-    assertAccess(principal, locked);
-    inspectStatus(locked);
+    assertAccess(mode, principal, locked);
+    inspectStatus(mode, locked);
     const { order } = locked;
     if (
       initial.order.status !== order.status ||
@@ -403,7 +460,13 @@ export class OrderSubmissionService {
       at,
     );
     if (review) return { kind: "blocked", error: review };
-    if (!credit.allowed) {
+    // Finance's approval skips only the credit-limit rule (RN-03), and so does
+    // the replay of that approved send; a reopened draft is checked again
+    // (F08 design D3).
+    const financeApproved =
+      mode === "approve" ||
+      (replay !== undefined && order.financeDecisionAt !== null);
+    if (!credit.allowed && !financeApproved) {
       if (!replay)
         await locked.transition({
           status: "CREDIT_BLOCKED",
@@ -425,6 +488,16 @@ export class OrderSubmissionService {
       },
       request,
     };
+    // The approval commits with the send's acquisition, so an approved order
+    // is never left unsent (F08 design D2).
+    if (mode === "approve")
+      await locked.transition({
+        status: "APPROVED",
+        userId: principal.id,
+        at,
+        financeDecisionByUserId: principal.id,
+        financeDecisionAt: at,
+      });
     await locked.transition({
       status: "SUBMITTING",
       userId: principal.id,

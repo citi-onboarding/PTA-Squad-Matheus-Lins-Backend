@@ -4,7 +4,7 @@ date: 2026-12-09
 status: in-progress
 owners: [FlavioNorberto]
 tags: [F18, US-018, RN-08, RN-10, card-20, documents, ai, portfolio]
-related_adrs: [ADR-0018, ADR-0015]
+related_adrs: [ADR-0022, ADR-0015]
 openspec_change: openspec/changes/f18-name-search-all-portfolios/
 ---
 
@@ -32,12 +32,12 @@ a separate card (manager decision of 2026-12-09).
   of `matchCustomer` is now `inUploaderPortfolio`; the service still passes
   `canAccessCustomer(uploader, sellerCode)` (ADR 0008), so for the manager every
   customer is in the portfolio and nothing changes.
-- Comments in `customer-match.ts` and `documents.service.ts` now cite ADR 0018.
+- Comments in `customer-match.ts` and `documents.service.ts` now cite ADR 0022.
 - Tests: five unit tests in `customer-match.test.ts` and two route tests in
   `src/app/documents.test.ts` (with a `confirm` helper for
   `POST /documents/:id/order-draft`); existing test names that said "a name
   stays within the uploader's portfolio" now say "a partial name".
-- ADR 0018 records the decision and supersedes ADR 0015, whose decisions that
+- ADR 0022 records the decision and supersedes ADR 0015, whose decisions that
   still hold it restates.
 
 ## Resulting behavior
@@ -71,7 +71,7 @@ a separate card (manager decision of 2026-12-09).
   owning seller of another portfolio's customer when the document writes its
   whole legal name, as with a CNPJ since ADR 0015. Credit stays protected:
   `GET /customers/:code` keeps `403`, confirmation keeps `404`, submission keeps
-  refusing the customer. Accepted by the PM (ADR 0018).
+  refusing the customer. Accepted by the PM (ADR 0022).
 - Web: no change required; the triage screen already shows an option and a
   customer outside the portfolio (web change `f18-document-triage`).
 - Database: no migration and no query change; the identification already read
@@ -136,7 +136,7 @@ a separate card (manager decision of 2026-12-09).
   (modifies two requirements of `f18-triage-type-customer`).
 - Design: `openspec/changes/f18-name-search-all-portfolios/design.md`.
 - Tasks: `openspec/changes/f18-name-search-all-portfolios/tasks.md`.
-- ADR: [0018](../adr/0018-triage-customer-by-whole-legal-name.md), which
+- ADR: [0022](../adr/0022-triage-customer-by-whole-legal-name.md), which
   supersedes [0015](../adr/0015-triage-customer-outside-portfolio.md). The
   trigger: the decision changes a security and privacy invariant (what a seller
   may learn of another portfolio, RN-08) and reverses a recorded PM decision.
@@ -157,4 +157,7 @@ document, and the order cannot be confirmed by that seller.
 - A legal name that differs from the read name by one word (an abbreviation or a
   missing word) is not offered across portfolios; this is the intended limit.
 - Older code comments and change documents that cite ADR 0015 keep their
-  references; ADR 0015 points to ADR 0018 through `superseded_by`.
+  references; ADR 0015 points to ADR 0022 through `superseded_by`.
+- ADR number: written as 0018 on 2026-12-09, renumbered 0022 on 2026-12-11
+  when `develop` was merged, because 0018 to 0021 had been taken there (F26,
+  F08, F15). Only the number changed.

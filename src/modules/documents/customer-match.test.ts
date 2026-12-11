@@ -148,7 +148,7 @@ describe("F18 / US-018 / RN-10 the customer is identified by CNPJ", () => {
   });
 });
 
-describe("F18 / RN-08 / ADR 0018 another portfolio is offered only by its whole legal name", () => {
+describe("F18 / RN-08 / ADR 0022 another portfolio is offered only by its whole legal name", () => {
   /** The uploader's portfolio is V01; V02 and V07 are other sellers'. */
   const inV01 = (identity: CustomerIdentity) => identity.sellerCode === "V01";
 

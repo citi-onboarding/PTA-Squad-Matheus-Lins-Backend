@@ -1,8 +1,13 @@
 import "dotenv/config";
 
 import { createServer } from "node:http";
+import { fileURLToPath } from "node:url";
 
 import { createApp } from "./app/create-app.js";
+import {
+  ChurnScoringScheduler,
+  createScoringRunner,
+} from "./modules/churn-scoring/churn-scoring.scheduler.js";
 import { PrismaDocumentRepository } from "./modules/documents/documents.repository.js";
 import { recoverInterruptedDocuments } from "./modules/documents/documents.service.js";
 import { PrismaErpSyncRepository } from "./modules/erp-sync/erp-sync.repository.js";
@@ -47,17 +52,31 @@ const scheduler = new ErpSyncScheduler({
   },
 });
 
+// Writes the weekly churn risk (ADR 0018); does nothing without CHURN_DATABASE_URL.
+const churnScoring = new ChurnScoringScheduler({
+  runner: createScoringRunner({
+    python: env.CHURN_PYTHON,
+    mlDirectory: fileURLToPath(new URL("../ml", import.meta.url)),
+    databaseUrl: env.CHURN_DATABASE_URL ?? "",
+  }),
+  clock,
+  logger,
+  enabled: env.CHURN_DATABASE_URL !== undefined,
+});
+
 server.listen(env.SERVER_PORT, env.SERVER_HOST, () => {
   logger.info(
     { host: env.SERVER_HOST, port: env.SERVER_PORT },
     "Server listening",
   );
   scheduler.start();
+  churnScoring.start();
 });
 
 function shutdown(signal: NodeJS.Signals) {
   logger.info({ signal }, "Graceful shutdown started");
   scheduler.stop();
+  churnScoring.stop();
   server.close(async (error) => {
     await database.$disconnect();
     if (error) {

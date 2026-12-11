@@ -1,5 +1,5 @@
 ---
-title: ADR-0018
+title: ADR-0022
 status: accepted
 date: 2026-12-09
 owners: [FlavioNorberto]
@@ -8,7 +8,7 @@ supersedes: ADR-0015
 superseded_by: null
 ---
 
-# 0018: The triage identifies a customer from any portfolio by CNPJ or by its whole legal name, and shows a seller only its identification
+# 0022: The triage identifies a customer from any portfolio by CNPJ or by its whole legal name, and shows a seller only its identification
 
 ## Context
 

@@ -12,7 +12,7 @@ the uploader's portfolio (every portfolio when the manager uploaded it, by the
 shared portfolio rule of ADR 0008) SHALL be offered when either holds; a
 customer of another portfolio SHALL be offered only when every word of its legal
 name, of at least two words, is in the read name (PM decision of 2026-12-09,
-ADR 0018). A name match MUST NOT choose the customer automatically. The options
+ADR 0022). A name match MUST NOT choose the customer automatically. The options
 SHALL be at most 5, each with `code`, `legalName`, `cnpj`, `motivo` (why it was
 offered, in Brazilian Portuguese), and `outsidePortfolio`. When the document has
 neither a matching CNPJ nor a resembling name, `customer` SHALL be null and the
@@ -75,7 +75,7 @@ every portfolio, and every lookup SHALL return only the customer's code, legal
 name, CNPJ, and owning seller (PM decision of 2026-12-06, option A; ADR 0015).
 The name lookup SHALL offer another portfolio's customer only under the
 whole-legal-name rule of the customer options (PM decision of 2026-12-09; ADR
-0018), so a partial or generic name never reveals another portfolio's customer.
+0022), so a partial or generic name never reveals another portfolio's customer.
 When a seller's document names a customer of another portfolio, by CNPJ or by an
 option the person chose, the document SHALL keep that customer, and the answer
 SHALL mark it `outsidePortfolio: true` with the owning seller's code and name. A

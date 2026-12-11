@@ -271,6 +271,7 @@ class InMemoryDocumentRepository implements DocumentRepository {
       fileName: document.fileName,
       content: Buffer.from(document.content),
       uploadedByUserId: document.uploadedByUserId,
+      forwardedTo: document.forwardedTo,
     });
   }
 
@@ -719,18 +720,24 @@ describe("F23 / RN-08 document access by role", () => {
   });
 
   it.each(["finance", "admin"] as const)(
-    "answers 403 to %s on the four routes and stores nothing",
+    "answers 403 to %s on the triage routes and stores nothing",
     async (actor) => {
       const { as, repository } = setup();
 
       await as(actor).upload(fictionalOrderPdf()).expect(403);
       await as(actor).get("/documents").expect(403);
-      await as(actor).get("/documents/1").expect(403);
       await as(actor).choose(1, { customerCode: "CLI-001" }).expect(403);
 
       expect(repository.documents.size).toBe(0);
     },
   );
+
+  it("answers 403 to admin and, since task #44, 404 to finance on a detail not forwarded to it", async () => {
+    const { as } = setup();
+
+    await as("admin").get("/documents/1").expect(403);
+    await as("finance").get("/documents/1").expect(404);
+  });
 
   it("answers 404 to a seller opening another seller's document, the same as an unknown id", async () => {
     const { as } = setup();
@@ -1192,7 +1199,7 @@ describe("F18 / US-018 options when the customer is uncertain", () => {
   });
 });
 
-describe("F18 / RN-08 / ADR 0018 a partial name stays within the uploader's portfolio", () => {
+describe("F18 / RN-08 / ADR 0022 a partial name stays within the uploader's portfolio", () => {
   const foundByName = (document: Awaited<ReturnType<typeof triaged>>) =>
     document.runs[0]?.steps.find((step) => step.tool === "customer_lookup_name")
       ?.outputSummary;
@@ -1226,7 +1233,7 @@ describe("F18 / RN-08 / ADR 0018 a partial name stays within the uploader's port
   });
 });
 
-describe("F18 / RN-08 / ADR 0018 another portfolio's customer by its whole legal name", () => {
+describe("F18 / RN-08 / ADR 0022 another portfolio's customer by its whole legal name", () => {
   /** CLI-009 (V02) gets the legal name the name-only PDF writes in full. */
   const wholeNameElsewhere = registeredCustomers.map((customer) =>
     customer.code === "CLI-009"
@@ -1522,11 +1529,12 @@ describe("F18 / US-018 / RN-08 / RN-10 download the stored PDF", () => {
     );
   });
 
-  it.each(["finance", "admin"] as const)("answers 403 to %s", async (actor) => {
+  it("answers 403 to admin and, since task #44, 404 to finance on a file not forwarded to it", async () => {
     const { as } = setup();
     await as("seller").upload(fictionalOrderPdf()).expect(201);
 
-    await as(actor).file(1).expect(403);
+    await as("admin").file(1).expect(403);
+    await as("finance").file(1).expect(404);
   });
 
   it("answers 401 without a session", async () => {
@@ -1823,5 +1831,60 @@ describe("F24 / US-024 finance and the manager read their inbox", () => {
     const { as } = setup();
 
     await as(actor).get("/documents/inbox").expect(403);
+  });
+});
+
+// Task #44 (F24, US-024, RN-08): finance reads the detail and the PDF of a
+// document forwarded to FINANCE, and nothing else.
+describe("Task #44 finance reads the documents forwarded to it", () => {
+  it("lets finance read the detail and the PDF of a document forwarded to FINANCE", async () => {
+    const ctx = setup(recorded("triage-other"));
+    const id = await otherDocument(ctx, "seller");
+    await ctx.as("seller").forward(id, { to: "FINANCE" }).expect(201);
+
+    const detail = await ctx.as("finance").get(`/documents/${String(id)}`);
+    const file = await ctx.as("finance").file(id);
+
+    expect(detail.status, detail.text).toBe(200);
+    expect(detail.body).toMatchObject({ id, fileName: "pedido-4471.pdf" });
+    expect(file.status).toBe(200);
+    expect(file.headers["content-type"]).toBe("application/pdf");
+    expect(file.body).toEqual(fictionalComplaintPdf());
+  });
+
+  it("answers finance 404 for a document forwarded to the manager", async () => {
+    const ctx = setup(recorded("triage-other"));
+    const id = await otherDocument(ctx, "seller");
+    await ctx.as("seller").forward(id, { to: "MANAGER" }).expect(201);
+
+    await ctx.as("finance").file(id).expect(404);
+    await ctx
+      .as("finance")
+      .get(`/documents/${String(id)}`)
+      .expect(404);
+  });
+
+  it("answers finance 404 for a document that was not forwarded, like a missing one", async () => {
+    const ctx = setup(recorded("triage-other"));
+    const id = await otherDocument(ctx, "seller");
+
+    await ctx
+      .as("finance")
+      .get(`/documents/${String(id)}`)
+      .expect(404);
+    await ctx.as("finance").file(id).expect(404);
+    await ctx.as("finance").file(999).expect(404);
+  });
+
+  it("answers admin 403 for a document forwarded to FINANCE", async () => {
+    const ctx = setup(recorded("triage-other"));
+    const id = await otherDocument(ctx, "seller");
+    await ctx.as("seller").forward(id, { to: "FINANCE" }).expect(201);
+
+    await ctx
+      .as("admin")
+      .get(`/documents/${String(id)}`)
+      .expect(403);
+    await ctx.as("admin").file(id).expect(403);
   });
 });

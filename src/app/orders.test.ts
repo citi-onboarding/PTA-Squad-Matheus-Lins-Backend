@@ -204,6 +204,8 @@ class InMemoryOrderRepository implements OrderRepository {
         erpOrderNumber: null,
         createdAt: header.updatedAt,
         createdBy: { id: header.sellerUserId, name: "Order seller" },
+        forwardJustification: null,
+        refusalReason: null,
       },
     }).then((view) =>
       this.breakContract
@@ -259,6 +261,8 @@ class InMemoryOrderRepository implements OrderRepository {
         }
         return Promise.resolve();
       },
+      // Task #38: cancelling is covered by its PostgreSQL test.
+      cancel: () => Promise.reject(new Error("Not used by these tests")),
     });
   }
 }

@@ -22,6 +22,7 @@ import type {
   HistoryLoadRepository,
   RunTimes,
 } from "./history-load.repository.js";
+import { withRawRows } from "./history-load.types.js";
 import type { LoadCounts } from "./history-load.types.js";
 
 /** The legacy files, read by the readers; each read may throw `HistoryFileError`. */
@@ -143,7 +144,16 @@ export class HistoryLoadService {
     const erpCustomers = await repository.listErpCustomers();
     const { result: customers, plan: register } = await this.loadFile(
       "legacy-customers",
-      () => planCustomerRegister(rows.register, erpCustomers),
+      () =>
+        withRawRows(
+          planCustomerRegister(rows.register, erpCustomers),
+          new Map(
+            rows.register.map(({ rowNumber, cells }) => [
+              rowNumber,
+              cells.join(";"),
+            ]),
+          ),
+        ),
       (plan, run) => repository.saveCustomerRegister(plan, run),
     );
 
@@ -154,18 +164,21 @@ export class HistoryLoadService {
       receivables = await this.loadFile(
         "legacy-receivables",
         () =>
-          planReceivables(rows.receivables, {
-            orderIndex: buildOrderIndex(
-              rows.orders.map(({ rowNumber, cells }) => ({
-                rowNumber,
-                orderNumber: cells["Nº Pedido"],
-                customer: cells.Cliente,
-              })),
-              erpCustomers,
-            ),
-            erpCustomerCodes: new Set(erpCustomers.map(({ code }) => code)),
-            erpReceivableNumbers,
-          }),
+          withRawRows(
+            planReceivables(rows.receivables, {
+              orderIndex: buildOrderIndex(
+                rows.orders.map(({ rowNumber, cells }) => ({
+                  rowNumber,
+                  orderNumber: cells["Nº Pedido"],
+                  customer: cells.Cliente,
+                })),
+                erpCustomers,
+              ),
+              erpCustomerCodes: new Set(erpCustomers.map(({ code }) => code)),
+              erpReceivableNumbers,
+            }),
+            rawLinesOf(rows.receivables),
+          ),
         (plan, run) => repository.saveReceivables(plan, run),
       );
     } catch (error) {
@@ -205,12 +218,17 @@ export class HistoryLoadService {
     const { result, plan } = await this.loadFile(
       "legacy-orders",
       () =>
-        planOrders(rows, {
-          erpCustomers,
-          customerMappings: customerMappingsOf(register),
-          erpProducts,
-          receivablesByOrder: receivableTotalsByOrder(receivables.receivables),
-        }),
+        withRawRows(
+          planOrders(rows, {
+            erpCustomers,
+            customerMappings: customerMappingsOf(register),
+            erpProducts,
+            receivablesByOrder: receivableTotalsByOrder(
+              receivables.receivables,
+            ),
+          }),
+          rawLinesOf(rows),
+        ),
       (planned, run) => repository.saveOrderLines(planned, run),
     );
     return { ...result, salesTotalCents: plan.salesTotalCents };
@@ -269,4 +287,11 @@ export class HistoryLoadService {
     logger.info({ entity, ...planned.counts }, "history load file finished");
     return { result: { entity, counts: planned.counts }, plan: planned };
   }
+}
+
+/** The text of each row, by row number, as the reader kept it (F12 #33). */
+function rawLinesOf(
+  rows: readonly { rowNumber: number; rawLine: string }[],
+): Map<number, string> {
+  return new Map(rows.map(({ rowNumber, rawLine }) => [rowNumber, rawLine]));
 }

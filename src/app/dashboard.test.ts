@@ -10,7 +10,9 @@ import type {
   StoredSession,
 } from "../modules/auth/auth.repository.js";
 import type {
+  AllocatableReceivable,
   DashboardRepository,
+  MonthlyRevenueSnapshot,
   OverdueReceivable,
   WeeklyRevenueSnapshot,
 } from "../modules/dashboard/dashboard.repository.js";
@@ -66,14 +68,39 @@ const OVERDUE: OverdueReceivable[] = [
   },
 ];
 
+const MONTHLY: MonthlyRevenueSnapshot = {
+  receivables: [
+    { issuedAt: new Date("2026-09-15T15:00:00.000Z"), amountCents: 80_000 },
+    { issuedAt: new Date("2026-11-03T15:00:00.000Z"), amountCents: 30_000 },
+    { issuedAt: new Date("2026-11-20T15:00:00.000Z"), amountCents: 20_000 },
+  ],
+  lastSyncAt: new Date("2026-12-04T12:00:00.000Z"),
+};
+
+const MONTH: AllocatableReceivable[] = [
+  {
+    amountCents: 10_000,
+    sellerCode: "Ana Souza",
+    items: [
+      { productCode: "P1", category: "Cabos", valueCents: 3_000 },
+      { productCode: "P2", category: "Disjuntores", valueCents: 7_000 },
+    ],
+  },
+  { amountCents: 5_000, sellerCode: "Bruno Lima", items: [] },
+];
+
 function setup({
   weekly = WEEKLY,
   overdue = OVERDUE,
+  monthly = MONTHLY,
+  month = MONTH,
   readError,
   log = false,
 }: {
   weekly?: WeeklyRevenueSnapshot;
   overdue?: OverdueReceivable[];
+  monthly?: MonthlyRevenueSnapshot;
+  month?: AllocatableReceivable[];
   readError?: Error;
   log?: boolean;
 } = {}) {
@@ -112,6 +139,12 @@ function setup({
   const listOverdueReceivables = vi.fn<
     DashboardRepository["listOverdueReceivables"]
   >(() => (readError ? Promise.reject(readError) : Promise.resolve(overdue)));
+  const readMonthlyRevenue = vi.fn<DashboardRepository["readMonthlyRevenue"]>(
+    () => (readError ? Promise.reject(readError) : Promise.resolve(monthly)),
+  );
+  const readMonthReceivables = vi.fn<
+    DashboardRepository["readMonthReceivables"]
+  >(() => (readError ? Promise.reject(readError) : Promise.resolve(month)));
 
   let logs = "";
   const logDestination = new Writable({
@@ -123,7 +156,12 @@ function setup({
   const app = createApp({
     database: {} as Database,
     authRepository,
-    dashboardRepository: { readWeeklyRevenue, listOverdueReceivables },
+    dashboardRepository: {
+      readWeeklyRevenue,
+      listOverdueReceivables,
+      readMonthlyRevenue,
+      readMonthReceivables,
+    },
     now: () => NOW,
     environment: {
       ...customerTestEnvironment(),
@@ -140,6 +178,8 @@ function setup({
     logs: () => logs,
     readWeeklyRevenue,
     listOverdueReceivables,
+    readMonthlyRevenue,
+    readMonthReceivables,
   };
 }
 
@@ -384,4 +424,243 @@ describe("F13 / F14 dashboard privacy and OpenAPI", () => {
       ).toBeDefined();
     }
   });
+});
+
+const MONTHLY_ROUTES = [
+  "/dashboard/monthly-revenue",
+  "/dashboard/monthly-revenue/2026-11",
+] as const;
+
+/** Recife midnight of the first day of a month. */
+const monthStart = (month: string) => new Date(`${month}-01T00:00:00-03:00`);
+
+describe("F15 / RN-08 monthly revenue access", () => {
+  it.each(MONTHLY_ROUTES)(
+    "rejects a request without a session on %s",
+    async (path) => {
+      const { raw, readMonthlyRevenue, readMonthReceivables } = setup();
+      await raw(path)
+        .expect(401)
+        .expect("Content-Type", /application\/problem\+json/);
+      expect(readMonthlyRevenue).not.toHaveBeenCalled();
+      expect(readMonthReceivables).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each(
+    MONTHLY_ROUTES.flatMap((path) => [
+      ["seller", path],
+      ["admin", path],
+    ]),
+  )("denies the %s role on %s", async (actor, path) => {
+    const { get, readMonthlyRevenue, readMonthReceivables } = setup();
+    const response = await get(path, actor)
+      .expect(403)
+      .expect("Content-Type", /application\/problem\+json/);
+    expect(response.body).not.toHaveProperty("totalCents");
+    expect(response.body).not.toHaveProperty("months");
+    expect(readMonthlyRevenue).not.toHaveBeenCalled();
+    expect(readMonthReceivables).not.toHaveBeenCalled();
+  });
+
+  it.each(
+    MONTHLY_ROUTES.flatMap((path) => [
+      ["manager", path],
+      ["finance", path],
+    ]),
+  )("allows the %s role on %s", async (actor, path) => {
+    await setup().get(path, actor).expect(200);
+  });
+});
+
+describe("F15 / US-015 / RN-13 / RN-17 monthly revenue route", () => {
+  it("returns every month of the range with its source and the last sync", async () => {
+    const { get, readMonthlyRevenue } = setup();
+    await get("/dashboard/monthly-revenue?from=2026-08&to=2026-11").expect(
+      200,
+      {
+        months: [
+          { month: "2026-08", totalCents: 0, source: "SPREADSHEET" },
+          { month: "2026-09", totalCents: 80_000, source: "SPREADSHEET" },
+          { month: "2026-10", totalCents: 0, source: "ERP" },
+          { month: "2026-11", totalCents: 50_000, source: "ERP" },
+        ],
+        lastSyncAt: "2026-12-04T12:00:00.000Z",
+      },
+    );
+    expect(readMonthlyRevenue).toHaveBeenCalledExactlyOnceWith({
+      from: monthStart("2026-08"),
+      to: monthStart("2026-12"),
+    });
+  });
+
+  it("uses January 2025 to the current Recife month without a range", async () => {
+    const { get, readMonthlyRevenue } = setup();
+    const response = await get("/dashboard/monthly-revenue").expect(200);
+    const months = response.body.months.map(
+      ({ month }: { month: string }) => month,
+    );
+    expect(months).toHaveLength(24);
+    expect(months[0]).toBe("2025-01");
+    expect(months.at(-1)).toBe("2026-12");
+    expect(readMonthlyRevenue).toHaveBeenCalledExactlyOnceWith({
+      from: monthStart("2025-01"),
+      to: new Date("2027-01-01T03:00:00.000Z"),
+    });
+  });
+
+  it("completes a range given only by its start", async () => {
+    const response = await setup()
+      .get("/dashboard/monthly-revenue?from=2026-11")
+      .expect(200);
+    expect(
+      response.body.months.map(({ month }: { month: string }) => month),
+    ).toEqual(["2026-11", "2026-12"]);
+  });
+
+  it("accepts the current month as a one-month range", async () => {
+    const response = await setup()
+      .get("/dashboard/monthly-revenue?from=2026-12&to=2026-12")
+      .expect(200);
+    expect(response.body.months).toEqual([
+      { month: "2026-12", totalCents: 0, source: "ERP" },
+    ]);
+  });
+
+  it("returns a null sync time when there is none", async () => {
+    const response = await setup({
+      monthly: { receivables: [], lastSyncAt: null },
+    })
+      .get("/dashboard/monthly-revenue?from=2026-11")
+      .expect(200);
+    expect(response.body.lastSyncAt).toBeNull();
+  });
+
+  it.each([
+    "from=2026-13",
+    "to=2026-1",
+    "from=10%2F2026",
+    "from=2026-10-01",
+    "from=",
+    "from=2026-11&to=2026-08",
+    "from=2024-12",
+    "to=2027-01",
+    "from=2026-08&from=2026-09",
+  ])("rejects the invalid query %s", async (query) => {
+    const { get, readMonthlyRevenue } = setup();
+    await get(`/dashboard/monthly-revenue?${query}`)
+      .expect(400)
+      .expect("Content-Type", /application\/problem\+json/);
+    expect(readMonthlyRevenue).not.toHaveBeenCalled();
+  });
+});
+
+describe("F15 / US-015 / RN-13 / RN-17 month detail route", () => {
+  it("returns the month by seller and by category, each adding up to the total", async () => {
+    const { get, readMonthReceivables } = setup();
+    await get("/dashboard/monthly-revenue/2026-11").expect(200, {
+      month: "2026-11",
+      totalCents: 15_000,
+      bySeller: [
+        {
+          sellerCode: "Ana Souza",
+          sellerName: "Ana Souza",
+          totalCents: 10_000,
+        },
+        {
+          sellerCode: "Bruno Lima",
+          sellerName: "Bruno Lima",
+          totalCents: 5_000,
+        },
+      ],
+      byCategory: [
+        { category: "Disjuntores", totalCents: 7_000 },
+        { category: "Sem categoria identificada", totalCents: 5_000 },
+        { category: "Cabos", totalCents: 3_000 },
+      ],
+    });
+    expect(readMonthReceivables).toHaveBeenCalledExactlyOnceWith({
+      from: monthStart("2026-11"),
+      to: monthStart("2026-12"),
+    });
+  });
+
+  it("returns an empty month", async () => {
+    await setup({ month: [] })
+      .get("/dashboard/monthly-revenue/2025-01")
+      .expect(200, {
+        month: "2025-01",
+        totalCents: 0,
+        bySeller: [],
+        byCategory: [],
+      });
+  });
+
+  it("accepts the current month", async () => {
+    await setup().get("/dashboard/monthly-revenue/2026-12").expect(200);
+  });
+
+  it.each(["2026-13", "2026-1", "10-2026", "2024-12", "2027-01"])(
+    "rejects the invalid month %s",
+    async (month) => {
+      const { get, readMonthReceivables } = setup();
+      await get(`/dashboard/monthly-revenue/${month}`)
+        .expect(400)
+        .expect("Content-Type", /application\/problem\+json/);
+      expect(readMonthReceivables).not.toHaveBeenCalled();
+    },
+  );
+});
+
+describe("F15 monthly revenue errors and OpenAPI", () => {
+  it.each(MONTHLY_ROUTES)(
+    "returns safe 500 Problem Details when %s fails to read",
+    async (path) => {
+      const { get, logs } = setup({
+        readError: new Error("Internal Prisma context: monthly query"),
+        log: true,
+      });
+      const response = await get(path)
+        .expect(500)
+        .expect("Content-Type", /application\/problem\+json/);
+      expect(response.body).toMatchObject({
+        status: 500,
+        title: "Internal Server Error",
+      });
+      expect(response.body).not.toHaveProperty("stack");
+      expect(response.text).not.toContain("Internal Prisma context");
+      expect(logs()).not.toContain(token("manager"));
+    },
+  );
+
+  it.each([
+    ["/dashboard/monthly-revenue", "from", "query", false],
+    ["/dashboard/monthly-revenue", "to", "query", false],
+    ["/dashboard/monthly-revenue/{month}", "month", "path", true],
+  ] as const)(
+    "publishes the validated contract for %s with the %s parameter",
+    async (path, name, location, required) => {
+      const response = await setup().raw("/openapi.json").expect(200);
+      const operation = response.body.paths[path]?.get;
+      expect(operation).toMatchObject({
+        security: [{ bearerAuth: [] }],
+        responses: {
+          200: {
+            content: { "application/json": { schema: expect.any(Object) } },
+          },
+        },
+      });
+      expect(operation.parameters).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({ name, in: location, required }),
+        ]),
+      );
+      for (const status of [400, 401, 403, 500]) {
+        expect(
+          operation.responses[status].content["application/problem+json"]
+            .schema,
+        ).toBeDefined();
+      }
+    },
+  );
 });

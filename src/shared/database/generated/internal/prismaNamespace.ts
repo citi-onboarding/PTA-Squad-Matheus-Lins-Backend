@@ -1988,6 +1988,7 @@ export const HistoryLoadIssueScalarFieldEnum = {
   reason: 'reason',
   originalValue: 'originalValue',
   correctedValue: 'correctedValue',
+  rawRow: 'rawRow',
   updatedAt: 'updatedAt'
 } as const
 
@@ -2041,6 +2042,10 @@ export const OrderScalarFieldEnum = {
   submissionRefused: 'submissionRefused',
   draftRevision: 'draftRevision',
   priceReview: 'priceReview',
+  forwardJustification: 'forwardJustification',
+  refusalReason: 'refusalReason',
+  financeDecisionByUserId: 'financeDecisionByUserId',
+  financeDecisionAt: 'financeDecisionAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

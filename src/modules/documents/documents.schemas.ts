@@ -387,8 +387,10 @@ openApiRegistry.registerPath({
     },
     400: problem("Invalid id"),
     401: problem("Missing, unknown, revoked, or expired session"),
-    403: problem(roles),
-    404: problem("The document does not exist or another seller uploaded it"),
+    403: problem("Administrators cannot read documents"),
+    404: problem(
+      "The document does not exist, another seller uploaded it, or, for finance, it was not forwarded to FINANCE",
+    ),
   },
 });
 
@@ -411,8 +413,10 @@ openApiRegistry.registerPath({
     },
     400: problem("Invalid id"),
     401: problem("Missing, unknown, revoked, or expired session"),
-    403: problem(roles),
-    404: problem("The document does not exist or another seller uploaded it"),
+    403: problem("Administrators cannot read documents"),
+    404: problem(
+      "The document does not exist, another seller uploaded it, or, for finance, it was not forwarded to FINANCE",
+    ),
   },
 });
 

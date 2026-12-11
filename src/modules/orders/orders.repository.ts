@@ -49,6 +49,9 @@ export interface OrderTrackingFacts {
   erpOrderNumber: number | null;
   createdAt: Date;
   createdBy: { id: number; name: string };
+  /** F08: why the order went to finance, and why finance refused it. */
+  forwardJustification: string | null;
+  refusalReason: string | null;
 }
 
 /** Everything the order detail needs, read at one point in time. */
@@ -78,6 +81,15 @@ export interface OrderEditSnapshot {
    * `reopen`, moves a CREDIT_BLOCKED order to DRAFT and records it (RN-12).
    */
   finish(change: { userId: number; at: Date; reopen: boolean }): Promise<void>;
+  /**
+   * Task #38 (RN-12): moves the order to CANCELLED and records the change with
+   * the user and the optional reason as note.
+   */
+  cancel(change: {
+    userId: number;
+    at: Date;
+    note: string | null;
+  }): Promise<void>;
 }
 
 export interface OrderRepository {
@@ -237,6 +249,8 @@ export class PrismaOrderRepository implements OrderRepository {
         erpOrderNumber: true,
         createdAt: true,
         seller: { select: { id: true, name: true } },
+        forwardJustification: true,
+        refusalReason: true,
         customer: {
           select: {
             ...customerFields,
@@ -264,6 +278,8 @@ export class PrismaOrderRepository implements OrderRepository {
       erpOrderNumber,
       createdAt,
       seller,
+      forwardJustification,
+      refusalReason,
       ...header
     } = order;
     const { receivables, legalName, ...customerFieldsRead } = customer;
@@ -278,6 +294,8 @@ export class PrismaOrderRepository implements OrderRepository {
         erpOrderNumber,
         createdAt,
         createdBy: seller,
+        forwardJustification,
+        refusalReason,
       },
     };
   }
@@ -409,6 +427,19 @@ async function snapshotOf(
             at,
           },
         });
+    },
+    cancel: async ({ userId, at, note }) => {
+      await tx.order.update({
+        where: { id: orderId },
+        data: {
+          status: "CANCELLED",
+          updatedAt: at,
+          history: {
+            create: { from: header.status, to: "CANCELLED", userId, at, note },
+          },
+        },
+        select: { id: true },
+      });
     },
   };
 }

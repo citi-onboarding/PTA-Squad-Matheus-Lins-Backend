@@ -34,7 +34,7 @@ its own pull request, as every change does.
   portfolio, as a customer identified by CNPJ already is (ADR 0015); the seller
   still cannot read its credit or build its order.
 - The manager's document is unchanged: every portfolio, both strengths.
-- New ADR 0018 supersedes ADR 0015: it records the new name rule and
+- New ADR 0022 supersedes ADR 0015: it records the new name rule and
   restates the identification decisions that still hold.
 
 ## Capabilities
@@ -65,7 +65,7 @@ None.
   The agent's own query tools keep the uploader's portfolio (ADR 0015).
 - Database: no migration. Observability: the name lookup step keeps recording
   the codes it found.
-- Documentation: ADR 0018, ADR index, change summary.
+- Documentation: ADR 0022, ADR index, change summary.
 - Web: no code change expected; the triage screen already shows an option and a
   customer outside the portfolio.
 
