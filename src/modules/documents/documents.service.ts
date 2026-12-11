@@ -439,7 +439,7 @@ export class DocumentService {
       }
       const { answer } = outcome;
       // The portal, not the model, decides the customer (RN-10, ADR 0015); a
-      // name offers only the uploader's portfolio.
+      // name offers another portfolio only by its whole legal name (ADR 0022).
       const match = answer.readable
         ? matchCustomer(
             answer,

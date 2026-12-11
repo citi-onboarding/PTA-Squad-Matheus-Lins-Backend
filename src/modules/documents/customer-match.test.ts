@@ -29,7 +29,7 @@ const customers = [
   customer("CLI-005", "Agreste Tintas EIRELI", "77888999000103"),
 ];
 
-/** Every portfolio may be offered by name, as for the manager's document. */
+/** Every customer is in the uploader's portfolio, as for the manager's document. */
 const anyPortfolio = () => true;
 
 const codes = (options: { code: string }[]) =>
@@ -148,8 +148,95 @@ describe("F18 / US-018 / RN-10 the customer is identified by CNPJ", () => {
   });
 });
 
+describe("F18 / RN-08 / ADR 0022 another portfolio is offered only by its whole legal name", () => {
+  /** The uploader's portfolio is V01; V02 and V07 are other sellers'. */
+  const inV01 = (identity: CustomerIdentity) => identity.sellerCode === "V01";
+
+  it("offers another portfolio's customer when the document writes its whole legal name", () => {
+    const match = matchCustomer(
+      { cnpjs: [], customerName: "CONSTRUTORA SÃO FRANCISCO S.A." },
+      [
+        ...customers,
+        customer(
+          "CLI-030",
+          "Construtora Sao Francisco SA",
+          "70725226000135",
+          "V02",
+        ),
+      ],
+      inV01,
+    );
+
+    expect(match.customerCode).toBeNull();
+    expect(match.options).toEqual([
+      {
+        code: "CLI-030",
+        legalName: "Construtora Sao Francisco SA",
+        cnpj: "70725226000135",
+        sellerCode: "V02",
+        motivo: 'Nome parecido com "CONSTRUTORA SÃO FRANCISCO S.A."',
+      },
+    ]);
+    expect(match.lookups).toEqual([
+      {
+        kind: "name",
+        searched: ["CONSTRUTORA SÃO FRANCISCO S.A."],
+        found: ["CLI-030"],
+      },
+    ]);
+  });
+
+  it("offers another portfolio's customer whose legal name is inside a longer name read", () => {
+    const match = matchCustomer(
+      { cnpjs: [], customerName: "Eletro Agreste Comércio de Materiais" },
+      [customer("CLI-003", "Eletro Agreste Ltda", "55666777000101", "V02")],
+      inV01,
+    );
+
+    expect(codes(match.options)).toEqual(["CLI-003"]);
+  });
+
+  it("does not offer another portfolio's customer for a partial name, but keeps the uploader's", () => {
+    const match = matchCustomer(
+      { cnpjs: [], customerName: "Eletro Agreste" },
+      customers,
+      inV01,
+    );
+
+    // CLI-004 (V07) has every read word, but the document lacks two of its own.
+    expect(codes(match.options)).toEqual(["CLI-003", "CLI-001"]);
+    expect(match.lookups[0]?.found).not.toContain("CLI-004");
+  });
+
+  it("lists no other portfolio for a generic one-word name", () => {
+    const match = matchCustomer(
+      { cnpjs: [], customerName: "Eletro" },
+      [
+        customer("CLI-040", "Eletro Agreste Ltda", "40000000000140", "V02"),
+        customer("CLI-041", "Eletro Norte Ltda", "41000000000141", "V02"),
+      ],
+      inV01,
+    );
+
+    expect(match.options).toEqual([]);
+  });
+
+  it("offers the uploader's partial match and another portfolio's whole name together", () => {
+    const match = matchCustomer(
+      { cnpjs: [], customerName: "Eletro Agreste" },
+      [
+        customer("CLI-001", "Eletro Ficticia Agreste Ltda", "11222333000181"),
+        customer("CLI-050", "Eletro Agreste Ltda", "50000000000150", "V02"),
+      ],
+      inV01,
+    );
+
+    expect(codes(match.options)).toEqual(["CLI-050", "CLI-001"]);
+  });
+});
+
 describe("F18 / US-018 customer options when the customer is uncertain", () => {
-  it("looks the name up only among the customers the uploader may see", () => {
+  it("offers a partial name only among the customers the uploader may see", () => {
     const match = matchCustomer(
       { cnpjs: [], customerName: "Eletro Agreste" },
       customers,
