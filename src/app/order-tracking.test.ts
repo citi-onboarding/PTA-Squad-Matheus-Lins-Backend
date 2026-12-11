@@ -306,6 +306,7 @@ class InMemoryTrackingStore
       saveLine: () => Promise.reject(new Error("must not change the order")),
       deleteLine: () => Promise.reject(new Error("must not change the order")),
       finish: () => Promise.reject(new Error("must not change the order")),
+      cancel: () => Promise.reject(new Error("must not change the order")),
     });
   }
 }

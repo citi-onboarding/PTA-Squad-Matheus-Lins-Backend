@@ -81,6 +81,15 @@ export interface OrderEditSnapshot {
    * `reopen`, moves a CREDIT_BLOCKED order to DRAFT and records it (RN-12).
    */
   finish(change: { userId: number; at: Date; reopen: boolean }): Promise<void>;
+  /**
+   * Task #38 (RN-12): moves the order to CANCELLED and records the change with
+   * the user and the optional reason as note.
+   */
+  cancel(change: {
+    userId: number;
+    at: Date;
+    note: string | null;
+  }): Promise<void>;
 }
 
 export interface OrderRepository {
@@ -418,6 +427,19 @@ async function snapshotOf(
             at,
           },
         });
+    },
+    cancel: async ({ userId, at, note }) => {
+      await tx.order.update({
+        where: { id: orderId },
+        data: {
+          status: "CANCELLED",
+          updatedAt: at,
+          history: {
+            create: { from: header.status, to: "CANCELLED", userId, at, note },
+          },
+        },
+        select: { id: true },
+      });
     },
   };
 }
