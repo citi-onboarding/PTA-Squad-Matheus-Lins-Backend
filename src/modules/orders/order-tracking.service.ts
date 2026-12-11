@@ -13,6 +13,8 @@ export interface OrderListFilters {
   q?: string | undefined;
   status?: TrackedOrderStatus | undefined;
   customerCode?: string | undefined;
+  /** Who created the order; only for the manager and finance (task #36). */
+  sellerUserId?: number | undefined;
 }
 
 /**
@@ -23,14 +25,19 @@ export class OrderTrackingService {
   constructor(private readonly repository: OrderTrackingRepository) {}
 
   /**
-   * A seller lists what they created plus their portfolio's orders; a manager
-   * lists what she created (US-010 is out of scope). The routes admit only
-   * sellers and managers.
+   * The manager and finance list every order and may filter by seller (task
+   * #36, US-010, PRD §4.2); a seller lists what they created plus their
+   * portfolio's orders, and a seller filter is ignored. The routes admit
+   * sellers, the manager, and finance.
    */
   listOrders(
     principal: OrderPrincipal,
     filters: OrderListFilters,
   ): Promise<OrderSummary[]> {
+    if (principal.role === "MANAGER" || principal.role === "FINANCE")
+      return this.repository.listOrders({ all: true, ...filters });
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars -- dropped for a seller.
+    const { sellerUserId, ...own } = filters;
     // A seller without a seller code has no portfolio: only what they created.
     const portfolio =
       principal.role === "SELLER"
@@ -39,8 +46,13 @@ export class OrderTrackingService {
     return this.repository.listOrders({
       createdBy: principal.id,
       portfolio,
-      ...filters,
+      ...own,
     });
+  }
+
+  /** The users who created orders, for the seller filter (task #36). */
+  listSellers(): Promise<{ id: number; name: string }[]> {
+    return this.repository.listSellers();
   }
 
   async readHistory(

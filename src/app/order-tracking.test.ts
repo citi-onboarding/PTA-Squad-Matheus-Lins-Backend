@@ -161,6 +161,17 @@ class InMemoryTrackingStore
 
   // OrderTrackingRepository
 
+  listSellers(): Promise<{ id: number; name: string }[]> {
+    const creators = new Set(
+      [...this.orders.values()].map((o) => o.sellerUserId),
+    );
+    return Promise.resolve(
+      [...creators]
+        .map((id) => ({ id, name: nameOf(id) }))
+        .sort((a, b) => a.name.localeCompare(b.name)),
+    );
+  }
+
   listOrders(query: OrderListQuery): Promise<OrderSummary[]> {
     this.listQueries.push(query);
     const q = query.q?.toLowerCase();
@@ -169,9 +180,15 @@ class InMemoryTrackingStore
         const customer = this.customers.get(order.customerCode);
         if (!customer) return false;
         const visible =
+          query.all === true ||
           order.sellerUserId === query.createdBy ||
           (query.portfolio !== null && customer.sellerCode === query.portfolio);
         if (!visible) return false;
+        if (
+          query.sellerUserId !== undefined &&
+          order.sellerUserId !== query.sellerUserId
+        )
+          return false;
         if (query.status && order.status !== query.status) return false;
         if (query.customerCode && order.customerCode !== query.customerCode)
           return false;
@@ -446,17 +463,26 @@ describe("F09 / US-009 / RN-08 order listing scope", () => {
     expect(store.listQueries).toEqual([{ createdBy: 1, portfolio: "V01" }]);
   });
 
-  it("lists only the orders a manager created", async () => {
-    const { as, store } = setup();
-    const { byManager } = seedListing(store);
+  // Task #36 (F10, US-010, PRD §4.2): the manager and finance see the team.
+  it.each(["manager", "finance"] as const)(
+    "lists every seller's order, newest first, for %s",
+    async (actor) => {
+      const { as, store } = setup();
+      const seeded = seedListing(store);
 
-    const response = await as("manager").get("/orders").expect(200);
+      const response = await as(actor).get("/orders").expect(200);
 
-    expect(ids(response.body)).toEqual([byManager]);
-    expect(store.listQueries).toEqual([{ createdBy: 3, portfolio: null }]);
-  });
+      expect(ids(response.body)).toEqual([
+        seeded.foreign,
+        seeded.byManager,
+        seeded.own,
+        seeded.ownMovedAway,
+      ]);
+      expect(store.listQueries).toEqual([{ all: true }]);
+    },
+  );
 
-  it.each(["finance", "admin"] as const)("answers 403 to %s", async (actor) => {
+  it.each(["admin"] as const)("answers 403 to %s", async (actor) => {
     const { as, store } = setup();
     seedListing(store);
 
@@ -757,5 +783,79 @@ describe("F09 / US-009 / RN-12 order status history", () => {
 
     await as("patricia").get("/orders/999/history").expect(404);
     await request(app).get("/orders/1/history").expect(401);
+  });
+});
+
+// Task #36 (F10, US-010): the seller filter, the sellers list, and finance
+// reading orders without acting on them.
+describe("Task #36 the team listing filters and sellers", () => {
+  it("passes sellerUserId with the other filters for the manager", async () => {
+    const { as, store } = setup();
+
+    await as("manager")
+      .get("/orders?sellerUserId=1&customerCode=C-300&status=DRAFT")
+      .expect(200);
+
+    expect(store.listQueries).toEqual([
+      { all: true, sellerUserId: 1, customerCode: "C-300", status: "DRAFT" },
+    ]);
+  });
+
+  it("ignores sellerUserId for a seller", async () => {
+    const { as, store } = setup();
+
+    await as("patricia").get("/orders?sellerUserId=2").expect(200);
+
+    expect(store.listQueries).toEqual([{ createdBy: 1, portfolio: "V01" }]);
+  });
+
+  it.each(["abc", "0", "-3", "1.5"])(
+    "answers 400 for sellerUserId=%s",
+    async (value) => {
+      const { as, store } = setup();
+
+      await as("manager").get(`/orders?sellerUserId=${value}`).expect(400);
+
+      expect(store.listQueries).toEqual([]);
+    },
+  );
+
+  it.each(["manager", "finance"] as const)(
+    "lists the sellers that have orders to %s",
+    async (actor) => {
+      const { as, store } = setup();
+      seedListing(store);
+
+      const response = await as(actor).get("/orders/sellers").expect(200);
+
+      expect(response.body).toEqual({
+        items: [
+          { id: 3, name: "Marina Costa" },
+          { id: 1, name: "Patrícia Lins" },
+          { id: 2, name: "Rafael Souza" },
+        ],
+      });
+    },
+  );
+
+  it.each(["patricia", "admin"] as const)(
+    "answers 403 to %s on the sellers list",
+    async (actor) => {
+      const { as } = setup();
+
+      await as(actor).get("/orders/sellers").expect(403);
+    },
+  );
+
+  // Already allowed by order-access.ts (canReadOrder); kept as a guard.
+  it("lets finance read an order's history", async () => {
+    const { as, store } = setup();
+    const { own } = seedListing(store);
+
+    const response = await as("finance")
+      .get(`/orders/${String(own)}/history`)
+      .expect(200);
+
+    expect(response.body.items.length).toBeGreaterThan(0);
   });
 });
