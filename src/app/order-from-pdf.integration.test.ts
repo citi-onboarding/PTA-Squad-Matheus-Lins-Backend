@@ -844,3 +844,102 @@ describe("F19 / US-019 confirming the proposal into a draft order", () => {
       .expect(403);
   });
 });
+
+describe("F25 / US-025 / RN-05 / RN-13 order proposal price contract", () => {
+  const breakerCode = "P0301";
+  const pricedBreaker = line("Disjuntor bipolar 32 A", 2, "UN", {
+    printedCode: breakerCode,
+    printedPriceCents: 3_900,
+  });
+
+  async function repriceBreaker(listPriceCents: number) {
+    await db().product.update({
+      where: { code: breakerCode },
+      data: { listPriceCents },
+    });
+  }
+
+  it("reads the latest synced prices while preserving the existing proposal fields", async () => {
+    const { as, anthropic, triage } = setup([
+      classification(CNPJ.good),
+      extraction([pricedBreaker]),
+    ]);
+    const id = await triage("seller");
+    const path = `/documents/${String(id)}`;
+
+    const first = await as("seller").get(path).expect(200);
+    let second;
+    try {
+      await repriceBreaker(4_500);
+      second = await as("seller").get(path).expect(200);
+    } finally {
+      await repriceBreaker(4_200);
+    }
+
+    const existingItem = {
+      productCode: breakerCode,
+      description: pricedBreaker.description,
+      quantity: 2,
+      unit: "UN",
+      printedPriceCents: 3_900,
+      source: pricedBreaker.source,
+      needsReview: false,
+      reviewReason: null,
+    };
+    expect(anthropic.requests).toHaveLength(2);
+    for (const [proposal, price] of [
+      [first.body.proposal, 4_200],
+      [second.body.proposal, 4_500],
+    ] as const) {
+      expect(proposal).toMatchObject({
+        customerCode: "CLI-001",
+        totalCents: 2 * price,
+        items: [existingItem],
+        alerts: [{ kind: "PRICE_DIFFERS", productCode: breakerCode }],
+      });
+      expect.soft(proposal).toMatchObject({
+        printedTotalCents: 7_800,
+        items: [
+          {
+            printedUnit: "UN",
+            erpPriceCents: price,
+            priceDifferenceCents: 3_900 - price,
+          },
+        ],
+      });
+    }
+  });
+
+  it("prices the draft at confirmation time after the proposal was read", async () => {
+    const { as, anthropic, triage } = setup([
+      classification(CNPJ.good),
+      extraction([pricedBreaker]),
+    ]);
+    const id = await triage("seller");
+    const path = `/documents/${String(id)}`;
+
+    const detail = await as("seller").get(path).expect(200);
+    expect(detail.body.proposal.totalCents).toBe(8_400);
+    try {
+      await repriceBreaker(4_800);
+      const { body } = await as("seller")
+        .post(`${path}/order-draft`, {
+          items: [{ productCode: breakerCode, quantity: 2 }],
+        })
+        .expect(200);
+
+      expect(body.completedExisting).toBe(false);
+      expect(body.order).toMatchObject({
+        status: "DRAFT",
+        source: "PDF",
+        totalCents: 9_600,
+        items: [
+          { productCode: breakerCode, quantity: 2, unitPriceCents: 4_800 },
+        ],
+      });
+      expect(anthropic.requests).toHaveLength(2);
+    } finally {
+      await repriceBreaker(4_200);
+    }
+  });
+});

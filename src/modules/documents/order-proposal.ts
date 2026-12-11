@@ -47,7 +47,10 @@ export interface ProposalItem {
   description: string;
   quantity: number | null;
   unit: string;
+  printedUnit: string | null;
   printedPriceCents: number | null;
+  erpPriceCents: number | null;
+  priceDifferenceCents: number | null;
   source: { page: number; text: string };
   needsReview: boolean;
   reviewReason: string | null;
@@ -58,6 +61,7 @@ export interface OrderProposal {
   items: ProposalItem[];
   alerts: ProposalAlert[];
   totalCents: number;
+  printedTotalCents: number | null;
 }
 
 /** What the customer alerts need; null when there is no customer to show. */
@@ -192,6 +196,17 @@ function printedPricePerUnit(
     : line.printedPriceCents * length;
 }
 
+/** The PDF total uses each line's original quantity and unit price. */
+function totalPrintedCents(lines: readonly LinkedLine[]): number | null {
+  let total = 0;
+  for (const { quantity, printedPriceCents } of lines) {
+    if (quantity === null || quantity <= 0 || printedPriceCents === null)
+      return null;
+    total += quantity * printedPriceCents;
+  }
+  return Math.round(total);
+}
+
 /** The proposal at the time of reading (design D4). */
 export function buildProposal(input: {
   lines: readonly LinkedLine[];
@@ -206,6 +221,7 @@ export function buildProposal(input: {
       line.productCode === null
         ? undefined
         : input.products.get(line.productCode);
+    const erpPriceCents = product?.listPriceCents ?? null;
     const inactive = product !== undefined && !product.active;
     const reviewReason = inactive
       ? INACTIVE_PRODUCT
@@ -236,7 +252,13 @@ export function buildProposal(input: {
       description: line.description,
       quantity: reviewReason === null ? line.proposedQuantity : null,
       unit: product?.unit ?? line.unit,
+      printedUnit: line.unit.trim() === "" ? null : line.unit,
       printedPriceCents: line.printedPriceCents,
+      erpPriceCents,
+      priceDifferenceCents:
+        line.printedPriceCents === null || erpPriceCents === null
+          ? null
+          : line.printedPriceCents - erpPriceCents,
       source: line.source,
       needsReview: reviewReason !== null,
       reviewReason,
@@ -259,15 +281,13 @@ export function buildProposal(input: {
         productCode: code,
       });
 
-  const totalCents = items.reduce((total, item) => {
-    const product =
-      item.productCode === null
-        ? undefined
-        : input.products.get(item.productCode);
-    return product && item.quantity !== null
-      ? total + item.quantity * product.listPriceCents
-      : total;
-  }, 0);
+  const totalCents = items.reduce(
+    (total, { quantity, erpPriceCents }) =>
+      quantity === null || erpPriceCents === null
+        ? total
+        : total + quantity * erpPriceCents,
+    0,
+  );
 
   const customer = input.customer;
   if (customer) {
@@ -291,7 +311,13 @@ export function buildProposal(input: {
       });
   }
 
-  return { customerCode: input.customerCode, items, alerts, totalCents };
+  return {
+    customerCode: input.customerCode,
+    items,
+    alerts,
+    totalCents,
+    printedTotalCents: totalPrintedCents(input.lines),
+  };
 }
 
 /** Keeps the first position of each product and puts its other lines after it. */

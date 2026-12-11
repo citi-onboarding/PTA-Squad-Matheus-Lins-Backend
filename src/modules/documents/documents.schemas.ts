@@ -124,7 +124,19 @@ const orderProposalSchema = z
         description: z.string(),
         quantity: z.number().int().nullable(),
         unit: z.string(),
+        printedUnit: z.string().nullable().openapi({
+          description:
+            "The original unit extracted from the PDF, or null when absent.",
+        }),
         printedPriceCents: z.number().nullable(),
+        erpPriceCents: z.number().int().nullable().openapi({
+          description:
+            "The linked product's synchronized ERP table price in cents at read time, or null when unavailable.",
+        }),
+        priceDifferenceCents: z.number().int().nullable().openapi({
+          description:
+            "The literal printedPriceCents minus erpPriceCents, or null when either price is absent. Across incompatible or unknown units, this arithmetic result does not establish a commercial price divergence.",
+        }),
         source: proposalSourceSchema,
         needsReview: z.boolean(),
         reviewReason: z.string().nullable(),
@@ -146,6 +158,10 @@ const orderProposalSchema = z
     ),
     totalCents: z.number().int().openapi({
       description: "The proposed quantities at the ERP list price (RN-05).",
+    }),
+    printedTotalCents: z.number().int().nullable().openapi({
+      description:
+        "The sum of original PDF quantities times printed unit prices, rounded to cents, or null when any printed price or positive printed quantity is missing.",
     }),
   })
   .openapi("OrderProposal", {

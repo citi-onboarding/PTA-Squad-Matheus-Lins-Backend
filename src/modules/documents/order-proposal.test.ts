@@ -298,3 +298,131 @@ describe("buildProposal computes the alerts and the total (RN-01, RN-05)", () =>
     expect(proposal.alerts).toEqual([]);
   });
 });
+
+describe("F25 / US-025 / RN-05 / RN-13 proposal prices", () => {
+  const proposalFor = (...lines: LinkedLine[]) =>
+    buildProposal({
+      lines,
+      products: catalog,
+      rollLengths,
+      customerCode: "C001",
+      customer: goodCustomer,
+    });
+
+  it.each([
+    [4_500, 300],
+    [3_900, -300],
+    [4_200, 0],
+  ])(
+    "compares a printed price of %i cents at the same unit",
+    (price, delta) => {
+      const proposal = proposalFor(
+        linked(breaker, { printedPriceCents: price }),
+      );
+      expect(proposal.totalCents).toBe(16_800);
+      expect(proposal.alerts.map((alert) => alert.kind)).toEqual(
+        delta === 0 ? [] : ["PRICE_DIFFERS"],
+      );
+      expect(proposal.items[0]).toMatchObject({
+        printedPriceCents: price,
+        erpPriceCents: 4_200,
+        priceDifferenceCents: delta,
+      });
+    },
+  );
+
+  it("keeps the ERP price available when the PDF price is absent", () => {
+    const proposal = proposalFor(linked(breaker));
+    expect(proposal.items[0]).toMatchObject({
+      printedPriceCents: null,
+      erpPriceCents: 4_200,
+      priceDifferenceCents: null,
+    });
+  });
+
+  it.each([null, "REMOVED"])(
+    "returns no ERP price or difference for a line with unavailable product %s",
+    (productCode) => {
+      const proposal = proposalFor(
+        linked(null, { productCode, printedPriceCents: 100 }),
+      );
+      expect(proposal.items[0]).toMatchObject({
+        productCode,
+        printedPriceCents: 100,
+        erpPriceCents: null,
+        priceDifferenceCents: null,
+      });
+    },
+  );
+
+  it("sums original PDF amounts including the line without a linked product", () => {
+    const proposal = proposalFor(
+      linked(breaker, {
+        quantity: 2,
+        proposedQuantity: 2,
+        printedPriceCents: 100,
+      }),
+      linked(null, { quantity: 3, printedPriceCents: 250 }),
+    );
+    expect(proposal.totalCents).toBe(8_400);
+    expect(proposal).toHaveProperty("printedTotalCents", 950);
+  });
+
+  it.each([
+    { printedPriceCents: null },
+    { quantity: null },
+    { quantity: 0 },
+    { quantity: -1 },
+  ])(
+    "returns an unavailable printed total for incomplete amounts %j",
+    (incomplete) => {
+      const proposal = proposalFor(
+        linked(breaker, { quantity: 2, printedPriceCents: 100 }),
+        linked(null, { quantity: 3, printedPriceCents: 250, ...incomplete }),
+      );
+      expect(proposal).toHaveProperty("printedTotalCents", null);
+    },
+  );
+
+  it("rounds the printed total after summing fractional quantities", () => {
+    const item = linked(null, { quantity: 1.25, printedPriceCents: 101 });
+    expect(proposalFor(item, item)).toHaveProperty("printedTotalCents", 253);
+  });
+
+  it("totals the PDF in metres and preserves the equivalent-price alert behavior", () => {
+    const proposal = proposalFor(
+      linked(conduit, {
+        unit: "metros",
+        quantity: 120,
+        proposedQuantity: 3,
+        printedPriceCents: 149,
+        source: { page: 1, text: "120 m at R$ 1,49 per metre" },
+      }),
+    );
+    expect(proposal.items[0]).toMatchObject({
+      quantity: 3,
+      unit: "RL",
+      printedPriceCents: 149,
+      source: { page: 1, text: "120 m at R$ 1,49 per metre" },
+    });
+    expect(proposal.alerts).toEqual([]);
+    expect(proposal.totalCents).toBe(22_350);
+    expect.soft(proposal).toHaveProperty("printedTotalCents", 17_880);
+    expect(proposal.items[0]).toMatchObject({
+      printedUnit: "metros",
+      erpPriceCents: 7_450,
+      priceDifferenceCents: -7_301,
+    });
+  });
+
+  it.each(["", "  "])(
+    "keeps the ERP unit when the printed unit is blank (%j)",
+    (unit) => {
+      const proposal = proposalFor(linked(breaker, { unit }));
+      expect(proposal.items[0]).toMatchObject({
+        unit: "UN",
+        printedUnit: null,
+      });
+    },
+  );
+});
