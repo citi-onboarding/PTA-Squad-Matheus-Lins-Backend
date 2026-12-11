@@ -2245,6 +2245,20 @@
           "requestId"
         ]
       },
+      "OrderSellers": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderPerson"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
       "OrderHistory": {
         "type": "object",
         "properties": {
@@ -5692,7 +5706,7 @@
         "tags": [
           "orders"
         ],
-        "summary": "List the user's visible orders, newest first: a seller's own and portfolio orders, a manager's own orders",
+        "summary": "List the user's visible orders, newest first: a seller's own and portfolio orders; every order for the manager and finance",
         "security": [
           {
             "bearerAuth": []
@@ -5742,6 +5756,17 @@
             "description": "Exact customer code.",
             "name": "customerCode",
             "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "description": "Who created the order (task #36); applies to the manager and finance, ignored for a seller."
+            },
+            "required": false,
+            "description": "Who created the order (task #36); applies to the manager and finance, ignored for a seller.",
+            "name": "sellerUserId",
+            "in": "query"
           }
         ],
         "responses": {
@@ -5756,7 +5781,7 @@
             }
           },
           "400": {
-            "description": "Invalid status, or q empty or longer than 100 characters",
+            "description": "Invalid status or sellerUserId, or q empty or longer than 100 characters",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -5776,7 +5801,7 @@
             }
           },
           "403": {
-            "description": "Finance and administrators cannot list orders",
+            "description": "Administrators cannot list orders",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -6808,6 +6833,51 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/OrderSubmissionProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/orders/sellers": {
+      "get": {
+        "tags": [
+          "orders"
+        ],
+        "summary": "List the users who created orders, by name, for the seller filter",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The users who created at least one order",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderSellers"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, unknown, revoked, or expired session",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderTrackingProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only the manager and finance read the sellers list",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderTrackingProblem"
                 }
               }
             }

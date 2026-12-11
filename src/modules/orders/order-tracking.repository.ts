@@ -6,17 +6,24 @@ import type {
 } from "../../shared/database/generated/enums.js";
 import type { TrackedOrderStatus } from "./order-tracking.rules.js";
 
-/**
- * Which orders to list: those `createdBy` created plus, when `portfolio` is a
- * seller code, those of that portfolio's customers; then the optional filters.
- */
-export interface OrderListQuery {
-  createdBy: number;
-  portfolio: string | null;
+/** The optional filters of the order listing, combined (F09, task #36). */
+export interface OrderListFilterQuery {
   q?: string | undefined;
   status?: TrackedOrderStatus | undefined;
   customerCode?: string | undefined;
+  /** Who created the order (task #36). */
+  sellerUserId?: number | undefined;
 }
+
+/**
+ * Which orders to list: every order (`all`, the manager and finance, task #36)
+ * or those `createdBy` created plus, when `portfolio` is a seller code, those
+ * of that portfolio's customers; then the optional filters.
+ */
+export type OrderListQuery = OrderListFilterQuery &
+  (
+    { all: true } | { all?: false; createdBy: number; portfolio: string | null }
+  );
 
 export interface OrderSummary {
   id: number;
@@ -47,6 +54,8 @@ export interface OrderOwnership {
 export interface OrderTrackingRepository {
   /** Newest `createdAt` first, then highest id. */
   listOrders(query: OrderListQuery): Promise<OrderSummary[]>;
+  /** Every user who created at least one order, by name (task #36). */
+  listSellers(): Promise<{ id: number; name: string }[]>;
   findOwnership(orderId: number): Promise<OrderOwnership | null>;
   /** Oldest first, then lowest id. */
   readHistory(orderId: number): Promise<OrderHistoryEntry[]>;
@@ -55,18 +64,18 @@ export interface OrderTrackingRepository {
 const person = { select: { id: true, name: true } } as const;
 
 /** The visibility scope and filters as one Prisma condition. */
-function listWhere({
-  createdBy,
-  portfolio,
-  q,
-  status,
-  customerCode,
-}: OrderListQuery): Prisma.OrderWhereInput {
+function listWhere(query: OrderListQuery): Prisma.OrderWhereInput {
+  const { q, status, customerCode, sellerUserId } = query;
   return {
-    OR: [
-      { sellerUserId: createdBy },
-      ...(portfolio === null ? [] : [{ customer: { sellerCode: portfolio } }]),
-    ],
+    ...(!query.all && {
+      OR: [
+        { sellerUserId: query.createdBy },
+        ...(query.portfolio === null
+          ? []
+          : [{ customer: { sellerCode: query.portfolio } }]),
+      ],
+    }),
+    ...(sellerUserId !== undefined && { sellerUserId }),
     ...(status && { status }),
     ...(customerCode !== undefined && { customerCode }),
     ...(q !== undefined && {
@@ -82,6 +91,14 @@ function listWhere({
 
 export class PrismaOrderTrackingRepository implements OrderTrackingRepository {
   constructor(private readonly database: Database) {}
+
+  listSellers(): Promise<{ id: number; name: string }[]> {
+    return this.database.user.findMany({
+      where: { orders: { some: {} } },
+      orderBy: [{ name: "asc" }, { id: "asc" }],
+      select: { id: true, name: true },
+    });
+  }
 
   async listOrders(query: OrderListQuery): Promise<OrderSummary[]> {
     const orders = await this.database.order.findMany({

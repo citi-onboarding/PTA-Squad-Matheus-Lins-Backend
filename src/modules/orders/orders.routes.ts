@@ -32,6 +32,7 @@ import {
   orderHistorySchema,
   orderListQuerySchema,
   orderListSchema,
+  orderSellersSchema,
 } from "./order-tracking.schemas.js";
 import type {
   OrderHistoryEntry,
@@ -182,15 +183,28 @@ export function createOrdersRouter({
   const router = Router();
   router.use(requireAuth);
 
-  // F09: finance and admins cannot list (US-010 is out of scope).
+  // F09; task #36 (US-010, §4.2): the manager and finance list every order.
   router.get(
     "/",
-    requireRole("SELLER", "MANAGER"),
+    requireRole("SELLER", "MANAGER", "FINANCE"),
     async (request, response) => {
       const filters = orderListQuerySchema.parse(request.query);
       response.json(
         listBody(await tracking.listOrders(principal(request), filters)),
       );
+    },
+  );
+
+  // Task #36: the sellers for the filter; declared before "/:id".
+  router.get(
+    "/sellers",
+    requireRole("MANAGER", "FINANCE"),
+    async (_request, response) => {
+      const result = orderSellersSchema.safeParse({
+        items: await tracking.listSellers(),
+      });
+      if (!result.success) throw new Error("Invalid sellers response.");
+      response.json(result.data);
     },
   );
 
