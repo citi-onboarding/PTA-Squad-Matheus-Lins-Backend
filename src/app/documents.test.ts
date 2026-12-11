@@ -548,6 +548,11 @@ function setup(
       authorized(actor, request(app).get(`/documents/${String(id)}/file`))
         .buffer(true)
         .parse(binary),
+    confirm: (id: number | string, body: unknown) =>
+      authorized(
+        actor,
+        request(app).post(`/documents/${String(id)}/order-draft`),
+      ).send(body as object),
     choose: (id: number | string, body: unknown) =>
       authorized(
         actor,
@@ -1194,12 +1199,12 @@ describe("F18 / US-018 options when the customer is uncertain", () => {
   });
 });
 
-describe("F18 / RN-08 / ADR 0015 a name stays within the uploader's portfolio", () => {
+describe("F18 / RN-08 / ADR 0022 a partial name stays within the uploader's portfolio", () => {
   const foundByName = (document: Awaited<ReturnType<typeof triaged>>) =>
     document.runs[0]?.steps.find((step) => step.tool === "customer_lookup_name")
       ?.outputSummary;
 
-  it("does not offer a seller a customer of another portfolio by name", async () => {
+  it("does not offer a seller another portfolio's customer for a partial name", async () => {
     const document = await triaged(
       setup(recorded("triage-name-only")),
       "seller",
@@ -1225,6 +1230,63 @@ describe("F18 / RN-08 / ADR 0015 a name stays within the uploader's portfolio", 
       { code: "CLI-003", outsidePortfolio: false },
       { code: "CLI-004", outsidePortfolio: false },
     ]);
+  });
+});
+
+describe("F18 / RN-08 / ADR 0022 another portfolio's customer by its whole legal name", () => {
+  /** CLI-009 (V02) gets the legal name the name-only PDF writes in full. */
+  const wholeNameElsewhere = registeredCustomers.map((customer) =>
+    customer.code === "CLI-009"
+      ? { ...customer, legalName: "Eletro Agreste Ltda" }
+      : customer,
+  );
+
+  it("offers a seller another portfolio's customer marked outside, with no credit", async () => {
+    const document = await triaged(
+      setup(recorded("triage-name-only"), { customers: wholeNameElsewhere }),
+      "seller",
+      fictionalNameOnlyOrderPdf(),
+    );
+
+    expect(document.customerCode).toBeNull();
+    expect(document.customerOptions).toMatchObject([
+      {
+        code: "CLI-009",
+        legalName: "Eletro Agreste Ltda",
+        outsidePortfolio: true,
+      },
+      { code: "CLI-001", outsidePortfolio: false },
+      { code: "CLI-003", outsidePortfolio: false },
+    ]);
+    const text = JSON.stringify(document);
+    for (const field of CREDIT_FIELDS) expect(text).not.toContain(field);
+  });
+
+  it("keeps the chosen customer outside the portfolio and refuses its order", async () => {
+    const ctx = setup(recorded("triage-name-only"), {
+      customers: wholeNameElsewhere,
+    });
+    await triaged(ctx, "seller", fictionalNameOnlyOrderPdf());
+
+    const chosen = await ctx
+      .as("seller")
+      .choose(1, { customerCode: "CLI-009" })
+      .expect(200);
+
+    expect(chosen.body).toMatchObject({
+      customerCode: "CLI-009",
+      customer: {
+        code: "CLI-009",
+        outsidePortfolio: true,
+        seller: { code: "V02", name: "Document otherSeller" },
+      },
+    });
+    const text = JSON.stringify(chosen.body);
+    for (const field of CREDIT_FIELDS) expect(text).not.toContain(field);
+    await ctx
+      .as("seller")
+      .confirm(1, { items: [{ productCode: "P0101", quantity: 1 }] })
+      .expect(404);
   });
 });
 

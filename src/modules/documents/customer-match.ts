@@ -44,14 +44,15 @@ export const MAX_CUSTOMER_OPTIONS = 5;
 
 /**
  * Decides the customer from what the agent read (RN-10, design D1 and D3): a
- * CNPJ identifies, a name only suggests. The CNPJ searches every customer; the
- * name searches only those `offeredByName` allows, the uploader's portfolio
- * (ADR 0015).
+ * CNPJ identifies, a name only suggests. The CNPJ searches every customer
+ * (ADR 0015). The name searches every customer too, but offers one outside the
+ * uploader's portfolio only when the document writes its whole legal name, so a
+ * partial or generic name never reveals another portfolio (ADR 0022).
  */
 export function matchCustomer(
   read: { cnpjs: string[]; customerName: string | null },
   customers: readonly CustomerIdentity[],
-  offeredByName: (customer: CustomerIdentity) => boolean,
+  inUploaderPortfolio: (customer: CustomerIdentity) => boolean,
 ): CustomerMatch {
   const lookups: CustomerLookup[] = [];
   if (read.cnpjs.length > 0) {
@@ -92,18 +93,15 @@ export function matchCustomer(
     wanted.length === 0
       ? []
       : customers
-          .filter(offeredByName)
           .map((customer) => ({
             customer,
             words: significantWords(customer.legalName),
           }))
           .filter(
-            ({ words }) =>
-              wanted.every((word) => words.includes(word)) ||
-              // The other direction: the document writes a longer name than
-              // the register; a one-word legal name would match too much.
-              (words.length >= 2 &&
-                words.every((word) => wanted.includes(word))),
+            ({ customer, words }) =>
+              (inUploaderPortfolio(customer) &&
+                readNameInside(wanted, words)) ||
+              legalNameInside(words, wanted),
           )
           .sort(
             (a, b) =>
@@ -125,6 +123,19 @@ export function matchCustomer(
     ),
     lookups,
   };
+}
+
+/** Weak evidence: every read word is in the legal name ("Eletro" fits many). */
+function readNameInside(read: string[], legal: string[]): boolean {
+  return read.every((word) => legal.includes(word));
+}
+
+/**
+ * Strong evidence: the document writes the whole legal name, maybe longer than
+ * the register. A one-word legal name would match too much.
+ */
+function legalNameInside(legal: string[], read: string[]): boolean {
+  return legal.length >= 2 && legal.every((word) => read.includes(word));
 }
 
 const COMPANY_SUFFIXES = new Set(["ltda", "sa", "me", "epp", "eireli"]);
