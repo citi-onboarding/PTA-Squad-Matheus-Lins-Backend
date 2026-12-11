@@ -36,8 +36,6 @@ export class OrderTrackingService {
   ): Promise<OrderSummary[]> {
     if (principal.role === "MANAGER" || principal.role === "FINANCE")
       return this.repository.listOrders({ all: true, ...filters });
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars -- dropped for a seller.
-    const { sellerUserId, ...own } = filters;
     // A seller without a seller code has no portfolio: only what they created.
     const portfolio =
       principal.role === "SELLER"
@@ -46,7 +44,9 @@ export class OrderTrackingService {
     return this.repository.listOrders({
       createdBy: principal.id,
       portfolio,
-      ...own,
+      ...filters,
+      // A seller's seller filter is ignored (task #36).
+      sellerUserId: undefined,
     });
   }
 
