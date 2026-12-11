@@ -53,6 +53,11 @@ const orderLine = {
   quantity: 2,
   unit: "UN",
   printedPriceCents: null,
+  printedUnit: null,
+  printedPriceInErpUnitCents: null,
+  metresPerRoll: null,
+  erpPriceCents: null,
+  priceDifferenceCents: null,
   source: { page: 1, text: "SYN-SKU x2" },
   needsReview: false,
   reviewReason: null,
@@ -96,9 +101,11 @@ function detail(id: number) {
             items: [orderLine],
             alerts: [],
             totalCents: 0,
+            printedTotalCents: null,
           }
         : null,
     contractProposal: id > 12 ? contractProposal : null,
+    other: null,
     runs: [{ ...run, id }],
   };
 }
