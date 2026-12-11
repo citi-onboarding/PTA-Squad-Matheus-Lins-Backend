@@ -20,6 +20,7 @@
 
 ## 5. Consolidation
 
-- [ ] 5.1 Run `pnpm format:check`, `pnpm verify` (including typecheck and strict OpenSpec validation), `pnpm test:coverage`, `pnpm build`, and the applicable integration gate. Record the results.
-- [ ] 5.2 Write the change summary, evaluate the need for an ADR, and review the diff against the contract and scope.
-- [ ] 5.3 Prepare the PR evidence. Obtain explicit confirmation immediately before any archive move.
+- [x] 5.1 Run `pnpm format:check`, `pnpm verify` (including typecheck and strict OpenSpec validation), `pnpm test:coverage`, `pnpm build`, and the applicable integration gate. Record the results.
+- [x] 5.2 Write the change summary, evaluate the need for an ADR, and review the diff against the contract and scope.
+- [x] 5.3 Prepare the PR evidence.
+- [ ] 5.4 Obtain explicit confirmation immediately before any archive move.
