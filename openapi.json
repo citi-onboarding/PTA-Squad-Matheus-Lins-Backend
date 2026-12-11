@@ -1986,6 +1986,52 @@
         },
         "additionalProperties": false
       },
+      "FinanceAlerts": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "orderId": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0
+                },
+                "customerName": {
+                  "type": "string"
+                },
+                "sellerName": {
+                  "type": "string"
+                },
+                "totalCents": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "forwardedAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "businessDaysWaiting": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0
+                }
+              },
+              "required": [
+                "orderId",
+                "customerName",
+                "sellerName",
+                "totalCents",
+                "forwardedAt",
+                "businessDaysWaiting"
+              ]
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
       "ForwardToFinanceBody": {
         "type": "object",
         "properties": {
@@ -6429,6 +6475,51 @@
           },
           "502": {
             "description": "ERP creation failed or acceptance is uncertain",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderSubmissionProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/alerts/awaiting-finance": {
+      "get": {
+        "tags": [
+          "alerts"
+        ],
+        "summary": "List orders awaiting finance for more than one business day",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Overdue finance decisions across portfolios",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinanceAlerts"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, unknown, revoked, or expired session",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderSubmissionProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only managers read finance alerts",
             "content": {
               "application/problem+json": {
                 "schema": {
