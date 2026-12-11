@@ -2706,11 +2706,46 @@
                 "unit": {
                   "type": "string"
                 },
+                "printedUnit": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The original unit extracted from the PDF, or null when absent."
+                },
                 "printedPriceCents": {
                   "type": [
                     "number",
                     "null"
                   ]
+                },
+                "printedPriceInErpUnitCents": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "description": "The printed price in the linked product's ERP unit (a price per metre times the roll length), or null when the price, the product or comparable units are missing."
+                },
+                "metresPerRoll": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "description": "The roll length in metres used to convert a price per metre to a price per roll, or null when no conversion applies."
+                },
+                "erpPriceCents": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "description": "The linked product's synchronized ERP table price in cents at read time, or null when unavailable."
+                },
+                "priceDifferenceCents": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "description": "printedPriceInErpUnitCents minus erpPriceCents, or null when either is missing. A nonzero value is the PRICE_DIFFERS alert of the item."
                 },
                 "source": {
                   "type": "object",
@@ -2742,7 +2777,12 @@
                 "description",
                 "quantity",
                 "unit",
+                "printedUnit",
                 "printedPriceCents",
+                "printedPriceInErpUnitCents",
+                "metresPerRoll",
+                "erpPriceCents",
+                "priceDifferenceCents",
                 "source",
                 "needsReview",
                 "reviewReason"
@@ -2785,13 +2825,21 @@
           "totalCents": {
             "type": "integer",
             "description": "The proposed quantities at the ERP list price (RN-05)."
+          },
+          "printedTotalCents": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "The sum of original PDF quantities times printed unit prices, rounded to cents, or null when any printed price or positive printed quantity is missing."
           }
         },
         "required": [
           "customerCode",
           "items",
           "alerts",
-          "totalCents"
+          "totalCents",
+          "printedTotalCents"
         ],
         "description": "The order proposal of an order document, or null."
       },

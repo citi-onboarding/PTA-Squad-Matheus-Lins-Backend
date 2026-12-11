@@ -1,0 +1,8 @@
+
+ RUN  v4.1.10 /tmp/pta-f25-price-comparison
+
+
+ Test Files  1 passed (1)
+      Tests  32 passed (32)
+   Start at  00:24:02
+   Duration  522ms (transform 96ms, setup 46ms, import 90ms, tests 30ms, environment 0ms)

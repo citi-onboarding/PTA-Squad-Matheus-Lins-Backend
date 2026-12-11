@@ -1,0 +1,157 @@
+$ vitest run --config vitest.integration.config.ts src/app/order-from-pdf.integration.test.ts
+
+ RUN  v4.1.10 /tmp/pta-f25-price-comparison
+
+$ prisma migrate deploy
+Loaded Prisma config from prisma.config.ts.
+
+Prisma schema loaded from prisma/schema.prisma.
+Datasource "db": PostgreSQL database "f19_order_pdf", schema "public" at "localhost:32769"
+
+17 migrations found in prisma/migrations
+
+Applying migration `20261125181425_base_data_model`
+Applying migration `20261126233720_auth_sessions`
+Applying migration `20261127023316_sync_run_rejected_and_cursor`
+Applying migration `20261129203149_order_model`
+Applying migration `20261202204000_history_load`
+Applying migration `20261202210000_order_submission`
+Applying migration `20261202235000_legacy_order_lines`
+Applying migration `20261204232626_churn_risks`
+Applying migration `20261205001417_contracts`
+Applying migration `20261206120000_documents_and_agent_runs`
+Applying migration `20261207120000_order_document`
+Applying migration `20261208120000_user_active`
+Applying migration `20261209120000_contract_notice_handling`
+Applying migration `20261209130000_document_forward`
+Applying migration `20261209140000_history_load_issue_raw_row`
+Applying migration `20261210120000_order_finance_approval`
+Applying migration `20261210130000_order_cancelled_status`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20261125181425_base_data_model/
+    └─ migration.sql
+  └─ 20261126233720_auth_sessions/
+    └─ migration.sql
+  └─ 20261127023316_sync_run_rejected_and_cursor/
+    └─ migration.sql
+  └─ 20261129203149_order_model/
+    └─ migration.sql
+  └─ 20261202204000_history_load/
+    └─ migration.sql
+  └─ 20261202210000_order_submission/
+    └─ migration.sql
+  └─ 20261202235000_legacy_order_lines/
+    └─ migration.sql
+  └─ 20261204232626_churn_risks/
+    └─ migration.sql
+  └─ 20261205001417_contracts/
+    └─ migration.sql
+  └─ 20261206120000_documents_and_agent_runs/
+    └─ migration.sql
+  └─ 20261207120000_order_document/
+    └─ migration.sql
+  └─ 20261208120000_user_active/
+    └─ migration.sql
+  └─ 20261209120000_contract_notice_handling/
+    └─ migration.sql
+  └─ 20261209130000_document_forward/
+    └─ migration.sql
+  └─ 20261209140000_history_load_issue_raw_row/
+    └─ migration.sql
+  └─ 20261210120000_order_finance_approval/
+    └─ migration.sql
+  └─ 20261210130000_order_cancelled_status/
+    └─ migration.sql
+
+All migrations have been successfully applied.
+ ❯ src/app/order-from-pdf.integration.test.ts (24 tests | 1 failed) 16341ms
+     × reads the latest synced prices while preserving the existing proposal fields 117ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/app/order-from-pdf.integration.test.ts > F25 / US-025 / RN-05 / RN-13 order proposal price contract > reads the latest synced prices while preserving the existing proposal fields
+AssertionError: expected { customerCode: 'CLI-001', …(3) } to match object { printedTotalCents: 7800, …(1) }
+(13 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "items": [
+      {
+-       "erpPriceCents": 4200,
+-       "priceDifferenceCents": -300,
++       "description": "Disjuntor bipolar 32 A",
++       "needsReview": false,
++       "printedPriceCents": 3900,
++       "productCode": "P0301",
++       "quantity": 2,
++       "reviewReason": null,
++       "source": {
++         "page": 1,
++         "text": "2 UN Disjuntor bipolar 32 A",
++       },
++       "unit": "UN",
+      },
+    ],
+-   "printedTotalCents": 7800,
+  }
+
+ ❯ src/app/order-from-pdf.integration.test.ts:900:29
+    898|         alerts: [{ kind: "PRICE_DIFFERS", productCode: breakerCode }],
+    899|       });
+    900|       expect.soft(proposal).toMatchObject({
+       |                             ^
+    901|         printedTotalCents: 7_800,
+    902|         items: [{ erpPriceCents: price, priceDifferenceCents: 3_900 - …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/app/order-from-pdf.integration.test.ts > F25 / US-025 / RN-05 / RN-13 order proposal price contract > reads the latest synced prices while preserving the existing proposal fields
+AssertionError: expected { customerCode: 'CLI-001', …(3) } to match object { printedTotalCents: 7800, …(1) }
+(13 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "items": [
+      {
+-       "erpPriceCents": 4500,
+-       "priceDifferenceCents": -600,
++       "description": "Disjuntor bipolar 32 A",
++       "needsReview": false,
++       "printedPriceCents": 3900,
++       "productCode": "P0301",
++       "quantity": 2,
++       "reviewReason": null,
++       "source": {
++         "page": 1,
++         "text": "2 UN Disjuntor bipolar 32 A",
++       },
++       "unit": "UN",
+      },
+    ],
+-   "printedTotalCents": 7800,
+  }
+
+ ❯ src/app/order-from-pdf.integration.test.ts:900:29
+    898|         alerts: [{ kind: "PRICE_DIFFERS", productCode: breakerCode }],
+    899|       });
+    900|       expect.soft(proposal).toMatchObject({
+       |                             ^
+    901|         printedTotalCents: 7_800,
+    902|         items: [{ erpPriceCents: price, priceDifferenceCents: 3_900 - …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 23 passed (24)
+   Start at  00:11:06
+   Duration  22.13s (transform 1.95s, setup 77ms, import 5.33s, tests 16.34s, environment 0ms)
+
+[ELIFECYCLE] Command failed with exit code 1.
