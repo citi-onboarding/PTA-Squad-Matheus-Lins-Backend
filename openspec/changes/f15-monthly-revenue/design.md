@@ -97,14 +97,14 @@ _Alternative:_ allocate by quantity instead of value. Rejected: categories with 
 
 With the full history loaded (one `pnpm sync:erp` and `pnpm load:history` in a throwaway database, as in F13), both routes are timed through the real app. If either takes more than 1 second (a third of the budget), the list moves to the SQL fallback of D3 or an additive migration adds an index on `Receivable.issuedAt`, and the measurement is repeated. The numbers go into the change summary. Without the need, no migration is created.
 
-### D8. ADR 0019 for revenue by category
+### D8. ADR 0021 for revenue by category
 
-The rule "revenue by category = allocation of each receivable over the items of its origin order, by value, remainder on the largest item, never crossing sources" will be reused by any later report or model that splits revenue by product. It is recorded as ADR 0019 at closing, created as Proposed, next to ADR 0013.
+The rule "revenue by category = allocation of each receivable over the items of its origin order, by value, remainder on the largest item, never crossing sources" will be reused by any later report or model that splits revenue by product. It is recorded as ADR 0021 at closing, created as Proposed, next to ADR 0013.
 
 ## Risks / Trade-offs
 
-- [Almost all ERP revenue falls under `"Sem categoria identificada"`] → Accepted by the card; the limitation is stated in the proposal, the change summary, and ADR 0019, and the screen shows the category like any other.
-- [`Product.category` is the current category, not the one at sale time] → Same choice as the current seller (ADR 0013); the portal keeps no category history. Recorded in ADR 0019.
+- [Almost all ERP revenue falls under `"Sem categoria identificada"`] → Accepted by the card; the limitation is stated in the proposal, the change summary, and ADR 0021, and the screen shows the category like any other.
+- [`Product.category` is the current category, not the one at sale time] → Same choice as the current seller (ADR 0013); the portal keeps no category history. Recorded in ADR 0021.
 - [A legacy order total may differ from the sum of its receivables] → The allocation uses only the proportions of the items, so the category totals still add up to the receivables, which are the revenue.
 - [Large `in` lists of order numbers in the detail] → A month has a few hundred receivables at most; measured in D7.
 - [The monthly list and the weekly revenue could drift] → Both use the same `revenueFilter`; an integration test checks that the sum of the weeks fully inside a month never exceeds the month.

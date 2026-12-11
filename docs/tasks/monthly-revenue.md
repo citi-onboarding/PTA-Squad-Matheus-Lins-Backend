@@ -141,7 +141,7 @@ pull request; the API goes first because the screen consumes its contract.
 - Web: `src/features/dashboard/` (the `/painel` page of #23).
 - Depends on the dashboard indicators API (#22), the dashboard screen (#23),
   and the history load (sprint 2), all merged. Unblocks nothing in this sprint.
-- ADR 0019 (to be written in this change): revenue by category through the
+- ADR 0021 (to be written in this change): revenue by category through the
   allocation over the origin order items.
 
 ## Pending decisions
@@ -159,7 +159,7 @@ None. Resolved on 2026-12-09 by the task owner:
   product code.
 - **D5 (a):** the API returns the literal category
   `"Sem categoria identificada"`.
-- **D6 (a):** a new ADR 0019 records the allocation rule, created as Proposed
+- **D6 (a):** a new ADR 0021 records the allocation rule, created as Proposed
   for Matheus to accept.
 - **D7 (b):** on a 390 px screen the chart keeps narrow vertical bars, with
   fewer labels on the month axis.

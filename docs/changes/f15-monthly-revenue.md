@@ -4,7 +4,7 @@ date: 2026-12-09
 status: in-progress
 owners: [Flávio Norberto Marques de Santana]
 tags: [F15, US-015, RN-08, RN-09, RN-13, RN-17, dashboard]
-related_adrs: [ADR-0019, ADR-0013, ADR-0010]
+related_adrs: [ADR-0021, ADR-0013, ADR-0010]
 openspec_change: openspec/changes/f15-monthly-revenue/
 ---
 
@@ -33,7 +33,7 @@ section of `/painel` is built in the web repository from this contract.
     seller, the `INVOICED` legacy lines of their legacy orders, and the portal
     orders of their ERP order numbers with items and product categories. Orders
     are matched in memory by order number and customer, and only within the
-    receivable's own source (ADR 0019).
+    receivable's own source (ADR 0021).
 - The range rules are applied by Zod schemas built per request from the clock,
   so a range error is a 400 Problem Details like any other validation error.
 - Refactor without behavior change: the weekly and monthly totals share one
@@ -79,7 +79,7 @@ section of `/painel` is built in the web repository from this contract.
 - **Database:** reads only; no schema change.
 - **Data:** in the 2026-12-09 data no portal order had an ERP order number, so
   the categories of 2026-10 to 2026-12 are all `"Sem categoria identificada"`
-  until ERP order items are synchronized in a separate task (ADR 0019).
+  until ERP order items are synchronized in a separate task (ADR 0021).
 - **Security and privacy:** access is enforced by the API (RN-08); the request
   log already drops the query string of `/dashboard` paths; nothing is logged
   per customer.
@@ -130,11 +130,11 @@ Run on 2026-12-09 on branch `feat/f15-monthly-revenue`, uncommitted against
 - [Delta specification: sales-dashboard](../../openspec/changes/f15-monthly-revenue/specs/sales-dashboard/spec.md)
 - [Design](../../openspec/changes/f15-monthly-revenue/design.md)
 - [Tasks](../../openspec/changes/f15-monthly-revenue/tasks.md)
-- [ADR 0019: revenue by category from origin order items](../adr/0019-revenue-by-category-from-origin-order-items.md)
+- [ADR 0021: revenue by category from origin order items](../adr/0021-revenue-by-category-from-origin-order-items.md)
 - [ADR 0013: revenue from issued receivables](../adr/0013-revenue-from-issued-receivables.md)
 - [ADR 0010: history load module](../adr/0010-history-load-module.md)
 
-ADR evaluation: ADR 0019 was created, as Proposed. The allocation of revenue by
+ADR evaluation: ADR 0021 was created, as Proposed. The allocation of revenue by
 category is a durable data contract: the dashboard, a future report, or the
 churn model could split revenue by product, and without one rule they would
 match orders and round differently.

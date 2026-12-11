@@ -47,5 +47,5 @@ None.
 - **Dependencies:** none new.
 - **Security and privacy:** access is enforced by the API (RN-08). The existing request log already drops the query string of `/dashboard` paths; logs never carry customer names, CNPJs, or amounts per customer.
 - **Observability:** existing request logging; no new metric.
-- **Documentation:** `docs/changes/f15-monthly-revenue.md` and ADR 0019 for the allocation of revenue by category, created as Proposed.
+- **Documentation:** `docs/changes/f15-monthly-revenue.md` and ADR 0021 for the allocation of revenue by category, created as Proposed.
 - **Known limitation:** in the 2026-12-01 data no portal order had an ERP number yet, so almost all revenue from 2026-10 on falls under `"Sem categoria identificada"` until ERP order items are brought in a separate task.

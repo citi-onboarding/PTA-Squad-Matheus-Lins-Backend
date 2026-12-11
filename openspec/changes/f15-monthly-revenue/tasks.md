@@ -84,6 +84,6 @@
 - [x] 7.1 Run `pnpm format:check`, `pnpm verify`, `pnpm test:coverage`, `pnpm build`, and `pnpm test:integration`
 - [x] 7.2 Run `pnpm exec openspec validate f15-monthly-revenue --strict`
 - [x] 7.3 Write `docs/changes/f15-monthly-revenue.md` from the template with the real validation output and the measurements
-- [x] 7.4 Create ADR 0019 (revenue by category through the origin order items) as Proposed and update the indexes
+- [x] 7.4 Create ADR 0021 (revenue by category through the origin order items) as Proposed and update the indexes
 - [ ] 7.5 Open the pull request with the task file, the change, and green CI
 - [ ] 7.6 After the merge, the manager archives `f13-dashboard-indicators` first and then this change

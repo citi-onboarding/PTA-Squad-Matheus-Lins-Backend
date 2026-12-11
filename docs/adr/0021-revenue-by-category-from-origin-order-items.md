@@ -1,5 +1,5 @@
 ---
-title: ADR-0019
+title: ADR-0021
 status: proposed
 date: 2026-12-09
 owners: [Flávio Norberto Marques de Santana]
@@ -8,7 +8,7 @@ supersedes: null
 superseded_by: null
 ---
 
-# 0019: Revenue by category allocates each receivable over the items of its origin order, within its own source
+# 0021: Revenue by category allocates each receivable over the items of its origin order, within its own source
 
 ## Context
 
