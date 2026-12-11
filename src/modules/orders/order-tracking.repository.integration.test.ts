@@ -291,6 +291,79 @@ describe("F09 / US-009 order detail facts", () => {
       erpOrderNumber: 98_123,
       createdAt: new Date("2026-12-01T13:00:00Z"),
       createdBy: { id: users.patricia, name: "Patrícia Lins" },
+      forwardJustification: null,
+      refusalReason: null,
     });
+  });
+});
+
+// Task #36 (F10, US-010, PRD §4.2): every order for the manager and finance,
+// the seller filter, and the sellers that have orders.
+describe("Task #36 the team listing query", () => {
+  const seededIds = () =>
+    new Set([
+      seeded.own,
+      seeded.byManager,
+      seeded.ownMovedAway,
+      seeded.foreign,
+    ]);
+
+  it("returns every seller's orders, newest first, for the all scope", async () => {
+    const rows = await tracking.listOrders({ all: true });
+
+    expect(ids(rows).filter((id) => seededIds().has(id))).toEqual([
+      seeded.foreign,
+      seeded.byManager,
+      seeded.own,
+      seeded.ownMovedAway,
+    ]);
+    const times = rows.map((row) => row.createdAt.getTime());
+    expect(times).toEqual([...times].sort((a, b) => b - a));
+  });
+
+  it("filters by seller, alone and combined with customer and status", async () => {
+    expect(
+      ids(
+        await tracking.listOrders({
+          all: true,
+          sellerUserId: users.patricia,
+        }),
+      ),
+    ).toEqual([seeded.own, seeded.ownMovedAway]);
+    expect(
+      ids(
+        await tracking.listOrders({
+          all: true,
+          sellerUserId: users.patricia,
+          customerCode: "C-300",
+        }),
+      ),
+    ).toEqual([seeded.ownMovedAway]);
+    expect(
+      ids(
+        await tracking.listOrders({
+          all: true,
+          sellerUserId: users.patricia,
+          status: "SENT_TO_ERP",
+        }),
+      ),
+    ).toEqual([seeded.own]);
+  });
+
+  it("lists the users who created orders, by name, without those who created none", async () => {
+    const idle = await user("Zélia Nunes", "SELLER", "V07");
+
+    const sellers = await tracking.listSellers();
+
+    expect(sellers.map((seller) => seller.name)).toEqual([
+      "Marina Costa",
+      "Patrícia Lins",
+      "Rafael Souza",
+    ]);
+    expect(sellers).toContainEqual({
+      id: users.patricia,
+      name: "Patrícia Lins",
+    });
+    expect(sellers.map((seller) => seller.id)).not.toContain(idle);
   });
 });

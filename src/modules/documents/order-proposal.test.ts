@@ -298,3 +298,193 @@ describe("buildProposal computes the alerts and the total (RN-01, RN-05)", () =>
     expect(proposal.alerts).toEqual([]);
   });
 });
+
+describe("F25 / US-025 / RN-05 / RN-13 proposal prices", () => {
+  const proposalFor = (...lines: LinkedLine[]) =>
+    buildProposal({
+      lines,
+      products: catalog,
+      rollLengths,
+      customerCode: "C001",
+      customer: goodCustomer,
+    });
+
+  it.each([
+    [4_500, 300],
+    [3_900, -300],
+    [4_200, 0],
+  ])(
+    "compares a printed price of %i cents at the same unit",
+    (price, delta) => {
+      const proposal = proposalFor(
+        linked(breaker, { printedPriceCents: price }),
+      );
+      expect(proposal.totalCents).toBe(16_800);
+      expect(proposal.alerts.map((alert) => alert.kind)).toEqual(
+        delta === 0 ? [] : ["PRICE_DIFFERS"],
+      );
+      expect(proposal.items[0]).toMatchObject({
+        printedPriceCents: price,
+        printedPriceInErpUnitCents: price,
+        metresPerRoll: null,
+        erpPriceCents: 4_200,
+        priceDifferenceCents: delta,
+      });
+    },
+  );
+
+  it.each(["Un.", "pç", " UND "])(
+    "compares a printed unit %j that means the ERP unit",
+    (unit) => {
+      const proposal = proposalFor(
+        linked(breaker, { unit, printedPriceCents: 4_500 }),
+      );
+      expect(proposal.items[0]).toMatchObject({
+        printedPriceInErpUnitCents: 4_500,
+        priceDifferenceCents: 300,
+      });
+      expect(proposal.alerts.map((alert) => alert.kind)).toEqual([
+        "PRICE_DIFFERS",
+      ]);
+    },
+  );
+
+  it.each(["cx", "kg", "m"])(
+    "returns no difference and no price alert when the printed unit %j cannot be compared",
+    (unit) => {
+      const proposal = proposalFor(
+        linked(breaker, { unit, printedPriceCents: 100 }),
+      );
+      expect(proposal.items[0]).toMatchObject({
+        printedPriceCents: 100,
+        printedPriceInErpUnitCents: null,
+        metresPerRoll: null,
+        erpPriceCents: 4_200,
+        priceDifferenceCents: null,
+      });
+      expect(proposal.alerts).toEqual([]);
+    },
+  );
+
+  it("keeps the ERP price available when the PDF price is absent", () => {
+    const proposal = proposalFor(linked(breaker));
+    expect(proposal.items[0]).toMatchObject({
+      printedPriceCents: null,
+      printedPriceInErpUnitCents: null,
+      erpPriceCents: 4_200,
+      priceDifferenceCents: null,
+    });
+  });
+
+  it.each([null, "REMOVED"])(
+    "returns no ERP price or difference for a line with unavailable product %s",
+    (productCode) => {
+      const proposal = proposalFor(
+        linked(null, { productCode, printedPriceCents: 100 }),
+      );
+      expect(proposal.items[0]).toMatchObject({
+        productCode,
+        printedPriceCents: 100,
+        printedPriceInErpUnitCents: null,
+        erpPriceCents: null,
+        priceDifferenceCents: null,
+      });
+    },
+  );
+
+  it("sums original PDF amounts including the line without a linked product", () => {
+    const proposal = proposalFor(
+      linked(breaker, {
+        quantity: 2,
+        proposedQuantity: 2,
+        printedPriceCents: 100,
+      }),
+      linked(null, { quantity: 3, printedPriceCents: 250 }),
+    );
+    expect(proposal.totalCents).toBe(8_400);
+    expect(proposal).toHaveProperty("printedTotalCents", 950);
+  });
+
+  it.each([
+    { printedPriceCents: null },
+    { quantity: null },
+    { quantity: 0 },
+    { quantity: -1 },
+  ])(
+    "returns an unavailable printed total for incomplete amounts %j",
+    (incomplete) => {
+      const proposal = proposalFor(
+        linked(breaker, { quantity: 2, printedPriceCents: 100 }),
+        linked(null, { quantity: 3, printedPriceCents: 250, ...incomplete }),
+      );
+      expect(proposal).toHaveProperty("printedTotalCents", null);
+    },
+  );
+
+  it("rounds the printed total after summing fractional quantities", () => {
+    const item = linked(null, { quantity: 1.25, printedPriceCents: 101 });
+    expect(proposalFor(item, item)).toHaveProperty("printedTotalCents", 253);
+  });
+
+  it("totals the PDF in metres and compares its price per roll with the ERP", () => {
+    const proposal = proposalFor(
+      linked(conduit, {
+        unit: "metros",
+        quantity: 120,
+        proposedQuantity: 3,
+        printedPriceCents: 149,
+        source: { page: 1, text: "120 m at R$ 1,49 per metre" },
+      }),
+    );
+    expect(proposal.items[0]).toMatchObject({
+      quantity: 3,
+      unit: "RL",
+      printedPriceCents: 149,
+      source: { page: 1, text: "120 m at R$ 1,49 per metre" },
+    });
+    expect(proposal.alerts).toEqual([]);
+    expect(proposal.totalCents).toBe(22_350);
+    expect(proposal).toHaveProperty("printedTotalCents", 17_880);
+    // R$ 1,49 per metre x 50 m = R$ 74,50, the ERP price of the roll.
+    expect(proposal.items[0]).toMatchObject({
+      printedUnit: "metros",
+      printedPriceInErpUnitCents: 7_450,
+      metresPerRoll: 50,
+      erpPriceCents: 7_450,
+      priceDifferenceCents: 0,
+    });
+  });
+
+  it("signs the difference per roll and raises the price alert with it", () => {
+    const proposal = proposalFor(
+      linked(cable, {
+        unit: "m",
+        quantity: 200,
+        proposedQuantity: 2,
+        printedPriceCents: 210,
+      }),
+    );
+    expect(proposal.items[0]).toMatchObject({
+      printedPriceCents: 210,
+      printedPriceInErpUnitCents: 21_000,
+      metresPerRoll: 100,
+      erpPriceCents: 18_990,
+      priceDifferenceCents: 2_010,
+    });
+    expect(proposal.alerts).toEqual([
+      expect.objectContaining({ kind: "PRICE_DIFFERS", productCode: "P0101" }),
+    ]);
+  });
+
+  it.each(["", "  "])(
+    "keeps the ERP unit when the printed unit is blank (%j)",
+    (unit) => {
+      const proposal = proposalFor(linked(breaker, { unit }));
+      expect(proposal.items[0]).toMatchObject({
+        unit: "UN",
+        printedUnit: null,
+        priceDifferenceCents: null,
+      });
+    },
+  );
+});

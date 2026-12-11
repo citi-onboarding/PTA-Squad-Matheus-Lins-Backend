@@ -47,7 +47,14 @@ export interface ProposalItem {
   description: string;
   quantity: number | null;
   unit: string;
+  printedUnit: string | null;
   printedPriceCents: number | null;
+  /** The printed price in the ERP unit, or null when the units cannot be compared. */
+  printedPriceInErpUnitCents: number | null;
+  /** The roll length used to convert a price per metre, or null. */
+  metresPerRoll: number | null;
+  erpPriceCents: number | null;
+  priceDifferenceCents: number | null;
   source: { page: number; text: string };
   needsReview: boolean;
   reviewReason: string | null;
@@ -58,6 +65,7 @@ export interface OrderProposal {
   items: ProposalItem[];
   alerts: ProposalAlert[];
   totalCents: number;
+  printedTotalCents: number | null;
 }
 
 /** What the customer alerts need; null when there is no customer to show. */
@@ -174,22 +182,37 @@ export function proposeQuantity(
 
 /**
  * The printed price in the product's unit: a price per metre of a line
- * converted to rolls is multiplied by the roll length (design D3).
+ * converted to rolls is multiplied by the roll length (design D3). Null when
+ * the units cannot be compared (F25).
  */
-function printedPricePerUnit(
+function printedPriceInProductUnit(
   line: LinkedLine,
   product: CatalogProduct,
   rollLengths: RollLengths,
-): number | null {
+): { priceCents: number; metresPerRoll: number | null } | null {
   if (line.printedPriceCents === null) return null;
-  const converted =
-    normalizeUnit(line.unit) === "M" && normalizeUnit(product.unit) === "RL";
-  const length = converted
-    ? rollLengthOf(product, line, rollLengths)
-    : undefined;
+  const lineUnit = normalizeUnit(line.unit);
+  const productUnit = normalizeUnit(product.unit);
+  if (lineUnit === productUnit)
+    return { priceCents: line.printedPriceCents, metresPerRoll: null };
+  const length =
+    lineUnit === "M" && productUnit === "RL"
+      ? rollLengthOf(product, line, rollLengths)
+      : undefined;
   return length === undefined
-    ? line.printedPriceCents
-    : line.printedPriceCents * length;
+    ? null
+    : { priceCents: line.printedPriceCents * length, metresPerRoll: length };
+}
+
+/** The PDF total uses each line's original quantity and unit price. */
+function totalPrintedCents(lines: readonly LinkedLine[]): number | null {
+  let total = 0;
+  for (const { quantity, printedPriceCents } of lines) {
+    if (quantity === null || quantity <= 0 || printedPriceCents === null)
+      return null;
+    total += quantity * printedPriceCents;
+  }
+  return Math.round(total);
 }
 
 /** The proposal at the time of reading (design D4). */
@@ -206,6 +229,7 @@ export function buildProposal(input: {
       line.productCode === null
         ? undefined
         : input.products.get(line.productCode);
+    const erpPriceCents = product?.listPriceCents ?? null;
     const inactive = product !== undefined && !product.active;
     const reviewReason = inactive
       ? INACTIVE_PRODUCT
@@ -218,14 +242,14 @@ export function buildProposal(input: {
         message: `O produto ${product.code} está inativo no ERP.`,
         productCode: product.code,
       });
-    const printedPrice = product
-      ? printedPricePerUnit(line, product, input.rollLengths)
+    const printed = product
+      ? printedPriceInProductUnit(line, product, input.rollLengths)
       : null;
-    if (
-      product &&
-      printedPrice !== null &&
-      printedPrice !== product.listPriceCents
-    )
+    const priceDifferenceCents =
+      printed === null || erpPriceCents === null
+        ? null
+        : printed.priceCents - erpPriceCents;
+    if (product && priceDifferenceCents !== null && priceDifferenceCents !== 0)
       alerts.push({
         kind: "PRICE_DIFFERS",
         message: `O preço impresso de ${product.code} difere do preço do ERP; vale o preço do ERP.`,
@@ -236,7 +260,12 @@ export function buildProposal(input: {
       description: line.description,
       quantity: reviewReason === null ? line.proposedQuantity : null,
       unit: product?.unit ?? line.unit,
+      printedUnit: line.unit.trim() === "" ? null : line.unit,
       printedPriceCents: line.printedPriceCents,
+      printedPriceInErpUnitCents: printed?.priceCents ?? null,
+      metresPerRoll: printed?.metresPerRoll ?? null,
+      erpPriceCents,
+      priceDifferenceCents,
       source: line.source,
       needsReview: reviewReason !== null,
       reviewReason,
@@ -259,15 +288,13 @@ export function buildProposal(input: {
         productCode: code,
       });
 
-  const totalCents = items.reduce((total, item) => {
-    const product =
-      item.productCode === null
-        ? undefined
-        : input.products.get(item.productCode);
-    return product && item.quantity !== null
-      ? total + item.quantity * product.listPriceCents
-      : total;
-  }, 0);
+  const totalCents = items.reduce(
+    (total, { quantity, erpPriceCents }) =>
+      quantity === null || erpPriceCents === null
+        ? total
+        : total + quantity * erpPriceCents,
+    0,
+  );
 
   const customer = input.customer;
   if (customer) {
@@ -291,7 +318,13 @@ export function buildProposal(input: {
       });
   }
 
-  return { customerCode: input.customerCode, items, alerts, totalCents };
+  return {
+    customerCode: input.customerCode,
+    items,
+    alerts,
+    totalCents,
+    printedTotalCents: totalPrintedCents(input.lines),
+  };
 }
 
 /** Keeps the first position of each product and puts its other lines after it. */

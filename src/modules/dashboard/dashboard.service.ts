@@ -4,6 +4,14 @@ import type {
   DashboardRepository,
   OverdueReceivable,
 } from "./dashboard.repository.js";
+import { allocateReceivable } from "./dashboard.allocation.js";
+import {
+  monthOf,
+  monthRange,
+  monthSource,
+  monthsBetween,
+} from "./dashboard.month.js";
+import type { RevenueSource } from "./dashboard.month.js";
 import { resolveWeek } from "./dashboard.week.js";
 
 export interface SellerRevenue {
@@ -29,6 +37,29 @@ export interface WeeklyRevenue {
   lastSyncAt: Date | null;
 }
 
+export interface MonthRevenue {
+  month: string;
+  totalCents: number;
+  source: RevenueSource;
+}
+
+export interface MonthlyRevenue {
+  months: MonthRevenue[];
+  lastSyncAt: Date | null;
+}
+
+export interface CategoryRevenue {
+  category: string;
+  totalCents: number;
+}
+
+export interface MonthRevenueDetail {
+  month: string;
+  totalCents: number;
+  bySeller: SellerRevenue[];
+  byCategory: CategoryRevenue[];
+}
+
 export interface OverdueCustomer {
   code: string;
   legalName: string;
@@ -45,18 +76,26 @@ const sumCents = (rows: readonly { totalCents: number }[]) =>
 /** Code-point order, independent of the server locale. */
 const compareText = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 
+/** Adds `cents` to the total of `key`. */
+function addTo(totals: Map<string, number>, key: string, cents: number) {
+  totals.set(key, (totals.get(key) ?? 0) + cents);
+}
+
+/** Totals without zero groups, largest first, ties by key. */
+function sortedTotals(totals: Map<string, number>): [string, number][] {
+  return [...totals]
+    .filter(([, totalCents]) => totalCents !== 0)
+    .sort(([a, x], [b, y]) => y - x || compareText(a, b));
+}
+
 /** Revenue per key, without zero groups, largest first, ties by key. */
 function revenueTotalsBy(
   rows: readonly CustomerRevenue[],
   key: (row: CustomerRevenue) => string,
 ): [string, number][] {
   const totals = new Map<string, number>();
-  for (const row of rows) {
-    totals.set(key(row), (totals.get(key(row)) ?? 0) + row.totalCents);
-  }
-  return [...totals]
-    .filter(([, totalCents]) => totalCents !== 0)
-    .sort(([a, x], [b, y]) => y - x || compareText(a, b));
+  for (const row of rows) addTo(totals, key(row), row.totalCents);
+  return sortedTotals(totals);
 }
 
 /** A customer entry for its first overdue receivable. */
@@ -83,7 +122,10 @@ function variationPercent(variationCents: number, previousCents: number) {
   return (Math.sign(tenths) * Math.round(Math.abs(tenths))) / 10;
 }
 
-/** Weekly revenue (F13, US-013) and overdue customers (F14, US-014). */
+/**
+ * Weekly revenue (F13, US-013), overdue customers (F14, US-014), and monthly
+ * revenue (F15, US-015).
+ */
 export class DashboardService {
   constructor(private readonly repository: DashboardRepository) {}
 
@@ -148,5 +190,56 @@ export class DashboardService {
         b.overdueCents - a.overdueCents ||
         compareText(a.code, b.code),
     );
+  }
+
+  /** Revenue of every month from `from` to `to`, both included (F15). */
+  async monthlyRevenue(from: string, to: string): Promise<MonthlyRevenue> {
+    const snapshot = await this.repository.readMonthlyRevenue({
+      from: monthRange(from).from,
+      to: monthRange(to).to,
+    });
+    const totals = new Map<string, number>();
+    for (const { issuedAt, amountCents } of snapshot.receivables) {
+      addTo(totals, monthOf(issuedAt), amountCents);
+    }
+    return {
+      months: monthsBetween(from, to).map((month) => ({
+        month,
+        totalCents: totals.get(month) ?? 0,
+        source: monthSource(month),
+      })),
+      lastSyncAt: snapshot.lastSyncAt,
+    };
+  }
+
+  /** Revenue of one month by seller and by category (F15). */
+  async monthRevenue(month: string): Promise<MonthRevenueDetail> {
+    const receivables = await this.repository.readMonthReceivables(
+      monthRange(month),
+    );
+    const sellers = new Map<string, number>();
+    const categories = new Map<string, number>();
+    for (const { amountCents, sellerCode, items } of receivables) {
+      addTo(sellers, sellerCode, amountCents);
+      for (const share of allocateReceivable(amountCents, items))
+        addTo(categories, share.category, share.cents);
+    }
+    return {
+      month,
+      totalCents: receivables.reduce(
+        (total, { amountCents }) => total + amountCents,
+        0,
+      ),
+      bySeller: sortedTotals(sellers).map(([sellerCode, totalCents]) => ({
+        sellerCode,
+        // The ERP identifies a seller by name, so the code is the name.
+        sellerName: sellerCode,
+        totalCents,
+      })),
+      byCategory: sortedTotals(categories).map(([category, totalCents]) => ({
+        category,
+        totalCents,
+      })),
+    };
   }
 }

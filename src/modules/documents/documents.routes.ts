@@ -13,6 +13,9 @@ import {
   confirmedOrderSchema,
   documentCustomerChoiceSchema,
   documentDetailSchema,
+  documentForwardBodySchema,
+  documentForwardedSchema,
+  documentInboxSchema,
   documentListSchema,
   documentParamsSchema,
   orderConfirmationSchema,
@@ -99,6 +102,13 @@ function detailBody(document: DocumentView) {
     customerOptions: document.customerOptions,
     proposal: document.proposal,
     contractProposal: document.contractProposal,
+    other: document.other && {
+      ...document.other,
+      forwarded: document.other.forwarded && {
+        ...document.other.forwarded,
+        at: document.other.forwarded.at.toISOString(),
+      },
+    },
     runs: document.runs.map((run) => ({
       id: run.id,
       model: run.model,
@@ -130,29 +140,69 @@ function listBody(documents: DocumentSummary[]) {
   return result.data;
 }
 
-/** Documents for triage (F23, US-018, US-023); sellers and the manager only. */
+/**
+ * Documents for triage (F23, US-018, US-023): sellers and the manager only,
+ * except the F24 inbox, which is for finance and the manager.
+ */
 export function createDocumentsRouter({
   service,
   requireAuth,
 }: DocumentsRouterDependencies): Router {
   const router = Router();
-  router.use(requireAuth, requireRole("SELLER", "MANAGER"));
+  const triage = requireRole("SELLER", "MANAGER");
+  // Task #44: finance also reads the detail and the PDF of documents forwarded
+  // to FINANCE (the service decides which); every action stays with `triage`.
+  const read = requireRole("SELLER", "MANAGER", "FINANCE");
+  router.use(requireAuth);
 
-  router.post("/", receivePdf, async (request, response) => {
+  // Declared before "/:id" so "inbox" is never read as an id (F24 #41).
+  router.get(
+    "/inbox",
+    requireRole("FINANCE", "MANAGER"),
+    async (request, response) => {
+      const user = principal(request);
+      const items = await service.inbox(
+        user.role === "FINANCE" ? "FINANCE" : "MANAGER",
+      );
+      // Serialized through the contract; a mismatch is our fault (500).
+      const result = documentInboxSchema.safeParse({
+        items: items.map((item) => ({
+          ...item,
+          forwardedAt: item.forwardedAt.toISOString(),
+        })),
+      });
+      if (!result.success) throw new Error("Invalid inbox response.");
+      response.json(result.data);
+    },
+  );
+
+  router.post("/:id/forward", triage, async (request, response) => {
+    const { id } = documentParamsSchema.parse(request.params);
+    const body = documentForwardBodySchema.parse(request.body);
+    const forwarded = await service.forward(principal(request), id, body);
+    const result = documentForwardedSchema.safeParse({
+      ...forwarded,
+      at: forwarded.at.toISOString(),
+    });
+    if (!result.success) throw new Error("Invalid forward response.");
+    response.status(201).json(result.data);
+  });
+
+  router.post("/", triage, receivePdf, async (request, response) => {
     const created = await service.upload(principal(request), pdfOf(request));
     response.status(201).json(documentCreatedSchema.parse(created));
   });
 
-  router.get("/", async (request, response) => {
+  router.get("/", triage, async (request, response) => {
     response.json(listBody(await service.list(principal(request))));
   });
 
-  router.get("/:id", async (request, response) => {
+  router.get("/:id", read, async (request, response) => {
     const { id } = documentParamsSchema.parse(request.params);
     response.json(detailBody(await service.get(principal(request), id)));
   });
 
-  router.get("/:id/file", async (request, response) => {
+  router.get("/:id/file", read, async (request, response) => {
     const { id } = documentParamsSchema.parse(request.params);
     const file = await service.file(principal(request), id);
     response
@@ -166,7 +216,7 @@ export function createDocumentsRouter({
       .end(file.content);
   });
 
-  router.patch("/:id/customer", async (request, response) => {
+  router.patch("/:id/customer", triage, async (request, response) => {
     const { id } = documentParamsSchema.parse(request.params);
     const { customerCode } = documentCustomerChoiceSchema.parse(request.body);
     response.json(
@@ -176,7 +226,7 @@ export function createDocumentsRouter({
     );
   });
 
-  router.post("/:id/order-draft", async (request, response) => {
+  router.post("/:id/order-draft", triage, async (request, response) => {
     const { id } = documentParamsSchema.parse(request.params);
     const { items } = orderConfirmationSchema.parse(request.body);
     const confirmed = await service.confirmOrder(principal(request), id, items);

@@ -9,7 +9,7 @@ from tempfile import NamedTemporaryFile
 
 from psycopg2 import Error as DatabaseError
 
-from churn_features import export_dataset, order_coverage_limit
+from churn_features import ensure_order_coverage, export_dataset
 from churn_features.postgres import read_snapshot
 
 
@@ -46,14 +46,10 @@ def main() -> int:
         print("Unable to read the authorized portal PostgreSQL snapshot.", file=sys.stderr)
         return 1
 
-    limit = order_coverage_limit(clean_receivable_sync)
-    if options["order_coverage_end"] > limit:
-        print(
-            f"Order coverage cannot extend beyond {limit.isoformat()}: legacy orders end on "
-            "2026-09-30 and ERP receivables are complete only up to the day before the last "
-            "clean receivable sync.",
-            file=sys.stderr,
-        )
+    try:
+        ensure_order_coverage(options["order_coverage_end"], clean_receivable_sync)
+    except ValueError as error:
+        print(error, file=sys.stderr)
         return 1
 
     try:

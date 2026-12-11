@@ -25,6 +25,11 @@ const fieldsByModel = {
     "submissionRefused:bool",
     "draftRevision:int4",
     "priceReview:jsonb?",
+    // F08 finance approval: the forward justification and the finance decision.
+    "forwardJustification:text?",
+    "refusalReason:text?",
+    "financeDecisionByUserId:int4?",
+    "financeDecisionAt:timestamp?",
     "createdAt:timestamp",
     "updatedAt:timestamp",
   ],
@@ -59,6 +64,8 @@ const valuesByEnum = {
     "AWAITING_FINANCE",
     "APPROVED",
     "REJECTED",
+    // F08 order cancellation (RN-12).
+    "CANCELLED",
   ],
   OrderSource: ["PORTAL", "PDF"],
 };
@@ -236,6 +243,7 @@ describe("F05 / US-005 order data model", () => {
 
     expect(rows).toEqual([
       { table: "Order", column: "customerCode", onDelete: "r" },
+      { table: "Order", column: "financeDecisionByUserId", onDelete: "r" },
       { table: "Order", column: "sellerUserId", onDelete: "r" },
       { table: "OrderItem", column: "documentId", onDelete: "n" },
       { table: "OrderItem", column: "orderId", onDelete: "r" },
@@ -262,6 +270,10 @@ describe("F05 / US-005 order data model", () => {
       submissionRefused: false,
       draftRevision: 0,
       priceReview: null,
+      forwardJustification: null,
+      refusalReason: null,
+      financeDecisionByUserId: null,
+      financeDecisionAt: null,
       createdAt: expect.any(Date),
       updatedAt: expect.any(Date),
     });
