@@ -23,6 +23,10 @@ import { PrismaChurnRiskRepository } from "../modules/churn-risks/churn-risks.re
 import type { ChurnRiskRepository } from "../modules/churn-risks/churn-risks.repository.js";
 import { createChurnRisksRouter } from "../modules/churn-risks/churn-risks.routes.js";
 import { ChurnRiskService } from "../modules/churn-risks/churn-risks.service.js";
+import { PrismaContractNoticeRepository } from "../modules/contracts/contract-notices.repository.js";
+import type { ContractNoticeRepository } from "../modules/contracts/contract-notices.repository.js";
+import { createContractNoticesRouter } from "../modules/contracts/contract-notices.routes.js";
+import { ContractNoticeService } from "../modules/contracts/contract-notices.service.js";
 import { PrismaContractRepository } from "../modules/contracts/contracts.repository.js";
 import type { ContractRepository } from "../modules/contracts/contracts.repository.js";
 import { createContractsRouter } from "../modules/contracts/contracts.routes.js";
@@ -45,7 +49,13 @@ import type { OrderTrackingRepository } from "../modules/orders/order-tracking.r
 import { OrderTrackingService } from "../modules/orders/order-tracking.service.js";
 import { PrismaOrderRepository } from "../modules/orders/orders.repository.js";
 import type { OrderRepository } from "../modules/orders/orders.repository.js";
-import { createOrdersRouter } from "../modules/orders/orders.routes.js";
+import { PrismaOrderFinanceRepository } from "../modules/orders/order-finance.repository.js";
+import { OrderFinanceService } from "../modules/orders/order-finance.service.js";
+import {
+  createFinanceAlertsRouter,
+  createFinanceRouter,
+  createOrdersRouter,
+} from "../modules/orders/orders.routes.js";
 import { OrderDraftService } from "../modules/orders/orders.service.js";
 import { PrismaDocumentRepository } from "../modules/documents/documents.repository.js";
 import type { DocumentRepository } from "../modules/documents/documents.repository.js";
@@ -122,6 +132,8 @@ interface CreateAppOptions {
   churnRiskRepository?: ChurnRiskRepository;
   /** Overrides the Prisma repository behind the contract routes, for tests. */
   contractRepository?: ContractRepository;
+  /** Overrides the Prisma repository behind the contract notice routes, for tests. */
+  contractNoticeRepository?: ContractNoticeRepository;
   /** Overrides the Prisma repository behind the dashboard routes, for tests. */
   dashboardRepository?: DashboardRepository;
   /** Overrides the Prisma repository behind the document routes, for tests. */
@@ -151,6 +163,7 @@ export function createApp({
   orderTrackingRepository = new PrismaOrderTrackingRepository(database),
   churnRiskRepository = new PrismaChurnRiskRepository(database),
   contractRepository = new PrismaContractRepository(database),
+  contractNoticeRepository = new PrismaContractNoticeRepository(database),
   dashboardRepository = new PrismaDashboardRepository(database),
   documentRepository = new PrismaDocumentRepository(database),
   aiFetch = fetch,
@@ -330,11 +343,27 @@ export function createApp({
     now: clock,
     replayWindowSeconds: environment.ERP_ORDER_REPLAY_WINDOW_SECONDS,
   });
+  const finance = new OrderFinanceService(
+    new PrismaOrderFinanceRepository(database),
+  );
+  routes.use(
+    "/alerts",
+    createFinanceAlertsRouter({
+      finance,
+      requireAuth: authenticated,
+      now: clock,
+    }),
+  );
+  routes.use(
+    "/finance",
+    createFinanceRouter({ finance, requireAuth: authenticated, now: clock }),
+  );
   routes.use(
     "/orders",
     createOrdersRouter({
       service: new OrderDraftService(orderRepository),
       submission,
+      finance,
       tracking: new OrderTrackingService(orderTrackingRepository),
       requireAuth: authenticated,
       now: clock,
@@ -353,6 +382,14 @@ export function createApp({
     "/contracts",
     createContractsRouter({
       service: new ContractService(contractRepository),
+      requireAuth: authenticated,
+      now: clock,
+    }),
+  );
+  routes.use(
+    "/contract-notices",
+    createContractNoticesRouter({
+      service: new ContractNoticeService(contractNoticeRepository),
       requireAuth: authenticated,
       now: clock,
     }),

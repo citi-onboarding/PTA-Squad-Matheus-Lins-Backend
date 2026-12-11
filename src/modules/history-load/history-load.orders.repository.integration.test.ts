@@ -238,6 +238,7 @@ describe("F11 / US-011 legacy order lines repository", () => {
         reason: "quantity_corrected",
         originalValue: "2500",
         correctedValue: "25",
+        rawRow: null,
       },
       {
         file: "ORDERS",
@@ -246,6 +247,7 @@ describe("F11 / US-011 legacy order lines repository", () => {
         reason: "exact_duplicate",
         originalValue: null,
         correctedValue: null,
+        rawRow: null,
       },
     ]);
     await expect(

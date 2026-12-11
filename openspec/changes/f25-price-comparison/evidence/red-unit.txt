@@ -1,0 +1,244 @@
+
+ RUN  v4.1.10 /tmp/pta-f25-price-comparison
+
+ ❯ src/modules/documents/order-proposal.test.ts (30 tests | 13 failed) 63ms
+     × compares a printed price of 4500 cents at the same unit 17ms
+     × compares a printed price of 3900 cents at the same unit 3ms
+     × compares a printed price of 4200 cents at the same unit 2ms
+     × keeps the ERP price available when the PDF price is absent 2ms
+     × returns no ERP price or difference for a line with unavailable product null 2ms
+     × returns no ERP price or difference for a line with unavailable product REMOVED 6ms
+     × sums original PDF amounts including the line without a linked product 2ms
+     × returns an unavailable printed total for incomplete amounts {"printedPriceCents":null} 1ms
+     × returns an unavailable printed total for incomplete amounts {"quantity":null} 1ms
+     × returns an unavailable printed total for incomplete amounts {"quantity":0} 1ms
+     × returns an unavailable printed total for incomplete amounts {"quantity":-1} 1ms
+     × rounds the printed total after summing fractional quantities 1ms
+     × totals the PDF in metres and preserves the equivalent-price alert behavior 1ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 13 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/modules/documents/order-proposal.test.ts > F25 / US-025 / RN-05 / RN-13 proposal prices > compares a printed price of 4500 cents at the same unit
+AssertionError: expected { productCode: 'P0301', …(7) } to match object { printedPriceCents: 4500, …(2) }
+(9 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "erpPriceCents": 4200,
+-   "priceDifferenceCents": 300,
+    "printedPriceCents": 4500,
+  }
+
+ ❯ src/modules/documents/order-proposal.test.ts:326:33
+    324|         delta === 0 ? [] : ["PRICE_DIFFERS"],
+    325|       );
+    326|       expect(proposal.items[0]).toMatchObject({
+       |                                 ^
+    327|         printedPriceCents: price,
+    328|         erpPriceCents: 4_200,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/13]⎯
+
+ FAIL  src/modules/documents/order-proposal.test.ts > F25 / US-025 / RN-05 / RN-13 proposal prices > compares a printed price of 3900 cents at the same unit
+AssertionError: expected { productCode: 'P0301', …(7) } to match object { printedPriceCents: 3900, …(2) }
+(9 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "erpPriceCents": 4200,
+-   "priceDifferenceCents": -300,
+    "printedPriceCents": 3900,
+  }
+
+ ❯ src/modules/documents/order-proposal.test.ts:326:33
+    324|         delta === 0 ? [] : ["PRICE_DIFFERS"],
+    325|       );
+    326|       expect(proposal.items[0]).toMatchObject({
+       |                                 ^
+    327|         printedPriceCents: price,
+    328|         erpPriceCents: 4_200,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/13]⎯
+
+ FAIL  src/modules/documents/order-proposal.test.ts > F25 / US-025 / RN-05 / RN-13 proposal prices > compares a printed price of 4200 cents at the same unit
+AssertionError: expected { productCode: 'P0301', …(7) } to match object { printedPriceCents: 4200, …(2) }
+(9 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "erpPriceCents": 4200,
+-   "priceDifferenceCents": 0,
+    "printedPriceCents": 4200,
+  }
+
+ ❯ src/modules/documents/order-proposal.test.ts:326:33
+    324|         delta === 0 ? [] : ["PRICE_DIFFERS"],
+    325|       );
+    326|       expect(proposal.items[0]).toMatchObject({
+       |                                 ^
+    327|         printedPriceCents: price,
+    328|         erpPriceCents: 4_200,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/13]⎯
+
+ FAIL  src/modules/documents/order-proposal.test.ts > F25 / US-025 / RN-05 / RN-13 proposal prices > keeps the ERP price available when the PDF price is absent
+AssertionError: expected { productCode: 'P0301', …(7) } to match object { printedPriceCents: null, …(2) }
+(9 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "erpPriceCents": 4200,
+-   "priceDifferenceCents": null,
+    "printedPriceCents": null,
+  }
+
+ ❯ src/modules/documents/order-proposal.test.ts:336:31
+    334|   it("keeps the ERP price available when the PDF price is absent", () …
+    335|     const proposal = proposalFor(linked(breaker));
+    336|     expect(proposal.items[0]).toMatchObject({
+       |                               ^
+    337|       printedPriceCents: null,
+    338|       erpPriceCents: 4_200,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/13]⎯
+
+ FAIL  src/modules/documents/order-proposal.test.ts > F25 / US-025 / RN-05 / RN-13 proposal prices > returns no ERP price or difference for a line with unavailable product null
+AssertionError: expected { productCode: null, …(7) } to match object { productCode: null, …(3) }
+(8 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "erpPriceCents": null,
+-   "priceDifferenceCents": null,
+    "printedPriceCents": 100,
+    "productCode": null,
+  }
+
+ ❯ src/modules/documents/order-proposal.test.ts:349:33
+    347|         linked(null, { productCode, printedPriceCents: 100 }),
+    348|       );
+    349|       expect(proposal.items[0]).toMatchObject({
+       |                                 ^
+    350|         productCode,
+    351|         printedPriceCents: 100,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/13]⎯
+
+ FAIL  src/modules/documents/order-proposal.test.ts > F25 / US-025 / RN-05 / RN-13 proposal prices > returns no ERP price or difference for a line with unavailable product REMOVED
+AssertionError: expected { productCode: 'REMOVED', …(7) } to match object { productCode: 'REMOVED', …(3) }
+(8 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "erpPriceCents": null,
+-   "priceDifferenceCents": null,
+    "printedPriceCents": 100,
+    "productCode": "REMOVED",
+  }
+
+ ❯ src/modules/documents/order-proposal.test.ts:349:33
+    347|         linked(null, { productCode, printedPriceCents: 100 }),
+    348|       );
+    349|       expect(proposal.items[0]).toMatchObject({
+       |                                 ^
+    350|         productCode,
+    351|         printedPriceCents: 100,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/13]⎯
+
+ FAIL  src/modules/documents/order-proposal.test.ts > F25 / US-025 / RN-05 / RN-13 proposal prices > sums original PDF amounts including the line without a linked product
+AssertionError: expected { customerCode: 'C001', …(3) } to have property "printedTotalCents" with value 950
+
+- Expected:
+950
+
++ Received:
+undefined
+
+ ❯ src/modules/documents/order-proposal.test.ts:368:22
+    366|     );
+    367|     expect(proposal.totalCents).toBe(8_400);
+    368|     expect(proposal).toHaveProperty("printedTotalCents", 950);
+       |                      ^
+    369|   });
+    370|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/13]⎯
+
+ FAIL  src/modules/documents/order-proposal.test.ts > F25 / US-025 / RN-05 / RN-13 proposal prices > returns an unavailable printed total for incomplete amounts {"printedPriceCents":null}
+ FAIL  src/modules/documents/order-proposal.test.ts > F25 / US-025 / RN-05 / RN-13 proposal prices > returns an unavailable printed total for incomplete amounts {"quantity":null}
+ FAIL  src/modules/documents/order-proposal.test.ts > F25 / US-025 / RN-05 / RN-13 proposal prices > returns an unavailable printed total for incomplete amounts {"quantity":0}
+ FAIL  src/modules/documents/order-proposal.test.ts > F25 / US-025 / RN-05 / RN-13 proposal prices > returns an unavailable printed total for incomplete amounts {"quantity":-1}
+AssertionError: expected { customerCode: 'C001', …(3) } to have property "printedTotalCents" with value null
+
+- Expected:
+null
+
++ Received:
+undefined
+
+ ❯ src/modules/documents/order-proposal.test.ts:383:24
+    381|         linked(null, { quantity: 3, printedPriceCents: 250, ...incompl…
+    382|       );
+    383|       expect(proposal).toHaveProperty("printedTotalCents", null);
+       |                        ^
+    384|     },
+    385|   );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/13]⎯
+
+ FAIL  src/modules/documents/order-proposal.test.ts > F25 / US-025 / RN-05 / RN-13 proposal prices > rounds the printed total after summing fractional quantities
+AssertionError: expected { customerCode: 'C001', …(3) } to have property "printedTotalCents" with value 253
+
+- Expected:
+253
+
++ Received:
+undefined
+
+ ❯ src/modules/documents/order-proposal.test.ts:389:37
+    387|   it("rounds the printed total after summing fractional quantities", (…
+    388|     const item = linked(null, { quantity: 1.25, printedPriceCents: 101…
+    389|     expect(proposalFor(item, item)).toHaveProperty("printedTotalCents"…
+       |                                     ^
+    390|   });
+    391|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/13]⎯
+
+ FAIL  src/modules/documents/order-proposal.test.ts > F25 / US-025 / RN-05 / RN-13 proposal prices > totals the PDF in metres and preserves the equivalent-price alert behavior
+AssertionError: expected { customerCode: 'C001', …(3) } to have property "printedTotalCents" with value 17880
+
+- Expected:
+17880
+
++ Received:
+undefined
+
+ ❯ src/modules/documents/order-proposal.test.ts:410:22
+    408|     expect(proposal.alerts).toEqual([]);
+    409|     expect(proposal.totalCents).toBe(22_350);
+    410|     expect(proposal).toHaveProperty("printedTotalCents", 17_880);
+       |                      ^
+    411|   });
+    412| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/13]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  13 failed | 17 passed (30)
+   Start at  00:06:36
+   Duration  646ms (transform 115ms, setup 74ms, import 99ms, tests 63ms, environment 0ms)

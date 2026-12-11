@@ -68,7 +68,8 @@ export const ModelName = {
   AgentStep: 'AgentStep',
   ChurnRisk: 'ChurnRisk',
   ChurnContact: 'ChurnContact',
-  Contract: 'Contract'
+  Contract: 'Contract',
+  ContractNoticeHandling: 'ContractNoticeHandling'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -195,6 +196,7 @@ export const HistoryLoadIssueScalarFieldEnum = {
   reason: 'reason',
   originalValue: 'originalValue',
   correctedValue: 'correctedValue',
+  rawRow: 'rawRow',
   updatedAt: 'updatedAt'
 } as const
 
@@ -248,6 +250,10 @@ export const OrderScalarFieldEnum = {
   submissionRefused: 'submissionRefused',
   draftRevision: 'draftRevision',
   priceReview: 'priceReview',
+  forwardJustification: 'forwardJustification',
+  refusalReason: 'refusalReason',
+  financeDecisionByUserId: 'financeDecisionByUserId',
+  financeDecisionAt: 'financeDecisionAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -295,7 +301,11 @@ export const DocumentScalarFieldEnum = {
   confirmedAt: 'confirmedAt',
   orderId: 'orderId',
   orderConfirmedAt: 'orderConfirmedAt',
-  orderConfirmedByUserId: 'orderConfirmedByUserId'
+  orderConfirmedByUserId: 'orderConfirmedByUserId',
+  forwardedTo: 'forwardedTo',
+  forwardedByUserId: 'forwardedByUserId',
+  forwardedAt: 'forwardedAt',
+  forwardNote: 'forwardNote'
 } as const
 
 export type DocumentScalarFieldEnum = (typeof DocumentScalarFieldEnum)[keyof typeof DocumentScalarFieldEnum]
@@ -373,6 +383,18 @@ export const ContractScalarFieldEnum = {
 } as const
 
 export type ContractScalarFieldEnum = (typeof ContractScalarFieldEnum)[keyof typeof ContractScalarFieldEnum]
+
+
+export const ContractNoticeHandlingScalarFieldEnum = {
+  id: 'id',
+  contractId: 'contractId',
+  noticeDeadline: 'noticeDeadline',
+  handledByUserId: 'handledByUserId',
+  handledAt: 'handledAt',
+  note: 'note'
+} as const
+
+export type ContractNoticeHandlingScalarFieldEnum = (typeof ContractNoticeHandlingScalarFieldEnum)[keyof typeof ContractNoticeHandlingScalarFieldEnum]
 
 
 export const SortOrder = {

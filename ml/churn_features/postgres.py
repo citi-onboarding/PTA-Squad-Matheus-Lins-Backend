@@ -7,17 +7,19 @@ from psycopg2 import connect
 from psycopg2.extras import RealDictCursor
 
 
-def read_snapshot(database_url: str):
-    # Prisma URLs may include a schema argument that libpq does not accept.
+def libpq_dsn(database_url: str) -> str:
+    """Prisma URLs may include a schema argument that libpq does not accept."""
     url = urlsplit(database_url)
     if url.scheme not in {"postgres", "postgresql"}:
         raise ValueError("Use a PostgreSQL URI in DATABASE_URL.")
     options = parse_qsl(url.query, keep_blank_values=True)
     if any(value != "public" for name, value in options if name == "schema"):
         raise ValueError("The portal snapshot must use the public schema.")
-    dsn = url._replace(query=urlencode([(key, value) for key, value in options if key != "schema"]))
+    return url._replace(query=urlencode([(key, value) for key, value in options if key != "schema"])).geturl()
 
-    with closing(connect(dsn.geturl())) as connection:
+
+def read_snapshot(database_url: str):
+    with closing(connect(libpq_dsn(database_url))) as connection:
         connection.set_session(isolation_level="REPEATABLE READ", readonly=True)
         with connection, connection.cursor(cursor_factory=RealDictCursor) as cursor:
             cursor.execute("""

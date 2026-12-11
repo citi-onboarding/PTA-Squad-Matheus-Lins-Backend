@@ -21,6 +21,7 @@ const environment: Environment = {
   SYNC_RETRY_MINUTES: 10,
   SYNC_ENABLED: false,
   AI_BUDGET_USD: 1,
+  CHURN_PYTHON: "python3",
   corsOrigins: ["http://localhost:5173"],
 };
 

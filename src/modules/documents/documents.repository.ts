@@ -7,8 +7,11 @@ import type {
   CustomerStatus,
   DocumentStatus,
   DocumentType,
+  ForwardDestination,
   Role,
 } from "../../shared/database/generated/enums.js";
+
+export type { ForwardDestination };
 import type { CustomerIdentity } from "./customer-match.js";
 import type { TriageQueries } from "./documents.agent.js";
 import type { CatalogProduct } from "./order-proposal.js";
@@ -70,6 +73,34 @@ export interface DocumentDetail extends DocumentSummary {
   /** The document's customer, identification only (ADR 0015). */
   customer: CustomerIdentity | null;
   runs: AgentRunRecord[];
+  /** The single forward of an OTHER document, or null (F24 #41). */
+  forwarded: DocumentForwardRecord | null;
+}
+
+export interface DocumentForwardRecord {
+  to: ForwardDestination;
+  by: UserRef;
+  at: Date;
+  note: string | null;
+}
+
+/** A forward to write (F24 #41). */
+export interface DocumentForward {
+  documentId: number;
+  to: ForwardDestination;
+  userId: number;
+  note: string | null;
+  at: Date;
+}
+
+/** One document of an inbox, with its latest finished run's result (F24 #41). */
+export interface InboxEntry {
+  id: number;
+  fileName: string;
+  forwardedBy: UserRef;
+  forwardedAt: Date;
+  note: string | null;
+  result: unknown;
 }
 
 export interface CustomerChoice {
@@ -110,6 +141,8 @@ export interface DocumentFile {
   fileName: string;
   content: Buffer;
   uploadedByUserId: number;
+  /** Where the document was forwarded, or null (task #44: finance reads FINANCE). */
+  forwardedTo: ForwardDestination | null;
 }
 
 export interface DocumentRepository extends TriageQueries {
@@ -145,6 +178,13 @@ export interface DocumentRepository extends TriageQueries {
    * already has one (F18 #17).
    */
   chooseCustomer(choice: CustomerChoice): Promise<boolean>;
+  /**
+   * Records the forward only while the document is DONE, OTHER, and not yet
+   * forwarded; false otherwise (F24 #41).
+   */
+  forward(forward: DocumentForward): Promise<boolean>;
+  /** The documents forwarded to one destination, newest forward first. */
+  listInbox(to: ForwardDestination): Promise<InboxEntry[]>;
   /** Every catalog product, active or not, to link and price order lines (F19 #18). */
   listCatalog(): Promise<CatalogProduct[]>;
   /** Status, limit, and unpaid ERP receivables of one customer (ADR 0008). */
@@ -207,13 +247,19 @@ export class PrismaDocumentRepository implements DocumentRepository {
   async findFile(id: number): Promise<DocumentFile | null> {
     const document = await this.database.document.findUnique({
       where: { id },
-      select: { fileName: true, content: true, uploadedByUserId: true },
+      select: {
+        fileName: true,
+        content: true,
+        uploadedByUserId: true,
+        forwardedTo: true,
+      },
     });
     return (
       document && {
         fileName: document.fileName,
         content: Buffer.from(document.content),
         uploadedByUserId: document.uploadedByUserId,
+        forwardedTo: document.forwardedTo,
       }
     );
   }
@@ -229,6 +275,10 @@ export class PrismaDocumentRepository implements DocumentRepository {
         orderConfirmedAt: true,
         orderConfirmedBy: { select: { id: true, name: true } },
         customer: { select: identitySelect },
+        forwardedTo: true,
+        forwardedAt: true,
+        forwardNote: true,
+        forwardedBy: { select: { id: true, name: true } },
         runs: {
           orderBy: { id: "asc" },
           select: {
@@ -260,7 +310,21 @@ export class PrismaDocumentRepository implements DocumentRepository {
     const [customer = null] = document.customer
       ? await this.withSellerNames([document.customer])
       : [];
-    return { ...document, customer };
+    const { forwardedTo, forwardedAt, forwardNote, forwardedBy, ...detail } =
+      document;
+    return {
+      ...detail,
+      customer,
+      forwarded:
+        forwardedTo && forwardedAt && forwardedBy
+          ? {
+              to: forwardedTo,
+              by: forwardedBy,
+              at: forwardedAt,
+              note: forwardNote,
+            }
+          : null,
+    };
   }
 
   listCatalog(): Promise<CatalogProduct[]> {
@@ -318,6 +382,58 @@ export class PrismaDocumentRepository implements DocumentRepository {
       },
     });
     return count === 1;
+  }
+
+  async forward(forward: DocumentForward): Promise<boolean> {
+    const { count } = await this.database.document.updateMany({
+      where: {
+        id: forward.documentId,
+        status: "DONE",
+        type: "OTHER",
+        forwardedAt: null,
+      },
+      data: {
+        forwardedTo: forward.to,
+        forwardedByUserId: forward.userId,
+        forwardedAt: forward.at,
+        forwardNote: forward.note,
+      },
+    });
+    return count === 1;
+  }
+
+  async listInbox(to: ForwardDestination): Promise<InboxEntry[]> {
+    const documents = await this.database.document.findMany({
+      where: { forwardedTo: to },
+      orderBy: [{ forwardedAt: "desc" }, { id: "desc" }],
+      select: {
+        id: true,
+        fileName: true,
+        forwardedAt: true,
+        forwardNote: true,
+        forwardedBy: { select: { id: true, name: true } },
+        runs: {
+          where: { finishedAt: { not: null }, result: { not: Prisma.DbNull } },
+          orderBy: { id: "desc" },
+          take: 1,
+          select: { result: true },
+        },
+      },
+    });
+    return documents.flatMap((document) =>
+      document.forwardedAt && document.forwardedBy
+        ? [
+            {
+              id: document.id,
+              fileName: document.fileName,
+              forwardedBy: document.forwardedBy,
+              forwardedAt: document.forwardedAt,
+              note: document.forwardNote,
+              result: document.runs[0]?.result ?? null,
+            },
+          ]
+        : [],
+    );
   }
 
   /** Adds the name of the portal user holding each seller code, or null. */

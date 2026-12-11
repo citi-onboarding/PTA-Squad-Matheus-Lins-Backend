@@ -1,0 +1,35 @@
+{
+  "documents": [
+    {
+      "id": "order-01",
+      "type": "ORDER",
+      "file": "synthetic-order.pdf",
+      "pageCount": 1,
+      "customerCode": "SYN-01",
+      "items": [
+        {
+          "productCode": "SYN-SKU",
+          "quantity": 2
+        }
+      ]
+    },
+    {
+      "id": "contract-01",
+      "type": "CONTRACT",
+      "file": "synthetic-contract.pdf",
+      "pageCount": 1,
+      "customerCode": "SYN-02",
+      "contract": {
+        "number": "SYN-C01",
+        "startDate": "2026-01-01",
+        "endDate": "2026-12-31",
+        "endDateComputed": false,
+        "noticeDays": 30,
+        "autoRenewal": false,
+        "paymentTermDays": [30],
+        "minimumMonthlyVolumeCents": null,
+        "hasAmendment": false
+      }
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+$ pnpm build
+$ pnpm typecheck && tsc -p tsconfig.build.json
+$ tsc --noEmit
+exit 0

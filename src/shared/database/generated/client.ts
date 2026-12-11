@@ -133,3 +133,9 @@ export type ChurnContact = Prisma.ChurnContactModel
  * (RN-11) and the notice state are calculated on read, never stored.
  */
 export type Contract = Prisma.ContractModel
+/**
+ * Model ContractNoticeHandling
+ * F22 / US-022: the manager handled a contract's notice for one notice
+ * deadline. A changed deadline brings the notice back (design D1).
+ */
+export type ContractNoticeHandling = Prisma.ContractNoticeHandlingModel

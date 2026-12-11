@@ -70,7 +70,8 @@ export const OrderStatus = {
   SUBMIT_ERROR: 'SUBMIT_ERROR',
   AWAITING_FINANCE: 'AWAITING_FINANCE',
   APPROVED: 'APPROVED',
-  REJECTED: 'REJECTED'
+  REJECTED: 'REJECTED',
+  CANCELLED: 'CANCELLED'
 } as const
 
 export type OrderStatus = (typeof OrderStatus)[keyof typeof OrderStatus]
@@ -136,6 +137,14 @@ export const DocumentType = {
 } as const
 
 export type DocumentType = (typeof DocumentType)[keyof typeof DocumentType]
+
+
+export const ForwardDestination = {
+  FINANCE: 'FINANCE',
+  MANAGER: 'MANAGER'
+} as const
+
+export type ForwardDestination = (typeof ForwardDestination)[keyof typeof ForwardDestination]
 
 
 export const AgentStepKind = {

@@ -1,0 +1,488 @@
+{
+  "documents": [
+    {
+      "id": "order-01",
+      "type": "ORDER",
+      "file": "pedidos/Pedido Comercial Vicência 18-11.pdf",
+      "pageCount": 1,
+      "customerCode": "C0088",
+      "items": [
+        {
+          "productCode": "P00008",
+          "quantity": 600
+        },
+        {
+          "productCode": "P00011",
+          "quantity": 200
+        },
+        {
+          "productCode": "P00009",
+          "quantity": 400
+        },
+        {
+          "productCode": "P00036",
+          "quantity": 20
+        },
+        {
+          "productCode": "P00037",
+          "quantity": 8
+        }
+      ]
+    },
+    {
+      "id": "order-02",
+      "type": "ORDER",
+      "file": "pedidos/Solicitação de material - Timbaúba.pdf",
+      "pageCount": 1,
+      "customerCode": "C0049",
+      "items": [
+        {
+          "productCode": "P00010",
+          "quantity": 500
+        },
+        {
+          "productCode": null,
+          "quantity": null
+        },
+        {
+          "productCode": "P00012",
+          "quantity": 300
+        },
+        {
+          "productCode": "P00044",
+          "quantity": 40
+        },
+        {
+          "productCode": "P00043",
+          "quantity": 60
+        }
+      ]
+    },
+    {
+      "id": "order-03",
+      "type": "ORDER",
+      "file": "pedidos/Scan_20261117_093412.pdf",
+      "pageCount": 1,
+      "customerCode": "C0091",
+      "items": [
+        {
+          "productCode": "P00019",
+          "quantity": 8
+        },
+        {
+          "productCode": "P00020",
+          "quantity": 2
+        },
+        {
+          "productCode": "P00035",
+          "quantity": 6
+        },
+        {
+          "productCode": "P00021",
+          "quantity": 10
+        },
+        {
+          "productCode": "P00022",
+          "quantity": 20
+        },
+        {
+          "productCode": "P00052",
+          "quantity": 12
+        },
+        {
+          "productCode": "P00053",
+          "quantity": 12
+        }
+      ]
+    },
+    {
+      "id": "order-04",
+      "type": "ORDER",
+      "file": "pedidos/Ordem de compra OC-7781 - Comercial Escada.pdf",
+      "pageCount": 1,
+      "customerCode": "C0103",
+      "items": [
+        {
+          "productCode": "P00004",
+          "quantity": 30
+        },
+        {
+          "productCode": "P00005",
+          "quantity": 20
+        },
+        {
+          "productCode": "P00007",
+          "quantity": 500
+        },
+        {
+          "productCode": "P00060",
+          "quantity": 15
+        },
+        {
+          "productCode": "P00056",
+          "quantity": 4
+        }
+      ]
+    },
+    {
+      "id": "order-05",
+      "type": "ORDER",
+      "file": "pedidos/WhatsApp Image 2026-11-15 at 10.42.17.pdf",
+      "pageCount": 1,
+      "customerCode": "C0012",
+      "items": [
+        {
+          "productCode": "P00013",
+          "quantity": 100
+        },
+        {
+          "productCode": "P00015",
+          "quantity": 100
+        },
+        {
+          "productCode": "P00038",
+          "quantity": 50
+        },
+        {
+          "productCode": "P00058",
+          "quantity": 10
+        },
+        {
+          "productCode": "P00055",
+          "quantity": 12
+        }
+      ]
+    },
+    {
+      "id": "order-06",
+      "type": "ORDER",
+      "file": "pedidos/Pedido de Compra 0412-2026 - Construtora Maracatu.pdf",
+      "pageCount": 1,
+      "customerCode": "C0032",
+      "items": [
+        {
+          "productCode": "P00002",
+          "quantity": 40
+        },
+        {
+          "productCode": "P00003",
+          "quantity": 25
+        },
+        {
+          "productCode": "P00014",
+          "quantity": 120
+        },
+        {
+          "productCode": "P00016",
+          "quantity": 60
+        },
+        {
+          "productCode": "P00033",
+          "quantity": 15
+        },
+        {
+          "productCode": "P00041",
+          "quantity": 300
+        },
+        {
+          "productCode": "P00047",
+          "quantity": 400
+        },
+        {
+          "productCode": "P00049",
+          "quantity": 250
+        }
+      ]
+    },
+    {
+      "id": "order-07",
+      "type": "ORDER",
+      "file": "pedidos/pedido_cariri_16-11.pdf",
+      "pageCount": 1,
+      "customerCode": "C0069",
+      "items": [
+        {
+          "productCode": "P00051",
+          "quantity": 200
+        },
+        {
+          "productCode": "P00047",
+          "quantity": 300
+        },
+        {
+          "productCode": "P00048",
+          "quantity": 150
+        },
+        {
+          "productCode": "P00050",
+          "quantity": 120
+        },
+        {
+          "productCode": "P00054",
+          "quantity": 20
+        },
+        {
+          "productCode": "P00059",
+          "quantity": 30
+        }
+      ]
+    },
+    {
+      "id": "order-08",
+      "type": "ORDER",
+      "file": "pedidos/PC-2026-1187.pdf",
+      "pageCount": 1,
+      "customerCode": "C0086",
+      "items": [
+        {
+          "productCode": "P00025",
+          "quantity": 80
+        },
+        {
+          "productCode": "P00025",
+          "quantity": 40
+        },
+        {
+          "productCode": "P00026",
+          "quantity": 120
+        },
+        {
+          "productCode": "P00031",
+          "quantity": 30
+        },
+        {
+          "productCode": "P00028",
+          "quantity": 10
+        },
+        {
+          "productCode": "P00032",
+          "quantity": 25
+        }
+      ]
+    },
+    {
+      "id": "order-09",
+      "type": "ORDER",
+      "file": "pedidos/RE_ Pedido reposição novembro.pdf",
+      "pageCount": 1,
+      "customerCode": "C0018",
+      "items": [
+        {
+          "productCode": "P00002",
+          "quantity": 15
+        },
+        {
+          "productCode": "P00003",
+          "quantity": 10
+        },
+        {
+          "productCode": "P00006",
+          "quantity": 100
+        },
+        {
+          "productCode": "P00001",
+          "quantity": 2
+        },
+        {
+          "productCode": "P00023",
+          "quantity": 3
+        },
+        {
+          "productCode": "P00049",
+          "quantity": 50
+        },
+        {
+          "productCode": "P00047",
+          "quantity": 50
+        }
+      ]
+    },
+    {
+      "id": "order-10",
+      "type": "ORDER",
+      "file": "pedidos/Pedido_Arcoverde.pdf",
+      "pageCount": 1,
+      "customerCode": "C0031",
+      "items": [
+        {
+          "productCode": "P00040",
+          "quantity": 50
+        },
+        {
+          "productCode": "P00042",
+          "quantity": 200
+        },
+        {
+          "productCode": "P00045",
+          "quantity": 150
+        },
+        {
+          "productCode": "P00046",
+          "quantity": 300
+        }
+      ]
+    },
+    {
+      "id": "order-11",
+      "type": "ORDER",
+      "file": "pedidos/pedido salgueiro.pdf",
+      "pageCount": 1,
+      "customerCode": "C0023",
+      "items": [
+        {
+          "productCode": "P00019",
+          "quantity": 20
+        },
+        {
+          "productCode": "P00018",
+          "quantity": 40
+        },
+        {
+          "productCode": "P00037",
+          "quantity": 15
+        },
+        {
+          "productCode": "P00017",
+          "quantity": 50
+        },
+        {
+          "productCode": "P00057",
+          "quantity": 10
+        }
+      ]
+    },
+    {
+      "id": "order-12",
+      "type": "ORDER",
+      "file": "pedidos/Pedido 2211 - Elétrica Suape.pdf",
+      "pageCount": 1,
+      "customerCode": "C0058",
+      "items": [
+        {
+          "productCode": "P00023",
+          "quantity": 10
+        },
+        {
+          "productCode": "P00024",
+          "quantity": 10
+        },
+        {
+          "productCode": "P00030",
+          "quantity": 40
+        },
+        {
+          "productCode": "P00029",
+          "quantity": 6
+        }
+      ]
+    },
+    {
+      "id": "contract-01",
+      "type": "CONTRACT",
+      "file": "contratos/Contrato CF-2025-016 + 1º aditivo - Comercial Surubim.pdf",
+      "pageCount": 3,
+      "customerCode": "C0014",
+      "contract": {
+        "number": "CF-2025-016",
+        "startDate": "2025-11-16",
+        "endDate": "2027-05-15",
+        "endDateComputed": false,
+        "noticeDays": 30,
+        "autoRenewal": false,
+        "paymentTermDays": [30, 60],
+        "minimumMonthlyVolumeCents": 5500000,
+        "hasAmendment": true
+      }
+    },
+    {
+      "id": "contract-02",
+      "type": "CONTRACT",
+      "file": "contratos/Contrato de Fornecimento - Construções Sobral.pdf",
+      "pageCount": 2,
+      "customerCode": "C0010",
+      "contract": {
+        "number": "CF-2026-002",
+        "startDate": "2026-01-15",
+        "endDate": "2027-01-14",
+        "endDateComputed": false,
+        "noticeDays": 30,
+        "autoRenewal": false,
+        "paymentTermDays": [30, 60],
+        "minimumMonthlyVolumeCents": 6000000,
+        "hasAmendment": false
+      }
+    },
+    {
+      "id": "contract-03",
+      "type": "CONTRACT",
+      "file": "contratos/Contrato Palmares Ltda (digitalizado).pdf",
+      "pageCount": 2,
+      "customerCode": "C0107",
+      "contract": {
+        "number": "CF-2026-005",
+        "startDate": "2026-03-01",
+        "endDate": "2027-02-28",
+        "endDateComputed": false,
+        "noticeDays": 60,
+        "autoRenewal": true,
+        "paymentTermDays": [30, 60, 90],
+        "minimumMonthlyVolumeCents": 5000000,
+        "hasAmendment": false
+      }
+    },
+    {
+      "id": "contract-04",
+      "type": "CONTRACT",
+      "file": "contratos/Contrato Belo Jardim 2025.pdf",
+      "pageCount": 2,
+      "customerCode": "C0091",
+      "contract": {
+        "number": "CF-2025-011",
+        "startDate": "2025-11-01",
+        "endDate": "2026-10-31",
+        "endDateComputed": false,
+        "noticeDays": 30,
+        "autoRenewal": false,
+        "paymentTermDays": [30, 60],
+        "minimumMonthlyVolumeCents": 7000000,
+        "hasAmendment": false
+      }
+    },
+    {
+      "id": "contract-05",
+      "type": "CONTRACT",
+      "file": "contratos/CF-2025-019_Ipojuca_assinado.pdf",
+      "pageCount": 2,
+      "customerCode": "C0093",
+      "contract": {
+        "number": "CF-2025-019",
+        "startDate": "2025-12-10",
+        "endDate": "2026-12-09",
+        "endDateComputed": true,
+        "noticeDays": 15,
+        "autoRenewal": false,
+        "paymentTermDays": [28],
+        "minimumMonthlyVolumeCents": 3500000,
+        "hasAmendment": false
+      }
+    },
+    {
+      "id": "contract-06",
+      "type": "CONTRACT",
+      "file": "contratos/Contrato CF-2025-014 - Construtora Maracatu.pdf",
+      "pageCount": 2,
+      "customerCode": "C0032",
+      "contract": {
+        "number": "CF-2025-014",
+        "startDate": "2025-12-01",
+        "endDate": "2026-11-30",
+        "endDateComputed": false,
+        "noticeDays": 30,
+        "autoRenewal": false,
+        "paymentTermDays": [30, 60, 90],
+        "minimumMonthlyVolumeCents": 4000000,
+        "hasAmendment": false
+      }
+    }
+  ]
+}

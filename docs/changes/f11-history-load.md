@@ -43,6 +43,80 @@ Bring DistriLux's history before October 2026 into the portal database: the lega
 - A 3-digit code is zero-padded only when it matches the customer of its legacy order; an empty customer is taken from the order when it has one customer; both corrections are recorded.
 - Per file, rows read = loaded + discarded + pending, stored in the `SyncRun`; a second run with the same files leaves the same data and counts.
 
+## Safe match
+
+The history load links a legacy value to an ERP record only when the link is
+safe. These are the rules the code applies today (F11 `f11-history-load` and
+`f11-legacy-orders`), gathered for the acceptance review (F12, task #33). A
+short Portuguese version is in
+[docs/data/safe-match-rules.pt-BR.md](../data/safe-match-rules.pt-BR.md).
+
+**One candidate only.** A value is linked only when exactly one ERP record
+matches it. With zero candidates, or with two or more, the row stays pending
+and keeps its original value and its raw row.
+
+**Customer code.**
+
+- The code is trimmed and upper-cased first (`c0021 ` → `C0021`, a format
+  conversion without an issue).
+- The ERP format `C` + 4 digits is linked directly when the code exists in the
+  ERP. A code in that format that the ERP does not have is pending
+  (`customer_not_in_erp`).
+- `titulos.csv` only: a 3-digit code (`C021`) gets a leading zero (`C0021`)
+  only when the row's own legacy order has that single customer; the change is
+  recorded as `customer_code_rewritten`. Otherwise it is pending
+  (`code_order_mismatch`).
+- `titulos.csv`: any other text in the customer column is pending as
+  `unreadable_value`. In the customer register, a code outside the ERP format
+  (including 3 digits) is pending as `customer_not_in_erp`. In the orders
+  sheet, a value that is not a `C` + 4-digit code (including 3 digits) is
+  read as a company name (below).
+
+**Customer name** (customer register, orders sheet, and the order index the
+receivables use).
+
+- The name is compared normalized: trimmed, lower-cased, without accents,
+  underscores read as spaces, and runs of spaces as one space.
+- It is linked only when it equals the normalized name of exactly one ERP
+  customer. Otherwise it is pending (`no_single_erp_customer`).
+- How the link is recorded depends on the file: in the orders sheet as a
+  `CORRECTED` issue `customer_by_name`; in the customer register only in the
+  register mapping, with method `COMPANY_NAME` and no issue.
+
+**Empty customer in `titulos.csv`.** The customer is taken from the row's
+legacy order when that order has exactly one customer, recorded as
+`customer_from_order`. Otherwise it is pending (`no_single_order_customer`).
+The order's customer is taken as written when it is a `C` + 4-digit code, so
+it can still end pending as `customer_not_in_erp` when the ERP lacks it.
+
+**Product.** A typed product code must exist in the ERP (otherwise
+`product_not_in_erp`). Without a code, the description is compared normalized
+and linked only when it matches exactly one ERP product, recorded as
+`product_by_description`; otherwise it is pending (`no_single_erp_product`).
+
+**Suspicious quantity.** An invoiced line whose quantity is above 10 times the
+product's median is corrected only when the order's spreadsheet receivables
+confirm the corrected value (the quantity divided by 10, 100, or 1000), recorded
+as `quantity_corrected`. Without that confirmation the quantity is kept as
+written.
+
+**Every link is recorded.** Each link in `titulos.csv` and in the orders
+sheet is stored as a `CORRECTED` issue with the value before and after
+(RN-16). In the customer register, a link is recorded in the register mapping
+(`EXACT_CODE` or `COMPANY_NAME`), not as an issue. The ERP value always wins
+(RN-09).
+
+**What does not count as a safe match.** None of these links a row; the row
+stays pending:
+
+- a similar name, or a name that matches only after more than the
+  normalization above;
+- an abbreviation (for example `Constr.` for `Construtora`);
+- a typing error (for example one swapped or missing letter);
+- a 3-digit customer code not confirmed by the row's own order, or a code
+  missing from the ERP;
+- more than one candidate, even when one of them looks more likely.
+
 ## Impact
 
 - **API:** none; no route or OpenAPI change (`pnpm openapi:check` passes).

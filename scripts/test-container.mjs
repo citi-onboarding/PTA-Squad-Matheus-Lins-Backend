@@ -118,6 +118,18 @@ try {
     const response = await fetch(`http://127.0.0.1:3001${path}`);
     if (!response.ok) throw new Error(`${path} returned ${response.status}.`);
   }
+  // The weekly churn scoring (ADR 0018) starts with the image's Python and driver.
+  docker([
+    "exec",
+    "--workdir",
+    "/app/ml",
+    apiContainer,
+    "/opt/churn-venv/bin/python",
+    "-m",
+    "churn_model",
+    "score",
+    "--help",
+  ]);
   console.log("Production container smoke test passed.");
 } finally {
   cleanup();
