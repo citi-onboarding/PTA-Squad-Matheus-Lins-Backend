@@ -1272,6 +1272,103 @@
           "overdueCount"
         ]
       },
+      "MonthlyRevenue": {
+        "type": "object",
+        "properties": {
+          "months": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MonthRevenue"
+            }
+          },
+          "lastSyncAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "End of the last successful ERP receivables synchronization; null when there is none."
+          }
+        },
+        "required": [
+          "months",
+          "lastSyncAt"
+        ]
+      },
+      "MonthRevenue": {
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string",
+            "example": "2026-10"
+          },
+          "totalCents": {
+            "type": "integer",
+            "description": "Integer cents (BRL)."
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "SPREADSHEET",
+              "ERP"
+            ],
+            "description": "SPREADSHEET before 2026-10, ERP from 2026-10 on (RN-17)."
+          }
+        },
+        "required": [
+          "month",
+          "totalCents",
+          "source"
+        ]
+      },
+      "MonthRevenueDetail": {
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string",
+            "example": "2026-10"
+          },
+          "totalCents": {
+            "type": "integer",
+            "description": "Integer cents (BRL)."
+          },
+          "bySeller": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SellerRevenue"
+            }
+          },
+          "byCategory": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CategoryRevenue"
+            }
+          }
+        },
+        "required": [
+          "month",
+          "totalCents",
+          "bySeller",
+          "byCategory"
+        ]
+      },
+      "CategoryRevenue": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string",
+            "description": "Current product category; \"Sem categoria identificada\" when the receivable has no origin order items."
+          },
+          "totalCents": {
+            "type": "integer",
+            "description": "Integer cents (BRL)."
+          }
+        },
+        "required": [
+          "category",
+          "totalCents"
+        ]
+      },
       "HistoryLoadReport": {
         "type": "object",
         "properties": {
@@ -1535,7 +1632,8 @@
               "SUBMIT_ERROR",
               "AWAITING_FINANCE",
               "APPROVED",
-              "REJECTED"
+              "REJECTED",
+              "CANCELLED"
             ]
           },
           "items": {
@@ -1750,6 +1848,17 @@
         "required": [
           "quantity"
         ]
+      },
+      "CancelOrderBody": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Why the order is cancelled; at most 500 characters. Kept as the history note."
+          }
+        },
+        "additionalProperties": false
       },
       "SubmittedOrder": {
         "type": "object",
@@ -2057,7 +2166,8 @@
               "SUBMIT_ERROR",
               "AWAITING_FINANCE",
               "APPROVED",
-              "REJECTED"
+              "REJECTED",
+              "CANCELLED"
             ]
           },
           "erpOrderNumber": {
@@ -2166,6 +2276,7 @@
               "AWAITING_FINANCE",
               "APPROVED",
               "REJECTED",
+              "CANCELLED",
               null
             ]
           },
@@ -2179,7 +2290,8 @@
               "SUBMIT_ERROR",
               "AWAITING_FINANCE",
               "APPROVED",
-              "REJECTED"
+              "REJECTED",
+              "CANCELLED"
             ]
           },
           "at": {
@@ -5123,6 +5235,173 @@
         }
       }
     },
+    "/dashboard/monthly-revenue": {
+      "get": {
+        "tags": [
+          "dashboard"
+        ],
+        "summary": "Revenue of each month of a range, from the spreadsheets and the ERP",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "description": "A month as YYYY-MM in America/Recife, from 2025-01 to the current month. First month of the range; defaults to 2025-01.",
+              "example": "2025-01"
+            },
+            "required": false,
+            "description": "A month as YYYY-MM in America/Recife, from 2025-01 to the current month. First month of the range; defaults to 2025-01.",
+            "name": "from",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "A month as YYYY-MM in America/Recife, from 2025-01 to the current month. Last month of the range; defaults to the current month and cannot precede `from`.",
+              "example": "2026-12"
+            },
+            "required": false,
+            "description": "A month as YYYY-MM in America/Recife, from 2025-01 to the current month. Last month of the range; defaults to the current month and cannot precede `from`.",
+            "name": "to",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Receivables issued in each month (RN-17)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MonthlyRevenue"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A month is malformed, outside the history, supplied more than once, or the range is reversed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DashboardProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, malformed, unknown, revoked, or expired session",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DashboardProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only managers and finance can read the dashboard",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DashboardProblem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected error occurred",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DashboardProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/dashboard/monthly-revenue/{month}": {
+      "get": {
+        "tags": [
+          "dashboard"
+        ],
+        "summary": "Revenue of one month by seller and by product category",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "description": "A month as YYYY-MM in America/Recife, from 2025-01 to the current month.",
+              "example": "2026-10"
+            },
+            "required": true,
+            "description": "A month as YYYY-MM in America/Recife, from 2025-01 to the current month.",
+            "name": "month",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Receivables issued in the month, allocated over their origin order items",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MonthRevenueDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The month is malformed or outside the history",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DashboardProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, malformed, unknown, revoked, or expired session",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DashboardProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only managers and finance can read the dashboard",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DashboardProblem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected error occurred",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DashboardProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/history-load/report": {
       "get": {
         "tags": [
@@ -5443,7 +5722,8 @@
                 "SUBMIT_ERROR",
                 "AWAITING_FINANCE",
                 "APPROVED",
-                "REJECTED"
+                "REJECTED",
+                "CANCELLED"
               ],
               "description": "One of the order statuses the portal shows."
             },
@@ -5907,6 +6187,103 @@
           },
           "422": {
             "description": "Customer not ACTIVE, product inactive, a 51st item, or an amount above the supported maximum",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/orders/{id}/cancel": {
+      "post": {
+        "tags": [
+          "orders"
+        ],
+        "summary": "Cancel a DRAFT or CREDIT_BLOCKED order; CANCELLED is final",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "description": "Order id."
+            },
+            "required": true,
+            "description": "Order id.",
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelOrderBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The order, now CANCELLED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid order ID, or a reason longer than 500 characters",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, unknown, revoked, or expired session",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Finance and admins cannot cancel, or the customer left the seller's portfolio",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The order does not exist or belongs to another seller",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderProblem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Only DRAFT or CREDIT_BLOCKED orders can be cancelled",
             "content": {
               "application/problem+json": {
                 "schema": {

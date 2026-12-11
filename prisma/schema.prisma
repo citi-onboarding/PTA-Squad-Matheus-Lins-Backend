@@ -51,6 +51,7 @@ enum OrderStatus {
   AWAITING_FINANCE
   APPROVED
   REJECTED
+  CANCELLED
 }
 
 enum OrderSource {

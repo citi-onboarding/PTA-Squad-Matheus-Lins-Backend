@@ -1,0 +1,11 @@
+# 2026-12-09, throwaway PostgreSQL 17 in Docker
+$ pnpm sync:erp            -> customers read 120, products read 60, receivables read 557, rejected 0
+$ pnpm load:history        -> legacy-receivables loaded 7955; legacy-orders loaded 15325
+# 10 requests per route through createApp with the Prisma repository, as a MANAGER (only the session lookup is faked)
+| Request | First | Median | Max | Result |
+| --- | --- | --- | --- | --- |
+| `monthly-revenue` | 290.8 ms | 52.6 ms | 290.8 ms | 24 months, total 3047583403 cents |
+| `monthly-revenue/2025-06` | 59.1 ms | 26.7 ms | 59.1 ms | total 96135526, sellers 5, categories 7 (sums match) |
+| `monthly-revenue/2026-10` | 26.0 ms | 20.8 ms | 26.0 ms | total 141450101, sellers 5, categories 1 (sums match) |
+| `monthly-revenue/2026-12` | 20.8 ms | 21.8 ms | 24.1 ms | total 27310674, sellers 5, categories 1 (sums match) |
+# Cross-check: SQL sums with the RN-17 filter equal the route totals: 3047583403 / 96135526 / 141450101 / 27310674

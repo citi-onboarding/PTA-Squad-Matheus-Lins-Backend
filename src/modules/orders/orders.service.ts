@@ -269,6 +269,41 @@ export class OrderDraftService {
   }
 
   /**
+   * Task #38 (F08, RN-12): the order's seller or the manager cancels a DRAFT or
+   * CREDIT_BLOCKED order under the same access rules as item changes; another
+   * seller's order reads as missing. CANCELLED is final.
+   */
+  async cancel(
+    principal: OrderPrincipal,
+    orderId: number,
+    reason: string | null,
+    now: Date,
+  ): Promise<OrderDetail> {
+    const cancelled = await this.repository.editOrder(
+      orderId,
+      async (snapshot) => {
+        if (
+          principal.role === "SELLER" &&
+          snapshot.order.sellerUserId !== principal.id
+        )
+          throw notFound("order");
+        if (!canEditOrder(principal, snapshot.order)) throw forbidden();
+        if (!canAccessCustomer(principal, snapshot.customer.sellerCode))
+          throw forbidden();
+        if (!EDITABLE.includes(snapshot.order.status))
+          throw new OrderRuleError(
+            "NOT_EDITABLE",
+            "Only DRAFT or CREDIT_BLOCKED orders can be cancelled.",
+          );
+        await snapshot.cancel({ userId: principal.id, at: now, note: reason });
+        return true;
+      },
+    );
+    if (cancelled === null) throw notFound("order");
+    return this.detail(principal, orderId, now);
+  }
+
+  /**
    * Runs one item change on the locked order: access, editable status (DRAFT
    * or CREDIT_BLOCKED), active customer, then the change; a CREDIT_BLOCKED
    * order returns to DRAFT (RN-12).

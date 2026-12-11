@@ -1,0 +1,320 @@
+$ ERP_API_KEY= pnpm exec vitest run --config vitest.integration.config.ts src/modules/dashboard/dashboard.monthly.repository.integration.test.ts --reporter=verbose
+
+ RUN  v4.1.10 C:/Users/ACER/Documents/PTA/PTA-Squad-Matheus-Lins-Backend
+
+$ prisma migrate deploy
+Loaded Prisma config from prisma.config.ts.
+
+Prisma schema loaded from prisma\schema.prisma.
+Datasource "db": PostgreSQL database "f15_monthly_revenue_test", schema "public" at "localhost:32771"
+
+12 migrations found in prisma/migrations
+
+Applying migration `20261125181425_base_data_model`
+Applying migration `20261126233720_auth_sessions`
+Applying migration `20261127023316_sync_run_rejected_and_cursor`
+Applying migration `20261129203149_order_model`
+Applying migration `20261202204000_history_load`
+Applying migration `20261202210000_order_submission`
+Applying migration `20261202235000_legacy_order_lines`
+Applying migration `20261204232626_churn_risks`
+Applying migration `20261205001417_contracts`
+Applying migration `20261206120000_documents_and_agent_runs`
+Applying migration `20261207120000_order_document`
+Applying migration `20261208120000_user_active`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20261125181425_base_data_model/
+    └─ migration.sql
+  └─ 20261126233720_auth_sessions/
+    └─ migration.sql
+  └─ 20261127023316_sync_run_rejected_and_cursor/
+    └─ migration.sql
+  └─ 20261129203149_order_model/
+    └─ migration.sql
+  └─ 20261202204000_history_load/
+    └─ migration.sql
+  └─ 20261202210000_order_submission/
+    └─ migration.sql
+  └─ 20261202235000_legacy_order_lines/
+    └─ migration.sql
+  └─ 20261204232626_churn_risks/
+    └─ migration.sql
+  └─ 20261205001417_contracts/
+    └─ migration.sql
+  └─ 20261206120000_documents_and_agent_runs/
+    └─ migration.sql
+  └─ 20261207120000_order_document/
+    └─ migration.sql
+  └─ 20261208120000_user_active/
+    └─ migration.sql
+
+All migrations have been successfully applied.
+ ✓ src/modules/dashboard/dashboard.monthly.repository.integration.test.ts > F15 / US-015 / RN-17 monthly revenue repository > has no receivables and no last sync on an empty database 4ms
+ × src/modules/dashboard/dashboard.monthly.repository.integration.test.ts > F15 / US-015 / RN-17 monthly revenue repository > reads the receivables that count as revenue in the range, with their issue instant 59ms
+   → expected [] to deeply equal [ { …(2) }, { …(2) }, { …(2) } ]
+ × src/modules/dashboard/dashboard.monthly.repository.integration.test.ts > F15 / US-015 / RN-17 monthly revenue repository > counts an October receivable once when the ERP holds it 27ms
+   → expected [] to have a length of 1 but got +0
+ × src/modules/dashboard/dashboard.monthly.repository.integration.test.ts > F15 / US-015 / RN-17 monthly revenue repository > never counts more in the weeks inside a month than in the month 139ms
+   → expected 80000 to be less than or equal to 0
+ × src/modules/dashboard/dashboard.monthly.repository.integration.test.ts > F15 / US-015 / RN-17 monthly revenue repository > reports the end of the last successful ERP receivables sync 14ms
+   → expected null to deeply equal 2026-12-04T12:00:00.000Z
+ ✓ src/modules/dashboard/dashboard.monthly.repository.integration.test.ts > F15 / US-015 month receivables with their origin order items > returns an empty month 0ms
+ × src/modules/dashboard/dashboard.monthly.repository.integration.test.ts > F15 / US-015 month receivables with their origin order items > splits spreadsheet receivables over their own customer's invoiced legacy lines 46ms
+   → expected [] to deeply equal [ { amountCents: 2000, …(2) }, …(3) ]
+ × src/modules/dashboard/dashboard.monthly.repository.integration.test.ts > F15 / US-015 month receivables with their origin order items > splits ERP receivables only over the portal order of the same number and customer 49ms
+   → expected [] to deeply equal [ { amountCents: 9, …(2) }, …(4) ]
+ × src/modules/dashboard/dashboard.monthly.repository.integration.test.ts > F15 / US-015 month receivables with their origin order items > attributes past receivables to the customer's current seller 13ms
+   → expected [] to deeply equal [ { amountCents: 1500, …(2) } ]
+ × src/modules/dashboard/dashboard.monthly.repository.integration.test.ts > F15 / US-015 month receivables with their origin order items > uses the current product category 6ms
+   → expected undefined to deeply equal ArrayContaining{…}
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/modules/dashboard/dashboard.monthly.repository.integration.test.ts > F15 / US-015 / RN-17 monthly revenue repository > reads the receivables that count as revenue in the range, with their issue instant
+AssertionError: expected [] to deeply equal [ { …(2) }, { …(2) }, { …(2) } ]
+
+- Expected
++ Received
+
+- [
+-   {
+-     "amountCents": 500,
+-     "issuedAt": 2026-09-01T02:30:00.000Z,
+-   },
+-   {
+-     "amountCents": 1000,
+-     "issuedAt": 2026-09-10T03:00:00.000Z,
+-   },
+-   {
+-     "amountCents": 4000,
+-     "issuedAt": 2026-10-01T03:00:00.000Z,
+-   },
+- ]
++ []
+
+ ❯ src/modules/dashboard/dashboard.monthly.repository.integration.test.ts:275:43
+    273|       months("2026-08", "2026-10"),
+    274|     );
+    275|     expect(byIssue(snapshot.receivables)).toEqual([
+       |                                           ^
+    276|       { issuedAt: new Date("2026-09-01T02:30:00.000Z"), amountCents: 5…
+    277|       { issuedAt: recifeMidnight("2026-09-10"), amountCents: 1_000 },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/8]⎯
+
+ FAIL  src/modules/dashboard/dashboard.monthly.repository.integration.test.ts > F15 / US-015 / RN-17 monthly revenue repository > counts an October receivable once when the ERP holds it
+AssertionError: expected [] to have a length of 1 but got +0
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/modules/dashboard/dashboard.monthly.repository.integration.test.ts:308:7
+    306|     expect(
+    307|       snapshot.receivables.filter(({ amountCents }) => amountCents ===…
+    308|     ).toHaveLength(1);
+       |       ^
+    309|   });
+    310|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/8]⎯
+
+ FAIL  src/modules/dashboard/dashboard.monthly.repository.integration.test.ts > F15 / US-015 / RN-17 monthly revenue repository > never counts more in the weeks inside a month than in the month
+AssertionError: expected 80000 to be less than or equal to 0
+ ❯ src/modules/dashboard/dashboard.monthly.repository.integration.test.ts:330:24
+    328|     }
+    329|     expect(weeksTotal).toBe(80_000);
+    330|     expect(weeksTotal).toBeLessThanOrEqual(monthTotal);
+       |                        ^
+    331|   });
+    332|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/8]⎯
+
+ FAIL  src/modules/dashboard/dashboard.monthly.repository.integration.test.ts > F15 / US-015 / RN-17 monthly revenue repository > reports the end of the last successful ERP receivables sync
+AssertionError: expected null to deeply equal 2026-12-04T12:00:00.000Z
+
+- Expected:
+2026-12-04T12:00:00.000Z
+
++ Received:
+null
+
+ ❯ src/modules/dashboard/dashboard.monthly.repository.integration.test.ts:353:33
+    351|     });
+    352|     const snapshot = await repository.readMonthlyRevenue(months("2026-…
+    353|     expect(snapshot.lastSyncAt).toEqual(new Date("2026-12-04T12:00:00.…
+       |                                 ^
+    354|   });
+    355| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/8]⎯
+
+ FAIL  src/modules/dashboard/dashboard.monthly.repository.integration.test.ts > F15 / US-015 month receivables with their origin order items > splits spreadsheet receivables over their own customer's invoiced legacy lines
+AssertionError: expected [] to deeply equal [ { amountCents: 2000, …(2) }, …(3) ]
+
+- Expected
++ Received
+
+- [
+-   {
+-     "amountCents": 2000,
+-     "items": [],
+-     "sellerCode": "Ana Souza",
+-   },
+-   {
+-     "amountCents": 3000,
+-     "items": [],
+-     "sellerCode": "Ana Souza",
+-   },
+-   {
+-     "amountCents": 4000,
+-     "items": [],
+-     "sellerCode": "Bruno Lima",
+-   },
+-   {
+-     "amountCents": 10000,
+-     "items": [
+-       {
+-         "category": "Cabos",
+-         "productCode": "P-CABO",
+-         "valueCents": 3000,
+-       },
+-       {
+-         "category": "Disjuntores",
+-         "productCode": "P-DISJ",
+-         "valueCents": 7000,
+-       },
+-     ],
+-     "sellerCode": "Ana Souza",
+-   },
+- ]
++ []
+
+ ❯ src/modules/dashboard/dashboard.monthly.repository.integration.test.ts:418:7
+    416|     expect(
+    417|       byAmount(await repository.readMonthReceivables(months("2025-03")…
+    418|     ).toEqual([
+       |       ^
+    419|       { amountCents: 2_000, sellerCode: "Ana Souza", items: [] },
+    420|       { amountCents: 3_000, sellerCode: "Ana Souza", items: [] },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/8]⎯
+
+ FAIL  src/modules/dashboard/dashboard.monthly.repository.integration.test.ts > F15 / US-015 month receivables with their origin order items > splits ERP receivables only over the portal order of the same number and customer
+AssertionError: expected [] to deeply equal [ { amountCents: 9, …(2) }, …(4) ]
+
+- Expected
++ Received
+
+- [
+-   {
+-     "amountCents": 9,
+-     "items": [],
+-     "sellerCode": "Ana Souza",
+-   },
+-   {
+-     "amountCents": 5000,
+-     "items": [
+-       {
+-         "category": "Cabos",
+-         "productCode": "P-CABO",
+-         "valueCents": 2000,
+-       },
+-       {
+-         "category": "Tomadas",
+-         "productCode": "P-TOM",
+-         "valueCents": 8000,
+-       },
+-     ],
+-     "sellerCode": "Ana Souza",
+-   },
+-   {
+-     "amountCents": 6000,
+-     "items": [],
+-     "sellerCode": "Bruno Lima",
+-   },
+-   {
+-     "amountCents": 7000,
+-     "items": [],
+-     "sellerCode": "Ana Souza",
+-   },
+-   {
+-     "amountCents": 8000,
+-     "items": [],
+-     "sellerCode": "Bruno Lima",
+-   },
+- ]
++ []
+
+ ❯ src/modules/dashboard/dashboard.monthly.repository.integration.test.ts:483:7
+    481|     expect(
+    482|       byAmount(await repository.readMonthReceivables(months("2026-11")…
+    483|     ).toEqual([
+       |       ^
+    484|       // Issued on 2026-11-01 00:00 Recife by the monthly list test ab…
+    485|       { amountCents: 9, sellerCode: "Ana Souza", items: [] },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/8]⎯
+
+ FAIL  src/modules/dashboard/dashboard.monthly.repository.integration.test.ts > F15 / US-015 month receivables with their origin order items > attributes past receivables to the customer's current seller
+AssertionError: expected [] to deeply equal [ { amountCents: 1500, …(2) } ]
+
+- Expected
++ Received
+
+- [
+-   {
+-     "amountCents": 1500,
+-     "items": [],
+-     "sellerCode": "Ana Souza",
+-   },
+- ]
++ []
+
+ ❯ src/modules/dashboard/dashboard.monthly.repository.integration.test.ts:511:70
+    509|     });
+    510|
+    511|     expect(await repository.readMonthReceivables(months("2026-12"))).t…
+       |                                                                      ^
+    512|       { amountCents: 1_500, sellerCode: "Ana Souza", items: [] },
+    513|     ]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/8]⎯
+
+ FAIL  src/modules/dashboard/dashboard.monthly.repository.integration.test.ts > F15 / US-015 month receivables with their origin order items > uses the current product category
+AssertionError: expected undefined to deeply equal ArrayContaining{…}
+
+- Expected:
+ArrayContaining [
+  {
+    "category": "Fios e cabos",
+    "productCode": "P-CABO",
+    "valueCents": 2000,
+  },
+]
+
++ Received:
+undefined
+
+ ❯ src/modules/dashboard/dashboard.monthly.repository.integration.test.ts:524:30
+    522|       await repository.readMonthReceivables(months("2026-11"))
+    523|     ).filter(({ amountCents }) => amountCents === 5_000);
+    524|     expect(allocated?.items).toEqual(
+       |                              ^
+    525|       expect.arrayContaining([
+    526|         { productCode: "P-CABO", category: "Fios e cabos", valueCents:…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/8]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  8 failed | 2 passed (10)
+   Start at  22:40:27
+   Duration  10.97s (transform 166ms, setup 32ms, import 1.98s, tests 8.57s, environment 0ms)
+
