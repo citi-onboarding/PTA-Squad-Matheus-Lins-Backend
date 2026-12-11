@@ -12,7 +12,7 @@ export interface WeekRange {
 
 const DAY_MS = 86_400_000;
 /** Recife is UTC−3 all year, as the ERP mapper and the history load store dates. */
-const RECIFE_OFFSET_MS = 3 * 3_600_000;
+export const RECIFE_OFFSET_MS = 3 * 3_600_000;
 const CALENDAR_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 /** UTC midnight of a `YYYY-MM-DD` civil date, or undefined when it is not one. */

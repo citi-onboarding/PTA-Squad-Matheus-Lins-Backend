@@ -1,0 +1,1212 @@
+$ ERP_API_KEY= pnpm test:integration
+$ vitest run --config vitest.integration.config.ts
+
+ RUN  v4.1.10 C:/Users/ACER/Documents/PTA/PTA-Squad-Matheus-Lins-Backend
+
+$ prisma migrate deploy
+Loaded Prisma config from prisma.config.ts.
+
+Prisma schema loaded from prisma\schema.prisma.
+Datasource "db": PostgreSQL database "f07_submission_test", schema "public" at "localhost:32786"
+
+12 migrations found in prisma/migrations
+
+Applying migration `20261125181425_base_data_model`
+Applying migration `20261126233720_auth_sessions`
+Applying migration `20261127023316_sync_run_rejected_and_cursor`
+Applying migration `20261129203149_order_model`
+Applying migration `20261202204000_history_load`
+Applying migration `20261202210000_order_submission`
+Applying migration `20261202235000_legacy_order_lines`
+Applying migration `20261204232626_churn_risks`
+Applying migration `20261205001417_contracts`
+Applying migration `20261206120000_documents_and_agent_runs`
+Applying migration `20261207120000_order_document`
+Applying migration `20261208120000_user_active`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20261125181425_base_data_model/
+    └─ migration.sql
+  └─ 20261126233720_auth_sessions/
+    └─ migration.sql
+  └─ 20261127023316_sync_run_rejected_and_cursor/
+    └─ migration.sql
+  └─ 20261129203149_order_model/
+    └─ migration.sql
+  └─ 20261202204000_history_load/
+    └─ migration.sql
+  └─ 20261202210000_order_submission/
+    └─ migration.sql
+  └─ 20261202235000_legacy_order_lines/
+    └─ migration.sql
+  └─ 20261204232626_churn_risks/
+    └─ migration.sql
+  └─ 20261205001417_contracts/
+    └─ migration.sql
+  └─ 20261206120000_documents_and_agent_runs/
+    └─ migration.sql
+  └─ 20261207120000_order_document/
+    └─ migration.sql
+  └─ 20261208120000_user_active/
+    └─ migration.sql
+
+All migrations have been successfully applied.
+$ prisma migrate deploy
+Loaded Prisma config from prisma.config.ts.
+
+Prisma schema loaded from prisma\schema.prisma.
+Datasource "db": PostgreSQL database "f01_admin_users_test", schema "public" at "localhost:32787"
+
+12 migrations found in prisma/migrations
+
+Applying migration `20261125181425_base_data_model`
+Applying migration `20261126233720_auth_sessions`
+Applying migration `20261127023316_sync_run_rejected_and_cursor`
+Applying migration `20261129203149_order_model`
+Applying migration `20261202204000_history_load`
+Applying migration `20261202210000_order_submission`
+Applying migration `20261202235000_legacy_order_lines`
+Applying migration `20261204232626_churn_risks`
+Applying migration `20261205001417_contracts`
+Applying migration `20261206120000_documents_and_agent_runs`
+Applying migration `20261207120000_order_document`
+Applying migration `20261208120000_user_active`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20261125181425_base_data_model/
+    └─ migration.sql
+  └─ 20261126233720_auth_sessions/
+    └─ migration.sql
+  └─ 20261127023316_sync_run_rejected_and_cursor/
+    └─ migration.sql
+  └─ 20261129203149_order_model/
+    └─ migration.sql
+  └─ 20261202204000_history_load/
+    └─ migration.sql
+  └─ 20261202210000_order_submission/
+    └─ migration.sql
+  └─ 20261202235000_legacy_order_lines/
+    └─ migration.sql
+  └─ 20261204232626_churn_risks/
+    └─ migration.sql
+  └─ 20261205001417_contracts/
+    └─ migration.sql
+  └─ 20261206120000_documents_and_agent_runs/
+    └─ migration.sql
+  └─ 20261207120000_order_document/
+    └─ migration.sql
+  └─ 20261208120000_user_active/
+    └─ migration.sql
+
+All migrations have been successfully applied.
+$ prisma migrate deploy
+Loaded Prisma config from prisma.config.ts.
+
+Prisma schema loaded from prisma\schema.prisma.
+Datasource "db": PostgreSQL database "f11_legacy_orders", schema "public" at "localhost:32788"
+
+12 migrations found in prisma/migrations
+
+Applying migration `20261125181425_base_data_model`
+Applying migration `20261126233720_auth_sessions`
+Applying migration `20261127023316_sync_run_rejected_and_cursor`
+Applying migration `20261129203149_order_model`
+Applying migration `20261202204000_history_load`
+Applying migration `20261202210000_order_submission`
+Applying migration `20261202235000_legacy_order_lines`
+Applying migration `20261204232626_churn_risks`
+Applying migration `20261205001417_contracts`
+Applying migration `20261206120000_documents_and_agent_runs`
+Applying migration `20261207120000_order_document`
+Applying migration `20261208120000_user_active`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20261125181425_base_data_model/
+    └─ migration.sql
+  └─ 20261126233720_auth_sessions/
+    └─ migration.sql
+  └─ 20261127023316_sync_run_rejected_and_cursor/
+    └─ migration.sql
+  └─ 20261129203149_order_model/
+    └─ migration.sql
+  └─ 20261202204000_history_load/
+    └─ migration.sql
+  └─ 20261202210000_order_submission/
+    └─ migration.sql
+  └─ 20261202235000_legacy_order_lines/
+    └─ migration.sql
+  └─ 20261204232626_churn_risks/
+    └─ migration.sql
+  └─ 20261205001417_contracts/
+    └─ migration.sql
+  └─ 20261206120000_documents_and_agent_runs/
+    └─ migration.sql
+  └─ 20261207120000_order_document/
+    └─ migration.sql
+  └─ 20261208120000_user_active/
+    └─ migration.sql
+
+All migrations have been successfully applied.
+$ prisma migrate deploy
+Loaded Prisma config from prisma.config.ts.
+
+Prisma schema loaded from prisma\schema.prisma.
+Datasource "db": PostgreSQL database "f03_refresh_test", schema "public" at "localhost:32789"
+
+12 migrations found in prisma/migrations
+
+Applying migration `20261125181425_base_data_model`
+Applying migration `20261126233720_auth_sessions`
+Applying migration `20261127023316_sync_run_rejected_and_cursor`
+Applying migration `20261129203149_order_model`
+Applying migration `20261202204000_history_load`
+Applying migration `20261202210000_order_submission`
+Applying migration `20261202235000_legacy_order_lines`
+Applying migration `20261204232626_churn_risks`
+Applying migration `20261205001417_contracts`
+Applying migration `20261206120000_documents_and_agent_runs`
+Applying migration `20261207120000_order_document`
+Applying migration `20261208120000_user_active`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20261125181425_base_data_model/
+    └─ migration.sql
+  └─ 20261126233720_auth_sessions/
+    └─ migration.sql
+  └─ 20261127023316_sync_run_rejected_and_cursor/
+    └─ migration.sql
+  └─ 20261129203149_order_model/
+    └─ migration.sql
+  └─ 20261202204000_history_load/
+    └─ migration.sql
+  └─ 20261202210000_order_submission/
+    └─ migration.sql
+  └─ 20261202235000_legacy_order_lines/
+    └─ migration.sql
+  └─ 20261204232626_churn_risks/
+    └─ migration.sql
+  └─ 20261205001417_contracts/
+    └─ migration.sql
+  └─ 20261206120000_documents_and_agent_runs/
+    └─ migration.sql
+  └─ 20261207120000_order_document/
+    └─ migration.sql
+  └─ 20261208120000_user_active/
+    └─ migration.sql
+
+All migrations have been successfully applied.
+$ prisma migrate deploy
+Loaded Prisma config from prisma.config.ts.
+
+Prisma schema loaded from prisma\schema.prisma.
+Datasource "db": PostgreSQL database "f05_test", schema "public" at "localhost:32790"
+
+12 migrations found in prisma/migrations
+
+Applying migration `20261125181425_base_data_model`
+Applying migration `20261126233720_auth_sessions`
+Applying migration `20261127023316_sync_run_rejected_and_cursor`
+Applying migration `20261129203149_order_model`
+Applying migration `20261202204000_history_load`
+Applying migration `20261202210000_order_submission`
+Applying migration `20261202235000_legacy_order_lines`
+Applying migration `20261204232626_churn_risks`
+Applying migration `20261205001417_contracts`
+Applying migration `20261206120000_documents_and_agent_runs`
+Applying migration `20261207120000_order_document`
+Applying migration `20261208120000_user_active`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20261125181425_base_data_model/
+    └─ migration.sql
+  └─ 20261126233720_auth_sessions/
+    └─ migration.sql
+  └─ 20261127023316_sync_run_rejected_and_cursor/
+    └─ migration.sql
+  └─ 20261129203149_order_model/
+    └─ migration.sql
+  └─ 20261202204000_history_load/
+    └─ migration.sql
+  └─ 20261202210000_order_submission/
+    └─ migration.sql
+  └─ 20261202235000_legacy_order_lines/
+    └─ migration.sql
+  └─ 20261204232626_churn_risks/
+    └─ migration.sql
+  └─ 20261205001417_contracts/
+    └─ migration.sql
+  └─ 20261206120000_documents_and_agent_runs/
+    └─ migration.sql
+  └─ 20261207120000_order_document/
+    └─ migration.sql
+  └─ 20261208120000_user_active/
+    └─ migration.sql
+
+All migrations have been successfully applied.
+$ prisma migrate deploy
+Loaded Prisma config from prisma.config.ts.
+
+Prisma schema loaded from prisma\schema.prisma.
+Datasource "db": PostgreSQL database "f15_monthly_revenue_test", schema "public" at "localhost:32791"
+
+12 migrations found in prisma/migrations
+
+Applying migration `20261125181425_base_data_model`
+Applying migration `20261126233720_auth_sessions`
+Applying migration `20261127023316_sync_run_rejected_and_cursor`
+Applying migration `20261129203149_order_model`
+Applying migration `20261202204000_history_load`
+Applying migration `20261202210000_order_submission`
+Applying migration `20261202235000_legacy_order_lines`
+Applying migration `20261204232626_churn_risks`
+Applying migration `20261205001417_contracts`
+Applying migration `20261206120000_documents_and_agent_runs`
+Applying migration `20261207120000_order_document`
+Applying migration `20261208120000_user_active`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20261125181425_base_data_model/
+    └─ migration.sql
+  └─ 20261126233720_auth_sessions/
+    └─ migration.sql
+  └─ 20261127023316_sync_run_rejected_and_cursor/
+    └─ migration.sql
+  └─ 20261129203149_order_model/
+    └─ migration.sql
+  └─ 20261202204000_history_load/
+    └─ migration.sql
+  └─ 20261202210000_order_submission/
+    └─ migration.sql
+  └─ 20261202235000_legacy_order_lines/
+    └─ migration.sql
+  └─ 20261204232626_churn_risks/
+    └─ migration.sql
+  └─ 20261205001417_contracts/
+    └─ migration.sql
+  └─ 20261206120000_documents_and_agent_runs/
+    └─ migration.sql
+  └─ 20261207120000_order_document/
+    └─ migration.sql
+  └─ 20261208120000_user_active/
+    └─ migration.sql
+
+All migrations have been successfully applied.
+$ prisma migrate deploy
+Loaded Prisma config from prisma.config.ts.
+
+Prisma schema loaded from prisma\schema.prisma.
+Datasource "db": PostgreSQL database "f05_draft_test", schema "public" at "localhost:32792"
+
+12 migrations found in prisma/migrations
+
+Applying migration `20261125181425_base_data_model`
+Applying migration `20261126233720_auth_sessions`
+Applying migration `20261127023316_sync_run_rejected_and_cursor`
+Applying migration `20261129203149_order_model`
+Applying migration `20261202204000_history_load`
+Applying migration `20261202210000_order_submission`
+Applying migration `20261202235000_legacy_order_lines`
+Applying migration `20261204232626_churn_risks`
+Applying migration `20261205001417_contracts`
+Applying migration `20261206120000_documents_and_agent_runs`
+Applying migration `20261207120000_order_document`
+Applying migration `20261208120000_user_active`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20261125181425_base_data_model/
+    └─ migration.sql
+  └─ 20261126233720_auth_sessions/
+    └─ migration.sql
+  └─ 20261127023316_sync_run_rejected_and_cursor/
+    └─ migration.sql
+  └─ 20261129203149_order_model/
+    └─ migration.sql
+  └─ 20261202204000_history_load/
+    └─ migration.sql
+  └─ 20261202210000_order_submission/
+    └─ migration.sql
+  └─ 20261202235000_legacy_order_lines/
+    └─ migration.sql
+  └─ 20261204232626_churn_risks/
+    └─ migration.sql
+  └─ 20261205001417_contracts/
+    └─ migration.sql
+  └─ 20261206120000_documents_and_agent_runs/
+    └─ migration.sql
+  └─ 20261207120000_order_document/
+    └─ migration.sql
+  └─ 20261208120000_user_active/
+    └─ migration.sql
+
+All migrations have been successfully applied.
+$ prisma migrate deploy
+Loaded Prisma config from prisma.config.ts.
+
+Prisma schema loaded from prisma\schema.prisma.
+Datasource "db": PostgreSQL database "f06_test", schema "public" at "localhost:32793"
+
+12 migrations found in prisma/migrations
+
+Applying migration `20261125181425_base_data_model`
+Applying migration `20261126233720_auth_sessions`
+Applying migration `20261127023316_sync_run_rejected_and_cursor`
+Applying migration `20261129203149_order_model`
+Applying migration `20261202204000_history_load`
+Applying migration `20261202210000_order_submission`
+Applying migration `20261202235000_legacy_order_lines`
+Applying migration `20261204232626_churn_risks`
+Applying migration `20261205001417_contracts`
+Applying migration `20261206120000_documents_and_agent_runs`
+Applying migration `20261207120000_order_document`
+Applying migration `20261208120000_user_active`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20261125181425_base_data_model/
+    └─ migration.sql
+  └─ 20261126233720_auth_sessions/
+    └─ migration.sql
+  └─ 20261127023316_sync_run_rejected_and_cursor/
+    └─ migration.sql
+  └─ 20261129203149_order_model/
+    └─ migration.sql
+  └─ 20261202204000_history_load/
+    └─ migration.sql
+  └─ 20261202210000_order_submission/
+    └─ migration.sql
+  └─ 20261202235000_legacy_order_lines/
+    └─ migration.sql
+  └─ 20261204232626_churn_risks/
+    └─ migration.sql
+  └─ 20261205001417_contracts/
+    └─ migration.sql
+  └─ 20261206120000_documents_and_agent_runs/
+    └─ migration.sql
+  └─ 20261207120000_order_document/
+    └─ migration.sql
+  └─ 20261208120000_user_active/
+    └─ migration.sql
+
+All migrations have been successfully applied.
+$ prisma migrate deploy
+Loaded Prisma config from prisma.config.ts.
+
+Prisma schema loaded from prisma\schema.prisma.
+Datasource "db": PostgreSQL database "f21_contracts_test", schema "public" at "localhost:32794"
+
+12 migrations found in prisma/migrations
+
+Applying migration `20261125181425_base_data_model`
+Applying migration `20261126233720_auth_sessions`
+Applying migration `20261127023316_sync_run_rejected_and_cursor`
+Applying migration `20261129203149_order_model`
+Applying migration `20261202204000_history_load`
+Applying migration `20261202210000_order_submission`
+Applying migration `20261202235000_legacy_order_lines`
+Applying migration `20261204232626_churn_risks`
+Applying migration `20261205001417_contracts`
+Applying migration `20261206120000_documents_and_agent_runs`
+Applying migration `20261207120000_order_document`
+Applying migration `20261208120000_user_active`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20261125181425_base_data_model/
+    └─ migration.sql
+  └─ 20261126233720_auth_sessions/
+    └─ migration.sql
+  └─ 20261127023316_sync_run_rejected_and_cursor/
+    └─ migration.sql
+  └─ 20261129203149_order_model/
+    └─ migration.sql
+  └─ 20261202204000_history_load/
+    └─ migration.sql
+  └─ 20261202210000_order_submission/
+    └─ migration.sql
+  └─ 20261202235000_legacy_order_lines/
+    └─ migration.sql
+  └─ 20261204232626_churn_risks/
+    └─ migration.sql
+  └─ 20261205001417_contracts/
+    └─ migration.sql
+  └─ 20261206120000_documents_and_agent_runs/
+    └─ migration.sql
+  └─ 20261207120000_order_document/
+    └─ migration.sql
+  └─ 20261208120000_user_active/
+    └─ migration.sql
+
+All migrations have been successfully applied.
+$ prisma migrate deploy
+Loaded Prisma config from prisma.config.ts.
+
+Prisma schema loaded from prisma\schema.prisma.
+Datasource "db": PostgreSQL database "f11_history_load", schema "public" at "localhost:32795"
+
+12 migrations found in prisma/migrations
+
+Applying migration `20261125181425_base_data_model`
+Applying migration `20261126233720_auth_sessions`
+Applying migration `20261127023316_sync_run_rejected_and_cursor`
+Applying migration `20261129203149_order_model`
+Applying migration `20261202204000_history_load`
+Applying migration `20261202210000_order_submission`
+Applying migration `20261202235000_legacy_order_lines`
+Applying migration `20261204232626_churn_risks`
+Applying migration `20261205001417_contracts`
+Applying migration `20261206120000_documents_and_agent_runs`
+Applying migration `20261207120000_order_document`
+Applying migration `20261208120000_user_active`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20261125181425_base_data_model/
+    └─ migration.sql
+  └─ 20261126233720_auth_sessions/
+    └─ migration.sql
+  └─ 20261127023316_sync_run_rejected_and_cursor/
+    └─ migration.sql
+  └─ 20261129203149_order_model/
+    └─ migration.sql
+  └─ 20261202204000_history_load/
+    └─ migration.sql
+  └─ 20261202210000_order_submission/
+    └─ migration.sql
+  └─ 20261202235000_legacy_order_lines/
+    └─ migration.sql
+  └─ 20261204232626_churn_risks/
+    └─ migration.sql
+  └─ 20261205001417_contracts/
+    └─ migration.sql
+  └─ 20261206120000_documents_and_agent_runs/
+    └─ migration.sql
+  └─ 20261207120000_order_document/
+    └─ migration.sql
+  └─ 20261208120000_user_active/
+    └─ migration.sql
+
+All migrations have been successfully applied.
+$ prisma migrate deploy
+Loaded Prisma config from prisma.config.ts.
+
+Prisma schema loaded from prisma\schema.prisma.
+Datasource "db": PostgreSQL database "f04_customers_test", schema "public" at "localhost:32796"
+
+12 migrations found in prisma/migrations
+
+Applying migration `20261125181425_base_data_model`
+Applying migration `20261126233720_auth_sessions`
+Applying migration `20261127023316_sync_run_rejected_and_cursor`
+Applying migration `20261129203149_order_model`
+Applying migration `20261202204000_history_load`
+Applying migration `20261202210000_order_submission`
+Applying migration `20261202235000_legacy_order_lines`
+Applying migration `20261204232626_churn_risks`
+Applying migration `20261205001417_contracts`
+Applying migration `20261206120000_documents_and_agent_runs`
+Applying migration `20261207120000_order_document`
+Applying migration `20261208120000_user_active`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20261125181425_base_data_model/
+    └─ migration.sql
+  └─ 20261126233720_auth_sessions/
+    └─ migration.sql
+  └─ 20261127023316_sync_run_rejected_and_cursor/
+    └─ migration.sql
+  └─ 20261129203149_order_model/
+    └─ migration.sql
+  └─ 20261202204000_history_load/
+    └─ migration.sql
+  └─ 20261202210000_order_submission/
+    └─ migration.sql
+  └─ 20261202235000_legacy_order_lines/
+    └─ migration.sql
+  └─ 20261204232626_churn_risks/
+    └─ migration.sql
+  └─ 20261205001417_contracts/
+    └─ migration.sql
+  └─ 20261206120000_documents_and_agent_runs/
+    └─ migration.sql
+  └─ 20261207120000_order_document/
+    └─ migration.sql
+  └─ 20261208120000_user_active/
+    └─ migration.sql
+
+All migrations have been successfully applied.
+$ prisma migrate deploy
+Loaded Prisma config from prisma.config.ts.
+
+Prisma schema loaded from prisma\schema.prisma.
+Datasource "db": PostgreSQL database "f19_order_pdf", schema "public" at "localhost:32797"
+
+12 migrations found in prisma/migrations
+
+Applying migration `20261125181425_base_data_model`
+Applying migration `20261126233720_auth_sessions`
+Applying migration `20261127023316_sync_run_rejected_and_cursor`
+Applying migration `20261129203149_order_model`
+Applying migration `20261202204000_history_load`
+Applying migration `20261202210000_order_submission`
+Applying migration `20261202235000_legacy_order_lines`
+Applying migration `20261204232626_churn_risks`
+Applying migration `20261205001417_contracts`
+Applying migration `20261206120000_documents_and_agent_runs`
+Applying migration `20261207120000_order_document`
+Applying migration `20261208120000_user_active`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20261125181425_base_data_model/
+    └─ migration.sql
+  └─ 20261126233720_auth_sessions/
+    └─ migration.sql
+  └─ 20261127023316_sync_run_rejected_and_cursor/
+    └─ migration.sql
+  └─ 20261129203149_order_model/
+    └─ migration.sql
+  └─ 20261202204000_history_load/
+    └─ migration.sql
+  └─ 20261202210000_order_submission/
+    └─ migration.sql
+  └─ 20261202235000_legacy_order_lines/
+    └─ migration.sql
+  └─ 20261204232626_churn_risks/
+    └─ migration.sql
+  └─ 20261205001417_contracts/
+    └─ migration.sql
+  └─ 20261206120000_documents_and_agent_runs/
+    └─ migration.sql
+  └─ 20261207120000_order_document/
+    └─ migration.sql
+  └─ 20261208120000_user_active/
+    └─ migration.sql
+
+All migrations have been successfully applied.
+$ prisma migrate deploy
+Loaded Prisma config from prisma.config.ts.
+
+Prisma schema loaded from prisma\schema.prisma.
+Datasource "db": PostgreSQL database "f11_history_e2e", schema "public" at "localhost:32798"
+
+12 migrations found in prisma/migrations
+
+Applying migration `20261125181425_base_data_model`
+Applying migration `20261126233720_auth_sessions`
+Applying migration `20261127023316_sync_run_rejected_and_cursor`
+Applying migration `20261129203149_order_model`
+Applying migration `20261202204000_history_load`
+Applying migration `20261202210000_order_submission`
+Applying migration `20261202235000_legacy_order_lines`
+Applying migration `20261204232626_churn_risks`
+Applying migration `20261205001417_contracts`
+Applying migration `20261206120000_documents_and_agent_runs`
+Applying migration `20261207120000_order_document`
+Applying migration `20261208120000_user_active`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20261125181425_base_data_model/
+    └─ migration.sql
+  └─ 20261126233720_auth_sessions/
+    └─ migration.sql
+  └─ 20261127023316_sync_run_rejected_and_cursor/
+    └─ migration.sql
+  └─ 20261129203149_order_model/
+    └─ migration.sql
+  └─ 20261202204000_history_load/
+    └─ migration.sql
+  └─ 20261202210000_order_submission/
+    └─ migration.sql
+  └─ 20261202235000_legacy_order_lines/
+    └─ migration.sql
+  └─ 20261204232626_churn_risks/
+    └─ migration.sql
+  └─ 20261205001417_contracts/
+    └─ migration.sql
+  └─ 20261206120000_documents_and_agent_runs/
+    └─ migration.sql
+  └─ 20261207120000_order_document/
+    └─ migration.sql
+  └─ 20261208120000_user_active/
+    └─ migration.sql
+
+All migrations have been successfully applied.
+$ prisma migrate deploy
+Loaded Prisma config from prisma.config.ts.
+
+Prisma schema loaded from prisma\schema.prisma.
+Datasource "db": PostgreSQL database "f01_test", schema "public" at "localhost:32799"
+
+12 migrations found in prisma/migrations
+
+Applying migration `20261125181425_base_data_model`
+Applying migration `20261126233720_auth_sessions`
+Applying migration `20261127023316_sync_run_rejected_and_cursor`
+Applying migration `20261129203149_order_model`
+Applying migration `20261202204000_history_load`
+Applying migration `20261202210000_order_submission`
+Applying migration `20261202235000_legacy_order_lines`
+Applying migration `20261204232626_churn_risks`
+Applying migration `20261205001417_contracts`
+Applying migration `20261206120000_documents_and_agent_runs`
+Applying migration `20261207120000_order_document`
+Applying migration `20261208120000_user_active`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20261125181425_base_data_model/
+    └─ migration.sql
+  └─ 20261126233720_auth_sessions/
+    └─ migration.sql
+  └─ 20261127023316_sync_run_rejected_and_cursor/
+    └─ migration.sql
+  └─ 20261129203149_order_model/
+    └─ migration.sql
+  └─ 20261202204000_history_load/
+    └─ migration.sql
+  └─ 20261202210000_order_submission/
+    └─ migration.sql
+  └─ 20261202235000_legacy_order_lines/
+    └─ migration.sql
+  └─ 20261204232626_churn_risks/
+    └─ migration.sql
+  └─ 20261205001417_contracts/
+    └─ migration.sql
+  └─ 20261206120000_documents_and_agent_runs/
+    └─ migration.sql
+  └─ 20261207120000_order_document/
+    └─ migration.sql
+  └─ 20261208120000_user_active/
+    └─ migration.sql
+
+All migrations have been successfully applied.
+$ prisma migrate deploy
+Loaded Prisma config from prisma.config.ts.
+
+Prisma schema loaded from prisma\schema.prisma.
+Datasource "db": PostgreSQL database "f13_dashboard_test", schema "public" at "localhost:32800"
+
+12 migrations found in prisma/migrations
+
+Applying migration `20261125181425_base_data_model`
+Applying migration `20261126233720_auth_sessions`
+Applying migration `20261127023316_sync_run_rejected_and_cursor`
+Applying migration `20261129203149_order_model`
+Applying migration `20261202204000_history_load`
+Applying migration `20261202210000_order_submission`
+Applying migration `20261202235000_legacy_order_lines`
+Applying migration `20261204232626_churn_risks`
+Applying migration `20261205001417_contracts`
+Applying migration `20261206120000_documents_and_agent_runs`
+Applying migration `20261207120000_order_document`
+Applying migration `20261208120000_user_active`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20261125181425_base_data_model/
+    └─ migration.sql
+  └─ 20261126233720_auth_sessions/
+    └─ migration.sql
+  └─ 20261127023316_sync_run_rejected_and_cursor/
+    └─ migration.sql
+  └─ 20261129203149_order_model/
+    └─ migration.sql
+  └─ 20261202204000_history_load/
+    └─ migration.sql
+  └─ 20261202210000_order_submission/
+    └─ migration.sql
+  └─ 20261202235000_legacy_order_lines/
+    └─ migration.sql
+  └─ 20261204232626_churn_risks/
+    └─ migration.sql
+  └─ 20261205001417_contracts/
+    └─ migration.sql
+  └─ 20261206120000_documents_and_agent_runs/
+    └─ migration.sql
+  └─ 20261207120000_order_document/
+    └─ migration.sql
+  └─ 20261208120000_user_active/
+    └─ migration.sql
+
+All migrations have been successfully applied.
+$ prisma migrate deploy
+Loaded Prisma config from prisma.config.ts.
+
+Prisma schema loaded from prisma\schema.prisma.
+Datasource "db": PostgreSQL database "erp_sync_test", schema "public" at "localhost:32801"
+
+12 migrations found in prisma/migrations
+
+Applying migration `20261125181425_base_data_model`
+Applying migration `20261126233720_auth_sessions`
+Applying migration `20261127023316_sync_run_rejected_and_cursor`
+Applying migration `20261129203149_order_model`
+Applying migration `20261202204000_history_load`
+Applying migration `20261202210000_order_submission`
+Applying migration `20261202235000_legacy_order_lines`
+Applying migration `20261204232626_churn_risks`
+Applying migration `20261205001417_contracts`
+Applying migration `20261206120000_documents_and_agent_runs`
+Applying migration `20261207120000_order_document`
+Applying migration `20261208120000_user_active`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20261125181425_base_data_model/
+    └─ migration.sql
+  └─ 20261126233720_auth_sessions/
+    └─ migration.sql
+  └─ 20261127023316_sync_run_rejected_and_cursor/
+    └─ migration.sql
+  └─ 20261129203149_order_model/
+    └─ migration.sql
+  └─ 20261202204000_history_load/
+    └─ migration.sql
+  └─ 20261202210000_order_submission/
+    └─ migration.sql
+  └─ 20261202235000_legacy_order_lines/
+    └─ migration.sql
+  └─ 20261204232626_churn_risks/
+    └─ migration.sql
+  └─ 20261205001417_contracts/
+    └─ migration.sql
+  └─ 20261206120000_documents_and_agent_runs/
+    └─ migration.sql
+  └─ 20261207120000_order_document/
+    └─ migration.sql
+  └─ 20261208120000_user_active/
+    └─ migration.sql
+
+All migrations have been successfully applied.
+$ prisma migrate deploy
+Loaded Prisma config from prisma.config.ts.
+
+Prisma schema loaded from prisma\schema.prisma.
+Datasource "db": PostgreSQL database "f12_history_report", schema "public" at "localhost:32802"
+
+12 migrations found in prisma/migrations
+
+Applying migration `20261125181425_base_data_model`
+Applying migration `20261126233720_auth_sessions`
+Applying migration `20261127023316_sync_run_rejected_and_cursor`
+Applying migration `20261129203149_order_model`
+Applying migration `20261202204000_history_load`
+Applying migration `20261202210000_order_submission`
+Applying migration `20261202235000_legacy_order_lines`
+Applying migration `20261204232626_churn_risks`
+Applying migration `20261205001417_contracts`
+Applying migration `20261206120000_documents_and_agent_runs`
+Applying migration `20261207120000_order_document`
+Applying migration `20261208120000_user_active`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20261125181425_base_data_model/
+    └─ migration.sql
+  └─ 20261126233720_auth_sessions/
+    └─ migration.sql
+  └─ 20261127023316_sync_run_rejected_and_cursor/
+    └─ migration.sql
+  └─ 20261129203149_order_model/
+    └─ migration.sql
+  └─ 20261202204000_history_load/
+    └─ migration.sql
+  └─ 20261202210000_order_submission/
+    └─ migration.sql
+  └─ 20261202235000_legacy_order_lines/
+    └─ migration.sql
+  └─ 20261204232626_churn_risks/
+    └─ migration.sql
+  └─ 20261205001417_contracts/
+    └─ migration.sql
+  └─ 20261206120000_documents_and_agent_runs/
+    └─ migration.sql
+  └─ 20261207120000_order_document/
+    └─ migration.sql
+  └─ 20261208120000_user_active/
+    └─ migration.sql
+
+All migrations have been successfully applied.
+$ prisma migrate deploy
+Loaded Prisma config from prisma.config.ts.
+
+Prisma schema loaded from prisma\schema.prisma.
+Datasource "db": PostgreSQL database "products_test", schema "public" at "localhost:32803"
+
+12 migrations found in prisma/migrations
+
+Applying migration `20261125181425_base_data_model`
+Applying migration `20261126233720_auth_sessions`
+Applying migration `20261127023316_sync_run_rejected_and_cursor`
+Applying migration `20261129203149_order_model`
+Applying migration `20261202204000_history_load`
+Applying migration `20261202210000_order_submission`
+Applying migration `20261202235000_legacy_order_lines`
+Applying migration `20261204232626_churn_risks`
+Applying migration `20261205001417_contracts`
+Applying migration `20261206120000_documents_and_agent_runs`
+Applying migration `20261207120000_order_document`
+Applying migration `20261208120000_user_active`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20261125181425_base_data_model/
+    └─ migration.sql
+  └─ 20261126233720_auth_sessions/
+    └─ migration.sql
+  └─ 20261127023316_sync_run_rejected_and_cursor/
+    └─ migration.sql
+  └─ 20261129203149_order_model/
+    └─ migration.sql
+  └─ 20261202204000_history_load/
+    └─ migration.sql
+  └─ 20261202210000_order_submission/
+    └─ migration.sql
+  └─ 20261202235000_legacy_order_lines/
+    └─ migration.sql
+  └─ 20261204232626_churn_risks/
+    └─ migration.sql
+  └─ 20261205001417_contracts/
+    └─ migration.sql
+  └─ 20261206120000_documents_and_agent_runs/
+    └─ migration.sql
+  └─ 20261207120000_order_document/
+    └─ migration.sql
+  └─ 20261208120000_user_active/
+    └─ migration.sql
+
+All migrations have been successfully applied.
+$ prisma migrate deploy
+Loaded Prisma config from prisma.config.ts.
+
+Prisma schema loaded from prisma\schema.prisma.
+Datasource "db": PostgreSQL database "f20_contract_pdf", schema "public" at "localhost:32804"
+
+12 migrations found in prisma/migrations
+
+Applying migration `20261125181425_base_data_model`
+Applying migration `20261126233720_auth_sessions`
+Applying migration `20261127023316_sync_run_rejected_and_cursor`
+Applying migration `20261129203149_order_model`
+Applying migration `20261202204000_history_load`
+Applying migration `20261202210000_order_submission`
+Applying migration `20261202235000_legacy_order_lines`
+Applying migration `20261204232626_churn_risks`
+Applying migration `20261205001417_contracts`
+Applying migration `20261206120000_documents_and_agent_runs`
+Applying migration `20261207120000_order_document`
+Applying migration `20261208120000_user_active`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20261125181425_base_data_model/
+    └─ migration.sql
+  └─ 20261126233720_auth_sessions/
+    └─ migration.sql
+  └─ 20261127023316_sync_run_rejected_and_cursor/
+    └─ migration.sql
+  └─ 20261129203149_order_model/
+    └─ migration.sql
+  └─ 20261202204000_history_load/
+    └─ migration.sql
+  └─ 20261202210000_order_submission/
+    └─ migration.sql
+  └─ 20261202235000_legacy_order_lines/
+    └─ migration.sql
+  └─ 20261204232626_churn_risks/
+    └─ migration.sql
+  └─ 20261205001417_contracts/
+    └─ migration.sql
+  └─ 20261206120000_documents_and_agent_runs/
+    └─ migration.sql
+  └─ 20261207120000_order_document/
+    └─ migration.sql
+  └─ 20261208120000_user_active/
+    └─ migration.sql
+
+All migrations have been successfully applied.
+$ prisma migrate deploy
+Loaded Prisma config from prisma.config.ts.
+
+Prisma schema loaded from prisma\schema.prisma.
+Datasource "db": PostgreSQL database "f27_churn_test", schema "public" at "localhost:32805"
+
+12 migrations found in prisma/migrations
+
+Applying migration `20261125181425_base_data_model`
+Applying migration `20261126233720_auth_sessions`
+Applying migration `20261127023316_sync_run_rejected_and_cursor`
+Applying migration `20261129203149_order_model`
+Applying migration `20261202204000_history_load`
+Applying migration `20261202210000_order_submission`
+Applying migration `20261202235000_legacy_order_lines`
+Applying migration `20261204232626_churn_risks`
+Applying migration `20261205001417_contracts`
+Applying migration `20261206120000_documents_and_agent_runs`
+Applying migration `20261207120000_order_document`
+Applying migration `20261208120000_user_active`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20261125181425_base_data_model/
+    └─ migration.sql
+  └─ 20261126233720_auth_sessions/
+    └─ migration.sql
+  └─ 20261127023316_sync_run_rejected_and_cursor/
+    └─ migration.sql
+  └─ 20261129203149_order_model/
+    └─ migration.sql
+  └─ 20261202204000_history_load/
+    └─ migration.sql
+  └─ 20261202210000_order_submission/
+    └─ migration.sql
+  └─ 20261202235000_legacy_order_lines/
+    └─ migration.sql
+  └─ 20261204232626_churn_risks/
+    └─ migration.sql
+  └─ 20261205001417_contracts/
+    └─ migration.sql
+  └─ 20261206120000_documents_and_agent_runs/
+    └─ migration.sql
+  └─ 20261207120000_order_document/
+    └─ migration.sql
+  └─ 20261208120000_user_active/
+    └─ migration.sql
+
+All migrations have been successfully applied.
+$ prisma migrate deploy
+Loaded Prisma config from prisma.config.ts.
+
+Prisma schema loaded from prisma\schema.prisma.
+Datasource "db": PostgreSQL database "f23_documents", schema "public" at "localhost:32806"
+
+12 migrations found in prisma/migrations
+
+Applying migration `20261125181425_base_data_model`
+Applying migration `20261126233720_auth_sessions`
+Applying migration `20261127023316_sync_run_rejected_and_cursor`
+Applying migration `20261129203149_order_model`
+Applying migration `20261202204000_history_load`
+Applying migration `20261202210000_order_submission`
+Applying migration `20261202235000_legacy_order_lines`
+Applying migration `20261204232626_churn_risks`
+Applying migration `20261205001417_contracts`
+Applying migration `20261206120000_documents_and_agent_runs`
+Applying migration `20261207120000_order_document`
+Applying migration `20261208120000_user_active`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20261125181425_base_data_model/
+    └─ migration.sql
+  └─ 20261126233720_auth_sessions/
+    └─ migration.sql
+  └─ 20261127023316_sync_run_rejected_and_cursor/
+    └─ migration.sql
+  └─ 20261129203149_order_model/
+    └─ migration.sql
+  └─ 20261202204000_history_load/
+    └─ migration.sql
+  └─ 20261202210000_order_submission/
+    └─ migration.sql
+  └─ 20261202235000_legacy_order_lines/
+    └─ migration.sql
+  └─ 20261204232626_churn_risks/
+    └─ migration.sql
+  └─ 20261205001417_contracts/
+    └─ migration.sql
+  └─ 20261206120000_documents_and_agent_runs/
+    └─ migration.sql
+  └─ 20261207120000_order_document/
+    └─ migration.sql
+  └─ 20261208120000_user_active/
+    └─ migration.sql
+
+All migrations have been successfully applied.
+$ prisma migrate deploy
+Loaded Prisma config from prisma.config.ts.
+
+Prisma schema loaded from prisma\schema.prisma.
+Datasource "db": PostgreSQL database "f02_test", schema "public" at "localhost:32807"
+
+12 migrations found in prisma/migrations
+
+Applying migration `20261125181425_base_data_model`
+Applying migration `20261126233720_auth_sessions`
+Applying migration `20261127023316_sync_run_rejected_and_cursor`
+Applying migration `20261129203149_order_model`
+Applying migration `20261202204000_history_load`
+Applying migration `20261202210000_order_submission`
+Applying migration `20261202235000_legacy_order_lines`
+Applying migration `20261204232626_churn_risks`
+Applying migration `20261205001417_contracts`
+Applying migration `20261206120000_documents_and_agent_runs`
+Applying migration `20261207120000_order_document`
+Applying migration `20261208120000_user_active`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20261125181425_base_data_model/
+    └─ migration.sql
+  └─ 20261126233720_auth_sessions/
+    └─ migration.sql
+  └─ 20261127023316_sync_run_rejected_and_cursor/
+    └─ migration.sql
+  └─ 20261129203149_order_model/
+    └─ migration.sql
+  └─ 20261202204000_history_load/
+    └─ migration.sql
+  └─ 20261202210000_order_submission/
+    └─ migration.sql
+  └─ 20261202235000_legacy_order_lines/
+    └─ migration.sql
+  └─ 20261204232626_churn_risks/
+    └─ migration.sql
+  └─ 20261205001417_contracts/
+    └─ migration.sql
+  └─ 20261206120000_documents_and_agent_runs/
+    └─ migration.sql
+  └─ 20261207120000_order_document/
+    └─ migration.sql
+  └─ 20261208120000_user_active/
+    └─ migration.sql
+
+All migrations have been successfully applied.
+$ prisma migrate deploy
+Loaded Prisma config from prisma.config.ts.
+
+Prisma schema loaded from prisma\schema.prisma.
+Datasource "db": PostgreSQL database "f01_sync_runs_test", schema "public" at "localhost:32808"
+
+12 migrations found in prisma/migrations
+
+Applying migration `20261125181425_base_data_model`
+Applying migration `20261126233720_auth_sessions`
+Applying migration `20261127023316_sync_run_rejected_and_cursor`
+Applying migration `20261129203149_order_model`
+Applying migration `20261202204000_history_load`
+Applying migration `20261202210000_order_submission`
+Applying migration `20261202235000_legacy_order_lines`
+Applying migration `20261204232626_churn_risks`
+Applying migration `20261205001417_contracts`
+Applying migration `20261206120000_documents_and_agent_runs`
+Applying migration `20261207120000_order_document`
+Applying migration `20261208120000_user_active`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20261125181425_base_data_model/
+    └─ migration.sql
+  └─ 20261126233720_auth_sessions/
+    └─ migration.sql
+  └─ 20261127023316_sync_run_rejected_and_cursor/
+    └─ migration.sql
+  └─ 20261129203149_order_model/
+    └─ migration.sql
+  └─ 20261202204000_history_load/
+    └─ migration.sql
+  └─ 20261202210000_order_submission/
+    └─ migration.sql
+  └─ 20261202235000_legacy_order_lines/
+    └─ migration.sql
+  └─ 20261204232626_churn_risks/
+    └─ migration.sql
+  └─ 20261205001417_contracts/
+    └─ migration.sql
+  └─ 20261206120000_documents_and_agent_runs/
+    └─ migration.sql
+  └─ 20261207120000_order_document/
+    └─ migration.sql
+  └─ 20261208120000_user_active/
+    └─ migration.sql
+
+All migrations have been successfully applied.
+$ prisma migrate deploy
+Loaded Prisma config from prisma.config.ts.
+
+Prisma schema loaded from prisma\schema.prisma.
+Datasource "db": PostgreSQL database "f09_tracking_test", schema "public" at "localhost:32809"
+
+12 migrations found in prisma/migrations
+
+Applying migration `20261125181425_base_data_model`
+Applying migration `20261126233720_auth_sessions`
+Applying migration `20261127023316_sync_run_rejected_and_cursor`
+Applying migration `20261129203149_order_model`
+Applying migration `20261202204000_history_load`
+Applying migration `20261202210000_order_submission`
+Applying migration `20261202235000_legacy_order_lines`
+Applying migration `20261204232626_churn_risks`
+Applying migration `20261205001417_contracts`
+Applying migration `20261206120000_documents_and_agent_runs`
+Applying migration `20261207120000_order_document`
+Applying migration `20261208120000_user_active`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20261125181425_base_data_model/
+    └─ migration.sql
+  └─ 20261126233720_auth_sessions/
+    └─ migration.sql
+  └─ 20261127023316_sync_run_rejected_and_cursor/
+    └─ migration.sql
+  └─ 20261129203149_order_model/
+    └─ migration.sql
+  └─ 20261202204000_history_load/
+    └─ migration.sql
+  └─ 20261202210000_order_submission/
+    └─ migration.sql
+  └─ 20261202235000_legacy_order_lines/
+    └─ migration.sql
+  └─ 20261204232626_churn_risks/
+    └─ migration.sql
+  └─ 20261205001417_contracts/
+    └─ migration.sql
+  └─ 20261206120000_documents_and_agent_runs/
+    └─ migration.sql
+  └─ 20261207120000_order_document/
+    └─ migration.sql
+  └─ 20261208120000_user_active/
+    └─ migration.sql
+
+All migrations have been successfully applied.
+
+ Test Files  24 passed | 1 skipped (25)
+      Tests  383 passed | 11 skipped (394)
+   Start at  23:11:42
+   Duration  308.88s (transform 1.79s, setup 209ms, import 70.67s, tests 228.64s, environment 3ms)
+
+exit 0

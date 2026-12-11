@@ -5,6 +5,10 @@ import type { ZodType } from "zod";
 import { HttpProblem } from "../../shared/http/problem.js";
 import { requireRole } from "../../shared/http/require-role.js";
 import {
+  monthParamsSchema,
+  monthRevenueDetailSchema,
+  monthlyRevenueQuerySchema,
+  monthlyRevenueSchema,
   overdueCustomersQuerySchema,
   overdueCustomersSchema,
   weeklyRevenueQuerySchema,
@@ -18,7 +22,10 @@ function validatedResponse<T>(schema: ZodType<T>, payload: unknown): T {
   return result.data;
 }
 
-/** `GET /dashboard/weekly-revenue` and `GET /dashboard/overdue-customers` (F13, F14). */
+/**
+ * `GET /dashboard/weekly-revenue`, `GET /dashboard/overdue-customers` (F13,
+ * F14), and `GET /dashboard/monthly-revenue[/:month]` (F15).
+ */
 export function createDashboardRouter({
   service,
   requireAuth,
@@ -46,6 +53,23 @@ export function createDashboardRouter({
     const { sellerCode } = overdueCustomersQuerySchema.parse(request.query);
     const customers = await service.overdueCustomers(sellerCode, now());
     response.json(validatedResponse(overdueCustomersSchema, customers));
+  });
+
+  router.get("/monthly-revenue", async (request, response) => {
+    const { from, to } = monthlyRevenueQuerySchema(now()).parse(request.query);
+    const revenue = await service.monthlyRevenue(from, to);
+    response.json(
+      validatedResponse(monthlyRevenueSchema, {
+        ...revenue,
+        lastSyncAt: revenue.lastSyncAt?.toISOString() ?? null,
+      }),
+    );
+  });
+
+  router.get("/monthly-revenue/:month", async (request, response) => {
+    const { month } = monthParamsSchema(now()).parse(request.params);
+    const detail = await service.monthRevenue(month);
+    response.json(validatedResponse(monthRevenueDetailSchema, detail));
   });
 
   router.use((_request, _response, next) => {

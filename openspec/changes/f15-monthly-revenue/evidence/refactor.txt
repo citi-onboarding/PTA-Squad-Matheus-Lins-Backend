@@ -1,0 +1,133 @@
+$ pnpm exec vitest run src/modules/dashboard src/app/dashboard.test.ts
+
+ RUN  v4.1.10 C:/Users/ACER/Documents/PTA/PTA-Squad-Matheus-Lins-Backend
+
+
+ Test Files  5 passed (5)
+      Tests  153 passed (153)
+   Start at  23:06:28
+   Duration  14.79s (transform 1.97s, setup 248ms, import 12.65s, tests 1.67s, environment 2ms)
+
+
+$ ERP_API_KEY= pnpm exec vitest run --config vitest.integration.config.ts src/modules/dashboard
+
+ RUN  v4.1.10 C:/Users/ACER/Documents/PTA/PTA-Squad-Matheus-Lins-Backend
+
+$ prisma migrate deploy
+Loaded Prisma config from prisma.config.ts.
+
+Prisma schema loaded from prisma\schema.prisma.
+Datasource "db": PostgreSQL database "f15_monthly_revenue_test", schema "public" at "localhost:32783"
+
+12 migrations found in prisma/migrations
+
+Applying migration `20261125181425_base_data_model`
+Applying migration `20261126233720_auth_sessions`
+Applying migration `20261127023316_sync_run_rejected_and_cursor`
+Applying migration `20261129203149_order_model`
+Applying migration `20261202204000_history_load`
+Applying migration `20261202210000_order_submission`
+Applying migration `20261202235000_legacy_order_lines`
+Applying migration `20261204232626_churn_risks`
+Applying migration `20261205001417_contracts`
+Applying migration `20261206120000_documents_and_agent_runs`
+Applying migration `20261207120000_order_document`
+Applying migration `20261208120000_user_active`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20261125181425_base_data_model/
+    └─ migration.sql
+  └─ 20261126233720_auth_sessions/
+    └─ migration.sql
+  └─ 20261127023316_sync_run_rejected_and_cursor/
+    └─ migration.sql
+  └─ 20261129203149_order_model/
+    └─ migration.sql
+  └─ 20261202204000_history_load/
+    └─ migration.sql
+  └─ 20261202210000_order_submission/
+    └─ migration.sql
+  └─ 20261202235000_legacy_order_lines/
+    └─ migration.sql
+  └─ 20261204232626_churn_risks/
+    └─ migration.sql
+  └─ 20261205001417_contracts/
+    └─ migration.sql
+  └─ 20261206120000_documents_and_agent_runs/
+    └─ migration.sql
+  └─ 20261207120000_order_document/
+    └─ migration.sql
+  └─ 20261208120000_user_active/
+    └─ migration.sql
+
+All migrations have been successfully applied.
+$ prisma migrate deploy
+Loaded Prisma config from prisma.config.ts.
+
+Prisma schema loaded from prisma\schema.prisma.
+Datasource "db": PostgreSQL database "f13_dashboard_test", schema "public" at "localhost:32784"
+
+12 migrations found in prisma/migrations
+
+Applying migration `20261125181425_base_data_model`
+Applying migration `20261126233720_auth_sessions`
+Applying migration `20261127023316_sync_run_rejected_and_cursor`
+Applying migration `20261129203149_order_model`
+Applying migration `20261202204000_history_load`
+Applying migration `20261202210000_order_submission`
+Applying migration `20261202235000_legacy_order_lines`
+Applying migration `20261204232626_churn_risks`
+Applying migration `20261205001417_contracts`
+Applying migration `20261206120000_documents_and_agent_runs`
+Applying migration `20261207120000_order_document`
+Applying migration `20261208120000_user_active`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20261125181425_base_data_model/
+    └─ migration.sql
+  └─ 20261126233720_auth_sessions/
+    └─ migration.sql
+  └─ 20261127023316_sync_run_rejected_and_cursor/
+    └─ migration.sql
+  └─ 20261129203149_order_model/
+    └─ migration.sql
+  └─ 20261202204000_history_load/
+    └─ migration.sql
+  └─ 20261202210000_order_submission/
+    └─ migration.sql
+  └─ 20261202235000_legacy_order_lines/
+    └─ migration.sql
+  └─ 20261204232626_churn_risks/
+    └─ migration.sql
+  └─ 20261205001417_contracts/
+    └─ migration.sql
+  └─ 20261206120000_documents_and_agent_runs/
+    └─ migration.sql
+  └─ 20261207120000_order_document/
+    └─ migration.sql
+  └─ 20261208120000_user_active/
+    └─ migration.sql
+
+All migrations have been successfully applied.
+
+ Test Files  2 passed (2)
+      Tests  18 passed (18)
+   Start at  23:06:43
+   Duration  37.73s (transform 269ms, setup 53ms, import 8.44s, tests 27.77s, environment 0ms)
+
+
+$ pnpm openapi:check
+$ node --import tsx scripts/check-openapi.ts
+exit 0
+
+$ performance after the refactor (same throwaway database and script)
+| Request | First | Median | Max | Result |
+| --- | --- | --- | --- | --- |
+| `monthly-revenue` | 424.1 ms | 61.4 ms | 424.1 ms | 24 months, total 3047583403 cents |
+| `monthly-revenue/2025-06` | 62.4 ms | 36.7 ms | 62.4 ms | total 96135526, sellers 5, categories 7 (sums match) |
+| `monthly-revenue/2026-10` | 30.0 ms | 28.8 ms | 36.1 ms | total 141450101, sellers 5, categories 1 (sums match) |
+| `monthly-revenue/2026-12` | 26.7 ms | 26.4 ms | 37.2 ms | total 27310674, sellers 5, categories 1 (sums match) |
