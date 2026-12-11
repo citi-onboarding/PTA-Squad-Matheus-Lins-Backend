@@ -25,4 +25,4 @@
 - [x] 5.1 Run the gates with `citi-verify-scope`
 - [x] 5.2 Write `docs/changes/order-cancellation.md` with `citi-close-change`, evaluate the ADR, update the index
 - [x] 5.3 Review with `citi-review-change`
-- [ ] 5.4 Prepare the pull request with `citi-prepare-pr` (base `feat/f08-finance-approval`, retargeted to `develop` when #38 merges); commit, push, and open it after confirmation
+- [x] 5.4 Prepare the pull request with `citi-prepare-pr` (base `feat/f08-finance-approval`, retargeted to `develop` when #38 merged on 2026-12-10); commit, push, and open it after confirmation

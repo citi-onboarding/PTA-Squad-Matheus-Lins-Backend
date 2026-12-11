@@ -95,8 +95,8 @@ seller or the manager.
 
 ## Implementation notes
 
-- The branch is cut from `feat/f08-finance-approval` (#34, PR #38), which also
-  edits `TRACKED_ORDER_STATUSES`; archive after `f09-order-tracking` and
+- The branch was cut from `feat/f08-finance-approval` (#34, PR #38, merged
+  into `develop` on 2026-12-10), which also edits `TRACKED_ORDER_STATUSES`; archive after `f09-order-tracking` and
   `f08-finance-approval`, whose `order-tracking` deltas this one extends.
 - Communicate to DistriLux, in the group, that the Cancelled status entered
   RN-12.
