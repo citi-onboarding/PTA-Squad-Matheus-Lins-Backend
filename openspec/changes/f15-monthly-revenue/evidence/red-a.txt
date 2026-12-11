@@ -1,0 +1,921 @@
+$ pnpm exec vitest run src/modules/dashboard/dashboard.month.test.ts src/modules/dashboard/dashboard.allocation.test.ts src/modules/dashboard/dashboard.service.test.ts --reporter=verbose
+
+ RUN  v4.1.10 C:/Users/ACER/Documents/PTA/PTA-Squad-Matheus-Lins-Backend
+
+ × src/modules/dashboard/dashboard.allocation.test.ts > F15 / US-015 revenue allocation over the origin order items > splits the receivable in proportion to the item values 11ms
+   → expected {} to deeply equal { A: 3000, B: 7000 }
+ × src/modules/dashboard/dashboard.allocation.test.ts > F15 / US-015 revenue allocation over the origin order items > splits an installment by the order proportions, not by the item amounts 2ms
+   → expected {} to deeply equal { A: 999, B: 2334 }
+ × src/modules/dashboard/dashboard.allocation.test.ts > F15 / US-015 revenue allocation over the origin order items > rounds each share down and puts the remainder on the largest item 2ms
+   → expected {} to deeply equal { A: 6, B: 2, C: 2 }
+ × src/modules/dashboard/dashboard.allocation.test.ts > F15 / US-015 revenue allocation over the origin order items > gives the remainder to the lowest product code on a tie for the largest item 1ms
+   → expected {} to deeply equal { A: 1 }
+ × src/modules/dashboard/dashboard.allocation.test.ts > F15 / US-015 revenue allocation over the origin order items > compares product codes by code point, independent of the locale 2ms
+   → expected {} to deeply equal { Upper: 1 }
+ × src/modules/dashboard/dashboard.allocation.test.ts > F15 / US-015 revenue allocation over the origin order items > sums the shares of items of the same category 1ms
+   → expected {} to deeply equal { A: 5000, B: 5000 }
+ × src/modules/dashboard/dashboard.allocation.test.ts > F15 / US-015 revenue allocation over the origin order items > puts the whole amount on the only item 1ms
+   → expected {} to deeply equal { A: 12345 }
+ × src/modules/dashboard/dashboard.allocation.test.ts > F15 / US-015 revenue allocation over the origin order items > puts a receivable without items under no category identified 1ms
+   → expected {} to deeply equal { 'Sem categoria identificada': 12345 }
+ × src/modules/dashboard/dashboard.allocation.test.ts > F15 / US-015 revenue allocation over the origin order items > puts a receivable whose items add up to zero under no category identified 1ms
+   → expected {} to deeply equal { 'Sem categoria identificada': 500 }
+ × src/modules/dashboard/dashboard.allocation.test.ts > F15 / US-015 revenue allocation over the origin order items > returns no share with zero cents 2ms
+   → expected [] to deeply equal [ { category: 'A', cents: 1 } ]
+ × src/modules/dashboard/dashboard.allocation.test.ts > F15 / US-015 revenue allocation over the origin order items > stays exact when amount × value exceeds the safe integer range 1ms
+   → expected {} to deeply equal { A: 896347490, B: 103652517 }
+ × src/modules/dashboard/dashboard.allocation.test.ts > F15 / US-015 revenue allocation over the origin order items > always adds up to the receivable amount 1ms
+   → expected +0 to be 1 // Object.is equality
+ × src/modules/dashboard/dashboard.allocation.test.ts > F15 / US-015 revenue allocation over the origin order items > does not depend on the item order 1ms
+   → expected +0 to be 1001 // Object.is equality
+ × src/modules/dashboard/dashboard.month.test.ts > F15 / US-015 dashboard month in Recife time > accepts the month 2025-01 9ms
+   → expected false to be true // Object.is equality
+ × src/modules/dashboard/dashboard.month.test.ts > F15 / US-015 dashboard month in Recife time > accepts the month 2026-10 1ms
+   → expected false to be true // Object.is equality
+ × src/modules/dashboard/dashboard.month.test.ts > F15 / US-015 dashboard month in Recife time > accepts the month 2026-12 1ms
+   → expected false to be true // Object.is equality
+ × src/modules/dashboard/dashboard.month.test.ts > F15 / US-015 dashboard month in Recife time > accepts the month 2027-01 1ms
+   → expected false to be true // Object.is equality
+ ✓ src/modules/dashboard/dashboard.month.test.ts > F15 / US-015 dashboard month in Recife time > rejects "2026-13" 1ms
+ ✓ src/modules/dashboard/dashboard.month.test.ts > F15 / US-015 dashboard month in Recife time > rejects "2026-00" 1ms
+ ✓ src/modules/dashboard/dashboard.month.test.ts > F15 / US-015 dashboard month in Recife time > rejects "2026-1" 0ms
+ ✓ src/modules/dashboard/dashboard.month.test.ts > F15 / US-015 dashboard month in Recife time > rejects "10/2026" 0ms
+ ✓ src/modules/dashboard/dashboard.month.test.ts > F15 / US-015 dashboard month in Recife time > rejects "2026-10-01" 0ms
+ ✓ src/modules/dashboard/dashboard.month.test.ts > F15 / US-015 dashboard month in Recife time > rejects "" 0ms
+ ✓ src/modules/dashboard/dashboard.month.test.ts > F15 / US-015 dashboard month in Recife time > rejects "abcd-ef" 0ms
+ ✓ src/modules/dashboard/dashboard.month.test.ts > F15 / US-015 dashboard month in Recife time > starts the history in January 2025 0ms
+ × src/modules/dashboard/dashboard.month.test.ts > F15 / US-015 dashboard month in Recife time > bounds a month from the first day 00:00 to the next first day 00:00 in Recife 4ms
+   → expected { Object (from, to) } to deeply equal { Object (from, to) }
+ × src/modules/dashboard/dashboard.month.test.ts > F15 / US-015 dashboard month in Recife time > bounds December up to January of the next year 2ms
+   → expected { Object (from, to) } to deeply equal { Object (from, to) }
+ × src/modules/dashboard/dashboard.month.test.ts > F15 / US-015 dashboard month in Recife time > bounds February of a leap year 1ms
+   → expected 1970-01-01T00:00:00.000Z to deeply equal 2028-03-01T03:00:00.000Z
+ × src/modules/dashboard/dashboard.month.test.ts > F15 / US-015 dashboard month in Recife time > keeps the Recife month while UTC is already in the next year 1ms
+   → expected '' to be '2026-12' // Object.is equality
+ × src/modules/dashboard/dashboard.month.test.ts > F15 / US-015 dashboard month in Recife time > switches to the next month at the first day 00:00 in Recife 1ms
+   → expected '' to be '2027-01' // Object.is equality
+ × src/modules/dashboard/dashboard.month.test.ts > F15 / US-015 dashboard month in Recife time > places an issue at 23:30 Recife on the last day in its Recife month 1ms
+   → expected '' to be '2026-08' // Object.is equality
+ × src/modules/dashboard/dashboard.month.test.ts > F15 / US-015 dashboard month in Recife time > lists the months of a range, both ends included 1ms
+   → expected [] to deeply equal [ '2026-08', '2026-09', …(2) ]
+ × src/modules/dashboard/dashboard.month.test.ts > F15 / US-015 dashboard month in Recife time > lists a range that crosses the year 1ms
+   → expected [] to deeply equal [ '2025-11', '2025-12', …(2) ]
+ × src/modules/dashboard/dashboard.month.test.ts > F15 / US-015 dashboard month in Recife time > lists a single month 1ms
+   → expected [] to deeply equal [ '2026-10' ]
+ × src/modules/dashboard/dashboard.month.test.ts > F15 / US-015 dashboard month in Recife time > lists 24 months from January 2025 to December 2026 1ms
+   → expected [] to have a length of 24 but got +0
+ ✓ src/modules/dashboard/dashboard.month.test.ts > F15 / US-015 dashboard month in Recife time > gives 2025-01 the source SPREADSHEET (RN-17) 0ms
+ ✓ src/modules/dashboard/dashboard.month.test.ts > F15 / US-015 dashboard month in Recife time > gives 2026-09 the source SPREADSHEET (RN-17) 0ms
+ × src/modules/dashboard/dashboard.month.test.ts > F15 / US-015 dashboard month in Recife time > gives 2026-10 the source ERP (RN-17) 2ms
+   → expected 'SPREADSHEET' to be 'ERP' // Object.is equality
+ × src/modules/dashboard/dashboard.month.test.ts > F15 / US-015 dashboard month in Recife time > gives 2026-12 the source ERP (RN-17) 1ms
+   → expected 'SPREADSHEET' to be 'ERP' // Object.is equality
+ ✓ src/modules/dashboard/dashboard.service.test.ts > F13 / US-013 / RN-17 weekly revenue > reads the requested week and the previous one 3ms
+ ✓ src/modules/dashboard/dashboard.service.test.ts > F13 / US-013 / RN-17 weekly revenue > reads the current Recife week when no week is given 0ms
+ ✓ src/modules/dashboard/dashboard.service.test.ts > F13 / US-013 / RN-17 weekly revenue > compares the week with the previous one 1ms
+ ✓ src/modules/dashboard/dashboard.service.test.ts > F13 / US-013 / RN-17 weekly revenue > reports a fall with one decimal place 0ms
+ ✓ src/modules/dashboard/dashboard.service.test.ts > F13 / US-013 / RN-17 weekly revenue > rounds half away from zero (2667 cents against 2000) 0ms
+ ✓ src/modules/dashboard/dashboard.service.test.ts > F13 / US-013 / RN-17 weekly revenue > rounds half away from zero (1333 cents against 2000) 0ms
+ ✓ src/modules/dashboard/dashboard.service.test.ts > F13 / US-013 / RN-17 weekly revenue > has no percentage when the previous week had no revenue 0ms
+ ✓ src/modules/dashboard/dashboard.service.test.ts > F13 / US-013 / RN-17 weekly revenue > returns an empty week 0ms
+ ✓ src/modules/dashboard/dashboard.service.test.ts > F13 / US-013 / RN-17 weekly revenue > breaks the week down by current seller and state 1ms
+ ✓ src/modules/dashboard/dashboard.service.test.ts > F13 / US-013 / RN-17 weekly revenue > breaks ties by seller code and leaves out groups without revenue 1ms
+ ✓ src/modules/dashboard/dashboard.service.test.ts > F14 / US-014 / RN-01 overdue customers > totals each customer's overdue receivables 1ms
+ ✓ src/modules/dashboard/dashboard.service.test.ts > F14 / US-014 / RN-01 overdue customers > lists the largest delay first 0ms
+ ✓ src/modules/dashboard/dashboard.service.test.ts > F14 / US-014 / RN-01 overdue customers > breaks ties by overdue amount and then by code 0ms
+ ✓ src/modules/dashboard/dashboard.service.test.ts > F14 / US-014 / RN-01 overdue customers > never reports negative days late 0ms
+ ✓ src/modules/dashboard/dashboard.service.test.ts > F14 / US-014 / RN-01 overdue customers > returns an empty list when nobody is late 0ms
+ ✓ src/modules/dashboard/dashboard.service.test.ts > F14 / US-014 / RN-01 overdue customers > asks the repository for the portfolio "Ana Souza" 0ms
+ ✓ src/modules/dashboard/dashboard.service.test.ts > F14 / US-014 / RN-01 overdue customers > asks the repository for the portfolio undefined 0ms
+ × src/modules/dashboard/dashboard.service.test.ts > F15 / US-015 / RN-17 monthly revenue > reads the receivables from the first month start to the end of the last month 9ms
+   → expected [] to deeply equal [ { …(2) } ]
+ × src/modules/dashboard/dashboard.service.test.ts > F15 / US-015 / RN-17 monthly revenue > sums each month in Recife time, fills months without revenue, and gives each month its source 2ms
+   → expected [] to deeply equal [ { month: '2026-08', …(2) }, …(3) ]
+ × src/modules/dashboard/dashboard.service.test.ts > F15 / US-015 / RN-17 monthly revenue > lists every month of the default history range 2ms
+   → expected [] to have a length of 24 but got +0
+ × src/modules/dashboard/dashboard.service.test.ts > F15 / US-015 / RN-17 monthly revenue > passes the last synchronization through 1ms
+   → expected null to be 2026-12-04T12:00:00.000Z // Object.is equality
+ × src/modules/dashboard/dashboard.service.test.ts > F15 / US-015 / RN-17 revenue of one month by seller and category > reads the receivables of the requested month 1ms
+   → expected [] to deeply equal [ { …(2) } ]
+ × src/modules/dashboard/dashboard.service.test.ts > F15 / US-015 / RN-17 revenue of one month by seller and category > breaks the month down by current seller and by category, both adding up to the total 1ms
+   → expected { month: '', totalCents: +0, …(2) } to deeply equal { month: '2026-10', …(3) }
+ × src/modules/dashboard/dashboard.service.test.ts > F15 / US-015 / RN-17 revenue of one month by seller and category > allocates each receivable with the remainder on its largest item 1ms
+   → expected [] to deeply equal [ { category: 'Cabos', …(1) }, …(2) ]
+ × src/modules/dashboard/dashboard.service.test.ts > F15 / US-015 / RN-17 revenue of one month by seller and category > groups every receivable without items under one no-category entry 1ms
+   → expected [] to deeply equal [ { …(2) } ]
+ × src/modules/dashboard/dashboard.service.test.ts > F15 / US-015 / RN-17 revenue of one month by seller and category > breaks ties by seller code and category and leaves out groups without revenue 1ms
+   → expected [] to deeply equal [ 'Ana Souza', 'Carla Dias' ]
+ × src/modules/dashboard/dashboard.service.test.ts > F15 / US-015 / RN-17 revenue of one month by seller and category > returns an empty month 1ms
+   → expected { month: '', totalCents: +0, …(2) } to deeply equal { month: '2026-11', …(3) }
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 39 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/modules/dashboard/dashboard.allocation.test.ts > F15 / US-015 revenue allocation over the origin order items > splits the receivable in proportion to the item values
+AssertionError: expected {} to deeply equal { A: 3000, B: 7000 }
+
+- Expected
++ Received
+
+- {
+-   "A": 3000,
+-   "B": 7000,
+- }
++ {}
+
+ ❯ src/modules/dashboard/dashboard.allocation.test.ts:31:7
+     29|     expect(
+     30|       byCategory(10_000, [item("P1", "A", 3_000), item("P2", "B", 7_00…
+     31|     ).toEqual({ A: 3_000, B: 7_000 });
+       |       ^
+     32|   });
+     33|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/39]⎯
+
+ FAIL  src/modules/dashboard/dashboard.allocation.test.ts > F15 / US-015 revenue allocation over the origin order items > splits an installment by the order proportions, not by the item amounts
+AssertionError: expected {} to deeply equal { A: 999, B: 2334 }
+
+- Expected
++ Received
+
+- {
+-   "A": 999,
+-   "B": 2334,
+- }
++ {}
+
+ ❯ src/modules/dashboard/dashboard.allocation.test.ts:38:7
+     36|     expect(
+     37|       byCategory(3_333, [item("P1", "A", 3_000), item("P2", "B", 7_000…
+     38|     ).toEqual({ A: 999, B: 2_334 });
+       |       ^
+     39|   });
+     40|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/39]⎯
+
+ FAIL  src/modules/dashboard/dashboard.allocation.test.ts > F15 / US-015 revenue allocation over the origin order items > rounds each share down and puts the remainder on the largest item
+AssertionError: expected {} to deeply equal { A: 6, B: 2, C: 2 }
+
+- Expected
++ Received
+
+- {
+-   "A": 6,
+-   "B": 2,
+-   "C": 2,
+- }
++ {}
+
+ ❯ src/modules/dashboard/dashboard.allocation.test.ts:49:7
+     47|         item("P3", "C", 100),
+     48|       ]),
+     49|     ).toEqual({ A: 6, B: 2, C: 2 });
+       |       ^
+     50|   });
+     51|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/39]⎯
+
+ FAIL  src/modules/dashboard/dashboard.allocation.test.ts > F15 / US-015 revenue allocation over the origin order items > gives the remainder to the lowest product code on a tie for the largest item
+AssertionError: expected {} to deeply equal { A: 1 }
+
+- Expected
++ Received
+
+- {
+-   "A": 1,
+- }
++ {}
+
+ ❯ src/modules/dashboard/dashboard.allocation.test.ts:54:73
+     52|   it("gives the remainder to the lowest product code on a tie for the …
+     53|     // 1 × 100/200 = 0.5 → 0, twice; remainder 1 → P1.
+     54|     expect(byCategory(1, [item("P2", "B", 100), item("P1", "A", 100)])…
+       |                                                                         ^
+     55|       { A: 1 },
+     56|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/39]⎯
+
+ FAIL  src/modules/dashboard/dashboard.allocation.test.ts > F15 / US-015 revenue allocation over the origin order items > compares product codes by code point, independent of the locale
+AssertionError: expected {} to deeply equal { Upper: 1 }
+
+- Expected
++ Received
+
+- {
+-   "Upper": 1,
+- }
++ {}
+
+ ❯ src/modules/dashboard/dashboard.allocation.test.ts:63:7
+     61|     expect(
+     62|       byCategory(1, [item("a", "Lower", 100), item("B", "Upper", 100)]…
+     63|     ).toEqual({ Upper: 1 });
+       |       ^
+     64|   });
+     65|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/39]⎯
+
+ FAIL  src/modules/dashboard/dashboard.allocation.test.ts > F15 / US-015 revenue allocation over the origin order items > sums the shares of items of the same category
+AssertionError: expected {} to deeply equal { A: 5000, B: 5000 }
+
+- Expected
++ Received
+
+- {
+-   "A": 5000,
+-   "B": 5000,
+- }
++ {}
+
+ ❯ src/modules/dashboard/dashboard.allocation.test.ts:73:7
+     71|         item("P3", "A", 3_000),
+     72|       ]),
+     73|     ).toEqual({ A: 5_000, B: 5_000 });
+       |       ^
+     74|   });
+     75|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/39]⎯
+
+ FAIL  src/modules/dashboard/dashboard.allocation.test.ts > F15 / US-015 revenue allocation over the origin order items > puts the whole amount on the only item
+AssertionError: expected {} to deeply equal { A: 12345 }
+
+- Expected
++ Received
+
+- {
+-   "A": 12345,
+- }
++ {}
+
+ ❯ src/modules/dashboard/dashboard.allocation.test.ts:77:54
+     75|
+     76|   it("puts the whole amount on the only item", () => {
+     77|     expect(byCategory(12_345, [item("P1", "A", 1)])).toEqual({ A: 12_3…
+       |                                                      ^
+     78|   });
+     79|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/39]⎯
+
+ FAIL  src/modules/dashboard/dashboard.allocation.test.ts > F15 / US-015 revenue allocation over the origin order items > puts a receivable without items under no category identified
+AssertionError: expected {} to deeply equal { 'Sem categoria identificada': 12345 }
+
+- Expected
++ Received
+
+- {
+-   "Sem categoria identificada": 12345,
+- }
++ {}
+
+ ❯ src/modules/dashboard/dashboard.allocation.test.ts:82:36
+     80|   it("puts a receivable without items under no category identified", (…
+     81|     expect(UNCATEGORIZED).toBe("Sem categoria identificada");
+     82|     expect(byCategory(12_345, [])).toEqual({ [UNCATEGORIZED]: 12_345 }…
+       |                                    ^
+     83|   });
+     84|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/39]⎯
+
+ FAIL  src/modules/dashboard/dashboard.allocation.test.ts > F15 / US-015 revenue allocation over the origin order items > puts a receivable whose items add up to zero under no category identified
+AssertionError: expected {} to deeply equal { 'Sem categoria identificada': 500 }
+
+- Expected
++ Received
+
+- {
+-   "Sem categoria identificada": 500,
+- }
++ {}
+
+ ❯ src/modules/dashboard/dashboard.allocation.test.ts:86:71
+     84|
+     85|   it("puts a receivable whose items add up to zero under no category i…
+     86|     expect(byCategory(500, [item("P1", "A", 0), item("P2", "B", 0)])).…
+       |                                                                       ^
+     87|       [UNCATEGORIZED]: 500,
+     88|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/39]⎯
+
+ FAIL  src/modules/dashboard/dashboard.allocation.test.ts > F15 / US-015 revenue allocation over the origin order items > returns no share with zero cents
+AssertionError: expected [] to deeply equal [ { category: 'A', cents: 1 } ]
+
+- Expected
++ Received
+
+- [
+-   {
+-     "category": "A",
+-     "cents": 1,
+-   },
+- ]
++ []
+
+ ❯ src/modules/dashboard/dashboard.allocation.test.ts:96:20
+     94|       item("P2", "B", 100),
+     95|     ]);
+     96|     expect(shares).toEqual([{ category: "A", cents: 1 }]);
+       |                    ^
+     97|   });
+     98|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/39]⎯
+
+ FAIL  src/modules/dashboard/dashboard.allocation.test.ts > F15 / US-015 revenue allocation over the origin order items > stays exact when amount × value exceeds the safe integer range
+AssertionError: expected {} to deeply equal { A: 896347490, B: 103652517 }
+
+- Expected
++ Received
+
+- {
+-   "A": 896347490,
+-   "B": 103652517,
+- }
++ {}
+
+ ❯ src/modules/dashboard/dashboard.allocation.test.ts:108:20
+    106|       item("P2", "B", 207_304_931),
+    107|     ]);
+    108|     expect(shares).toEqual({ A: 896_347_490, B: 103_652_517 });
+       |                    ^
+    109|   });
+    110|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/39]⎯
+
+ FAIL  src/modules/dashboard/dashboard.allocation.test.ts > F15 / US-015 revenue allocation over the origin order items > always adds up to the receivable amount
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/modules/dashboard/dashboard.allocation.test.ts:120:29
+    118|     for (const amount of [0, 1, 2, 3, 7, 99, 1_000, 54_321, 999_999]) {
+    119|       const shares = allocateReceivable(amount, items);
+    120|       expect(total(shares)).toBe(amount);
+       |                             ^
+    121|       expect(shares.every(({ cents }) => cents >= 0)).toBe(true);
+    122|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/39]⎯
+
+ FAIL  src/modules/dashboard/dashboard.allocation.test.ts > F15 / US-015 revenue allocation over the origin order items > does not depend on the item order
+AssertionError: expected +0 to be 1001 // Object.is equality
+
+- Expected
++ Received
+
+- 1001
++ 0
+
+ ❯ src/modules/dashboard/dashboard.allocation.test.ts:131:64
+    129|     const d = item("P4", "D", 33);
+    130|     const expected = byCategory(1_001, [c, a, b, d]);
+    131|     expect(Object.values(expected).reduce((x, y) => x + y, 0)).toBe(1_…
+       |                                                                ^
+    132|     expect(byCategory(1_001, [d, b, a, c])).toEqual(expected);
+    133|     expect(byCategory(1_001, [b, c, d, a])).toEqual(expected);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/39]⎯
+
+ FAIL  src/modules/dashboard/dashboard.month.test.ts > F15 / US-015 dashboard month in Recife time > accepts the month 2025-01
+ FAIL  src/modules/dashboard/dashboard.month.test.ts > F15 / US-015 dashboard month in Recife time > accepts the month 2026-10
+ FAIL  src/modules/dashboard/dashboard.month.test.ts > F15 / US-015 dashboard month in Recife time > accepts the month 2026-12
+ FAIL  src/modules/dashboard/dashboard.month.test.ts > F15 / US-015 dashboard month in Recife time > accepts the month 2027-01
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/modules/dashboard/dashboard.month.test.ts:17:30
+     15|     "accepts the month %s",
+     16|     (value) => {
+     17|       expect(isMonth(value)).toBe(true);
+       |                              ^
+     18|     },
+     19|   );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/39]⎯
+
+ FAIL  src/modules/dashboard/dashboard.month.test.ts > F15 / US-015 dashboard month in Recife time > bounds a month from the first day 00:00 to the next first day 00:00 in Recife
+AssertionError: expected { Object (from, to) } to deeply equal { Object (from, to) }
+
+- Expected
++ Received
+
+  {
+-   "from": 2026-11-01T03:00:00.000Z,
+-   "to": 2026-12-01T03:00:00.000Z,
++   "from": 1970-01-01T00:00:00.000Z,
++   "to": 1970-01-01T00:00:00.000Z,
+  }
+
+ ❯ src/modules/dashboard/dashboard.month.test.ts:38:35
+     36|
+     37|   it("bounds a month from the first day 00:00 to the next first day 00…
+     38|     expect(monthRange("2026-11")).toEqual({
+       |                                   ^
+     39|       from: new Date("2026-11-01T03:00:00.000Z"),
+     40|       to: new Date("2026-12-01T03:00:00.000Z"),
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/39]⎯
+
+ FAIL  src/modules/dashboard/dashboard.month.test.ts > F15 / US-015 dashboard month in Recife time > bounds December up to January of the next year
+AssertionError: expected { Object (from, to) } to deeply equal { Object (from, to) }
+
+- Expected
++ Received
+
+  {
+-   "from": 2026-12-01T03:00:00.000Z,
+-   "to": 2027-01-01T03:00:00.000Z,
++   "from": 1970-01-01T00:00:00.000Z,
++   "to": 1970-01-01T00:00:00.000Z,
+  }
+
+ ❯ src/modules/dashboard/dashboard.month.test.ts:45:35
+     43|
+     44|   it("bounds December up to January of the next year", () => {
+     45|     expect(monthRange("2026-12")).toEqual({
+       |                                   ^
+     46|       from: new Date("2026-12-01T03:00:00.000Z"),
+     47|       to: new Date("2027-01-01T03:00:00.000Z"),
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/39]⎯
+
+ FAIL  src/modules/dashboard/dashboard.month.test.ts > F15 / US-015 dashboard month in Recife time > bounds February of a leap year
+AssertionError: expected 1970-01-01T00:00:00.000Z to deeply equal 2028-03-01T03:00:00.000Z
+
+- Expected
++ Received
+
+- 2028-03-01T03:00:00.000Z
++ 1970-01-01T00:00:00.000Z
+
+ ❯ src/modules/dashboard/dashboard.month.test.ts:52:38
+     50|
+     51|   it("bounds February of a leap year", () => {
+     52|     expect(monthRange("2028-02").to).toEqual(
+       |                                      ^
+     53|       new Date("2028-03-01T03:00:00.000Z"),
+     54|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/39]⎯
+
+ FAIL  src/modules/dashboard/dashboard.month.test.ts > F15 / US-015 dashboard month in Recife time > keeps the Recife month while UTC is already in the next year
+AssertionError: expected '' to be '2026-12' // Object.is equality
+
+- Expected
++ Received
+
+- 2026-12
+
+ ❯ src/modules/dashboard/dashboard.month.test.ts:59:64
+     57|   it("keeps the Recife month while UTC is already in the next year", (…
+     58|     // 2027-01-01 01:00 UTC is 2026-12-31 22:00 in Recife.
+     59|     expect(currentMonth(new Date("2027-01-01T01:00:00.000Z"))).toBe("2…
+       |                                                                ^
+     60|   });
+     61|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/39]⎯
+
+ FAIL  src/modules/dashboard/dashboard.month.test.ts > F15 / US-015 dashboard month in Recife time > switches to the next month at the first day 00:00 in Recife
+AssertionError: expected '' to be '2027-01' // Object.is equality
+
+- Expected
++ Received
+
+- 2027-01
+
+ ❯ src/modules/dashboard/dashboard.month.test.ts:63:64
+     61|
+     62|   it("switches to the next month at the first day 00:00 in Recife", ()…
+     63|     expect(currentMonth(new Date("2027-01-01T03:00:00.000Z"))).toBe("2…
+       |                                                                ^
+     64|   });
+     65|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/39]⎯
+
+ FAIL  src/modules/dashboard/dashboard.month.test.ts > F15 / US-015 dashboard month in Recife time > places an issue at 23:30 Recife on the last day in its Recife month
+AssertionError: expected '' to be '2026-08' // Object.is equality
+
+- Expected
++ Received
+
+- 2026-08
+
+ ❯ src/modules/dashboard/dashboard.month.test.ts:68:59
+     66|   it("places an issue at 23:30 Recife on the last day in its Recife mo…
+     67|     // 2026-08-31 23:30 in Recife is 2026-09-01 02:30 UTC.
+     68|     expect(monthOf(new Date("2026-09-01T02:30:00.000Z"))).toBe("2026-0…
+       |                                                           ^
+     69|     expect(monthOf(new Date("2026-09-01T03:00:00.000Z"))).toBe("2026-0…
+     70|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/39]⎯
+
+ FAIL  src/modules/dashboard/dashboard.month.test.ts > F15 / US-015 dashboard month in Recife time > lists the months of a range, both ends included
+AssertionError: expected [] to deeply equal [ '2026-08', '2026-09', …(2) ]
+
+- Expected
++ Received
+
+- [
+-   "2026-08",
+-   "2026-09",
+-   "2026-10",
+-   "2026-11",
+- ]
++ []
+
+ ❯ src/modules/dashboard/dashboard.month.test.ts:73:49
+     71|
+     72|   it("lists the months of a range, both ends included", () => {
+     73|     expect(monthsBetween("2026-08", "2026-11")).toEqual([
+       |                                                 ^
+     74|       "2026-08",
+     75|       "2026-09",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/39]⎯
+
+ FAIL  src/modules/dashboard/dashboard.month.test.ts > F15 / US-015 dashboard month in Recife time > lists a range that crosses the year
+AssertionError: expected [] to deeply equal [ '2025-11', '2025-12', …(2) ]
+
+- Expected
++ Received
+
+- [
+-   "2025-11",
+-   "2025-12",
+-   "2026-01",
+-   "2026-02",
+- ]
++ []
+
+ ❯ src/modules/dashboard/dashboard.month.test.ts:82:49
+     80|
+     81|   it("lists a range that crosses the year", () => {
+     82|     expect(monthsBetween("2025-11", "2026-02")).toEqual([
+       |                                                 ^
+     83|       "2025-11",
+     84|       "2025-12",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/39]⎯
+
+ FAIL  src/modules/dashboard/dashboard.month.test.ts > F15 / US-015 dashboard month in Recife time > lists a single month
+AssertionError: expected [] to deeply equal [ '2026-10' ]
+
+- Expected
++ Received
+
+- [
+-   "2026-10",
+- ]
++ []
+
+ ❯ src/modules/dashboard/dashboard.month.test.ts:91:49
+     89|
+     90|   it("lists a single month", () => {
+     91|     expect(monthsBetween("2026-10", "2026-10")).toEqual(["2026-10"]);
+       |                                                 ^
+     92|   });
+     93|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[23/39]⎯
+
+ FAIL  src/modules/dashboard/dashboard.month.test.ts > F15 / US-015 dashboard month in Recife time > lists 24 months from January 2025 to December 2026
+AssertionError: expected [] to have a length of 24 but got +0
+
+- Expected
++ Received
+
+- 24
++ 0
+
+ ❯ src/modules/dashboard/dashboard.month.test.ts:96:20
+     94|   it("lists 24 months from January 2025 to December 2026", () => {
+     95|     const months = monthsBetween(HISTORY_START_MONTH, "2026-12");
+     96|     expect(months).toHaveLength(24);
+       |                    ^
+     97|     expect(months[0]).toBe("2025-01");
+     98|     expect(months.at(-1)).toBe("2026-12");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[24/39]⎯
+
+ FAIL  src/modules/dashboard/dashboard.month.test.ts > F15 / US-015 dashboard month in Recife time > gives 2026-10 the source ERP (RN-17)
+ FAIL  src/modules/dashboard/dashboard.month.test.ts > F15 / US-015 dashboard month in Recife time > gives 2026-12 the source ERP (RN-17)
+AssertionError: expected 'SPREADSHEET' to be 'ERP' // Object.is equality
+
+Expected: "ERP"
+Received: "SPREADSHEET"
+
+ ❯ src/modules/dashboard/dashboard.month.test.ts:107:32
+    105|     ["2026-12", "ERP"],
+    106|   ] as const)("gives %s the source %s (RN-17)", (month, source) => {
+    107|     expect(monthSource(month)).toBe(source);
+       |                                ^
+    108|   });
+    109| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[25/39]⎯
+
+ FAIL  src/modules/dashboard/dashboard.service.test.ts > F15 / US-015 / RN-17 monthly revenue > reads the receivables from the first month start to the end of the last month
+AssertionError: expected [] to deeply equal [ { …(2) } ]
+
+- Expected
++ Received
+
+- [
+-   {
+-     "from": 2026-08-01T03:00:00.000Z,
+-     "to": 2026-12-01T03:00:00.000Z,
+-   },
+- ]
++ []
+
+ ❯ src/modules/dashboard/dashboard.service.test.ts:347:37
+    345|     const repository = new FakeDashboardRepository();
+    346|     await new DashboardService(repository).monthlyRevenue("2026-08", "…
+    347|     expect(repository.monthlyCalls).toEqual([
+       |                                     ^
+    348|       {
+    349|         from: recifeMidnight("2026-08-01"),
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[26/39]⎯
+
+ FAIL  src/modules/dashboard/dashboard.service.test.ts > F15 / US-015 / RN-17 monthly revenue > sums each month in Recife time, fills months without revenue, and gives each month its source
+AssertionError: expected [] to deeply equal [ { month: '2026-08', …(2) }, …(3) ]
+
+- Expected
++ Received
+
+- [
+-   {
+-     "month": "2026-08",
+-     "source": "SPREADSHEET",
+-     "totalCents": 1500,
+-   },
+-   {
+-     "month": "2026-09",
+-     "source": "SPREADSHEET",
+-     "totalCents": 0,
+-   },
+-   {
+-     "month": "2026-10",
+-     "source": "ERP",
+-     "totalCents": 2300,
+-   },
+-   {
+-     "month": "2026-11",
+-     "source": "ERP",
+-     "totalCents": 0,
+-   },
+- ]
++ []
+
+ ❯ src/modules/dashboard/dashboard.service.test.ts:365:27
+    363|       ],
+    364|     });
+    365|     expect(result.months).toEqual([
+       |                           ^
+    366|       { month: "2026-08", totalCents: 1_500, source: "SPREADSHEET" },
+    367|       { month: "2026-09", totalCents: 0, source: "SPREADSHEET" },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[27/39]⎯
+
+ FAIL  src/modules/dashboard/dashboard.service.test.ts > F15 / US-015 / RN-17 monthly revenue > lists every month of the default history range
+AssertionError: expected [] to have a length of 24 but got +0
+
+- Expected
++ Received
+
+- 24
++ 0
+
+ ❯ src/modules/dashboard/dashboard.service.test.ts:375:27
+    373|   it("lists every month of the default history range", async () => {
+    374|     const result = await monthlyRevenueOf({}, "2025-01", "2026-12");
+    375|     expect(result.months).toHaveLength(24);
+       |                           ^
+    376|     expect(result.months.every(({ totalCents }) => totalCents === 0)).…
+    377|       true,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[28/39]⎯
+
+ FAIL  src/modules/dashboard/dashboard.service.test.ts > F15 / US-015 / RN-17 monthly revenue > passes the last synchronization through
+AssertionError: expected null to be 2026-12-04T12:00:00.000Z // Object.is equality
+
+- Expected:
+2026-12-04T12:00:00.000Z
+
++ Received:
+null
+
+ ❯ src/modules/dashboard/dashboard.service.test.ts:382:76
+    380|
+    381|   it("passes the last synchronization through", async () => {
+    382|     expect((await monthlyRevenueOf({ lastSyncAt: LAST_SYNC })).lastSyn…
+       |                                                                            ^
+    383|       LAST_SYNC,
+    384|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[29/39]⎯
+
+ FAIL  src/modules/dashboard/dashboard.service.test.ts > F15 / US-015 / RN-17 revenue of one month by seller and category > reads the receivables of the requested month
+AssertionError: expected [] to deeply equal [ { …(2) } ]
+
+- Expected
++ Received
+
+- [
+-   {
+-     "from": 2026-12-01T03:00:00.000Z,
+-     "to": 2027-01-01T03:00:00.000Z,
+-   },
+- ]
++ []
+
+ ❯ src/modules/dashboard/dashboard.service.test.ts:393:35
+    391|     const repository = new FakeDashboardRepository();
+    392|     await new DashboardService(repository).monthRevenue("2026-12");
+    393|     expect(repository.monthCalls).toEqual([
+       |                                   ^
+    394|       {
+    395|         from: recifeMidnight("2026-12-01"),
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[30/39]⎯
+
+ FAIL  src/modules/dashboard/dashboard.service.test.ts > F15 / US-015 / RN-17 revenue of one month by seller and category > breaks the month down by current seller and by category, both adding up to the total
+AssertionError: expected { month: '', totalCents: +0, …(2) } to deeply equal { month: '2026-10', …(3) }
+
+- Expected
++ Received
+
+  {
+-   "byCategory": [
+-     {
+-       "category": "Cabos",
+-       "totalCents": 7000,
+-     },
+-     {
+-       "category": "Disjuntores",
+-       "totalCents": 7000,
+-     },
+-     {
+-       "category": "Sem categoria identificada",
+-       "totalCents": 2500,
+-     },
+-   ],
+-   "bySeller": [
+-     {
+-       "sellerCode": "Bruno Lima",
+-       "sellerName": "Bruno Lima",
+-       "totalCents": 12500,
+-     },
+-     {
+-       "sellerCode": "Ana Souza",
+-       "sellerName": "Ana Souza",
+-       "totalCents": 4000,
+-     },
+-   ],
+-   "month": "2026-10",
+-   "totalCents": 16500,
++   "byCategory": [],
++   "bySeller": [],
++   "month": "",
++   "totalCents": 0,
+  }
+
+ ❯ src/modules/dashboard/dashboard.service.test.ts:410:20
+    408|       monthReceivable("Bruno Lima", 2_500),
+    409|     ]);
+    410|     expect(result).toEqual({
+       |                    ^
+    411|       month: "2026-10",
+    412|       totalCents: 16_500,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[31/39]⎯
+
+ FAIL  src/modules/dashboard/dashboard.service.test.ts > F15 / US-015 / RN-17 revenue of one month by seller and category > allocates each receivable with the remainder on its largest item
+AssertionError: expected [] to deeply equal [ { category: 'Cabos', …(1) }, …(2) ]
+
+- Expected
++ Received
+
+- [
+-   {
+-     "category": "Cabos",
+-     "totalCents": 12,
+-   },
+-   {
+-     "category": "Disjuntores",
+-     "totalCents": 4,
+-   },
+-   {
+-     "category": "Tomadas",
+-     "totalCents": 4,
+-   },
+- ]
++ []
+
+ ❯ src/modules/dashboard/dashboard.service.test.ts:444:31
+    442|       ]),
+    443|     ]);
+    444|     expect(result.byCategory).toEqual([
+       |                               ^
+    445|       { category: "Cabos", totalCents: 12 },
+    446|       { category: "Disjuntores", totalCents: 4 },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[32/39]⎯
+
+ FAIL  src/modules/dashboard/dashboard.service.test.ts > F15 / US-015 / RN-17 revenue of one month by seller and category > groups every receivable without items under one no-category entry
+AssertionError: expected [] to deeply equal [ { …(2) } ]
+
+- Expected
++ Received
+
+- [
+-   {
+-     "category": "Sem categoria identificada",
+-     "totalCents": 3000,
+-   },
+- ]
++ []
+
+ ❯ src/modules/dashboard/dashboard.service.test.ts:456:31
+    454|       monthReceivable("Bruno Lima", 2_000),
+    455|     ]);
+    456|     expect(result.byCategory).toEqual([
+       |                               ^
+    457|       { category: UNCATEGORIZED, totalCents: 3_000 },
+    458|     ]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[33/39]⎯
+
+ FAIL  src/modules/dashboard/dashboard.service.test.ts > F15 / US-015 / RN-17 revenue of one month by seller and category > breaks ties by seller code and category and leaves out groups without revenue
+AssertionError: expected [] to deeply equal [ 'Ana Souza', 'Carla Dias' ]
+
+- Expected
++ Received
+
+- [
+-   "Ana Souza",
+-   "Carla Dias",
+- ]
++ []
+
+ ❯ src/modules/dashboard/dashboard.service.test.ts:467:65
+    465|       monthReceivable("Bruno Lima", 0, [line("P3", "Disjuntores", 1)]),
+    466|     ]);
+    467|     expect(result.bySeller.map(({ sellerCode }) => sellerCode)).toEqua…
+       |                                                                 ^
+    468|       "Ana Souza",
+    469|       "Carla Dias",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[34/39]⎯
+
+ FAIL  src/modules/dashboard/dashboard.service.test.ts > F15 / US-015 / RN-17 revenue of one month by seller and category > returns an empty month
+AssertionError: expected { month: '', totalCents: +0, …(2) } to deeply equal { month: '2026-11', …(3) }
+
+- Expected
++ Received
+
+  {
+    "byCategory": [],
+    "bySeller": [],
+-   "month": "2026-11",
++   "month": "",
+    "totalCents": 0,
+  }
+
+ ❯ src/modules/dashboard/dashboard.service.test.ts:478:49
+    476|
+    477|   it("returns an empty month", async () => {
+    478|     expect(await monthRevenueOf([], "2026-11")).toEqual({
+       |                                                 ^
+    479|       month: "2026-11",
+    480|       totalCents: 0,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[35/39]⎯
+
+
+ Test Files  3 failed (3)
+      Tests  39 failed | 27 passed (66)
+   Start at  22:34:33
+   Duration  932ms (transform 364ms, setup 86ms, import 553ms, tests 94ms, environment 1ms)
+

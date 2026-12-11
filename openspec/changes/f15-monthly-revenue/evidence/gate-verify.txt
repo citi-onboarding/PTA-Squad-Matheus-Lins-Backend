@@ -1,0 +1,60 @@
+$ pnpm verify
+$ pnpm typecheck && pnpm lint && pnpm test && pnpm test:architecture && pnpm spec:validate && pnpm openapi:check && pnpm skills:check
+$ tsc --noEmit
+$ eslint .
+$ vitest run --exclude '**/*.integration.test.ts'
+
+ RUN  v4.1.10 C:/Users/ACER/Documents/PTA/PTA-Squad-Matheus-Lins-Backend
+
+
+ Test Files  57 passed (57)
+      Tests  1265 passed (1265)
+   Start at  23:09:50
+   Duration  30.79s (transform 9.54s, setup 963ms, import 120.44s, tests 49.26s, environment 16ms)
+
+$ vitest run tests/architecture
+
+ RUN  v4.1.10 C:/Users/ACER/Documents/PTA/PTA-Squad-Matheus-Lins-Backend
+
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  23:10:23
+   Duration  1.76s (transform 93ms, setup 62ms, import 907ms, tests 236ms, environment 0ms)
+
+$ openspec validate --all --strict --no-interactive
+✓ change/admin-users-and-sync-history
+✓ spec/backend-foundation
+✓ change/base-data-model
+✓ change/erp-client
+✓ change/erp-sync-persist
+✓ change/erp-sync-schedule
+✓ change/f01-auth-api
+✓ change/f03-customer-refresh
+✓ change/f04-customer-credit-api
+✓ change/f05-order-draft
+✓ change/f05-order-model
+✓ change/f06-credit-guard
+✓ change/f07-order-submission
+✓ change/f09-order-tracking
+✓ change/f11-history-load
+✓ change/f11-legacy-orders
+✓ change/f11-legacy-profile
+✓ change/f12-history-load-report
+✓ change/f13-dashboard-indicators
+✓ change/f15-monthly-revenue
+✓ change/f18-document-file
+✓ change/f18-triage-type-customer
+✓ change/f19-order-from-pdf
+✓ change/f20-contract-from-pdf
+✓ change/f21-contracts
+✓ change/f23-agent-foundation
+✓ change/f26-churn-features
+✓ change/f27-churn-risks
+Totals: 28 passed, 0 failed (28 items)
+$ node --import tsx scripts/check-openapi.ts
+$ node scripts/check-agent-skills.mjs
+  ✓ 7 skills citi-* espelhadas em .claude/skills/.
+  ✓ 6 skills openspec-* nos dois targets.
+  ✓ Skills descobríveis pelo Claude Code e pelo Codex.
+exit 0

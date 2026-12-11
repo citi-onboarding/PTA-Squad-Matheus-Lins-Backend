@@ -23,6 +23,7 @@ Skip it for routine implementation details, formatting choices, or a local and r
 
 | Number                                                       | Title                                                                                                                 | Status   | Superseded by |
 | ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------- | -------- | ------------- |
+| [0021](0021-revenue-by-category-from-origin-order-items.md)  | Revenue by category allocates each receivable over the items of its origin order, within its own source               | Proposed | —             |
 | [0020](0020-finance-approval-skips-only-the-credit-limit.md) | Finance approval sends the order through the US-007 submission and skips only the credit limit                        | Proposed | —             |
 | [0019](0019-churn-early-rule-with-signals.md)                | The churn model is an early rule on days without buying with payment and purchase signals                             | Accepted | —             |
 | [0018](0018-weekly-churn-scoring-in-the-api.md)              | The weekly churn scoring runs as Python inside the API image, started by the API scheduler                            | Proposed | —             |
